@@ -21,7 +21,10 @@ public class SfxManager : MonoBehaviour
 			return;
 		}
 		Instance = this;
-		DontDestroyOnLoad(gameObject);
+		if (transform.parent == null)
+		{
+			DontDestroyOnLoad(gameObject);
+		}
 
 		// 만약 인스펙터에서 할당 안 했으면 자동으로 추가
 		if (defaultSource == null)

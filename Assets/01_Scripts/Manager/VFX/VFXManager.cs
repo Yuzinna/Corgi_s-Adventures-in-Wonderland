@@ -21,7 +21,10 @@ public class VFXManager : MonoBehaviour
 		}
 		Instance = this;
 		// 씬이 넘어가도 매니저가 파괴되지 않게 유지
-		DontDestroyOnLoad(gameObject);
+		if (transform.parent == null)
+		{
+			DontDestroyOnLoad(gameObject);
+		}
 	}
 
 	//  점프할 때 (위치는 발밑)

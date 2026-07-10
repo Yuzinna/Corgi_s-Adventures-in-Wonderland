@@ -198,7 +198,10 @@ public class GravityManager : MonoBehaviour
 			return;
 		}
 		Instance = this;
-		DontDestroyOnLoad(gameObject);
+		if (transform.parent == null)
+		{
+			DontDestroyOnLoad(gameObject);
+		}
 
 		// 💡 [수정됨] OnEnable이 아니라, 진짜 싱글톤 본체만 여기서 딱 한 번 구독하게 만듭니다. (중복 구독 버그 방지)
 		SceneManager.sceneLoaded += OnSceneLoaded;

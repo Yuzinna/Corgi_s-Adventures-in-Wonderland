@@ -1,5 +1,5 @@
-using UnityEngine;
-using Unity.Cinemachine; // 에러 발생 시 Unity.Cinemachine으로 변경
+﻿using UnityEngine;
+using Unity.Cinemachine;
 
 [RequireComponent(typeof(Rigidbody2D))]
 [RequireComponent(typeof(Collider2D))]
@@ -34,6 +34,24 @@ public class PlayerLogic : MonoBehaviour
 	public Vector3 groundCheckOffset;
 	public float groundCheckDistance = 1f;
 
+	[Header("작은 턱 / 코너 보정 - 기본")]
+	[Tooltip("켜두면 타일맵과 개별 플랫폼 사이의 아주 작은 높이 차이에 걸렸을 때 플레이어를 살짝 위/아래로 보정합니다.")]
+	[SerializeField] private bool enableStepCorrection = true;
+
+	[Header("작은 턱 / 코너 보정 - 검사 범위")]
+	[Tooltip("플레이어가 자동으로 넘어갈 수 있는 최대 턱 높이입니다. 너무 높이면 낮은 벽을 타고 오르는 것처럼 보일 수 있습니다.")]
+	[SerializeField] private float maxStepCorrectionHeight = 0.12f;
+
+	[Tooltip("이동 방향 앞쪽으로 턱이 있는지 확인하는 거리입니다. 너무 짧으면 보정이 늦고, 너무 길면 먼 벽에도 반응할 수 있습니다.")]
+	[SerializeField] private float stepCorrectionCheckDistance = 0.12f;
+
+	[Tooltip("콜라이더의 바닥 쪽 모서리에서 살짝 안쪽으로 들어와 검사하는 값입니다. 접촉면의 미세한 떨림을 줄입니다.")]
+	[SerializeField] private float stepCorrectionBottomInset = 0.03f;
+
+	[Header("작은 턱 / 코너 보정 - 안정성")]
+	[Tooltip("최대 보정 높이를 몇 단계로 나누어 안전한 위치를 찾을지 정합니다. 높을수록 세밀하지만 검사 횟수가 늘어납니다.")]
+	[SerializeField] private int stepCorrectionSearchSteps = 4;
+
 	[Header("Visual & Audio")]
 	[SerializeField] private Animator _animator;
 	[SerializeField] private SpriteRenderer _spriteRenderer;
@@ -42,13 +60,13 @@ public class PlayerLogic : MonoBehaviour
 	public AudioClip walkSound;
 	public AudioClip normalJumpSound;
 	public AudioClip floatingJumpSound;
-	public AudioClip hardLandSound; // 🎵 [추가됨] 강하게 착지할 때 재생할 충돌 사운드
+	public AudioClip hardLandSound;
 
-	[Header("파티클 (자식 오브젝트)")]
+	[Header("파티클(자식 오브젝트)")]
 	public ParticleSystem landDustParticle;
 
 	[Header("추락 진동 설정")]
-	[Tooltip("이 거리 이상 추락해야 진동과 파티클이 발생합니다.")]
+	[Tooltip("이 거리 이상 추락해야 착지 진동과 파티클이 발생합니다.")]
 	public float minFallDistanceForImpulse = 3f;
 
 	// --- State Variables ---
@@ -66,9 +84,9 @@ public class PlayerLogic : MonoBehaviour
 	private int _facingDir = 1;
 	private float _conveyorSpeed = 0f;
 
-	// 내부 계산용
+	// ?대? 怨꾩궛??
 	private float _particleCooldownTimer;
-	private float _peakY; // 공중에서 도달한 가장 높은/낮은 Y 지점
+	private float _peakY; // 怨듭쨷?먯꽌 ?꾨떖??媛???믪?/??? Y 吏??
 
 	private static readonly int AnimHashSpeed = Animator.StringToHash("Speed");
 	private static readonly int AnimHashIsGrounded = Animator.StringToHash("IsGrounded");
@@ -120,7 +138,7 @@ public class PlayerLogic : MonoBehaviour
 
 		if (!_isGrounded)
 		{
-			// 공중에 떠 있는 동안 중력 방향에 따라 가장 높은(또는 낮은) 지점을 갱신
+			// 怨듭쨷?????덈뒗 ?숈븞 以묐젰 諛⑺뼢???곕씪 媛???믪?(?먮뒗 ???) 吏?먯쓣 媛깆떊
 			if (_gravityDirection == 1f)
 			{
 				_peakY = Mathf.Max(_peakY, transform.position.y);
@@ -132,7 +150,7 @@ public class PlayerLogic : MonoBehaviour
 		}
 		else
 		{
-			// 착지하는 순간
+			// 李⑹??섎뒗 ?쒓컙
 			if (!previousGrounded)
 			{
 				float fallDistance = Mathf.Abs(transform.position.y - _peakY);
@@ -152,10 +170,10 @@ public class PlayerLogic : MonoBehaviour
 						_impulseSource.GenerateImpulse();
 					}
 
-					// 🎵 [추가됨] 강한 추락 시 사운드 재생
+					// ?렦 [異붽??? 媛뺥븳 異붾씫 ???ъ슫???ъ깮
 					if (hardLandSound != null)
 					{
-						// SfxManager가 존재하면 우선 사용, 없으면 플레이어의 AudioSource 사용
+						// SfxManager媛 議댁옱?섎㈃ ?곗꽑 ?ъ슜, ?놁쑝硫??뚮젅?댁뼱??AudioSource ?ъ슜
 						if (SfxManager.Instance != null)
 						{
 							SfxManager.Instance.PlaySfx(hardLandSound);
@@ -169,7 +187,7 @@ public class PlayerLogic : MonoBehaviour
 					_particleCooldownTimer = 0.2f;
 				}
 			}
-			// 땅에 닿아 있는 동안은 현재 위치를 피크 지점으로 초기화
+			// ?낆뿉 ?우븘 ?덈뒗 ?숈븞? ?꾩옱 ?꾩튂瑜??쇳겕 吏?먯쑝濡?珥덇린??
 			_peakY = transform.position.y;
 		}
 
@@ -194,15 +212,15 @@ public class PlayerLogic : MonoBehaviour
 	{
 		if (GameManager.Instance != null && GameManager.Instance.IsPaused) return;
 
-		// 1. 코기 중심에서 반경 1.5f 내의 모든 '상호작용 물체'를 스캔합니다. (1.5f는 필요시 조절 가능)
+		// 1. 肄붽린 以묒떖?먯꽌 諛섍꼍 1.5f ?댁쓽 紐⑤뱺 '?곹샇?묒슜 臾쇱껜'瑜??ㅼ틪?⑸땲?? (1.5f???꾩슂??議곗젅 媛??
 		Collider2D[] hits = Physics2D.OverlapCircleAll(transform.position, 1.5f, interactLayer);
 
-		if (hits.Length == 0) return; // 주변에 아무것도 없으면 취소
+		if (hits.Length == 0) return; // 二쇰????꾨Т寃껊룄 ?놁쑝硫?痍⑥냼
 
 		IInteractable closestInteractable = null;
 		float minDistance = float.MaxValue;
 
-		// 2. 스캔된 물체들을 하나씩 확인해서 코기랑 '가장 가까운' 녀석 딱 하나를 찾습니다!
+		// 2. ?ㅼ틪??臾쇱껜?ㅼ쓣 ?섎굹???뺤씤?댁꽌 肄붽린??'媛??媛源뚯슫' ??????섎굹瑜?李얠뒿?덈떎!
 		foreach (Collider2D hit in hits)
 		{
 			IInteractable interactable = hit.GetComponent<IInteractable>();
@@ -217,7 +235,7 @@ public class PlayerLogic : MonoBehaviour
 			}
 		}
 
-		// 3. 찾은 가장 가까운 타겟에게만 상호작용(말걸기 or 스위치 누르기)을 실행합니다.
+		// 3. 李얠? 媛??媛源뚯슫 ?寃잛뿉寃뚮쭔 ?곹샇?묒슜(留먭구湲?or ?ㅼ쐞移??꾨Ⅴ湲????ㅽ뻾?⑸땲??
 		if (closestInteractable != null)
 		{
 			closestInteractable.Interact(this);
@@ -249,6 +267,9 @@ public class PlayerLogic : MonoBehaviour
 		v.x = (_moveX * moveSpeed) + _conveyorSpeed;
 		_rb.linearVelocity = v;
 
+		RequestPushToFrontPushable(isMoving);
+		TryApplyStepCorrection(isMoving);
+
 		if (audioSourceLoop != null)
 		{
 			if (_isGrounded && isMoving)
@@ -264,6 +285,43 @@ public class PlayerLogic : MonoBehaviour
 			{
 				audioSourceLoop.Stop();
 			}
+		}
+	}
+
+	private void RequestPushToFrontPushable(bool isMoving)
+	{
+		if (!isMoving || !_isGrounded || _col == null)
+		{
+			return;
+		}
+
+		float moveDirection = Mathf.Sign(_moveX);
+		if (Mathf.Approximately(moveDirection, 0f))
+		{
+			return;
+		}
+
+		Bounds bounds = _col.bounds;
+		float frontX = moveDirection > 0f ? bounds.max.x : bounds.min.x;
+		Vector2 center = new Vector2(frontX + moveDirection * 0.06f, bounds.center.y);
+		Vector2 size = new Vector2(0.12f, bounds.size.y * 0.72f);
+
+		Collider2D[] hits = Physics2D.OverlapBoxAll(center, size, 0f, pushableLayers);
+		for (int i = 0; i < hits.Length; i++)
+		{
+			Collider2D hit = hits[i];
+			if (hit == null || hit == _col || hit.transform.IsChildOf(transform))
+			{
+				continue;
+			}
+
+			PushableStepCorrection pushable = hit.GetComponentInParent<PushableStepCorrection>();
+			if (pushable == null)
+			{
+				continue;
+			}
+
+			pushable.RequestPushFromPlayer(moveDirection, Mathf.Abs(_moveX * moveSpeed));
 		}
 	}
 
@@ -295,6 +353,85 @@ public class PlayerLogic : MonoBehaviour
 		RaycastHit2D hit = Physics2D.BoxCast(rayStart, size, 0f, Vector2.down * _gravityDirection, groundCheckDistance, standableLayers);
 
 		return hit.collider != null;
+	}
+
+	private void TryApplyStepCorrection(bool isMoving)
+	{
+		if (!enableStepCorrection || !isMoving || !_isGrounded || _col == null || _rb == null)
+		{
+			return;
+		}
+
+		float moveDirection = Mathf.Sign(_moveX);
+		if (Mathf.Approximately(moveDirection, 0f))
+		{
+			return;
+		}
+
+		Bounds bounds = _col.bounds;
+		Vector2 horizontalDirection = Vector2.right * moveDirection;
+		Vector2 stepUpDirection = Vector2.up * _gravityDirection;
+
+		float frontX = moveDirection > 0f ? bounds.max.x : bounds.min.x;
+		float gravitySideY = _gravityDirection > 0f ? bounds.min.y : bounds.max.y;
+		float bottomInset = Mathf.Max(0.001f, stepCorrectionBottomInset);
+		float maxStepHeight = Mathf.Max(0.001f, maxStepCorrectionHeight);
+		float checkDistance = Mathf.Max(0.001f, stepCorrectionCheckDistance);
+
+		Vector2 lowerCheckOrigin = new Vector2(frontX, gravitySideY + bottomInset * _gravityDirection);
+		Vector2 upperCheckOrigin = new Vector2(frontX, gravitySideY + maxStepHeight * _gravityDirection);
+
+		RaycastHit2D lowerHit = Physics2D.Raycast(lowerCheckOrigin, horizontalDirection, checkDistance, standableLayers);
+		if (lowerHit.collider == null)
+		{
+			return;
+		}
+
+		RaycastHit2D upperHit = Physics2D.Raycast(upperCheckOrigin, horizontalDirection, checkDistance, standableLayers);
+		if (upperHit.collider != null)
+		{
+			return;
+		}
+
+		if (_col.Cast(stepUpDirection, CreateStepCorrectionFilter(), new RaycastHit2D[1], maxStepHeight) > 0)
+		{
+			return;
+		}
+
+		int searchSteps = Mathf.Max(1, stepCorrectionSearchSteps);
+		for (int i = 1; i <= searchSteps; i++)
+		{
+			float correctionHeight = maxStepHeight * i / searchSteps;
+			Vector2 correction = stepUpDirection * correctionHeight;
+
+			if (CanFitAfterStepCorrection(correction))
+			{
+				_rb.position += correction;
+				return;
+			}
+		}
+	}
+
+	private ContactFilter2D CreateStepCorrectionFilter()
+	{
+		ContactFilter2D filter = new ContactFilter2D();
+		filter.SetLayerMask(standableLayers);
+		filter.useLayerMask = true;
+		filter.useTriggers = false;
+		return filter;
+	}
+
+	private bool CanFitAfterStepCorrection(Vector2 correction)
+	{
+		Bounds bounds = _col.bounds;
+		Vector2 center = (Vector2)bounds.center + correction;
+		Vector2 size = new Vector2(
+			Mathf.Max(0.01f, bounds.size.x * 0.92f),
+			Mathf.Max(0.01f, bounds.size.y * 0.92f)
+		);
+
+		Collider2D hit = Physics2D.OverlapBox(center, size, 0f, standableLayers);
+		return hit == null || hit == _col;
 	}
 	#endregion
 
@@ -372,6 +509,14 @@ public class PlayerLogic : MonoBehaviour
 				}
 			}
 			_isCollidingWithPushable = sideContact;
+			if (sideContact && Mathf.Abs(_moveX) > 0.01f)
+			{
+				PushableStepCorrection pushable = other.gameObject.GetComponentInParent<PushableStepCorrection>();
+				if (pushable != null)
+				{
+					pushable.RequestPushFromPlayer(Mathf.Sign(_moveX), Mathf.Abs(_moveX * moveSpeed));
+				}
+			}
 			UpdateConveyorSpeed(other);
 		}
 	}

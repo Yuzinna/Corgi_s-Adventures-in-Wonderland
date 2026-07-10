@@ -1,11 +1,13 @@
 ﻿using UnityEngine;
-using System;
+using System.Collections;
+using Unity.Cinemachine;
 
 public enum eSwitch
 {
 	Floating,
 	Inverse
 }
+
 public enum eSwitchOrientation
 {
 	Upright,
@@ -23,31 +25,94 @@ public class SwitchLogic : MonoBehaviour, IInteractable
 	[Header("비주얼 옵션")]
 	[SerializeField] private Sprite[] spriteOn;
 	[SerializeField] private Sprite[] spriteOff;
+	[Tooltip("On/Off 스프라이트가 여러 장일 때 초당 몇 프레임으로 재생할지 정합니다.")]
+	[SerializeField] private float visualFrameRate = 8f;
 
-	Transform Top;
-	private bool _isOn;
-	private bool _isLaserHitting = false; // 💡 [추가] 레이저가 현재 때리고 있는지만 따로 기억
-	
+	[Header("Floating Switch 시간 제한")]
+	[Tooltip("Floating Switch 위에 표시되는 카운트다운 바의 루트 오브젝트입니다.")]
+	[SerializeField] private Transform durationBarRoot;
+	[Tooltip("카운트다운에서 실제로 줄어드는 Fill 오브젝트입니다. X 스케일이 남은 시간 비율로 줄어듭니다.")]
+	[SerializeField] private Transform durationBarFill;
+	[Tooltip("Floating Switch가 한 번 켜진 뒤 유지되는 시간입니다.")]
+	[SerializeField] private float floatingDuration = 20f;
+	[Tooltip("플레이어가 직접 누른 Floating Switch를 토글이 아니라 제한시간 방식으로 동작시킵니다.")]
+	[SerializeField] private bool timedFloatingManualMode = true;
+
+	[Header("Floating Switch 종료 카메라 연출")]
+	[Tooltip("시간이 끝나 심상의 경계가 다시 뚫릴 때, 마지막으로 활성화한 경계를 카메라로 보여줍니다.")]
+	[SerializeField] private bool focusCameraOnFloatingExpired = true;
+	[Tooltip("심상의 경계 종료 연출에서 카메라 중앙에 둘 위치 보정값입니다.")]
+	[SerializeField] private Vector3 expiredFocusOffset = Vector3.zero;
+	[Tooltip("카메라가 플레이어에서 심상의 경계까지 이동하는 시간입니다.")]
+	[SerializeField] private float expiredCameraMoveDuration = 0.35f;
+	[Tooltip("심상의 경계가 다시 뚫린 뒤 잠깐 보여주는 시간입니다.")]
+	[SerializeField] private float expiredViewHoldDuration = 0.35f;
+	[Tooltip("카메라가 다시 플레이어에게 돌아오는 시간입니다.")]
+	[SerializeField] private float expiredCameraReturnDuration = 0.35f;
+	[Tooltip("심상의 경계 종료 연출 중 플레이어 조작/물리를 잠깐 멈춥니다.")]
+	[SerializeField] private bool pausePlayerDuringExpiredCamera = true;
+	[Tooltip("심상의 경계 종료 연출 중 Cinemachine Confiner2D를 잠시 꺼서 경계가 화면 중앙에 오도록 합니다.")]
+	[SerializeField] private bool disableConfinerDuringExpiredCamera = true;
+	[Tooltip("심상의 경계를 보여줄 때 카메라 Orthographic Size를 줄입니다.")]
+	[SerializeField] private bool zoomCameraOnFloatingExpired = true;
+	[Tooltip("심상의 경계를 보여줄 때 사용할 Orthographic Size입니다.")]
+	[SerializeField] private float expiredFocusOrthographicSize = 3f;
+
 	[Header("SFX")]
 	[SerializeField] private AudioClip switchOnClip;
 	[SerializeField] private AudioClip switchOffClip;
 	[Tooltip("레이저 때문에 잠겨서 안 눌릴 때 나는 에러 소리 (삐빅!)")]
-	[SerializeField] private AudioClip errorClip; // ⬅️ 에러 사운드 추가!
+	[SerializeField] private AudioClip errorClip;
 	[SerializeField, Range(0f, 1f)] private float sfxVolume = 1f;
 
-	// =========================================================================
-	// Unity Lifecycle / Initialization
-	// =========================================================================
+	private Transform Top;
+	private SpriteRenderer _spriteRenderer;
+	private bool _isOn;
+	private bool _isLaserHitting;
+	private Coroutine _floatingTimerRoutine;
+	private bool _isEndingTimedFloating;
+	private float _floatingRemaining;
+	private Vector3 _durationFillOriginalScale = Vector3.one;
+	private int _visualFrameIndex;
+	private float _visualTimer;
+
+	private CinemachineCamera _expiredVirtualCamera;
+	private Transform _expiredOriginalFollow;
+	private Transform _expiredOriginalLookAt;
+	private CinemachineConfiner2D _expiredConfiner;
+	private bool _expiredOriginalConfinerEnabled;
+	private float _expiredOriginalOrthographicSize;
+	private Transform _expiredPlayer;
+	private Rigidbody2D _expiredPlayerRigidbody;
+	private PlayerLogic _expiredPlayerLogic;
+	private Vector2 _expiredOriginalPlayerVelocity;
+	private bool _expiredOriginalPlayerSimulated;
+	private bool _expiredOriginalPlayerLogicEnabled;
+
+	public bool IsOn => _isOn;
+	public float FloatingRemaining => _floatingRemaining;
+	public float FloatingDuration => floatingDuration;
+
 	private void Awake()
 	{
 		Top = transform;
-		transform.Find("Top");
+		_spriteRenderer = Top.GetComponent<SpriteRenderer>();
+		if (durationBarFill != null)
+		{
+			_durationFillOriginalScale = durationBarFill.localScale;
+		}
 	}
 
 	private void Start()
 	{
 		Initialize();
 		SubscribeToGravityEvents();
+		UpdateDurationBarVisual();
+	}
+
+	private void Update()
+	{
+		UpdateSpriteAnimation();
 	}
 
 	private void OnDestroy()
@@ -65,30 +130,37 @@ public class SwitchLogic : MonoBehaviour, IInteractable
 		{
 			_isOn = false;
 		}
-		UpdateVisual();
+
+		_visualFrameIndex = 0;
+		UpdateVisual(true);
 	}
 
-	// 매니저에서 이벤트가 오면 상태, 비주얼, 사운드를 한 번에 업데이트!
 	private void SetIsOn(bool newState)
 	{
-		if (_isOn == newState) return;
+		if (_isOn == newState)
+		{
+			return;
+		}
 
 		_isOn = newState;
-		UpdateVisual();
+		_visualFrameIndex = 0;
+		_visualTimer = 0f;
+		UpdateVisual(true);
 		PlaySwitchSfx(_isOn);
 	}
 
-	// =========================================================================
-	// Gravity Manager Event Handling
-	// =========================================================================
 	private void SubscribeToGravityEvents()
 	{
 		if (GravityManager.Instance == null) return;
 
 		if (switchType == eSwitch.Floating)
+		{
 			GravityManager.Instance.OnFloatingStateChanged += OnFloatingStateChange;
+		}
 		else if (switchType == eSwitch.Inverse)
+		{
 			GravityManager.Instance.OnGravityDirectionChanged += OnGravityDirectionChange;
+		}
 	}
 
 	private void UnsubscribeFromGravityEvents()
@@ -96,21 +168,31 @@ public class SwitchLogic : MonoBehaviour, IInteractable
 		if (GravityManager.Instance == null) return;
 
 		if (switchType == eSwitch.Floating)
+		{
 			GravityManager.Instance.OnFloatingStateChanged -= OnFloatingStateChange;
+		}
 		else if (switchType == eSwitch.Inverse)
+		{
 			GravityManager.Instance.OnGravityDirectionChanged -= OnGravityDirectionChange;
+		}
 	}
 
 	private void OnFloatingStateChange(bool isEnabled)
 	{
 		SetIsOn(isEnabled);
-		Debug.Log($"[SwitchLogic-{switchType}] State updated via event: {_isOn}");
+
+		if (!isEnabled && _floatingTimerRoutine != null && !_isEndingTimedFloating)
+		{
+			StopCoroutine(_floatingTimerRoutine);
+			_floatingTimerRoutine = null;
+			_floatingRemaining = 0f;
+			UpdateDurationBarVisual();
+		}
 	}
 
 	private void OnGravityDirectionChange(eGravityDirection newDirection)
 	{
 		SetIsOn(newDirection == eGravityDirection.Inverse);
-		Debug.Log($"[SwitchLogic-{switchType}] State updated via event: {_isOn}");
 	}
 
 	private void UpdateStateFromGravityManager()
@@ -118,82 +200,244 @@ public class SwitchLogic : MonoBehaviour, IInteractable
 		if (GravityManager.Instance == null) return;
 
 		if (switchType == eSwitch.Floating)
+		{
 			_isOn = GravityManager.Instance.IsFloatingEnabled;
+		}
 		else if (switchType == eSwitch.Inverse)
+		{
 			_isOn = GravityManager.Instance.CurrentDirection == eGravityDirection.Inverse;
+		}
 	}
 
-	// =========================================================================
-	// 🔘 1. 수동 상호작용 (플레이어가 직접 누를 때)
-	// ==========================================
 	public void Interact(PlayerLogic player)
 	{
 		if (GravityManager.Instance == null) return;
 
-		// 🚨 [여기 수정!] 플레이어(코기)가 직접 누른 게 아니라 불꽃(null)이 밟은 거라면 방향 체크를 무시합니다!
 		if (player != null && !CheckInteractionCondition(GravityManager.Instance.CurrentDirection))
 		{
 			Debug.LogWarning($"[SwitchLogic-{switchType}] 스위치 방향이 중력과 맞지 않아 누를 수 없습니다.");
 			return;
 		}
 
-		bool targetState = !_isOn; // 켜져있으면 끄고, 꺼져있으면 켬
-
-		// 💡 매니저에게 수동 조작을 "허락" 받습니다.
+		bool targetState = !_isOn;
 		bool success = TryApplyManualEffect(targetState);
 
-		if (!success)
+		if (!success && SfxManager.Instance != null && errorClip != null)
 		{
-			// ❌ 거절당함 (레이저 때문에 잠김) -> 에러 사운드 재생!
-			if (SfxManager.Instance != null && errorClip != null)
-			{
-				SfxManager.Instance.PlaySfx(errorClip, sfxVolume, 0f);
-			}
+			SfxManager.Instance.PlaySfx(errorClip, sfxVolume, 0f);
 		}
-		// 성공했다면(true)? -> GravityManager가 이벤트를 쏴서 SetIsOn이 자동으로 불리므로 여기서 비주얼 업데이트 안 해도 됨!
 	}
 
-	// =========================================================================
-	// 🔫 2. 레이저 상호작용 (레이저가 닿거나 끊길 때)
-	// ==========================================
 	public void SetLaserPower(bool powerOn)
 	{
-		//if (_isOn == powerOn) return;
-
-		//// 💡 레이저는 허락받지 않고 무조건 덮어쓰며 "잠가버립니다!"
-		//ApplyLaserEffect(powerOn);
-
-		// 🚨 수정된 부분: 스위치의 전체 켜짐/꺼짐(_isOn)이 아니라, 레이저 상태만 독립적으로 확인!
 		if (_isLaserHitting == powerOn) return;
 
-		_isLaserHitting = powerOn; // 상태 업데이트
-		ApplyLaserEffect(powerOn); // 무조건 매니저에게 잠금/해제 명령 쏘기!
+		_isLaserHitting = powerOn;
+		ApplyLaserEffect(powerOn);
 	}
 
-	// =========================================================================
-	// 핵심 적용 로직 분리
-	// =========================================================================
-
-	// 수동 조작 요청
 	private bool TryApplyManualEffect(bool targetState)
 	{
 		if (switchType == eSwitch.Floating)
 		{
+			if (timedFloatingManualMode)
+			{
+				if (!targetState)
+				{
+					return false;
+				}
+
+				StartTimedFloating();
+				return true;
+			}
+
 			return GravityManager.Instance.TryChangeFloatingManual(targetState);
 		}
-		else
-		{
-			eGravityDirection direction = targetState ? eGravityDirection.Inverse : eGravityDirection.Normal;
-			return GravityManager.Instance.TryChangeDirectionManual(direction);
-		}
+
+		eGravityDirection direction = targetState ? eGravityDirection.Inverse : eGravityDirection.Normal;
+		return GravityManager.Instance.TryChangeDirectionManual(direction);
 	}
 
-	// 레이저 강제 조작 (잠금 포함)
+	private void StartTimedFloating()
+	{
+		if (_floatingTimerRoutine != null)
+		{
+			StopCoroutine(_floatingTimerRoutine);
+		}
+
+		GravityManager.Instance.SetFloatingAndLock(true, true);
+		_floatingTimerRoutine = StartCoroutine(TimedFloatingRoutine());
+	}
+
+	private IEnumerator TimedFloatingRoutine()
+	{
+		_floatingRemaining = Mathf.Max(0.01f, floatingDuration);
+		UpdateDurationBarVisual();
+
+		while (_floatingRemaining > 0f && GravityManager.Instance != null && GravityManager.Instance.IsFloatingEnabled)
+		{
+			_floatingRemaining -= Time.deltaTime;
+			UpdateDurationBarVisual();
+			yield return null;
+		}
+
+		_floatingRemaining = 0f;
+		UpdateDurationBarVisual();
+
+		_isEndingTimedFloating = true;
+		yield return FloatingExpiredCameraRoutine();
+
+		if (GravityManager.Instance != null)
+		{
+			GravityManager.Instance.SetFloatingAndLock(false, false);
+		}
+
+		if (expiredViewHoldDuration > 0f && focusCameraOnFloatingExpired)
+		{
+			yield return new WaitForSeconds(expiredViewHoldDuration);
+		}
+
+		yield return ReturnCameraAfterExpiredRoutine();
+
+		_isEndingTimedFloating = false;
+		_floatingTimerRoutine = null;
+	}
+
+	private IEnumerator FloatingExpiredCameraRoutine()
+	{
+		if (!focusCameraOnFloatingExpired)
+		{
+			yield break;
+		}
+
+		_expiredVirtualCamera = FindFirstObjectByType<CinemachineCamera>();
+		_expiredPlayer = GameObject.FindGameObjectWithTag("Player")?.transform;
+		if (_expiredVirtualCamera == null || _expiredPlayer == null)
+		{
+			yield break;
+		}
+
+		_expiredOriginalFollow = _expiredVirtualCamera.Follow;
+		_expiredOriginalLookAt = _expiredVirtualCamera.LookAt;
+		_expiredConfiner = _expiredVirtualCamera.GetComponent<CinemachineConfiner2D>();
+		_expiredOriginalConfinerEnabled = _expiredConfiner != null && _expiredConfiner.enabled;
+		_expiredOriginalOrthographicSize = _expiredVirtualCamera.Lens.OrthographicSize;
+
+		if (pausePlayerDuringExpiredCamera)
+		{
+			_expiredPlayerRigidbody = _expiredPlayer.GetComponent<Rigidbody2D>();
+			_expiredPlayerLogic = _expiredPlayer.GetComponent<PlayerLogic>();
+
+			if (_expiredPlayerRigidbody != null)
+			{
+				_expiredOriginalPlayerVelocity = _expiredPlayerRigidbody.linearVelocity;
+				_expiredOriginalPlayerSimulated = _expiredPlayerRigidbody.simulated;
+				_expiredPlayerRigidbody.linearVelocity = Vector2.zero;
+				_expiredPlayerRigidbody.simulated = false;
+			}
+
+			if (_expiredPlayerLogic != null)
+			{
+				_expiredOriginalPlayerLogicEnabled = _expiredPlayerLogic.enabled;
+				_expiredPlayerLogic.enabled = false;
+			}
+		}
+
+		Vector3 startPosition = _expiredVirtualCamera.transform.position;
+		Vector3 focusPosition = transform.position + expiredFocusOffset;
+		focusPosition.z = startPosition.z;
+
+		_expiredVirtualCamera.Follow = null;
+		_expiredVirtualCamera.LookAt = null;
+		if (disableConfinerDuringExpiredCamera && _expiredConfiner != null)
+		{
+			_expiredConfiner.enabled = false;
+		}
+
+		float targetSize = zoomCameraOnFloatingExpired ? expiredFocusOrthographicSize : _expiredOriginalOrthographicSize;
+		yield return MoveCameraRoutine(_expiredVirtualCamera, startPosition, focusPosition, _expiredOriginalOrthographicSize, targetSize, expiredCameraMoveDuration);
+	}
+
+	private IEnumerator ReturnCameraAfterExpiredRoutine()
+	{
+		if (!focusCameraOnFloatingExpired || _expiredVirtualCamera == null || _expiredPlayer == null)
+		{
+			yield break;
+		}
+
+		Vector3 returnStart = _expiredVirtualCamera.transform.position;
+		Vector3 playerPosition = _expiredPlayer.position;
+		playerPosition.z = returnStart.z;
+
+		yield return MoveCameraRoutine(_expiredVirtualCamera, returnStart, playerPosition, _expiredVirtualCamera.Lens.OrthographicSize, _expiredOriginalOrthographicSize, expiredCameraReturnDuration);
+
+		_expiredVirtualCamera.Follow = _expiredOriginalFollow;
+		_expiredVirtualCamera.LookAt = _expiredOriginalLookAt;
+		if (_expiredConfiner != null)
+		{
+			_expiredConfiner.enabled = _expiredOriginalConfinerEnabled;
+		}
+		_expiredVirtualCamera.Lens.OrthographicSize = _expiredOriginalOrthographicSize;
+
+		if (pausePlayerDuringExpiredCamera)
+		{
+			if (_expiredPlayerLogic != null)
+			{
+				_expiredPlayerLogic.enabled = _expiredOriginalPlayerLogicEnabled;
+			}
+
+			if (_expiredPlayerRigidbody != null)
+			{
+				_expiredPlayerRigidbody.simulated = _expiredOriginalPlayerSimulated;
+				_expiredPlayerRigidbody.linearVelocity = _expiredOriginalPlayerVelocity;
+			}
+		}
+
+		_expiredVirtualCamera = null;
+		_expiredPlayer = null;
+	}
+
+	private IEnumerator MoveCameraRoutine(CinemachineCamera virtualCamera, Vector3 from, Vector3 to, float fromSize, float toSize, float duration)
+	{
+		if (virtualCamera == null)
+		{
+			yield break;
+		}
+
+		if (duration <= 0f)
+		{
+			virtualCamera.transform.position = to;
+			virtualCamera.Lens.OrthographicSize = toSize;
+			yield break;
+		}
+
+		float elapsed = 0f;
+		while (elapsed < duration)
+		{
+			elapsed += Time.deltaTime;
+			float t = Mathf.Clamp01(elapsed / duration);
+			float eased = t * t * (3f - 2f * t);
+			virtualCamera.transform.position = Vector3.Lerp(from, to, eased);
+			virtualCamera.Lens.OrthographicSize = Mathf.Lerp(fromSize, toSize, eased);
+			yield return null;
+		}
+
+		virtualCamera.transform.position = to;
+		virtualCamera.Lens.OrthographicSize = toSize;
+	}
+
 	private void ApplyLaserEffect(bool targetState)
 	{
 		if (switchType == eSwitch.Floating)
 		{
-			// 레이저가 켜지면(true) 잠금(true) / 꺼지면(false) 잠금해제(false)
+			if (_floatingTimerRoutine != null)
+			{
+				StopCoroutine(_floatingTimerRoutine);
+				_floatingTimerRoutine = null;
+				_floatingRemaining = 0f;
+				UpdateDurationBarVisual();
+			}
+
 			GravityManager.Instance.SetFloatingAndLock(targetState, targetState);
 		}
 		else
@@ -206,7 +450,7 @@ public class SwitchLogic : MonoBehaviour, IInteractable
 	private bool CheckInteractionCondition(eGravityDirection currentDirection)
 	{
 		if (orientation == eSwitchOrientation.Upright) return currentDirection == eGravityDirection.Normal;
-		else if (orientation == eSwitchOrientation.Inverted) return currentDirection == eGravityDirection.Inverse;
+		if (orientation == eSwitchOrientation.Inverted) return currentDirection == eGravityDirection.Inverse;
 		return true;
 	}
 
@@ -214,20 +458,67 @@ public class SwitchLogic : MonoBehaviour, IInteractable
 	{
 		if (SfxManager.Instance == null) return;
 
-		var clip = isOn ? switchOnClip : switchOffClip;
-		Debug.Log($"[스위치 사운드 요청] IsOn: {isOn} / 재생하려는 클립: {(clip != null ? clip.name : "없음")}");
-		
+		AudioClip clip = isOn ? switchOnClip : switchOffClip;
 		if (clip != null)
 		{
 			SfxManager.Instance.PlaySfx(clip, sfxVolume);
 		}
-
 	}
 
-	private void UpdateVisual()
+	private void UpdateSpriteAnimation()
 	{
-		if (_isOn) Top.GetComponent<SpriteRenderer>().sprite = spriteOn[0];
-		else Top.GetComponent<SpriteRenderer>().sprite = spriteOff[0];
+		Sprite[] frames = GetCurrentFrames();
+		if (frames == null || frames.Length <= 1 || visualFrameRate <= 0f)
+		{
+			return;
+		}
+
+		_visualTimer += Time.deltaTime;
+		float frameInterval = 1f / visualFrameRate;
+		if (_visualTimer < frameInterval)
+		{
+			return;
+		}
+
+		_visualTimer -= frameInterval;
+		_visualFrameIndex = (_visualFrameIndex + 1) % frames.Length;
+		UpdateVisual(false);
 	}
 
+	private void UpdateVisual(bool resetFrame)
+	{
+		Sprite[] frames = GetCurrentFrames();
+		if (_spriteRenderer == null || frames == null || frames.Length == 0)
+		{
+			return;
+		}
+
+		if (resetFrame)
+		{
+			_visualFrameIndex = 0;
+		}
+
+		_spriteRenderer.sprite = frames[Mathf.Clamp(_visualFrameIndex, 0, frames.Length - 1)];
+	}
+
+	private Sprite[] GetCurrentFrames()
+	{
+		return _isOn ? spriteOn : spriteOff;
+	}
+
+	private void UpdateDurationBarVisual()
+	{
+		bool shouldShow = switchType == eSwitch.Floating && timedFloatingManualMode && _floatingRemaining > 0f;
+
+		if (durationBarRoot != null)
+		{
+			durationBarRoot.gameObject.SetActive(shouldShow);
+		}
+
+		if (durationBarFill != null)
+		{
+			float ratio = floatingDuration <= 0f ? 0f : Mathf.Clamp01(_floatingRemaining / floatingDuration);
+			durationBarFill.localScale = new Vector3(_durationFillOriginalScale.x * ratio, _durationFillOriginalScale.y, _durationFillOriginalScale.z);
+		}
+	}
 }

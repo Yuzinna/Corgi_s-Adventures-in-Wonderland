@@ -1,77 +1,200 @@
-﻿using UnityEngine;
-using UnityEngine.UI;
-using UnityEngine.SceneManagement;
 using System.Collections;
+using UnityEngine;
+using UnityEngine.SceneManagement;
 
 public class SceneTransitionManager : MonoBehaviour
 {
 	public static SceneTransitionManager Instance { get; private set; }
 
-	[Header("UI 설정")]
-	[SerializeField] private GameObject fadeOverlayPrefab; // 💡 여기에 'FadeUI' 프리팹을 연결하세요
+	[Header("UI Settings")]
+	[SerializeField] private GameObject fadeOverlayPrefab;
 	[SerializeField] private float fadeDuration = 0.5f;
 
 	private CanvasGroup fadeCanvasGroup;
+	private Coroutine transitionRoutine;
+	private Coroutine fadeRoutine;
+	private bool skipNextSceneFadeIn;
 
 	private void Awake()
 	{
-		if (Instance != null) { Destroy(gameObject); return; }
+		if (Instance != null)
+		{
+			Destroy(gameObject);
+			return;
+		}
+
 		Instance = this;
-		DontDestroyOnLoad(gameObject);
-
-		// UI 먼저 생성
-		GameObject fadeObj = Instantiate(fadeOverlayPrefab);
-		DontDestroyOnLoad(fadeObj);
-		fadeCanvasGroup = fadeObj.GetComponentInChildren<CanvasGroup>();
-		fadeCanvasGroup.alpha = 0f;
-		fadeCanvasGroup.blocksRaycasts = false;
-
-		// 구독 및 초기 실행
-		SceneManager.sceneLoaded += OnSceneLoaded;
-		OnSceneLoaded(SceneManager.GetActiveScene(), LoadSceneMode.Single);
+		if (transform.parent == null)
+		{
+			DontDestroyOnLoad(gameObject);
+		}
+		CreateFadeOverlay();
 	}
 
 	private void OnEnable()
 	{
 		SceneManager.sceneLoaded += OnSceneLoaded;
 	}
+
 	private void OnDisable()
 	{
 		SceneManager.sceneLoaded -= OnSceneLoaded;
-	} 
+	}
 
 	private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
 	{
-		// 씬이 로드되면 무조건 페이드 인(밝아짐)
-		StartCoroutine(Fade(1f, 0f));
+		if (skipNextSceneFadeIn)
+		{
+			skipNextSceneFadeIn = false;
+			ClearFadeOverlay();
+			return;
+		}
+
+		StartFade(1f, 0f);
 	}
 
-	// 외부에서 호출할 함수들 (로직은 동일)
+	public void LoadScene(string targetSceneName)
+	{
+		if (string.IsNullOrEmpty(targetSceneName))
+		{
+			Debug.LogWarning("[SceneTransitionManager] Target scene name is empty.");
+			return;
+		}
+
+		Time.timeScale = 1f;
+
+		if (GameManager.Instance != null)
+		{
+			GameManager.Instance.IsPaused = false;
+		}
+
+		if (transitionRoutine != null)
+		{
+			StopCoroutine(transitionRoutine);
+		}
+
+		if (fadeRoutine != null)
+		{
+			StopCoroutine(fadeRoutine);
+			fadeRoutine = null;
+		}
+
+		transitionRoutine = StartCoroutine(LoadSceneRoutine(targetSceneName));
+	}
+
+	public void RestartCurrentScene()
+	{
+		Time.timeScale = 1f;
+
+		if (GameManager.Instance != null)
+		{
+			GameManager.Instance.IsPaused = false;
+		}
+
+		if (transitionRoutine != null)
+		{
+			StopCoroutine(transitionRoutine);
+			transitionRoutine = null;
+		}
+
+		if (fadeRoutine != null)
+		{
+			StopCoroutine(fadeRoutine);
+			fadeRoutine = null;
+		}
+
+		if (fadeCanvasGroup != null)
+		{
+			fadeCanvasGroup.alpha = 0f;
+			fadeCanvasGroup.blocksRaycasts = false;
+		}
+
+		SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+	}
+
+	public void LoadMainMenu()
+	{
+		LoadScene("MainMenu");
+	}
+
 	public void FadeOutToLoadingScene(string targetSceneName)
 	{
-		StartCoroutine(FadeOutAndLoadWithManager(targetSceneName));
+		LoadScene(targetSceneName);
 	}
 
-	private IEnumerator FadeOutAndLoadWithManager(string targetSceneName)
+	public void SkipNextSceneFadeIn()
 	{
-		yield return StartCoroutine(Fade(0f, 1f));
+		skipNextSceneFadeIn = true;
+	}
+
+	private IEnumerator LoadSceneRoutine(string targetSceneName)
+	{
+		yield return Fade(0f, 1f);
+		transitionRoutine = null;
 		SimpleLoadingManager.LoadScene(targetSceneName);
+	}
+
+	private void CreateFadeOverlay()
+	{
+		if (fadeOverlayPrefab == null)
+		{
+			Debug.LogWarning("[SceneTransitionManager] Fade overlay prefab is missing.");
+			return;
+		}
+
+		GameObject fadeObj = Instantiate(fadeOverlayPrefab);
+		DontDestroyOnLoad(fadeObj);
+		fadeCanvasGroup = fadeObj.GetComponentInChildren<CanvasGroup>();
+
+		if (fadeCanvasGroup == null)
+		{
+			Debug.LogWarning("[SceneTransitionManager] Fade overlay does not have a CanvasGroup.");
+			return;
+		}
+
+		fadeCanvasGroup.alpha = 0f;
+		fadeCanvasGroup.blocksRaycasts = false;
+	}
+
+	private void ClearFadeOverlay()
+	{
+		if (fadeCanvasGroup != null)
+		{
+			fadeCanvasGroup.alpha = 0f;
+			fadeCanvasGroup.blocksRaycasts = false;
+		}
+	}
+
+	private void StartFade(float startAlpha, float endAlpha)
+	{
+		if (fadeRoutine != null)
+		{
+			StopCoroutine(fadeRoutine);
+		}
+
+		fadeRoutine = StartCoroutine(Fade(startAlpha, endAlpha));
 	}
 
 	private IEnumerator Fade(float startAlpha, float endAlpha)
 	{
+		if (fadeCanvasGroup == null)
+		{
+			yield break;
+		}
+
 		float elapsedTime = 0f;
 		fadeCanvasGroup.alpha = startAlpha;
 		fadeCanvasGroup.blocksRaycasts = true;
 
 		while (elapsedTime < fadeDuration)
 		{
-			elapsedTime += Time.deltaTime;
+			elapsedTime += Time.unscaledDeltaTime;
 			fadeCanvasGroup.alpha = Mathf.Lerp(startAlpha, endAlpha, elapsedTime / fadeDuration);
 			yield return null;
 		}
 
 		fadeCanvasGroup.alpha = endAlpha;
-		if (endAlpha == 0f) fadeCanvasGroup.blocksRaycasts = false;
+		fadeCanvasGroup.blocksRaycasts = endAlpha != 0f;
+		fadeRoutine = null;
 	}
 }

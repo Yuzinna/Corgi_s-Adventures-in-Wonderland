@@ -1,6 +1,6 @@
 ﻿using UnityEngine;
 using UnityEngine.UI; // UI(버튼, 슬라이더)를 제어하기 위해 필수!
-using UnityEngine.SceneManagement; // 씬 이동을 위해 필수!
+using UnityEngine.SceneManagement; // 씬 이름 표시를 위해 필수!
 using TMPro;
 public class PauseMenuLogic : MonoBehaviour
 {
@@ -95,8 +95,14 @@ public class PauseMenuLogic : MonoBehaviour
 		Time.timeScale = 1f;
 		if (GameManager.Instance != null) GameManager.Instance.IsPaused = false;
 
-		// "MainMenu" 라는 이름의 씬으로 이동합니다. (실제 메인 메뉴 씬 이름으로 바꿔주세요!)
-		SceneManager.LoadScene("MainMenu");
+		if (SceneTransitionManager.Instance != null)
+		{
+			SceneTransitionManager.Instance.LoadMainMenu();
+		}
+		else
+		{
+			SceneManager.LoadScene("MainMenu");
+		}
 	}
 
 	// [볼륨 슬라이더용] 마스터 볼륨 조절

@@ -1,7 +1,6 @@
 ﻿using UnityEngine;
-
-// [수정] SceneManager는 이제 SimpleLoadingManager 안에서 쓰이므로 여기서는 지워도 됩니다.
-// using UnityEngine.SceneManagement; 
+using System.Collections;
+using Unity.Cinemachine;
 
 [RequireComponent(typeof(Collider2D))]
 public class ClearDoor : MonoBehaviour
@@ -18,9 +17,38 @@ public class ClearDoor : MonoBehaviour
 	[Header("다음 스테이지 설정")]
 	[SerializeField] private string nextSceneName;
 
-	private int _totalKeys = 0;
-	private int _collectedKeys = 0;
-	private bool _isOpen = false;
+	[Header("색상 복원 영역")]
+	[Tooltip("모든 열쇠를 먹은 뒤, 문 주변에서 원래 색이 돌아오는 반경입니다.")]
+	[SerializeField] private float restoreColorRadius = 3.5f;
+	[Tooltip("문 주변 색상 복원 경계가 부드럽게 섞이는 폭입니다.")]
+	[SerializeField] private float restoreColorFeather = 0.75f;
+
+	[Header("마지막 열쇠 카메라 연출")]
+	[Tooltip("마지막 열쇠를 먹었을 때 카메라가 문을 먼저 보여준 뒤 문을 열지 정합니다.")]
+	[SerializeField] private bool focusCameraOnUnlock = true;
+	[Tooltip("문을 카메라 중앙에 둘 때 추가로 더할 위치 보정값입니다.")]
+	[SerializeField] private Vector3 cameraFocusOffset = Vector3.zero;
+	[Tooltip("카메라가 플레이어에서 문까지 이동하는 시간입니다.")]
+	[SerializeField] private float cameraMoveToDoorDuration = 0.45f;
+	[Tooltip("문이 열린 뒤 문 화면을 잠깐 보여주는 시간입니다.")]
+	[SerializeField] private float unlockViewHoldDuration = 0.45f;
+	[Tooltip("카메라가 다시 플레이어에게 돌아오는 시간입니다.")]
+	[SerializeField] private float cameraReturnDuration = 0.35f;
+	[Tooltip("문 연출 중 플레이어 조작/물리를 잠깐 멈춥니다.")]
+	[SerializeField] private bool pausePlayerDuringUnlockCamera = true;
+	[Tooltip("문 연출 중 Cinemachine Confiner2D를 잠시 꺼서 문이 화면 중앙에 오도록 합니다.")]
+	[SerializeField] private bool disableConfinerDuringUnlockCamera = true;
+	[Tooltip("문을 보여줄 때 카메라 Orthographic Size를 줄입니다.")]
+	[SerializeField] private bool zoomCameraOnUnlock = true;
+	[Tooltip("문을 보여줄 때 사용할 Orthographic Size입니다.")]
+	[SerializeField] private float doorFocusOrthographicSize = 3f;
+
+	private int _totalKeys;
+	private int _collectedKeys;
+	private bool _isOpen;
+	private bool _isUnlocking;
+
+	public bool IsOpen => _isOpen;
 
 	private void Start()
 	{
@@ -32,70 +60,221 @@ public class ClearDoor : MonoBehaviour
 			unlockParticle.Stop();
 		}
 
+		SetGlowActive(false);
+
 		if (_totalKeys == 0)
 		{
-			UnlockDoor();
+			BeginUnlockSequence();
 		}
 	}
 
 	public void AddKey()
 	{
 		_collectedKeys++;
-
-		if (_collectedKeys >= _totalKeys && !_isOpen)
+		if (_collectedKeys >= _totalKeys && !_isOpen && !_isUnlocking)
 		{
-			UnlockDoor();
+			BeginUnlockSequence();
 		}
 	}
 
-	private void UnlockDoor()
+	private void BeginUnlockSequence()
 	{
+		if (_isOpen || _isUnlocking)
+		{
+			return;
+		}
+
+		if (focusCameraOnUnlock)
+		{
+			StartCoroutine(UnlockDoorCameraRoutine());
+		}
+		else
+		{
+			UnlockDoorVisuals();
+		}
+	}
+
+	private IEnumerator UnlockDoorCameraRoutine()
+	{
+		_isUnlocking = true;
+
+		CinemachineCamera virtualCamera = FindFirstObjectByType<CinemachineCamera>();
+		Transform player = GameObject.FindGameObjectWithTag("Player")?.transform;
+
+		if (virtualCamera == null || player == null)
+		{
+			UnlockDoorVisuals();
+			_isUnlocking = false;
+			yield break;
+		}
+
+		Transform originalFollow = virtualCamera.Follow;
+		Transform originalLookAt = virtualCamera.LookAt;
+		CinemachineConfiner2D confiner = virtualCamera.GetComponent<CinemachineConfiner2D>();
+		bool originalConfinerEnabled = confiner != null && confiner.enabled;
+		float originalOrthographicSize = virtualCamera.Lens.OrthographicSize;
+		Vector3 startPosition = virtualCamera.transform.position;
+		Vector3 doorPosition = transform.position + cameraFocusOffset;
+		doorPosition.z = startPosition.z;
+
+		Rigidbody2D playerRigidbody = player.GetComponent<Rigidbody2D>();
+		PlayerLogic playerLogic = player.GetComponent<PlayerLogic>();
+		Vector2 originalVelocity = Vector2.zero;
+		bool originalSimulated = true;
+		bool originalPlayerLogicEnabled = false;
+
+		if (pausePlayerDuringUnlockCamera)
+		{
+			if (playerRigidbody != null)
+			{
+				originalVelocity = playerRigidbody.linearVelocity;
+				originalSimulated = playerRigidbody.simulated;
+				playerRigidbody.linearVelocity = Vector2.zero;
+				playerRigidbody.simulated = false;
+			}
+
+			if (playerLogic != null)
+			{
+				originalPlayerLogicEnabled = playerLogic.enabled;
+				playerLogic.enabled = false;
+			}
+		}
+
+		virtualCamera.Follow = null;
+		virtualCamera.LookAt = null;
+		if (disableConfinerDuringUnlockCamera && confiner != null)
+		{
+			confiner.enabled = false;
+		}
+
+		yield return MoveCameraRoutine(virtualCamera, startPosition, doorPosition, originalOrthographicSize, zoomCameraOnUnlock ? doorFocusOrthographicSize : originalOrthographicSize, cameraMoveToDoorDuration);
+
+		UnlockDoorVisuals();
+
+		if (unlockViewHoldDuration > 0f)
+		{
+			yield return new WaitForSeconds(unlockViewHoldDuration);
+		}
+
+		Vector3 returnStart = virtualCamera.transform.position;
+		Vector3 playerPosition = player.position;
+		playerPosition.z = returnStart.z;
+		yield return MoveCameraRoutine(virtualCamera, returnStart, playerPosition, virtualCamera.Lens.OrthographicSize, originalOrthographicSize, cameraReturnDuration);
+
+		virtualCamera.Follow = originalFollow;
+		virtualCamera.LookAt = originalLookAt;
+		if (confiner != null)
+		{
+			confiner.enabled = originalConfinerEnabled;
+		}
+		virtualCamera.Lens.OrthographicSize = originalOrthographicSize;
+
+		if (pausePlayerDuringUnlockCamera)
+		{
+			if (playerLogic != null)
+			{
+				playerLogic.enabled = originalPlayerLogicEnabled;
+			}
+
+			if (playerRigidbody != null)
+			{
+				playerRigidbody.simulated = originalSimulated;
+				playerRigidbody.linearVelocity = originalVelocity;
+			}
+		}
+
+		_isUnlocking = false;
+	}
+
+	private IEnumerator MoveCameraRoutine(CinemachineCamera virtualCamera, Vector3 from, Vector3 to, float fromSize, float toSize, float duration)
+	{
+		if (duration <= 0f)
+		{
+			virtualCamera.transform.position = to;
+			virtualCamera.Lens.OrthographicSize = toSize;
+			yield break;
+		}
+
+		float elapsed = 0f;
+		while (elapsed < duration)
+		{
+			elapsed += Time.deltaTime;
+			float t = Mathf.Clamp01(elapsed / duration);
+			float eased = t * t * (3f - 2f * t);
+			virtualCamera.transform.position = Vector3.Lerp(from, to, eased);
+			virtualCamera.Lens.OrthographicSize = Mathf.Lerp(fromSize, toSize, eased);
+			yield return null;
+		}
+
+		virtualCamera.transform.position = to;
+		virtualCamera.Lens.OrthographicSize = toSize;
+	}
+
+	private void UnlockDoorVisuals()
+	{
+		if (_isOpen)
+		{
+			return;
+		}
+
 		_isOpen = true;
+		SetGlowActive(true);
 
 		if (unlockParticle != null)
 		{
 			unlockParticle.Play();
-			glowLeft.gameObject.SetActive(true);
-			glowRight.gameObject.SetActive(true);
 		}
 
 		if (unlockSfx != null && SfxManager.Instance != null)
 		{
 			SfxManager.Instance.PlaySfx(unlockSfx);
 		}
+
+		if (WorldColorStateManager.Instance != null)
+		{
+			WorldColorStateManager.Instance.SetDoorRestoreZone(transform, restoreColorRadius, restoreColorFeather);
+		}
+	}
+
+	private void SetGlowActive(bool active)
+	{
+		if (glowLeft != null)
+		{
+			glowLeft.gameObject.SetActive(active);
+		}
+		if (glowRight != null)
+		{
+			glowRight.gameObject.SetActive(active);
+		}
 	}
 
 	private void OnTriggerEnter2D(Collider2D col)
 	{
-		if (_isOpen && col.CompareTag("Player"))
+		if (!_isOpen || !col.CompareTag("Player"))
 		{
-			// 1. 클리어 사운드 재생
-			if (clearSfx != null && SfxManager.Instance != null)
+			return;
+		}
+
+		if (clearSfx != null && SfxManager.Instance != null)
+		{
+			SfxManager.Instance.PlaySfx(clearSfx);
+		}
+
+		if (!string.IsNullOrEmpty(nextSceneName))
+		{
+			Debug.Log($"[ClearDoor] 페이드 아웃을 시작하며 [{nextSceneName}] 로딩 시퀀스에 진입합니다.");
+			if (SceneTransitionManager.Instance != null)
 			{
-				SfxManager.Instance.PlaySfx(clearSfx);
-			}
-
-			// 2. [수정됨] 로딩 씬을 거쳐서 다음 씬으로 이동!
-			if (!string.IsNullOrEmpty(nextSceneName))
-			{
-				Debug.Log($"[ClearDoor] 페이드 아웃을 시작하며 [{nextSceneName}] 로딩 시퀀스에 진입합니다.");
-
-				// 💡 싱글톤 인스턴스가 있는지 체크하고 페이드 연동 함수를 호출합니다.
-				if (SceneTransitionManager.Instance != null)
-				{
-					SceneTransitionManager.Instance.FadeOutToLoadingScene(nextSceneName);
-				}
-				else
-				{
-					// 혹시 모를 예외 상황(페이드 매니저가 없을 때)을 대비해 기존 로직을 백업으로 둡니다.
-					SimpleLoadingManager.LoadScene(nextSceneName);
-				}
-
+				SceneTransitionManager.Instance.FadeOutToLoadingScene(nextSceneName);
 			}
 			else
 			{
-				Debug.LogWarning("[ClearDoor] 다음 씬 이름이 입력되지 않았습니다! 인스펙터를 확인하세요.");
+				SimpleLoadingManager.LoadScene(nextSceneName);
 			}
+		}
+		else
+		{
+			Debug.LogWarning("[ClearDoor] 다음 씬 이름이 입력되지 않았습니다! 인스펙터를 확인하세요.");
 		}
 	}
 }

@@ -11,6 +11,23 @@ public class IntroCutscene : MonoBehaviour
 	public Transform collapseGround;
 	public Transform collapsePoint;
 
+	[Header("현실 코기 스프라이트")]
+	public SpriteRenderer corgiSpriteRenderer;
+	public Sprite[] quadrupedWalkFrames;
+	public Sprite quadrupedIdleSprite;
+	public Sprite quadrupedFallSprite;
+	public float quadrupedWalkFrameRate = 10f;
+
+	[Header("슬라임 공 복선")]
+	public Transform slimeBallActor;
+	public SpriteRenderer slimeBallRenderer;
+	public Sprite slimeBallIdleSprite;
+	public Sprite[] slimeBallTrembleFrames;
+	public Vector3 slimeBallOffset = new Vector3(-0.7f, -0.18f, 0f);
+	public float slimeBallRollSpeed = 540f;
+	public float slimeBallFallSpinSpeed = -540f;
+	public float slimeBallFrameRate = 8f;
+
 	[Header("연출 속도 & 카메라")]
 	public float walkSpeed = 3f;
 
@@ -25,6 +42,8 @@ public class IntroCutscene : MonoBehaviour
 	public float groundShakeDuration = 0.5f;
 	public float groundShakeAmount = 0.05f;
 	public float groundDropSpeed = 25f;
+	[Tooltip("땅이 흔들릴 때 코기가 좌우를 번갈아 보는 간격입니다.")]
+	public float lookAroundInterval = 0.4f;
 
 	[Header("사운드 & 파티클 & UI")]
 	public AudioClip collapseSfx;
@@ -44,11 +63,17 @@ public class IntroCutscene : MonoBehaviour
 	private Animator _anim;
 	private CinemachineImpulseSource _impulse;
 	private CinemachineCamera _virtualCam;
+	private bool _useQuadrupedSprites;
+	private float _corgiFrameTimer;
+	private int _corgiFrameIndex;
+	private float _slimeFrameTimer;
+	private int _slimeFrameIndex;
 
 	private void Start()
 	{
 		_anim = corgiActor.GetComponent<Animator>();
 		_impulse = GetComponent<CinemachineImpulseSource>();
+		SetupRealitySprites();
 
 		// 🚨 [핵심 해결책] 가짜 배우에 Rigidbody2D가 달려있다면, 물리 엔진이 개입하지 못하게 중력을 강제로 꺼버립니다!
 		Rigidbody2D rb = corgiActor.GetComponent<Rigidbody2D>();
@@ -67,17 +92,23 @@ public class IntroCutscene : MonoBehaviour
 	{
 		// 🎬 [SCENE 1] 걷기
 		if (_anim != null) _anim.SetFloat("Speed", 1f);
+		SetCorgiSprite(quadrupedIdleSprite);
+		UpdateSlimeBallIdle();
 
 		while (Mathf.Abs(corgiActor.position.x - collapsePoint.position.x) > 0.05f)
 		{
 			float newX = Mathf.MoveTowards(corgiActor.position.x, collapsePoint.position.x, walkSpeed * Time.deltaTime);
 			corgiActor.position = new Vector3(newX, corgiActor.position.y, corgiActor.position.z);
+			AnimateCorgiWalk();
+			UpdateSlimeBallFollow(true);
 			yield return null;
 		}
 
 		// 🎬 [SCENE 2] 도착 후 멈칫
 		if (_anim != null) _anim.SetFloat("Speed", 0f);
+		SetCorgiSprite(quadrupedIdleSprite);
 		corgiActor.position = new Vector3(collapsePoint.position.x, corgiActor.position.y, corgiActor.position.z);
+		UpdateSlimeBallFollow(false);
 		yield return new WaitForSeconds(0.4f);
 
 		// 🎬 [SCENE 3] 땅이 덜덜덜 떨리며 코기가 두리번거림! 👀
@@ -87,7 +118,6 @@ public class IntroCutscene : MonoBehaviour
 			Vector3 originalScale = corgiActor.localScale;
 			float shakeTimer = 0f;
 			float lookAroundTimer = 0f;
-			float lookAroundInterval = 0.25f;
 
 			while (shakeTimer < groundShakeDuration)
 			{
@@ -103,12 +133,14 @@ public class IntroCutscene : MonoBehaviour
 
 				Vector2 randomOffset = Random.insideUnitCircle * groundShakeAmount;
 				collapseGround.position = originalGroundPos + new Vector3(randomOffset.x, randomOffset.y, 0f);
+				UpdateSlimeBallTremble();
 				yield return null;
 			}
 
 			collapseGround.position = originalGroundPos;
 			originalScale.x = Mathf.Abs(originalScale.x);
 			corgiActor.localScale = originalScale;
+			UpdateSlimeBallIdle();
 		}
 
 		// 🎬 [SCENE 4] 콰광! 발밑 땅 무너져 내림
@@ -137,6 +169,7 @@ public class IntroCutscene : MonoBehaviour
 
 		// 🎬 [SCENE 5] 코기 꺄아아악 추락 시작!
 		if (_anim != null) _anim.SetBool("Alive", false);
+		SetCorgiSprite(quadrupedFallSprite);
 
 		if (_virtualCam != null)
 		{
@@ -157,6 +190,7 @@ public class IntroCutscene : MonoBehaviour
 
 			corgiActor.position += Vector3.down * currentFallSpeed * Time.deltaTime;
 			corgiActor.Rotate(0, 0, fallRotationSpeed * Time.deltaTime);
+			UpdateSlimeBallFall(currentFallSpeed);
 
 			if (_virtualCam != null)
 			{
@@ -231,5 +265,115 @@ public class IntroCutscene : MonoBehaviour
 			_virtualCam.Follow = playerTransform;
 			_virtualCam.LookAt = playerTransform;
 		}
+	}
+
+	private void SetupRealitySprites()
+	{
+		if (corgiSpriteRenderer == null && corgiActor != null)
+		{
+			corgiSpriteRenderer = corgiActor.GetComponent<SpriteRenderer>();
+		}
+
+		_useQuadrupedSprites = corgiSpriteRenderer != null
+			&& quadrupedWalkFrames != null
+			&& quadrupedWalkFrames.Length > 0;
+
+		if (_useQuadrupedSprites && _anim != null)
+		{
+			_anim.enabled = false;
+		}
+
+		SetCorgiSprite(quadrupedIdleSprite);
+		UpdateSlimeBallFollow(false);
+	}
+
+	private void AnimateCorgiWalk()
+	{
+		if (!_useQuadrupedSprites)
+		{
+			return;
+		}
+
+		_corgiFrameTimer += Time.deltaTime;
+		float frameDuration = 1f / Mathf.Max(1f, quadrupedWalkFrameRate);
+		if (_corgiFrameTimer < frameDuration)
+		{
+			return;
+		}
+
+		_corgiFrameTimer -= frameDuration;
+		_corgiFrameIndex = (_corgiFrameIndex + 1) % quadrupedWalkFrames.Length;
+		SetCorgiSprite(quadrupedWalkFrames[_corgiFrameIndex]);
+	}
+
+	private void SetCorgiSprite(Sprite sprite)
+	{
+		if (corgiSpriteRenderer != null && sprite != null)
+		{
+			corgiSpriteRenderer.sprite = sprite;
+		}
+	}
+
+	private void UpdateSlimeBallFollow(bool roll)
+	{
+		if (slimeBallActor == null || corgiActor == null)
+		{
+			return;
+		}
+
+		slimeBallActor.position = corgiActor.position + slimeBallOffset;
+		if (roll)
+		{
+			slimeBallActor.Rotate(0f, 0f, slimeBallRollSpeed * Time.deltaTime);
+		}
+
+		UpdateSlimeBallIdle();
+	}
+
+	private void UpdateSlimeBallIdle()
+	{
+		if (slimeBallRenderer != null && slimeBallIdleSprite != null)
+		{
+			slimeBallRenderer.sprite = slimeBallIdleSprite;
+		}
+	}
+
+	private void UpdateSlimeBallTremble()
+	{
+		if (slimeBallActor == null)
+		{
+			return;
+		}
+
+		UpdateSlimeBallFollow(false);
+		slimeBallActor.localScale = Vector3.one * (1f + Mathf.Sin(Time.time * 45f) * 0.08f);
+
+		if (slimeBallRenderer == null || slimeBallTrembleFrames == null || slimeBallTrembleFrames.Length == 0)
+		{
+			return;
+		}
+
+		_slimeFrameTimer += Time.deltaTime;
+		float frameDuration = 1f / Mathf.Max(1f, slimeBallFrameRate);
+		if (_slimeFrameTimer < frameDuration)
+		{
+			return;
+		}
+
+		_slimeFrameTimer -= frameDuration;
+		_slimeFrameIndex = (_slimeFrameIndex + 1) % slimeBallTrembleFrames.Length;
+		slimeBallRenderer.sprite = slimeBallTrembleFrames[_slimeFrameIndex];
+	}
+
+	private void UpdateSlimeBallFall(float currentFallSpeed)
+	{
+		if (slimeBallActor == null)
+		{
+			return;
+		}
+
+		slimeBallActor.localScale = Vector3.one;
+		slimeBallActor.position += Vector3.down * currentFallSpeed * Time.deltaTime;
+		slimeBallActor.Rotate(0f, 0f, slimeBallFallSpinSpeed * Time.deltaTime);
 	}
 }

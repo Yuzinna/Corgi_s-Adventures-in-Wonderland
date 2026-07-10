@@ -19,6 +19,7 @@ GameObject:
   - component: {fileID: 287304935597127973}
   - component: {fileID: 1645393835744532558}
   - component: {fileID: 3015645835877975997}
+  - component: {fileID: 870300001}
   m_Layer: 3
   m_Name: PlayerOrigin
   m_TagString: Player
@@ -96,7 +97,7 @@ SpriteRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: a97c105638bdf8b4a8650670310a4cd3, type: 2}
+  - {fileID: 2100000, guid: 3a778b8d92454e19a7f7681a275102fb, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -156,6 +157,11 @@ MonoBehaviour:
     m_Bits: 320
   groundCheckOffset: {x: 0, y: -0.5, z: 0}
   groundCheckDistance: 0.3
+  enableStepCorrection: 1
+  maxStepCorrectionHeight: 0.3
+  stepCorrectionCheckDistance: 0.12
+  stepCorrectionBottomInset: 0.03
+  stepCorrectionSearchSteps: 4
   _animator: {fileID: 0}
   _spriteRenderer: {fileID: 0}
   audioSourceSFX: {fileID: 3477636581913233240}
@@ -465,8 +471,8 @@ MonoBehaviour:
     DissipationDistance: 1000
     PropagationSpeed: 343
   DefaultVelocity: {x: 3, y: 4, z: 0}
---- !u!60 &3015645835877975997
-PolygonCollider2D:
+--- !u!61 &3015645835877975997
+BoxCollider2D:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -499,7 +505,7 @@ PolygonCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 0, y: 0}
+  m_Offset: {x: 0, y: -0.3}
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0.5}
@@ -509,17 +515,8 @@ PolygonCollider2D:
     drawMode: 0
     adaptiveTiling: 0
   m_AutoTiling: 0
-  m_Points:
-    m_Paths:
-    - - {x: -0.38, y: 0.12}
-      - {x: -0.38, y: -0.56}
-      - {x: -0.3, y: -0.72}
-      - {x: 0.21, y: -0.72}
-      - {x: 0.31, y: -0.56}
-      - {x: 0.31, y: 0.12}
-      - {x: 0.18, y: 0.18}
-      - {x: -0.26, y: 0.18}
-  m_UseDelaunayMesh: 0
+  m_Size: {x: 0.69, y: 0.9}
+  m_EdgeRadius: 0
 --- !u!1 &7383255000596795554
 GameObject:
   m_ObjectHideFlags: 0
@@ -779,3 +776,19 @@ ParticleSystem:
   m_CorrespondingSourceObject: {fileID: 7323901507858635483, guid: 254b505a7c8faf14a8d0ab40c9e9c3f2, type: 3}
   m_PrefabInstance: {fileID: 2576288342764355302}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &870300001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6348978538754500559}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d962f8a5905a4150997ed87dc412be44, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerInnerWorldColor
+  defaultGreyscaleBlend: 0.8
+  targetRenderer: {fileID: 4850384010702046446}
+  instantiateMaterialOnAwake: 1
+

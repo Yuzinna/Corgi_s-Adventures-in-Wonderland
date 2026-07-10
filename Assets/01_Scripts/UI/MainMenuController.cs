@@ -29,11 +29,7 @@ public class MainMenuController : MonoBehaviour
 		// 3. 💡 이어하기 버튼 활성화 세팅 (수정된 핵심 로직)
 		if (continueButton != null)
 		{
-			// 이전에 저장된 스테이지가 있는지 확인 (데이터가 없으면 빈 문자열 "" 반환)
-			string lastSavedStage = PlayerPrefs.GetString("LastPlayedStage", "");
-
-			// 저장된 데이터가 비어있지 않다면 true(활성화), 비어있다면 false(비활성화)
-			continueButton.interactable = !string.IsNullOrEmpty(lastSavedStage);
+			continueButton.interactable = GameProgressSave.HasSavedScene();
 		}
 	}
 
@@ -42,13 +38,11 @@ public class MainMenuController : MonoBehaviour
 	{
 		Time.timeScale = 1f;
 
-		// 💡 새 게임을 시작할 때는 첫 번째 스테이지인 "1-1"을 저장해 둡니다.
-		PlayerPrefs.SetString("LastPlayedStage", "1-1");
-		PlayerPrefs.Save();
+		GameProgressSave.StartNewGame();
 
 		if (SceneTransitionManager.Instance != null)
 		{
-			SceneTransitionManager.Instance.FadeOutToLoadingScene("Synopsis");
+			SceneTransitionManager.Instance.LoadScene("Synopsis");
 		}
 	}
 
@@ -57,16 +51,14 @@ public class MainMenuController : MonoBehaviour
 	{
 		Time.timeScale = 1f;
 
-		// 저장된 스테이지 이름을 가져옴
-		string lastSavedStage = PlayerPrefs.GetString("LastPlayedStage", "");
+		string lastPlayedScene = GameProgressSave.GetLastPlayedScene();
 
 		// 💡 만약 예외적으로 데이터가 비어있다면 함수를 실행하지 않고 탈출 (무한 로딩 방지)
-		if (string.IsNullOrEmpty(lastSavedStage)) return;
+		if (string.IsNullOrEmpty(lastPlayedScene)) return;
 
 		if (SceneTransitionManager.Instance != null)
 		{
-			// 규칙에 맞는 정확한 씬 이름(예: Stage1-1)을 호출합니다.
-			SceneTransitionManager.Instance.FadeOutToLoadingScene("map" + lastSavedStage);
+			SceneTransitionManager.Instance.LoadScene(lastPlayedScene);
 		}
 	}
 
@@ -88,9 +80,11 @@ public class MainMenuController : MonoBehaviour
 	public void ClickSelectStageButton(int stageNumber)
 	{
 		Time.timeScale = 1f;
+		string sceneName = "map1-" + stageNumber;
+		GameProgressSave.SaveScene(sceneName);
 		if (SceneTransitionManager.Instance != null)
 		{
-			SceneTransitionManager.Instance.FadeOutToLoadingScene("Stage" + stageNumber);
+			SceneTransitionManager.Instance.LoadScene(sceneName);
 		}
 	}
 

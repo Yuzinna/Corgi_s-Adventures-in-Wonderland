@@ -22,7 +22,7 @@ public class BgmManager : MonoBehaviour
 
 	[Header("Scene Rule")]
 	[Tooltip("이 접두사로 시작하는 씬은 전부 게임맵으로 취급")]
-	[SerializeField] private string mapScenePrefix = "Stage";
+	[SerializeField] private string mapScenePrefix = "map";
 
 	// 💡 [추가] 유저님이 만드신 로딩 씬의 이름을 여기에 적어줍니다.
 	[Tooltip("브금 변경을 무시할 로딩 씬의 정확한 이름")]
@@ -34,7 +34,10 @@ public class BgmManager : MonoBehaviour
 	{
 		if (Instance != null) { Destroy(gameObject); return; }
 		Instance = this;
-		DontDestroyOnLoad(gameObject);
+		if (transform.parent == null)
+		{
+			DontDestroyOnLoad(gameObject);
+		}
 
 		if (bgmSource == null) bgmSource = GetComponent<AudioSource>();
 		bgmSource.loop = true;

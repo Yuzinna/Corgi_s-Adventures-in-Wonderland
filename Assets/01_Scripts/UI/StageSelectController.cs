@@ -110,11 +110,11 @@ public class StageSelectController : MonoBehaviour
 	public void ClickStageButton(string stageIdentifier)
 	{
 		Time.timeScale = 1f;
-		// 만약 씬 이름이 'Stage1-1' 형태라면 아래처럼 작성합니다.
 		string sceneName = "map" + stageIdentifier;
+		GameProgressSave.SaveScene(sceneName);
 		if (SceneTransitionManager.Instance != null)
 		{
-			SceneTransitionManager.Instance.FadeOutToLoadingScene(sceneName);
+			SceneTransitionManager.Instance.LoadScene(sceneName);
 		}
 	}
 }

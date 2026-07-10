@@ -3022,6 +3022,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b56cec74f6b24844ca68f95ec64f98fd, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::KillTilemap
+  killSfx: {fileID: 0}
 --- !u!1001 &8456895983683176274
 PrefabInstance:
   m_ObjectHideFlags: 0

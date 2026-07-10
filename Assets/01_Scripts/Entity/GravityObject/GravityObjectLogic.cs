@@ -17,6 +17,7 @@ public class GravityObjectLogic : MonoBehaviour
 	private eGravityDirection _currentDirection;
 	private float _conveyorSpeed = 0f;
 	private bool _isTouchingMovingBlock = false;
+	private float _externalPushAssistTimer = 0f;
 
 	[Header("SFX & VFX - Landing")]
 	[SerializeField] private AudioClip landThudClip;
@@ -49,6 +50,11 @@ public class GravityObjectLogic : MonoBehaviour
 
 		SyncGravityState();
 		HandlePhysicsAndConstraints();
+
+		if (_externalPushAssistTimer > 0f)
+		{
+			_externalPushAssistTimer -= Time.fixedDeltaTime;
+		}
 
 		// 🚨 [추가됨] 낙하 높이 추적 로직
 		// Y축 속도가 0.05 이상이라는 건 허공을 날거나 떨어지고 있다는 뜻!
@@ -86,6 +92,11 @@ public class GravityObjectLogic : MonoBehaviour
 
 		float gScale = GravityManager.Instance.normalGravityScale;
 		_rb.gravityScale = (direction == eGravityDirection.Normal) ? gScale : -gScale;
+	}
+
+	public void RequestExternalPushAssist(float duration = 0.12f)
+	{
+		_externalPushAssistTimer = Mathf.Max(_externalPushAssistTimer, duration);
 	}
 
 	// ==========================================
@@ -143,10 +154,11 @@ public class GravityObjectLogic : MonoBehaviour
 			// [스위치 ON - 저중력 상태]
 			bool isRestingOnFloor = IsRestingOnFloor();
 			bool isTouchedByPlayer = IsTouchedByPlayer();
+			bool isExternallyPushed = _externalPushAssistTimer > 0f;
 
 			// 🚨 핵심 규칙 🚨
 			// 내가 맨 아래 깔려있는 큐브(바닥)인데, 플레이어가 날 직접 밀지 않는다면 -> 엑스칼리버처럼 바닥에 X축 영구 고정!
-			if (isRestingOnFloor && !isTouchedByPlayer)
+			if (isRestingOnFloor && !isTouchedByPlayer && !isExternallyPushed)
 			{
 				if (_conveyorSpeed == 0f && !_isTouchingMovingBlock)
 				{

@@ -4938,6 +4938,17 @@ MonoBehaviour:
   unlockSfx: {fileID: 8300000, guid: 42b1691875cf8bf4eb31319a4d4ea35d, type: 3}
   clearSfx: {fileID: 8300000, guid: a2148c7fed878c643b757240015060f1, type: 3}
   nextSceneName: 
+  restoreColorRadius: 3.5
+  restoreColorFeather: 0.75
+  focusCameraOnUnlock: 1
+  cameraFocusOffset: {x: 0, y: 0, z: 0}
+  cameraMoveToDoorDuration: 0.45
+  unlockViewHoldDuration: 0.45
+  cameraReturnDuration: 0.35
+  pausePlayerDuringUnlockCamera: 1
+  disableConfinerDuringUnlockCamera: 1
+  zoomCameraOnUnlock: 1
+  doorFocusOrthographicSize: 3
 --- !u!1 &1491389600956770799
 GameObject:
   m_ObjectHideFlags: 0
@@ -5129,7 +5140,7 @@ GameObject:
   - component: {fileID: 3045494379839900177}
   - component: {fileID: 8632310724981389495}
   m_Layer: 0
-  m_Name: RetroDoorGlow
+  m_Name: RetroDoorGlowLeft
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5219,7 +5230,7 @@ GameObject:
   - component: {fileID: 2471851067155112460}
   - component: {fileID: 1654236270304753962}
   m_Layer: 0
-  m_Name: RetroDoorGlow (1)
+  m_Name: RetroDoorGlowRight
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

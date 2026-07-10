@@ -26,7 +26,10 @@ public class InputManager : MonoBehaviour
 		}
 
 		Instance = this;
-		DontDestroyOnLoad(gameObject);
+		if (transform.parent == null)
+		{
+			DontDestroyOnLoad(gameObject);
+		}
 
 		Actions = new Platformer();
 		
