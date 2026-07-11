@@ -28,6 +28,7 @@ public class WorldColorStateManager : MonoBehaviour
 
 	private bool _globalColorRestored;
 	private float _currentGlobalColorRestore;
+	private float _activeWorldColorRestoreTransitionDuration;
 
 	public float DefaultWorldGreyscaleBlend => defaultWorldGreyscaleBlend;
 	public bool IsFloatingColorRestored => GravityManager.Instance != null && GravityManager.Instance.IsFloatingEnabled;
@@ -42,6 +43,7 @@ public class WorldColorStateManager : MonoBehaviour
 		}
 
 		Instance = this;
+		_activeWorldColorRestoreTransitionDuration = worldColorRestoreTransitionDuration;
 		_currentGlobalColorRestore = IsWorldFullyColorRestored ? 1f : 0f;
 		ApplyMaterialState();
 	}
@@ -63,6 +65,13 @@ public class WorldColorStateManager : MonoBehaviour
 	public void SetGlobalColorRestored(bool restored)
 	{
 		_globalColorRestored = restored;
+		_activeWorldColorRestoreTransitionDuration = worldColorRestoreTransitionDuration;
+	}
+
+	public void SetGlobalColorRestored(bool restored, float transitionDuration)
+	{
+		_globalColorRestored = restored;
+		_activeWorldColorRestoreTransitionDuration = Mathf.Max(0f, transitionDuration);
 	}
 
 	public void SetDoorRestoreZone(Transform center, float radius, float softness)
@@ -91,7 +100,7 @@ public class WorldColorStateManager : MonoBehaviour
 	private void UpdateColorRestoreTransition()
 	{
 		float target = IsWorldFullyColorRestored ? 1f : 0f;
-		float duration = Mathf.Max(0f, worldColorRestoreTransitionDuration);
+		float duration = Mathf.Max(0f, _activeWorldColorRestoreTransitionDuration);
 
 		if (duration <= 0f)
 		{

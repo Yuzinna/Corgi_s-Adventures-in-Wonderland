@@ -183,6 +183,70 @@ public class NPCGuideLogic : MonoBehaviour, IInteractable
 		}
 	}
 
+	public void BeginExternalDialogue(Transform playerTransform)
+	{
+		_isPlayerInRange = true;
+		_playerTransform = playerTransform;
+		_currentIndex = 0;
+		_isWaitingToTalk = false;
+		_activeDialogues = ChooseDialogues();
+
+		if (dialogueStartSFX != null && SfxManager.Instance != null)
+		{
+			SfxManager.Instance.PlaySfx(dialogueStartSFX);
+		}
+
+		ShowDialogue();
+	}
+
+	public bool ContinueExternalDialogue()
+	{
+		if (!HasDialogues(_activeDialogues))
+		{
+			SetBubbleVisible(false);
+			return true;
+		}
+
+		if (_isTyping)
+		{
+			if (_typingCoroutine != null) StopCoroutine(_typingCoroutine);
+			dialogueText.maxVisibleCharacters = 99999;
+			_isTyping = false;
+			return false;
+		}
+
+		_currentIndex++;
+		if (_currentIndex < _activeDialogues.Length)
+		{
+			ShowDialogue();
+			return false;
+		}
+
+		if (_activeDialogues == dialogues)
+		{
+			_hasCompletedDefaultDialogues = true;
+		}
+
+		EndExternalDialogue();
+		return true;
+	}
+
+	public void EndExternalDialogue()
+	{
+		_currentIndex = 0;
+		_isWaitingToTalk = true;
+		_isPlayerInRange = false;
+		_playerTransform = null;
+
+		if (_typingCoroutine != null)
+		{
+			StopCoroutine(_typingCoroutine);
+			_typingCoroutine = null;
+		}
+
+		SetBubbleVisible(false);
+	}
+
 	private string[] ChooseDialogues()
 	{
 		if (TryFindOpenDoor() && HasDialogues(doorUnlockedDialogues)) return doorUnlockedDialogues;

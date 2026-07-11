@@ -81,6 +81,8 @@ public class PlayerLogic : MonoBehaviour
 
 	[HideInInspector] public float _moveX;
 	private bool _jumpInputReceived = false;
+	private bool _isMovementLocked;
+	private IInteractable _forcedInteractable;
 	private int _facingDir = 1;
 	private float _conveyorSpeed = 0f;
 
@@ -191,7 +193,7 @@ public class PlayerLogic : MonoBehaviour
 			_peakY = transform.position.y;
 		}
 
-		bool hasMoveInput = Mathf.Abs(_moveX) > 0.01f;
+		bool hasMoveInput = !_isMovementLocked && Mathf.Abs(_moveX) > 0.01f;
 		_isPushing = _isCollidingWithPushable && _isGrounded && hasMoveInput;
 
 		HandleMovementPhysics(hasMoveInput);
@@ -202,6 +204,8 @@ public class PlayerLogic : MonoBehaviour
 	#region [3. Input Methods]
 	public void OnInputJump()
 	{
+		if (_isMovementLocked) return;
+
 		if (GameManager.Instance != null && !GameManager.Instance.IsPaused)
 		{
 			_jumpInputReceived = true;
@@ -211,6 +215,12 @@ public class PlayerLogic : MonoBehaviour
 	public void OnInputInteract()
 	{
 		if (GameManager.Instance != null && GameManager.Instance.IsPaused) return;
+
+		if (_forcedInteractable != null)
+		{
+			_forcedInteractable.Interact(this);
+			return;
+		}
 
 		// 1. 肄붽린 以묒떖?먯꽌 諛섍꼍 1.5f ?댁쓽 紐⑤뱺 '?곹샇?묒슜 臾쇱껜'瑜??ㅼ틪?⑸땲?? (1.5f???꾩슂??議곗젅 媛??
 		Collider2D[] hits = Physics2D.OverlapCircleAll(transform.position, 1.5f, interactLayer);
@@ -244,6 +254,7 @@ public class PlayerLogic : MonoBehaviour
 
 	public void OnInputDropThrough()
 	{
+		if (_isMovementLocked) return;
 		if (!_isGrounded) return;
 
 		Vector2 rayStart = transform.TransformPoint(groundCheckOffset);
@@ -264,8 +275,18 @@ public class PlayerLogic : MonoBehaviour
 	private void HandleMovementPhysics(bool isMoving)
 	{
 		Vector2 v = _rb.linearVelocity;
-		v.x = (_moveX * moveSpeed) + _conveyorSpeed;
+		v.x = (_isMovementLocked ? 0f : _moveX * moveSpeed) + _conveyorSpeed;
 		_rb.linearVelocity = v;
+
+		if (_isMovementLocked)
+		{
+			_jumpInputReceived = false;
+			if (audioSourceLoop != null && audioSourceLoop.isPlaying)
+			{
+				audioSourceLoop.Stop();
+			}
+			return;
+		}
 
 		RequestPushToFrontPushable(isMoving);
 		TryApplyStepCorrection(isMoving);
@@ -466,6 +487,11 @@ public class PlayerLogic : MonoBehaviour
 
 	private void UpdateDirectionVisuals()
 	{
+		if (_isMovementLocked)
+		{
+			_moveX = 0f;
+		}
+
 		if (_moveX > 0.01f)
 		{
 			_facingDir = 1;
@@ -496,6 +522,11 @@ public class PlayerLogic : MonoBehaviour
 
 	private void OnCollisionStay2D(Collision2D other)
 	{
+		if (_isMovementLocked)
+		{
+			return;
+		}
+
 		int layerMask = 1 << other.gameObject.layer;
 		if ((layerMask & pushableLayers) != 0)
 		{
@@ -519,6 +550,29 @@ public class PlayerLogic : MonoBehaviour
 			}
 			UpdateConveyorSpeed(other);
 		}
+	}
+
+	public void SetMovementLocked(bool locked)
+	{
+		_isMovementLocked = locked;
+		if (locked)
+		{
+			_moveX = 0f;
+			_jumpInputReceived = false;
+			if (_rb != null)
+			{
+				_rb.linearVelocity = new Vector2(0f, _rb.linearVelocity.y);
+			}
+			if (audioSourceLoop != null && audioSourceLoop.isPlaying)
+			{
+				audioSourceLoop.Stop();
+			}
+		}
+	}
+
+	public void SetForcedInteractable(IInteractable interactable)
+	{
+		_forcedInteractable = interactable;
 	}
 
 	private void OnCollisionEnter2D(Collision2D other)
