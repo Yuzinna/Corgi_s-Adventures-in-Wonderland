@@ -1150,24 +1150,16 @@ MonoBehaviour:
   quadrupedIdleSprite: {fileID: 6196568877797611153, guid: 0014860fa4020954ca4f2b375501f42c, type: 3}
   quadrupedFallSprite: {fileID: 3537995092283830395, guid: 71d0f89e21ea78041aca684ac4e1883f, type: 3}
   quadrupedWalkFrameRate: 10
-  slimeBallActor: {fileID: 0}
-  slimeBallRenderer: {fileID: 0}
-  slimeBallIdleSprite: {fileID: 0}
-  slimeBallTrembleFrames: []
-  slimeBallOffset: {x: -0.7, y: -0.18, z: 0}
-  slimeBallRollSpeed: 540
-  slimeBallFallSpinSpeed: -540
-  slimeBallFrameRate: 8
-  walkSpeed: 3
+  walkSpeed: 2
   gravityAcceleration: 9.8
   maxFallSpeed: 40
   fallRotationSpeed: 720
   zoomInSize: 3
   zoomSpeed: 3
-  groundShakeDuration: 1
+  groundShakeDuration: 3
   groundShakeAmount: 0.05
   groundDropSpeed: 25
-  lookAroundInterval: 0.4
+  lookAroundInterval: 0.7
   collapseSfx: {fileID: 0}
   dustParticle: {fileID: 0}
   fadeImage: {fileID: 2113191370}
@@ -1290,6 +1282,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 870100001, guid: 674667e8b531f924c9594a3071ad55d9, type: 3}
+      propertyPath: defaultWorldGreyscaleBlend
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 215716938855183684, guid: 674667e8b531f924c9594a3071ad55d9, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0

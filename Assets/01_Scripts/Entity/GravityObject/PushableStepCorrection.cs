@@ -55,6 +55,9 @@ public class PushableStepCorrection : MonoBehaviour
 	private readonly RaycastHit2D[] _raycastHits = new RaycastHit2D[8];
 	private readonly ContactPoint2D[] _contactPoints = new ContactPoint2D[8];
 	private float _activePlayerPushDirection;
+	private const float SidePushMinimumHorizontalNormal = 0.45f;
+	private const float SidePushMaximumVerticalNormal = 0.75f;
+	private const float SidePushMinimumVerticalOverlapRatio = 0.2f;
 
 	private void Awake()
 	{
@@ -283,6 +286,11 @@ public class PushableStepCorrection : MonoBehaviour
 				continue;
 			}
 
+			if (!IsValidPlayerSidePushContact(_contactPoints[i], other))
+			{
+				continue;
+			}
+
 			float playerDirection = Mathf.Sign(player._moveX);
 			float playerRelativeX = other.bounds.center.x - _col.bounds.center.x;
 			bool playerIsPushingTowardBox =
@@ -299,6 +307,27 @@ public class PushableStepCorrection : MonoBehaviour
 		}
 
 		return false;
+	}
+
+	private bool IsValidPlayerSidePushContact(ContactPoint2D contact, Collider2D playerCollider)
+	{
+		if (playerCollider == null || _col == null)
+		{
+			return false;
+		}
+
+		Vector2 normal = contact.normal;
+		if (Mathf.Abs(normal.x) < SidePushMinimumHorizontalNormal || Mathf.Abs(normal.y) > SidePushMaximumVerticalNormal)
+		{
+			return false;
+		}
+
+		Bounds playerBounds = playerCollider.bounds;
+		Bounds boxBounds = _col.bounds;
+		float verticalOverlap = Mathf.Min(playerBounds.max.y, boxBounds.max.y) - Mathf.Max(playerBounds.min.y, boxBounds.min.y);
+		float requiredOverlap = Mathf.Min(playerBounds.size.y, boxBounds.size.y) * SidePushMinimumVerticalOverlapRatio;
+
+		return verticalOverlap > requiredOverlap;
 	}
 
 	private Collider2D GetOtherColliderFromContact(ContactPoint2D contact)

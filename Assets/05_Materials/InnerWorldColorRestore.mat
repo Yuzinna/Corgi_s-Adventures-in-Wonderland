@@ -29,11 +29,11 @@ Material:
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
-    - _GlobalColorRestore: 1
-    - _GreyscaleBlend: 0.5
-    - _RestoreRadius: 0.25000003
-    - _RestoreSoftness: 0.053571433
+    - _GlobalColorRestore: 0
+    - _GreyscaleBlend: 0
+    - _RestoreRadius: 0
+    - _RestoreSoftness: 0.0001
     m_Colors:
-    - _RestoreCenter: {r: 0.82438207, g: 0.3396432, b: 10, a: 0}
+    - _RestoreCenter: {r: 0, g: 0, b: 0, a: 0}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

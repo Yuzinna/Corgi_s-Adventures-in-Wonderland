@@ -140,32 +140,38 @@ public class GravityObjectLogic : MonoBehaviour
 	private void HandlePhysicsAndConstraints()
 	{
 		RigidbodyConstraints2D constraints = RigidbodyConstraints2D.FreezeRotation;
+		bool shouldFreezeX = false;
 
 		if (!_isPushable)
 		{
 			// [스위치 OFF] 
 			if (_conveyorSpeed == 0f && !_isTouchingMovingBlock)
 			{
-				constraints |= RigidbodyConstraints2D.FreezePositionX;
+				shouldFreezeX = true;
 			}
 		}
 		else
 		{
 			// [스위치 ON - 저중력 상태]
 			bool isRestingOnFloor = IsRestingOnFloor();
-			bool isTouchedByPlayer = IsTouchedByPlayer();
 			bool isExternallyPushed = _externalPushAssistTimer > 0f;
 
 			// 🚨 핵심 규칙 🚨
-			// 내가 맨 아래 깔려있는 큐브(바닥)인데, 플레이어가 날 직접 밀지 않는다면 -> 엑스칼리버처럼 바닥에 X축 영구 고정!
-			if (isRestingOnFloor && !isTouchedByPlayer && !isExternallyPushed)
+			// 내가 맨 아래 깔려있는 큐브(바닥)인데, 플레이어가 실제로 미는 중이 아니라면 -> 엑스칼리버처럼 바닥에 X축 고정!
+			if (isRestingOnFloor && !isExternallyPushed)
 			{
 				if (_conveyorSpeed == 0f && !_isTouchingMovingBlock)
 				{
-					constraints |= RigidbodyConstraints2D.FreezePositionX;
+					shouldFreezeX = true;
 				}
 			}
-			// 그 외(공중, 탑 중간, 플레이어가 직접 미는 중)라면 X축 자유롭게 냅둠
+			// 그 외(공중, 탑 중간, 플레이어가 실제로 미는 중)라면 X축 자유롭게 냅둠
+		}
+
+		if (shouldFreezeX)
+		{
+			constraints |= RigidbodyConstraints2D.FreezePositionX;
+			StopHorizontalVelocity();
 		}
 
 		_rb.constraints = constraints;
@@ -174,6 +180,16 @@ public class GravityObjectLogic : MonoBehaviour
 		{
 			_rb.linearVelocity = new Vector2(_conveyorSpeed, _rb.linearVelocity.y);
 		}
+	}
+
+	private void StopHorizontalVelocity()
+	{
+		if (_rb == null || Mathf.Abs(_rb.linearVelocity.x) < 0.001f)
+		{
+			return;
+		}
+
+		_rb.linearVelocity = new Vector2(0f, _rb.linearVelocity.y);
 	}
 
 	// ==========================================

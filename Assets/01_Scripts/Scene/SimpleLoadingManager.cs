@@ -67,6 +67,11 @@ public class SimpleLoadingManager : MonoBehaviour
 		// 시각적으로 100%가 된 모습을 아주 잠깐(0.2초) 보여주고 씬 전환
 		yield return new WaitForSeconds(0.2f);
 
+		if (SceneTransitionManager.Instance != null)
+		{
+			yield return SceneTransitionManager.Instance.FadeToBlack();
+		}
+
 		op.allowSceneActivation = true;
 	}
 }

@@ -127,9 +127,31 @@ public class SceneTransitionManager : MonoBehaviour
 		skipNextSceneFadeIn = true;
 	}
 
+	public IEnumerator FadeToBlack()
+	{
+		if (fadeRoutine != null)
+		{
+			StopCoroutine(fadeRoutine);
+			fadeRoutine = null;
+		}
+
+		yield return Fade(fadeCanvasGroup != null ? fadeCanvasGroup.alpha : 0f, 1f);
+	}
+
+	public IEnumerator FadeFromBlack()
+	{
+		if (fadeRoutine != null)
+		{
+			StopCoroutine(fadeRoutine);
+			fadeRoutine = null;
+		}
+
+		yield return Fade(fadeCanvasGroup != null ? fadeCanvasGroup.alpha : 1f, 0f);
+	}
+
 	private IEnumerator LoadSceneRoutine(string targetSceneName)
 	{
-		yield return Fade(0f, 1f);
+		yield return FadeToBlack();
 		transitionRoutine = null;
 		SimpleLoadingManager.LoadScene(targetSceneName);
 	}

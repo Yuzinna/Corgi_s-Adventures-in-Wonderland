@@ -95,6 +95,8 @@ public class PlayerLogic : MonoBehaviour
 	private static readonly int AnimHashIsPushing = Animator.StringToHash("IsPushing");
 	private static readonly int AnimHashYSpeed = Animator.StringToHash("YSpeed");
 	private static readonly int AnimHashAlive = Animator.StringToHash("Alive");
+	private const float PushableStandingSurfaceTolerance = 0.08f;
+	private const float PushableStandingHorizontalOverlap = 0.05f;
 	#endregion
 
 	#region [2. Unity Lifecycle]
@@ -336,6 +338,11 @@ public class PlayerLogic : MonoBehaviour
 				continue;
 			}
 
+			if (IsStandingOnPushable(hit))
+			{
+				continue;
+			}
+
 			PushableStepCorrection pushable = hit.GetComponentInParent<PushableStepCorrection>();
 			if (pushable == null)
 			{
@@ -344,6 +351,31 @@ public class PlayerLogic : MonoBehaviour
 
 			pushable.RequestPushFromPlayer(moveDirection, Mathf.Abs(_moveX * moveSpeed));
 		}
+	}
+
+	private bool IsStandingOnPushable(Collider2D pushableCollider)
+	{
+		if (pushableCollider == null || _col == null)
+		{
+			return false;
+		}
+
+		Bounds playerBounds = _col.bounds;
+		Bounds pushableBounds = pushableCollider.bounds;
+
+		float playerGravitySide = _gravityDirection >= 0f ? playerBounds.min.y : playerBounds.max.y;
+		float pushableStandingSurface = _gravityDirection >= 0f ? pushableBounds.max.y : pushableBounds.min.y;
+		bool isNearStandingSurface = _gravityDirection >= 0f
+			? playerGravitySide >= pushableStandingSurface - PushableStandingSurfaceTolerance
+			: playerGravitySide <= pushableStandingSurface + PushableStandingSurfaceTolerance;
+
+		if (!isNearStandingSurface)
+		{
+			return false;
+		}
+
+		float horizontalOverlap = Mathf.Min(playerBounds.max.x, pushableBounds.max.x) - Mathf.Max(playerBounds.min.x, pushableBounds.min.x);
+		return horizontalOverlap > PushableStandingHorizontalOverlap;
 	}
 
 	private void HandleJumpPhysics()
@@ -540,7 +572,7 @@ public class PlayerLogic : MonoBehaviour
 				}
 			}
 			_isCollidingWithPushable = sideContact;
-			if (sideContact && Mathf.Abs(_moveX) > 0.01f)
+			if (sideContact && Mathf.Abs(_moveX) > 0.01f && !IsStandingOnPushable(other.collider))
 			{
 				PushableStepCorrection pushable = other.gameObject.GetComponentInParent<PushableStepCorrection>();
 				if (pushable != null)
