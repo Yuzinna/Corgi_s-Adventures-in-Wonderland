@@ -114,6 +114,12 @@ MonoBehaviour:
   defaultWorldGreyscaleBlend: 0.5
   worldColorMaterial: {fileID: 2100000, guid: 9b7ec56a9f0b49668e05b01d8d13cdb1, type: 2}
   worldColorRestoreTransitionDuration: 1
+  worldGreyscaleBlendInInnerWorld: 0.5
+  worldGreyscaleBlendInFullColorScene: 0
+  fullColorSceneNames:
+  - MainMenu
+  - Synopsis
+  - EndingReality
   restoreCenter: {fileID: 0}
   restoreRadius: 0
   restoreSoftness: 0.1
@@ -147,6 +153,8 @@ MonoBehaviour:
   vanishMaterialTemplate: {fileID: 2100000, guid: 5d89f8f97348457c9fee71937ef4dafd, type: 2}
   vanishFlashColor: {r: 0.55, g: 0.95, b: 1, a: 1}
   vanishFlashGlow: 4
+  restartSfx: {fileID: 8300000, guid: 8a131eeec050fa94c9887827f0b983e1, type: 3}
+  restartSfxVolume: 0.8
 --- !u!1 &3221623240458293038
 GameObject:
   m_ObjectHideFlags: 0
@@ -474,17 +482,29 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e1ffb82d73bdc584a883964f82fc0701, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BGMManager
-  menuBgm: {fileID: 8300000, guid: 28c701d45161d7c43b69529858e3a363, type: 3}
+  menuBgm: {fileID: 8300000, guid: 908216d87959b084294ebfeabbff07de, type: 3}
   chapter1Bgm: {fileID: 8300000, guid: cc80f7a39a0802d43b78fc6cd190f373, type: 3}
   chapter2Bgm: {fileID: 8300000, guid: 00c60a2ab8a04ed45aa1959a87a70541, type: 3}
   chapter3Bgm: {fileID: 8300000, guid: 33d5bad6ac886ed4bae6b40803fcd168, type: 3}
+  endingInnerWorldBgm: {fileID: 8300000, guid: edf841dba08c4094ca341f5b354b985c, type: 3}
+  endingRealityBgm: {fileID: 8300000, guid: bc99580103a78274f8bb3ad9617e4881, type: 3}
   _volume: 0.5
   menuVolume: 0.2
   ch1Volume: 0.8
   ch2Volume: 0.8
   ch3Volume: 0.8
+  endingInnerWorldVolume: 0.8
+  endingRealityVolume: 0.8
   mapScenePrefix: map
   loadingSceneName: LoadingScene
+  endingInnerWorldSceneName: Ending1
+  endingRealitySceneName: EndingReality
+  enableInnerWorldMoodEffect: 1
+  greyscalePitch: 0.92
+  fullColorPitch: 1
+  greyscaleLowPassCutoff: 1800
+  fullColorLowPassCutoff: 22000
+  moodEffectTransitionDuration: 0.5
   bgmSource: {fileID: 3447354557353955744}
 --- !u!82 &3447354557353955744
 AudioSource:

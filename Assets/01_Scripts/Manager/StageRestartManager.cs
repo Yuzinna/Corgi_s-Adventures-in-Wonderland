@@ -16,6 +16,10 @@ public class StageRestartManager : MonoBehaviour
 	[SerializeField] private Color vanishFlashColor = new Color(0.55f, 0.95f, 1f, 1f);
 	[SerializeField] private float vanishFlashGlow = 4f;
 
+	[Header("SFX")]
+	[SerializeField] private AudioClip restartSfx;
+	[SerializeField, Range(0f, 1f)] private float restartSfxVolume = 0.8f;
+
 	private Coroutine restartRoutine;
 
 	private void Awake()
@@ -55,6 +59,7 @@ public class StageRestartManager : MonoBehaviour
 	private IEnumerator RestartCurrentStageRoutine()
 	{
 		Time.timeScale = 0f;
+		PlayRestartSfx();
 
 		if (GameManager.Instance != null)
 		{
@@ -83,6 +88,16 @@ public class StageRestartManager : MonoBehaviour
 			SceneTransitionManager.Instance.SkipNextSceneFadeIn();
 		}
 		SceneManager.LoadScene(currentSceneName);
+	}
+
+	private void PlayRestartSfx()
+	{
+		if (restartSfx == null || SfxManager.Instance == null)
+		{
+			return;
+		}
+
+		SfxManager.Instance.PlaySfx(restartSfx, restartSfxVolume);
 	}
 
 	private void DisablePlayerControl(GameObject player)

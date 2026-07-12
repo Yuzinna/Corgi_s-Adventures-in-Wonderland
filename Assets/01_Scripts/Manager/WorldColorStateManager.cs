@@ -1,5 +1,7 @@
 ﻿using UnityEngine;
 
+using UnityEngine.SceneManagement;
+
 [DisallowMultipleComponent]
 public class WorldColorStateManager : MonoBehaviour
 {
@@ -14,6 +16,16 @@ public class WorldColorStateManager : MonoBehaviour
 
 	[Tooltip("심상의 경계가 막히거나 다시 뚫릴 때 월드 색상이 원색/회색으로 서서히 변하는 시간입니다.")]
 	[SerializeField] private float worldColorRestoreTransitionDuration = 1f;
+
+	[Header("씬별 월드 색상")]
+	[Tooltip("내면세계 맵에서 사용할 기본 회색화 수치입니다. 씬 이동 시 이 값으로 자동 복구됩니다.")]
+	[SerializeField, Range(0f, 1f)] private float worldGreyscaleBlendInInnerWorld = 0.5f;
+
+	[Tooltip("현실세계/메뉴 씬에서 사용할 회색화 수치입니다. 보통 0으로 둡니다.")]
+	[SerializeField, Range(0f, 1f)] private float worldGreyscaleBlendInFullColorScene = 0f;
+
+	[Tooltip("회색화가 적용되지 않아야 하는 현실세계/메뉴 씬 이름입니다.")]
+	[SerializeField] private string[] fullColorSceneNames = { "MainMenu", "Synopsis", "EndingReality" };
 
 	[Header("클리어 도어 색상 복원")]
 	[SerializeField] private Transform restoreCenter;
@@ -44,8 +56,18 @@ public class WorldColorStateManager : MonoBehaviour
 
 		Instance = this;
 		_activeWorldColorRestoreTransitionDuration = worldColorRestoreTransitionDuration;
-		_currentGlobalColorRestore = IsWorldFullyColorRestored ? 1f : 0f;
+		ApplySceneDefaultColorState(SceneManager.GetActiveScene().name);
 		ApplyMaterialState();
+	}
+
+	private void OnEnable()
+	{
+		SceneManager.sceneLoaded += OnSceneLoaded;
+	}
+
+	private void OnDisable()
+	{
+		SceneManager.sceneLoaded -= OnSceneLoaded;
 	}
 
 	private void OnDestroy()
@@ -59,6 +81,12 @@ public class WorldColorStateManager : MonoBehaviour
 	private void LateUpdate()
 	{
 		UpdateColorRestoreTransition();
+		ApplyMaterialState();
+	}
+
+	private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+	{
+		ApplySceneDefaultColorState(scene.name);
 		ApplyMaterialState();
 	}
 
@@ -113,6 +141,41 @@ public class WorldColorStateManager : MonoBehaviour
 			target,
 			Time.deltaTime / duration
 		);
+	}
+
+	private void ApplySceneDefaultColorState(string sceneName)
+	{
+		bool isFullColorScene = IsFullColorScene(sceneName);
+
+		defaultWorldGreyscaleBlend = isFullColorScene
+			? worldGreyscaleBlendInFullColorScene
+			: worldGreyscaleBlendInInnerWorld;
+
+		_globalColorRestored = isFullColorScene;
+		_currentGlobalColorRestore = IsWorldFullyColorRestored ? 1f : 0f;
+		_activeWorldColorRestoreTransitionDuration = worldColorRestoreTransitionDuration;
+
+		restoreCenter = null;
+		restoreRadius = 0f;
+		restoreSoftness = 0.1f;
+	}
+
+	private bool IsFullColorScene(string sceneName)
+	{
+		if (string.IsNullOrEmpty(sceneName) || fullColorSceneNames == null)
+		{
+			return false;
+		}
+
+		for (int i = 0; i < fullColorSceneNames.Length; i++)
+		{
+			if (string.Equals(sceneName, fullColorSceneNames[i], System.StringComparison.OrdinalIgnoreCase))
+			{
+				return true;
+			}
+		}
+
+		return false;
 	}
 
 	private void ApplyMaterialState()

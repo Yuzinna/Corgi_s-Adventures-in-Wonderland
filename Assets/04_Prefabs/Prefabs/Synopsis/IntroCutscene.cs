@@ -41,6 +41,14 @@ public class IntroCutscene : MonoBehaviour
 	public Image fadeImage;
 	public GameObject exclamationBubble; // 💡 [추가됨] 느낌표 말풍선 오브젝트!
 
+	[Header("시놉시스 BGM")]
+	[SerializeField] private AudioSource synopsisBgmSource;
+	[SerializeField] private AudioClip peacefulBgm;
+	[SerializeField] private AudioClip collapseFallBgm;
+	[SerializeField, Range(0f, 1f)] private float synopsisBgmVolume = 0.8f;
+	[SerializeField] private float bgmChangeFadeDuration = 0.6f;
+	[SerializeField] private float nextSceneBgmFadeDuration = 2f;
+
 	public float startFadeOutDelay = 1.5f;
 	public float fadeDuration = 2.0f;
 
@@ -62,6 +70,8 @@ public class IntroCutscene : MonoBehaviour
 		_anim = corgiActor.GetComponent<Animator>();
 		_impulse = GetComponent<CinemachineImpulseSource>();
 		SetupRealitySprites();
+		SetupSynopsisBgm();
+		PlaySynopsisBgm(peacefulBgm, 0f);
 
 		// 🚨 [핵심 해결책] 가짜 배우에 Rigidbody2D가 달려있다면, 물리 엔진이 개입하지 못하게 중력을 강제로 꺼버립니다!
 		Rigidbody2D rb = corgiActor.GetComponent<Rigidbody2D>();
@@ -95,6 +105,7 @@ public class IntroCutscene : MonoBehaviour
 		SetCorgiSprite(quadrupedIdleSprite);
 		corgiActor.position = new Vector3(collapsePoint.position.x, corgiActor.position.y, corgiActor.position.z);
 		yield return new WaitForSeconds(0.4f);
+		PlaySynopsisBgm(collapseFallBgm, bgmChangeFadeDuration);
 
 		// 🎬 [SCENE 3] 땅이 덜덜덜 떨리며 코기가 두리번거림! 👀
 		if (collapseGround != null)
@@ -199,6 +210,10 @@ public class IntroCutscene : MonoBehaviour
 		}
 
 		// 🎬 [SCENE 6] 챕터 1 시작
+		if (BgmManager.Instance != null)
+		{
+			BgmManager.Instance.CrossFadeToSceneBgm(nextSceneName, nextSceneBgmFadeDuration);
+		}
 		SceneManager.LoadScene(nextSceneName);
 	}
 
@@ -270,6 +285,53 @@ public class IntroCutscene : MonoBehaviour
 		}
 
 		SetCorgiSprite(quadrupedIdleSprite);
+	}
+
+	private void SetupSynopsisBgm()
+	{
+		if (synopsisBgmSource == null)
+		{
+			synopsisBgmSource = GetComponent<AudioSource>();
+		}
+
+		if (synopsisBgmSource == null)
+		{
+			synopsisBgmSource = gameObject.AddComponent<AudioSource>();
+		}
+
+		synopsisBgmSource.playOnAwake = false;
+		synopsisBgmSource.loop = true;
+		synopsisBgmSource.spatialBlend = 0f;
+		synopsisBgmSource.volume = synopsisBgmVolume;
+	}
+
+	private void PlaySynopsisBgm(AudioClip clip, float fadeDuration)
+	{
+		if (clip == null)
+		{
+			return;
+		}
+
+		if (BgmManager.Instance != null)
+		{
+			BgmManager.Instance.PlayTemporaryBgm(clip, synopsisBgmVolume, fadeDuration);
+			return;
+		}
+
+		if (synopsisBgmSource == null)
+		{
+			return;
+		}
+
+		if (synopsisBgmSource.clip == clip && synopsisBgmSource.isPlaying)
+		{
+			return;
+		}
+
+		synopsisBgmSource.clip = clip;
+		synopsisBgmSource.volume = synopsisBgmVolume;
+		synopsisBgmSource.loop = true;
+		synopsisBgmSource.Play();
 	}
 
 	private void AnimateCorgiWalk()
