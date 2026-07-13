@@ -4516,7 +4516,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 735661147}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
   m_Name: 
@@ -9259,7 +9259,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2097502401}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
   m_Name: 
@@ -9574,6 +9574,160 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2145762764}
   m_CullTransparentMesh: 1
+--- !u!1001 &2147000001
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 1707017725723786, guid: 4c549e0063038914599ce4a031970fbb, type: 3}
+      propertyPath: m_Name
+      value: MovingCloudsBackground
+      objectReference: {fileID: 0}
+    - target: {fileID: 4067529263038576, guid: 4c549e0063038914599ce4a031970fbb, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 0.35
+      objectReference: {fileID: 0}
+    - target: {fileID: 4067529263038576, guid: 4c549e0063038914599ce4a031970fbb, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 0.35
+      objectReference: {fileID: 0}
+    - target: {fileID: 4067529263038576, guid: 4c549e0063038914599ce4a031970fbb, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 0.35
+      objectReference: {fileID: 0}
+    - target: {fileID: 4067529263038576, guid: 4c549e0063038914599ce4a031970fbb, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -53.364994
+      objectReference: {fileID: 0}
+    - target: {fileID: 4067529263038576, guid: 4c549e0063038914599ce4a031970fbb, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -1.34
+      objectReference: {fileID: 0}
+    - target: {fileID: 4067529263038576, guid: 4c549e0063038914599ce4a031970fbb, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0.140625
+      objectReference: {fileID: 0}
+    - target: {fileID: 4067529263038576, guid: 4c549e0063038914599ce4a031970fbb, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4067529263038576, guid: 4c549e0063038914599ce4a031970fbb, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4067529263038576, guid: 4c549e0063038914599ce4a031970fbb, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4067529263038576, guid: 4c549e0063038914599ce4a031970fbb, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4067529263038576, guid: 4c549e0063038914599ce4a031970fbb, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4067529263038576, guid: 4c549e0063038914599ce4a031970fbb, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4067529263038576, guid: 4c549e0063038914599ce4a031970fbb, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4067529263038576, guid: 4c549e0063038914599ce4a031970fbb, type: 3}
+      propertyPath: m_ConstrainProportionsScale
+      value: 1
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 4c549e0063038914599ce4a031970fbb, type: 3}
+--- !u!1 &2147100000
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2147100001}
+  - component: {fileID: 2147100002}
+  m_Layer: 0
+  m_Name: MenuCorgiFlyerSystem
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2147100001
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2147100000}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2147100002
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2147100000}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6b0867cd516f4e64aabfd337f234dcc0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  corgiSprites:
+  - {fileID: 21300026, guid: 429dea685f68643bf8aec1d0961fa033, type: 3}
+  - {fileID: 21300000, guid: 94399eab21ac14984a17376c05a8cd5d, type: 3}
+  - {fileID: 21300000, guid: b81381d3c87c649e0993c7a8e5508582, type: 3}
+  launchers:
+  - viewportPosition: {x: -0.12, y: 0.22}
+    angle: 15
+    angleSpread: 10
+  - viewportPosition: {x: -0.12, y: 0.62}
+    angle: -8
+    angleSpread: 8
+  - viewportPosition: {x: 1.12, y: 0.35}
+    angle: 172
+    angleSpread: 10
+  - viewportPosition: {x: 1.12, y: 0.78}
+    angle: 193
+    angleSpread: 8
+  - viewportPosition: {x: 0.18, y: -0.12}
+    angle: 62
+    angleSpread: 12
+  - viewportPosition: {x: 0.78, y: 1.12}
+    angle: 238
+    angleSpread: 12
+  spawnIntervalMin: 0.75
+  spawnIntervalMax: 1.8
+  speedMin: 2.4
+  speedMax: 5.2
+  scaleMin: 0.75
+  scaleMax: 1.25
+  angularSpeedMin: -80
+  angularSpeedMax: 80
+  lifeTime: 8
+  grayscaleChance: 0.55
+  coloredTint: {r: 1, g: 1, b: 1, a: 1}
+  grayscaleTint: {r: 0.42, g: 0.42, b: 0.42, a: 0.92}
+  sortingLayerName: Default
+  sortingOrder: 50
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -9583,3 +9737,5 @@ SceneRoots:
   - {fileID: 41274484}
   - {fileID: 522244135}
   - {fileID: 929644041}
+  - {fileID: 2147000001}
+  - {fileID: 2147100001}

@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 33129704215011450}
   - component: {fileID: 64501352420634108}
   - component: {fileID: 23961799767399886}
+  - component: {fileID: 710200000000000002}
   m_Layer: 0
   m_Name: RetroCloudsBackground2
   m_TagString: Untagged
@@ -112,6 +113,24 @@ MeshRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!114 &710200000000000002
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1196307064250524}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c7f3f87006614d14fb9d4539f847e096, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BackgroundLayerDrift
+  horizontalAmplitude: 0.35
+  horizontalSpeed: 0.14
+  verticalAmplitude: 0.025
+  verticalSpeed: 0.22
+  phaseOffset: 1.7
+  useUnscaledTime: 0
 --- !u!1 &1320983657658772
 GameObject:
   m_ObjectHideFlags: 0
@@ -124,6 +143,7 @@ GameObject:
   - component: {fileID: 33969794131559750}
   - component: {fileID: 64535187496128238}
   - component: {fileID: 23377232524331702}
+  - component: {fileID: 710200000000000004}
   m_Layer: 0
   m_Name: RetroCloudsBackground4
   m_TagString: Untagged
@@ -224,6 +244,24 @@ MeshRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!114 &710200000000000004
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1320983657658772}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c7f3f87006614d14fb9d4539f847e096, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BackgroundLayerDrift
+  horizontalAmplitude: 0.75
+  horizontalSpeed: 0.24
+  verticalAmplitude: 0.05
+  verticalSpeed: 0.34
+  phaseOffset: 5.3
+  useUnscaledTime: 0
 --- !u!1 &1707017725723786
 GameObject:
   m_ObjectHideFlags: 0
@@ -271,6 +309,7 @@ GameObject:
   - component: {fileID: 33241443544804730}
   - component: {fileID: 64063354665576892}
   - component: {fileID: 23344199422863618}
+  - component: {fileID: 710200000000000003}
   m_Layer: 0
   m_Name: RetroCloudsBackground3
   m_TagString: Untagged
@@ -371,6 +410,24 @@ MeshRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!114 &710200000000000003
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1855953366893246}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c7f3f87006614d14fb9d4539f847e096, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BackgroundLayerDrift
+  horizontalAmplitude: 0.55
+  horizontalSpeed: 0.19
+  verticalAmplitude: 0.035
+  verticalSpeed: 0.27
+  phaseOffset: 3.1
+  useUnscaledTime: 0
 --- !u!1 &1923562119532056
 GameObject:
   m_ObjectHideFlags: 0
