@@ -7,6 +7,12 @@ public class ElectricWall : MonoBehaviour
 	[Header("오브젝트 연결")]
 	public GameObject electricBeamsGroup;
 	public ParticleSystem electricParticle;
+	[Tooltip("큐브가 전기를 막고 있을 때 큐브와 전기가 맞닿는 지점에서 재생할 스파크 파티클 프리팹입니다.")]
+	[SerializeField] private ParticleSystem blockedSparkParticlePrefab;
+	[Tooltip("스파크가 큐브 중심보다 살짝 start 쪽에서 보이도록 보정하는 X 위치입니다.")]
+	[SerializeField] private float blockedSparkLocalXOffset = -0.15f;
+	[Tooltip("스파크 파티클의 로컬 Y 위치입니다. 전기 줄 높이와 맞지 않으면 이 값을 조정하세요.")]
+	[SerializeField] private float blockedSparkLocalY = 0f;
 
 	[Header("전기빔 부품들 연결")]
 	public Transform topBeam;
@@ -21,12 +27,39 @@ public class ElectricWall : MonoBehaviour
 	public float beamThickness = 0.5f;
 
 	[Header("사운드")]
+	[Tooltip("플레이어가 전기에 닿아 죽을 때 한 번 재생되는 효과음입니다.")]
 	public AudioClip zapSfx;
+	[Tooltip("큐브가 전기벽 사이에 들어와 전기를 막고 있는 동안 반복 재생되는 지지직 효과음입니다.")]
+	[SerializeField] private AudioClip blockedElectricLoopSfx;
+	[Tooltip("큐브가 전기를 막고 있을 때 재생할 전용 AudioSource입니다. 비어 있으면 현재 오브젝트에서 찾습니다.")]
+	[SerializeField] private AudioSource blockedElectricLoopSource;
+	[Tooltip("큐브가 전기를 막고 있을 때 나는 지지직 효과음 볼륨입니다. SfxManager의 전체 SFX 볼륨도 함께 적용됩니다.")]
+	[SerializeField, Range(0f, 1f)] private float blockedElectricLoopVolume = 0.6f;
 
 	// 💡 [수정] 현재 전기장 안에 들어와 있는 모든 큐브를 추적합니다.
 	private List<Collider2D> _cubesInRange = new List<Collider2D>();
 	private bool _isElectricOn = true;
 	private float _currentBlockingX = float.MaxValue;
+	private bool _wasBlockedByCube;
+	private ParticleSystem _blockedSparkParticleInstance;
+
+	private void Awake()
+	{
+		if (blockedElectricLoopSource == null)
+		{
+			blockedElectricLoopSource = GetComponent<AudioSource>();
+		}
+
+		ConfigureBlockedElectricLoopSource();
+		PrepareBlockedSparkParticle();
+	}
+
+	private void OnDisable()
+	{
+		StopBlockedElectricLoop();
+		StopBlockedSparkParticle();
+		_wasBlockedByCube = false;
+	}
 
 	[ContextMenu("전기벽 길이 자동 맞춤")]
 	public void SetupWall()
@@ -129,6 +162,8 @@ public class ElectricWall : MonoBehaviour
 			}
 		}
 
+		bool isBlockedByCube = _currentBlockingX < float.MaxValue;
+
 		// 2. 각 빔 조각들의 가시성 결정
 		// electricBeamsGroup의 localPosition (0.5)을 고려해야 합니다.
 		float groupOffsetX = electricBeamsGroup.transform.localPosition.x;
@@ -158,6 +193,126 @@ public class ElectricWall : MonoBehaviour
 				electricParticle.transform.localPosition = new Vector3(beamLength * tileSize, 0f, 0f);
 			}
 		}
+
+		UpdateBlockedSparkParticle(isBlockedByCube);
+		UpdateBlockedElectricLoop(isBlockedByCube);
+	}
+
+	private void PrepareBlockedSparkParticle()
+	{
+		if (_blockedSparkParticleInstance != null || blockedSparkParticlePrefab == null)
+		{
+			return;
+		}
+
+		_blockedSparkParticleInstance = Instantiate(blockedSparkParticlePrefab, transform);
+		_blockedSparkParticleInstance.name = blockedSparkParticlePrefab.name;
+		_blockedSparkParticleInstance.transform.localPosition = Vector3.zero;
+		_blockedSparkParticleInstance.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+	}
+
+	private void UpdateBlockedSparkParticle(bool isBlockedByCube)
+	{
+		if (blockedSparkParticlePrefab == null)
+		{
+			return;
+		}
+
+		if (_blockedSparkParticleInstance == null)
+		{
+			PrepareBlockedSparkParticle();
+		}
+
+		if (_blockedSparkParticleInstance == null)
+		{
+			return;
+		}
+
+		if (isBlockedByCube)
+		{
+			Vector3 sparkLocalPosition = new Vector3(
+				_currentBlockingX + blockedSparkLocalXOffset,
+				blockedSparkLocalY,
+				0f);
+
+			_blockedSparkParticleInstance.transform.localPosition = sparkLocalPosition;
+
+			if (!_blockedSparkParticleInstance.isPlaying)
+			{
+				_blockedSparkParticleInstance.Play();
+			}
+		}
+		else
+		{
+			StopBlockedSparkParticle();
+		}
+	}
+
+	private void StopBlockedSparkParticle()
+	{
+		if (_blockedSparkParticleInstance != null && _blockedSparkParticleInstance.isPlaying)
+		{
+			_blockedSparkParticleInstance.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+		}
+	}
+
+	private void UpdateBlockedElectricLoop(bool isBlockedByCube)
+	{
+		if (isBlockedByCube)
+		{
+			StartBlockedElectricLoop();
+			UpdateBlockedElectricLoopVolume();
+		}
+		else
+		{
+			StopBlockedElectricLoop();
+		}
+
+		_wasBlockedByCube = isBlockedByCube;
+	}
+
+	private void StartBlockedElectricLoop()
+	{
+		if (_wasBlockedByCube || blockedElectricLoopSfx == null || blockedElectricLoopSource == null)
+		{
+			return;
+		}
+
+		ConfigureBlockedElectricLoopSource();
+		blockedElectricLoopSource.clip = blockedElectricLoopSfx;
+		UpdateBlockedElectricLoopVolume();
+		blockedElectricLoopSource.Play();
+	}
+
+	private void StopBlockedElectricLoop()
+	{
+		if (blockedElectricLoopSource != null && blockedElectricLoopSource.isPlaying)
+		{
+			blockedElectricLoopSource.Stop();
+		}
+	}
+
+	private void ConfigureBlockedElectricLoopSource()
+	{
+		if (blockedElectricLoopSource == null)
+		{
+			return;
+		}
+
+		blockedElectricLoopSource.playOnAwake = false;
+		blockedElectricLoopSource.loop = true;
+		blockedElectricLoopSource.spatialBlend = 0f;
+	}
+
+	private void UpdateBlockedElectricLoopVolume()
+	{
+		if (blockedElectricLoopSource == null)
+		{
+			return;
+		}
+
+		float masterVolume = SfxManager.Instance != null ? SfxManager.Instance._volume : 1f;
+		blockedElectricLoopSource.volume = blockedElectricLoopVolume * masterVolume;
 	}
 
 	private void KillAndRespawnPlayer(GameObject player)

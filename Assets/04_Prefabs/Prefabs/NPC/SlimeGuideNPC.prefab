@@ -34,7 +34,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: -141.7}
+  m_AnchoredPosition: {x: 0, y: -149.2}
   m_SizeDelta: {x: 44, y: 44}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &880100003
@@ -271,7 +271,7 @@ MonoBehaviour:
   ePromptBottomPadding: 18
   extraVerticalLiftRatio: 0.15
   typingSpeed: 0.05
-  dialogueStartSFX: {fileID: 8300000, guid: 9af620ccc9a861642b238123451ff41e, type: 3}
+  dialogueStartSFX: {fileID: 8300000, guid: 8b6aeb6c78d17b34f803e70491ba5685, type: 3}
 --- !u!1 &1907025455049052041
 GameObject:
   m_ObjectHideFlags: 0

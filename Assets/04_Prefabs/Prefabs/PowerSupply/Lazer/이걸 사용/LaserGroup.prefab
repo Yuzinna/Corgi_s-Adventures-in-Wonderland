@@ -41,6 +41,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 2042035101907625986}
     m_Modifications:
+    - target: {fileID: 284831371809764409, guid: e930e0aab28622f4c90683818ad8420c, type: 3}
+      propertyPath: fireSfx
+      value: 
+      objectReference: {fileID: 8300000, guid: 5a1f5b952db1f564891056e9d2ebd314, type: 3}
     - target: {fileID: 2858066928739299107, guid: e930e0aab28622f4c90683818ad8420c, type: 3}
       propertyPath: m_Name
       value: laserEmitter

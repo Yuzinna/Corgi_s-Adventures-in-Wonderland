@@ -7,8 +7,9 @@ public class Laser : MonoBehaviour
 	public ParticleSystem hitSpark; // 부딪히는 곳에서 생길 파티클
 
 	[Header("사운드")]
-	public AudioClip bounceSfx;      // 부딪혔을 때 재생할 반사 소리
-	private bool isBouncing = false; // 소리 중복 재생 방지를 위한 상태 변수
+	[Tooltip("처음 레이저가 켜질 때 한 번 재생되는 발사 효과음입니다. 반사로 생성되는 후속 레이저에서는 재생되지 않습니다.")]
+	public AudioClip fireSfx;
+	[SerializeField, Range(0f, 1f)] private float fireSfxVolume = 1f;
 
 	//레이저 프리팹
 	public Laser prefab;
@@ -80,14 +81,6 @@ public class Laser : MonoBehaviour
 			// 1. 거울에 맞았을 때
 			if (ray.collider.CompareTag("Mirror"))
 			{
-				// [사운드 처리]
-				if (!isBouncing)
-				{
-					isBouncing = true;
-					if (SfxManager.Instance != null && bounceSfx != null)
-						SfxManager.Instance.PlaySfx(bounceSfx, 1f, 0.2f);
-				}
-
 				// [반사 계산]
 				Vector2 inDir = transform.right;
 				Vector2 refDir = Vector2.Reflect(inDir, ray.normal);
@@ -112,8 +105,6 @@ public class Laser : MonoBehaviour
 			}
 			else if (ray.collider.CompareTag("Portal"))
 			{
-				isBouncing = false; // 거울이 아니므로 반사음은 끈다
-
 				// 들어온 포탈의 스크립트 가져오기
 				Portal inPortal = ray.collider.GetComponent<Portal>();
 
@@ -140,7 +131,6 @@ public class Laser : MonoBehaviour
 			// 2. 스위치에 맞았을 때
 			else if (ray.collider.CompareTag("Switch"))
 			{
-				isBouncing = false;
 				if (nextLaser != null) nextLaser.gameObject.SetActive(false); // 다음 레이저는 끈다
 
 				hitSwitch = ray.collider.GetComponent<SwitchLogic>();
@@ -148,14 +138,12 @@ public class Laser : MonoBehaviour
 			// 3. 벽이나 다른 물체에 맞았을 때
 			else
 			{
-				isBouncing = false;
 				if (nextLaser != null) nextLaser.gameObject.SetActive(false); // 다음 레이저는 끈다
 			}
 		}
 		// 허공일 때
 		else
 		{
-			isBouncing = false;
 			if (nextLaser != null) nextLaser.gameObject.SetActive(false); // 다음 레이저는 끈다
 
 			// [파티클 중지]
@@ -227,10 +215,20 @@ public class Laser : MonoBehaviour
 	private void OnEnable()
 	{
 		isTurningOff = false;
-		isBouncing = false; // [추가] 다시 켤 때 상태 초기화!
-
 		if (sr != null) sr.enabled = true;
 		if (bc != null) bc.enabled = true;
+
+		PlayFireSfxIfRootLaser();
+	}
+
+	private void PlayFireSfxIfRootLaser()
+	{
+		if (bounce != 0 || fireSfx == null || SfxManager.Instance == null)
+		{
+			return;
+		}
+
+		SfxManager.Instance.PlaySfx(fireSfx, fireSfxVolume);
 	}
 
 	private void OnDisable()
@@ -252,6 +250,5 @@ public class Laser : MonoBehaviour
 		}
 
 		isTurningOff = false;
-		isBouncing = false;
 	}
 }

@@ -63,7 +63,8 @@ public class SfxManager : MonoBehaviour
 
 		_lastThudTime = Time.time;
 
-		// 쿨타임 통과했으면, 위에서 만든 PlaySfx를 그대로 가져다 씁니다!
-		PlaySfx(clip, volume*_volume, offset);
+		// 쿨타임 통과했으면, 위에서 만든 PlaySfx를 그대로 가져다 씁니다.
+		// PlaySfx 내부에서 전체 SFX 볼륨을 곱하므로 여기서는 개별 볼륨만 넘깁니다.
+		PlaySfx(clip, volume, offset);
 	}
 }

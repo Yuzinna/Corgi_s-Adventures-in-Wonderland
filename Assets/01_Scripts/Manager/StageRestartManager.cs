@@ -21,6 +21,9 @@ public class StageRestartManager : MonoBehaviour
 	[SerializeField, Range(0f, 1f)] private float restartSfxVolume = 0.8f;
 
 	private Coroutine restartRoutine;
+	private CinemachineCamera frozenDeathCamera;
+	private Transform frozenDeathCameraPreviousFollow;
+	private Transform frozenDeathCameraPreviousLookAt;
 
 	private void Awake()
 	{
@@ -56,6 +59,33 @@ public class StageRestartManager : MonoBehaviour
 		restartRoutine = StartCoroutine(RestartCurrentStageRoutine());
 	}
 
+	public void RestartCurrentStageAfterDeath()
+	{
+		if (restartRoutine != null)
+		{
+			return;
+		}
+
+		restartRoutine = StartCoroutine(RestartCurrentStageAfterDeathRoutine());
+	}
+
+	public void FreezeCameraForDeath()
+	{
+		CinemachineCamera virtualCam = GameObject.FindAnyObjectByType<CinemachineCamera>();
+		if (virtualCam == null || frozenDeathCamera == virtualCam)
+		{
+			return;
+		}
+
+		frozenDeathCamera = virtualCam;
+		frozenDeathCameraPreviousFollow = virtualCam.Follow;
+		frozenDeathCameraPreviousLookAt = virtualCam.LookAt;
+
+		virtualCam.Follow = null;
+		virtualCam.LookAt = null;
+		virtualCam.transform.position = GetCurrentCameraPosition(virtualCam);
+	}
+
 	private IEnumerator RestartCurrentStageRoutine()
 	{
 		Time.timeScale = 0f;
@@ -79,6 +109,36 @@ public class StageRestartManager : MonoBehaviour
 		if (startObj != null)
 		{
 			yield return MoveCameraToPlayerStart(startObj.transform.position + Vector3.up);
+		}
+
+		Time.timeScale = 1f;
+		restartRoutine = null;
+		if (SceneTransitionManager.Instance != null)
+		{
+			SceneTransitionManager.Instance.SkipNextSceneFadeIn();
+		}
+		SceneManager.LoadScene(currentSceneName);
+	}
+
+	private IEnumerator RestartCurrentStageAfterDeathRoutine()
+	{
+		Time.timeScale = 0f;
+
+		if (GameManager.Instance != null)
+		{
+			GameManager.Instance.IsPaused = false;
+		}
+
+		string currentSceneName = SceneManager.GetActiveScene().name;
+		GameObject startObj = GameObject.FindWithTag("PlayerStart");
+
+		if (startObj != null)
+		{
+			yield return MoveCameraToPlayerStart(startObj.transform.position + Vector3.up);
+		}
+		else
+		{
+			ClearFrozenDeathCamera();
 		}
 
 		Time.timeScale = 1f;
@@ -244,6 +304,12 @@ public class StageRestartManager : MonoBehaviour
 		Transform previousFollow = virtualCam.Follow;
 		Transform previousLookAt = virtualCam.LookAt;
 
+		if (frozenDeathCamera == virtualCam)
+		{
+			previousFollow = frozenDeathCameraPreviousFollow;
+			previousLookAt = frozenDeathCameraPreviousLookAt;
+		}
+
 		virtualCam.Follow = null;
 		virtualCam.LookAt = null;
 
@@ -264,6 +330,18 @@ public class StageRestartManager : MonoBehaviour
 		virtualCam.transform.position = targetPosition;
 		virtualCam.Follow = previousFollow;
 		virtualCam.LookAt = previousLookAt;
+
+		if (frozenDeathCamera == virtualCam)
+		{
+			ClearFrozenDeathCamera();
+		}
+	}
+
+	private void ClearFrozenDeathCamera()
+	{
+		frozenDeathCamera = null;
+		frozenDeathCameraPreviousFollow = null;
+		frozenDeathCameraPreviousLookAt = null;
 	}
 
 	private Vector3 GetCurrentCameraPosition(CinemachineCamera virtualCam)

@@ -343,6 +343,11 @@ public class PlayerLogic : MonoBehaviour
 				continue;
 			}
 
+			if (!IsMovingTowardPushable(hit, moveDirection))
+			{
+				continue;
+			}
+
 			PushableStepCorrection pushable = hit.GetComponentInParent<PushableStepCorrection>();
 			if (pushable == null)
 			{
@@ -572,7 +577,10 @@ public class PlayerLogic : MonoBehaviour
 				}
 			}
 			_isCollidingWithPushable = sideContact;
-			if (sideContact && Mathf.Abs(_moveX) > 0.01f && !IsStandingOnPushable(other.collider))
+			if (sideContact &&
+			    Mathf.Abs(_moveX) > 0.01f &&
+			    !IsStandingOnPushable(other.collider) &&
+			    IsMovingTowardPushable(other.collider, Mathf.Sign(_moveX)))
 			{
 				PushableStepCorrection pushable = other.gameObject.GetComponentInParent<PushableStepCorrection>();
 				if (pushable != null)
@@ -582,6 +590,22 @@ public class PlayerLogic : MonoBehaviour
 			}
 			UpdateConveyorSpeed(other);
 		}
+	}
+
+	private bool IsMovingTowardPushable(Collider2D pushableCollider, float moveDirection)
+	{
+		if (pushableCollider == null || _col == null || Mathf.Abs(moveDirection) < 0.01f)
+		{
+			return false;
+		}
+
+		float playerCenterX = _col.bounds.center.x;
+		float pushableCenterX = pushableCollider.bounds.center.x;
+		const float centerTolerance = 0.01f;
+
+		return moveDirection > 0f
+			? playerCenterX < pushableCenterX - centerTolerance
+			: playerCenterX > pushableCenterX + centerTolerance;
 	}
 
 	public void SetMovementLocked(bool locked)

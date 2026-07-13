@@ -36,6 +36,11 @@ public class PlayerDeath : MonoBehaviour
 		Animator anim = GetComponent<Animator>();
 		if (anim != null) anim.SetBool("Alive", false);
 
+		if (StageRestartManager.Instance != null)
+		{
+			StageRestartManager.Instance.FreezeCameraForDeath();
+		}
+
 		// 1. 조작 및 이동 스크립트 끄기 (플레이어가 움직이지 못하게 막음)
 		var input = GetComponent<PlayerInput>();
 		if (input != null) input.enabled = false;
@@ -71,7 +76,14 @@ public class PlayerDeath : MonoBehaviour
 		// 4. 공중에 떴다가 화면 밖으로 떨어질 때까지 대기
 		yield return new WaitForSeconds(reloadDelay);
 
-		// 5. 대기가 끝나면 씬 재시작!
-		SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+		// 5. 대기가 끝나면 시작 지점으로 카메라를 이동한 뒤 씬 재시작
+		if (StageRestartManager.Instance != null)
+		{
+			StageRestartManager.Instance.RestartCurrentStageAfterDeath();
+		}
+		else
+		{
+			SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+		}
 	}
 }

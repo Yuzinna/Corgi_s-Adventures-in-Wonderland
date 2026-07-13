@@ -23,6 +23,7 @@ public class GravityObjectLogic : MonoBehaviour
 	[SerializeField] private AudioClip landThudClip;
 	[SerializeField, Range(0f, 1f)] private float landVolume = 0.8f;
 	[SerializeField] private float landMinImpactSpeed = 1.2f;
+	[SerializeField, Min(0f)] private float landSfxStartOffset = 0f;
 
 	//[추가됨] 연기가 나기 위한 최소 낙하 거리 (유니티 화면에서 조절 가능!)
 	[SerializeField] private float minFallDistanceForEffect = 1.5f;
@@ -94,8 +95,13 @@ public class GravityObjectLogic : MonoBehaviour
 		_rb.gravityScale = (direction == eGravityDirection.Normal) ? gScale : -gScale;
 	}
 
-	public void RequestExternalPushAssist(float duration = 0.12f)
+	public void RequestExternalPushAssist(float duration = -1f)
 	{
+		if (duration < 0f)
+		{
+			duration = Time.fixedDeltaTime * 1.5f;
+		}
+
 		_externalPushAssistTimer = Mathf.Max(_externalPushAssistTimer, duration);
 	}
 
@@ -234,7 +240,7 @@ public class GravityObjectLogic : MonoBehaviour
 				if (isVerticalLanding)
 				{
 					if (SfxManager.Instance != null && landThudClip != null)
-						SfxManager.Instance.PlayThudOnce(landThudClip, landVolume, 0.6f);
+						SfxManager.Instance.PlayThudOnce(landThudClip, landVolume, landSfxStartOffset);
 
 					if (landDustParticle != null)
 					{

@@ -55,6 +55,8 @@ public class PushableStepCorrection : MonoBehaviour
 	private readonly RaycastHit2D[] _raycastHits = new RaycastHit2D[8];
 	private readonly ContactPoint2D[] _contactPoints = new ContactPoint2D[8];
 	private float _activePlayerPushDirection;
+	private bool _receivedPushAssistThisFixedFrame;
+	private bool _receivedPushAssistLastFixedFrame;
 	private const float SidePushMinimumHorizontalNormal = 0.45f;
 	private const float SidePushMaximumVerticalNormal = 0.75f;
 	private const float SidePushMinimumVerticalOverlapRatio = 0.2f;
@@ -73,8 +75,12 @@ public class PushableStepCorrection : MonoBehaviour
 
 	private void FixedUpdate()
 	{
+		bool hadPushAssistLastFixedFrame = _receivedPushAssistLastFixedFrame;
+		_receivedPushAssistThisFixedFrame = false;
 		TryApplyPushAssist();
 		TryApplyStepCorrection();
+		StopResidualPushVelocityIfNeeded(hadPushAssistLastFixedFrame);
+		_receivedPushAssistLastFixedFrame = _receivedPushAssistThisFixedFrame;
 	}
 
 	public void RequestPushFromPlayer(float pushDirection, float desiredSpeed)
@@ -175,6 +181,8 @@ public class PushableStepCorrection : MonoBehaviour
 			return;
 		}
 
+		_receivedPushAssistThisFixedFrame = true;
+
 		Vector2 velocity = _rb.linearVelocity;
 		if (_gravityObjectLogic != null)
 		{
@@ -192,6 +200,26 @@ public class PushableStepCorrection : MonoBehaviour
 		{
 			next.ReceivePushAssist(pushDirection, speed, remainingDepth - 1);
 		}
+	}
+
+	private void StopResidualPushVelocityIfNeeded(bool hadPushAssistLastFixedFrame)
+	{
+		if (_rb == null || _receivedPushAssistThisFixedFrame || !hadPushAssistLastFixedFrame)
+		{
+			return;
+		}
+
+		if (Mathf.Abs(_rb.linearVelocity.x) < 0.01f)
+		{
+			return;
+		}
+
+		if (!IsGrounded(GetStepUpDirection()))
+		{
+			return;
+		}
+
+		_rb.linearVelocity = new Vector2(0f, _rb.linearVelocity.y);
 	}
 
 	private void ReceivePushAssist(float pushDirection, float speed, int remainingDepth)
