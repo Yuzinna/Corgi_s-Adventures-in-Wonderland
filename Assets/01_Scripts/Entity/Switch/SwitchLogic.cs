@@ -28,6 +28,16 @@ public class SwitchLogic : MonoBehaviour, IInteractable
 	[Tooltip("On/Off 스프라이트가 여러 장일 때 초당 몇 프레임으로 재생할지 정합니다.")]
 	[SerializeField] private float visualFrameRate = 8f;
 
+	[Header("중력 스위치 상호작용 상태 표시")]
+	[Tooltip("현재 중력 방향에서 누를 수 있는 Inverse Switch에 사용할 머테리얼입니다.")]
+	[SerializeField] private Material interactableMaterial;
+	[Tooltip("현재 중력 방향에서 누를 수 없는 Inverse Switch에 사용할 머테리얼입니다.")]
+	[SerializeField] private Material unavailableMaterial;
+	[Tooltip("현재 중력 방향에서 누를 수 있는 Inverse Switch에 곱해질 색입니다.")]
+	[SerializeField] private Color interactableColor = Color.white;
+	[Tooltip("현재 중력 방향에서 누를 수 없는 Inverse Switch에 곱해질 색입니다.")]
+	[SerializeField] private Color unavailableColor = Color.white;
+
 	[Header("Floating Switch 시간 제한")]
 	[Tooltip("Floating Switch 위에 표시되는 카운트다운 바의 루트 오브젝트입니다.")]
 	[SerializeField] private Transform durationBarRoot;
@@ -67,6 +77,8 @@ public class SwitchLogic : MonoBehaviour, IInteractable
 
 	private Transform Top;
 	private SpriteRenderer _spriteRenderer;
+	private bool _lastCanInteractVisualState;
+	private bool _hasInteractionVisualState;
 	private bool _isOn;
 	private bool _isLaserHitting;
 	private Coroutine _floatingTimerRoutine;
@@ -133,6 +145,7 @@ public class SwitchLogic : MonoBehaviour, IInteractable
 
 		_visualFrameIndex = 0;
 		UpdateVisual(true);
+		UpdateInteractionStateVisual(true);
 	}
 
 	private void SetIsOn(bool newState)
@@ -146,6 +159,7 @@ public class SwitchLogic : MonoBehaviour, IInteractable
 		_visualFrameIndex = 0;
 		_visualTimer = 0f;
 		UpdateVisual(true);
+		UpdateInteractionStateVisual(false);
 		PlaySwitchSfx(_isOn);
 	}
 
@@ -193,6 +207,7 @@ public class SwitchLogic : MonoBehaviour, IInteractable
 	private void OnGravityDirectionChange(eGravityDirection newDirection)
 	{
 		SetIsOn(newDirection == eGravityDirection.Inverse);
+		UpdateInteractionStateVisual(false);
 	}
 
 	private void UpdateStateFromGravityManager()
@@ -207,13 +222,15 @@ public class SwitchLogic : MonoBehaviour, IInteractable
 		{
 			_isOn = GravityManager.Instance.CurrentDirection == eGravityDirection.Inverse;
 		}
+
+		UpdateInteractionStateVisual(true);
 	}
 
 	public void Interact(PlayerLogic player)
 	{
 		if (GravityManager.Instance == null) return;
 
-		if (player != null && !CheckInteractionCondition(GravityManager.Instance.CurrentDirection))
+		if (player != null && switchType != eSwitch.Floating && !CheckInteractionCondition(GravityManager.Instance.CurrentDirection))
 		{
 			Debug.LogWarning($"[SwitchLogic-{switchType}] 스위치 방향이 중력과 맞지 않아 누를 수 없습니다.");
 			return;
@@ -452,6 +469,31 @@ public class SwitchLogic : MonoBehaviour, IInteractable
 		if (orientation == eSwitchOrientation.Upright) return currentDirection == eGravityDirection.Normal;
 		if (orientation == eSwitchOrientation.Inverted) return currentDirection == eGravityDirection.Inverse;
 		return true;
+	}
+
+	private void UpdateInteractionStateVisual(bool force)
+	{
+		if (_spriteRenderer == null || switchType != eSwitch.Inverse || GravityManager.Instance == null)
+		{
+			return;
+		}
+
+		bool canInteract = CheckInteractionCondition(GravityManager.Instance.CurrentDirection);
+		if (!force && _hasInteractionVisualState && canInteract == _lastCanInteractVisualState)
+		{
+			return;
+		}
+
+		_hasInteractionVisualState = true;
+		_lastCanInteractVisualState = canInteract;
+
+		Material targetMaterial = canInteract ? interactableMaterial : unavailableMaterial;
+		if (targetMaterial != null)
+		{
+			_spriteRenderer.sharedMaterial = targetMaterial;
+		}
+
+		_spriteRenderer.color = canInteract ? interactableColor : unavailableColor;
 	}
 
 	private void PlaySwitchSfx(bool isOn)

@@ -10,7 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1166412657341358691}
   - component: {fileID: 3899094882803162747}
-  m_Layer: 6
+  m_Layer: 10
   m_Name: platform (2)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -102,7 +102,7 @@ GameObject:
   - component: {fileID: 4746403407535978961}
   - component: {fileID: 8872988115004598262}
   - component: {fileID: 7666982101812608453}
-  m_Layer: 6
+  m_Layer: 10
   m_Name: Collider
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -211,7 +211,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 8899849546585080954}
-  m_Layer: 6
+  m_Layer: 10
   m_Name: platform2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -247,7 +247,7 @@ GameObject:
   m_Component:
   - component: {fileID: 8796111763133367962}
   - component: {fileID: 1535243418786787630}
-  m_Layer: 6
+  m_Layer: 10
   m_Name: platform
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -338,7 +338,7 @@ GameObject:
   - component: {fileID: 9035649952377270501}
   - component: {fileID: 4412050393753359581}
   - component: {fileID: 4086947366879280176}
-  m_Layer: 6
+  m_Layer: 10
   m_Name: Detect
   m_TagString: Untagged
   m_Icon: {fileID: 0}

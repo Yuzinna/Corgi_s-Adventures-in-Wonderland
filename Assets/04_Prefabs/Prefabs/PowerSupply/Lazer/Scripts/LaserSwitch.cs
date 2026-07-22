@@ -175,13 +175,6 @@ public class LaserSwitch : MonoBehaviour, IInteractable
 
 	private bool HasValidWeightPressing()
 	{
-		// 🚨 [핵심 추가] 중력이 플로팅 상태라면, 위에 큐브가 수백 개가 올라와 있어도 
-		// 무조건 무시하고 즉시 false를 반환해서 스위치가 안 눌리게 만듭니다.
-		if (GravityManager.Instance != null && GravityManager.Instance.IsFloatingEnabled)
-		{
-			return false;
-		}
-
 		bool hasRealPresser = false;
 
 		foreach (var kvp in _pressingObjects)
@@ -191,14 +184,10 @@ public class LaserSwitch : MonoBehaviour, IInteractable
 			Collider2D col = kvp.Key;
 			GravityObjectLogic cube = col.GetComponentInParent<GravityObjectLogic>();
 
-			// 이제 여기는 일반 중력 상태일 때만 실행됩니다.
 			if (cube != null)
 			{
-				if (cube.GetComponent<Rigidbody2D>().gravityScale > 0)
-				{
-					hasRealPresser = true;
-					break;
-				}
+				hasRealPresser = true;
+				break;
 			}
 		}
 

@@ -139,7 +139,7 @@ MonoBehaviour:
   ignoreInverseGravity: 0
   standableLayers:
     serializedVersion: 2
-    m_Bits: 320
+    m_Bits: 1344
   landThudClip: {fileID: 8300000, guid: 2675034a32e6e994eb1960ce8c66e337, type: 3}
   landVolume: 0.8
   landMinImpactSpeed: 1.2
@@ -270,7 +270,7 @@ MonoBehaviour:
   maxPushAssistChainLength: 3
   standableLayers:
     serializedVersion: 2
-    m_Bits: 320
+    m_Bits: 1344
   pushableLayers:
     serializedVersion: 2
     m_Bits: 256
