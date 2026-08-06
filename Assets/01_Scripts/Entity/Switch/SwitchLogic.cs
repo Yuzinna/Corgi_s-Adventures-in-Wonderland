@@ -47,6 +47,8 @@ public class SwitchLogic : MonoBehaviour, IInteractable
 	[SerializeField] private float floatingDuration = 20f;
 	[Tooltip("플레이어가 직접 누른 Floating Switch를 토글이 아니라 제한시간 방식으로 동작시킵니다.")]
 	[SerializeField] private bool timedFloatingManualMode = true;
+	[Tooltip("Floating Switch를 플레이어 콜라이더가 실제로 닿아 있을 때만 E로 작동시킵니다.")]
+	[SerializeField] private bool requirePlayerColliderOverlapForFloating = true;
 
 	[Header("Floating Switch 종료 카메라 연출")]
 	[Tooltip("시간이 끝나 심상의 경계가 다시 뚫릴 때, 마지막으로 활성화한 경계를 카메라로 보여줍니다.")]
@@ -77,6 +79,7 @@ public class SwitchLogic : MonoBehaviour, IInteractable
 
 	private Transform Top;
 	private SpriteRenderer _spriteRenderer;
+	private Collider2D _interactionCollider;
 	private bool _lastCanInteractVisualState;
 	private bool _hasInteractionVisualState;
 	private bool _isOn;
@@ -109,6 +112,7 @@ public class SwitchLogic : MonoBehaviour, IInteractable
 	{
 		Top = transform;
 		_spriteRenderer = Top.GetComponent<SpriteRenderer>();
+		_interactionCollider = GetComponent<Collider2D>();
 		if (durationBarFill != null)
 		{
 			_durationFillOriginalScale = durationBarFill.localScale;
@@ -230,6 +234,11 @@ public class SwitchLogic : MonoBehaviour, IInteractable
 	{
 		if (GravityManager.Instance == null) return;
 
+		if (player != null && switchType == eSwitch.Floating && !CanFloatingSwitchBePressedBy(player))
+		{
+			return;
+		}
+
 		if (player != null && switchType != eSwitch.Floating && !CheckInteractionCondition(GravityManager.Instance.CurrentDirection))
 		{
 			Debug.LogWarning($"[SwitchLogic-{switchType}] 스위치 방향이 중력과 맞지 않아 누를 수 없습니다.");
@@ -273,6 +282,28 @@ public class SwitchLogic : MonoBehaviour, IInteractable
 
 		eGravityDirection direction = targetState ? eGravityDirection.Inverse : eGravityDirection.Normal;
 		return GravityManager.Instance.TryChangeDirectionManual(direction);
+	}
+
+	private bool CanFloatingSwitchBePressedBy(PlayerLogic player)
+	{
+		if (!requirePlayerColliderOverlapForFloating)
+		{
+			return true;
+		}
+
+		if (_interactionCollider == null || player == null)
+		{
+			return false;
+		}
+
+		Collider2D playerCollider = player.GetComponent<Collider2D>();
+		if (playerCollider == null)
+		{
+			return false;
+		}
+
+		ColliderDistance2D distance = _interactionCollider.Distance(playerCollider);
+		return distance.isOverlapped;
 	}
 
 	private void StartTimedFloating()

@@ -334,6 +334,7 @@ MonoBehaviour:
   durationBarFill: {fileID: 910100005}
   floatingDuration: 20
   timedFloatingManualMode: 1
+  requirePlayerColliderOverlapForFloating: 1
   focusCameraOnFloatingExpired: 1
   expiredFocusOffset: {x: 0, y: 0, z: 0}
   expiredCameraMoveDuration: 0.35

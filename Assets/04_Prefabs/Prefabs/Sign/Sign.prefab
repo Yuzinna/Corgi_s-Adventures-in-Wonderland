@@ -125,12 +125,12 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 60
+  m_fontSize: 48
   m_fontSizeBase: 60
   m_fontWeight: 400
-  m_enableAutoSizing: 0
-  m_fontSizeMin: 18
-  m_fontSizeMax: 72
+  m_enableAutoSizing: 1
+  m_fontSizeMin: 28
+  m_fontSizeMax: 48
   m_fontStyle: 0
   m_HorizontalAlignment: 2
   m_VerticalAlignment: 512
@@ -143,7 +143,7 @@ MonoBehaviour:
   m_charWidthMaxAdj: 0
   m_TextWrappingMode: 1
   m_wordWrappingRatios: 0.4
-  m_overflowMode: 0
+  m_overflowMode: 1
   m_linkedTextComponent: {fileID: 0}
   parentLinkedComponent: {fileID: 0}
   m_enableKerning: 0
@@ -163,7 +163,7 @@ MonoBehaviour:
   m_VertexBufferAutoSizeReduction: 0
   m_useMaxVisibleDescender: 1
   m_pageToDisplay: 1
-  m_margin: {x: -1.2499084, y: -0.65048975, z: 1.3050078, w: 2.0355225}
+  m_margin: {x: 5.3, y: 4.3, z: 3, w: 3}
   m_isUsingLegacyAnimationComponent: 0
   m_isVolumetricText: 0
   m_hasFontAssetChanged: 0
@@ -321,6 +321,17 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TutorialSign
   tutorialCanvasGroup: {fileID: 2052947713896588307}
   fadeSpeed: 3
+  signText: {fileID: 6460218142052722940}
+  maxCharactersPerPage: 50
+  nextPageKey: 101
+  resetToFirstPageOnEnter: 1
+  manualPageBreakToken: '[p]'
+  useAutoSize: 1
+  autoSizeMinFontSize: 28
+  autoSizeMaxFontSize: 48
+  pageHintFormat: '
+
+    <size=60%>({0}/{1})  E</size>'
 --- !u!1 &7095275318030690966
 GameObject:
   m_ObjectHideFlags: 0
@@ -470,7 +481,7 @@ Canvas:
   m_AdditionalShaderChannelsFlag: 25
   m_UpdateRectTransformForStandalone: 0
   m_SortingLayerID: 0
-  m_SortingOrder: 0
+  m_SortingOrder: 10
   m_TargetDisplay: 0
 --- !u!114 &15080243629409628
 MonoBehaviour:

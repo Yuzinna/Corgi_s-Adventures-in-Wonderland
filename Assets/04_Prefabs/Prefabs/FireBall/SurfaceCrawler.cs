@@ -170,6 +170,11 @@ public class SurfaceCrawler : MonoBehaviour
 		SwitchLogic switchLogic = collision.GetComponent<SwitchLogic>();
 		if (switchLogic != null)
 		{
+			if (switchLogic.switchType == eSwitch.Floating)
+			{
+				return;
+			}
+
 			// 플래그 확인: 아직 밟고 있는 리스트에 없는 스위치라면?
 			if (!_activeSwitches.Contains(switchLogic))
 			{

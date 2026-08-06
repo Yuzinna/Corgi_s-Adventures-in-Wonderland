@@ -1,99 +1,100 @@
-﻿using UnityEngine;
-using UnityEngine.UI; // UI(버튼, 슬라이더)를 제어하기 위해 필수!
-using UnityEngine.SceneManagement; // 씬 이름 표시를 위해 필수!
+using System.Text.RegularExpressions;
 using TMPro;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.UI;
+
 public class PauseMenuLogic : MonoBehaviour
 {
 	[Header("UI 화면 연결")]
 	[Tooltip("일시정지 화면 전체를 담고 있는 부모 패널을 넣으세요.")]
 	public GameObject pauseMenuUI;
 
-
-	[Tooltip("스테이지 이름(예: 1-1)을 띄울 TMP 텍스트를 넣으세요.")]
-	public TextMeshProUGUI stageText; // 💡 텍스트 UI 변수 추가
+	[Header("스테이지 표시")]
+	[Tooltip("예전 방식으로 스테이지 이름을 띄우던 TMP 텍스트입니다. 숫자 이미지 방식을 사용하면 자동으로 숨겨집니다.")]
+	public TextMeshProUGUI stageText;
+	[Tooltip("현재 챕터 숫자를 표시할 Image입니다.")]
+	public Image chapterImg;
+	[Tooltip("현재 스테이지 숫자 또는 첫 번째 자리 숫자를 표시할 Image입니다.")]
+	public Image stageImg;
+	[Tooltip("스테이지가 두 자리일 때 두 번째 자리 숫자를 표시할 Image입니다. 평소에는 자동으로 꺼집니다.")]
+	public Image stageImg2;
+	[Tooltip("Num_1부터 Num_10까지 순서대로 넣으세요. 배열의 0번이 Num_1입니다.")]
+	public Sprite[] numberSprites;
+	[Tooltip("Num_0 스프라이트를 넣으세요. 10을 1과 0 두 장으로 표시할 때 사용합니다.")]
+	public Sprite zeroSprite;
 
 	[Header("사운드 설정")]
-	public Slider BgmSlider; // 중앙에 배치할 브금 슬라이더
-	public Slider SfxSlider; // 중앙에 배치할 효과음 슬라이더
+	public Slider BgmSlider;
+	public Slider SfxSlider;
 
-	private bool _isPaused = false;
+	private bool _isPaused;
 
 	private void Start()
 	{
-		// 💡 1. 현재 씬 이름을 가져와서 텍스트에 띄우기
-		if (stageText != null)
+		UpdateStageDisplay();
+		InitializeVolumeSliders();
+
+		if (pauseMenuUI != null)
 		{
-			// 현재 활성화된 씬의 이름을 가져옵니다. (예: "map1-1")
-			string currentSceneName = SceneManager.GetActiveScene().name;
-
-			// "map"이라는 글자를 찾아서 빈칸("")으로 바꿔버립니다. (결과: "1-1")
-			string stageNumber = currentSceneName.Replace("map", "");
-
-			// 텍스트 컴포넌트에 적용합니다. (입맛에 맞게 "Stage " 글자를 붙이셔도 됩니다)
-			stageText.text = "Stage " + stageNumber;
+			pauseMenuUI.SetActive(false);
 		}
-
-		// 1. 시작할 때 슬라이더의 위치를 현재 게임의 실제 볼륨과 똑같이 맞춰줍니다.
-		if (BgmSlider != null)
-		{
-			BgmSlider.value = BgmManager.Instance._volume;
-
-			// 슬라이더를 마우스로 움직일 때마다 SetVolume 함수가 자동으로 실행되도록 연결!
-			BgmSlider.onValueChanged.AddListener(SetBgm);
-		}
-		if (SfxSlider != null)
-		{
-			SfxSlider.value = SfxManager.Instance._volume;
-
-			// 슬라이더를 마우스로 움직일 때마다 SetVolume 함수가 자동으로 실행되도록 연결!
-			SfxSlider.onValueChanged.AddListener(SetSfx);
-		}
-
-		// 2. 게임 시작 시 일시정지 UI는 숨겨둡니다.
-		if (pauseMenuUI != null) pauseMenuUI.SetActive(false);
 	}
 
 	private void Update()
 	{
-		// ESC 키를 누르면 일시정지 창을 띄우거나 닫습니다. (원하는 키로 변경 가능)
-		if (Input.GetKeyDown(KeyCode.Escape))
+		if (!Input.GetKeyDown(KeyCode.Escape)) return;
+
+		if (_isPaused)
 		{
-			if (_isPaused) ResumeGame();
-			else PauseGame();
+			ResumeGame();
+		}
+		else
+		{
+			PauseGame();
 		}
 	}
 
-	// ==========================================
-	// 🔘 버튼 및 기능 로직
-	// ==========================================
-
-	// 게임 일시정지 실행
 	public void PauseGame()
 	{
-		if (pauseMenuUI != null) pauseMenuUI.SetActive(true); // UI 켜기
-		Time.timeScale = 0f; // 유니티 세상의 시간 흐름을 완전히 멈춤!
+		if (pauseMenuUI != null)
+		{
+			pauseMenuUI.SetActive(true);
+		}
+
+		Time.timeScale = 0f;
 		_isPaused = true;
 
-		// 기획자님이 만들어두신 게임매니저 정지 상태 업데이트 (코기 조작 방지)
-		if (GameManager.Instance != null) GameManager.Instance.IsPaused = true;
+		if (GameManager.Instance != null)
+		{
+			GameManager.Instance.IsPaused = true;
+		}
 	}
 
-	// [RESUME 버튼용] 게임 재개
 	public void ResumeGame()
 	{
-		if (pauseMenuUI != null) pauseMenuUI.SetActive(false); // UI 끄기
-		Time.timeScale = 1f; // 시간 흐름 정상화
+		if (pauseMenuUI != null)
+		{
+			pauseMenuUI.SetActive(false);
+		}
+
+		Time.timeScale = 1f;
 		_isPaused = false;
 
-		if (GameManager.Instance != null) GameManager.Instance.IsPaused = false;
+		if (GameManager.Instance != null)
+		{
+			GameManager.Instance.IsPaused = false;
+		}
 	}
 
-	// [MAINMENU 버튼용] 메인 화면으로 이동
 	public void GoToMainMenu()
 	{
-		// 🚨 아주 중요: 씬을 이동하기 전에 반드시 멈췄던 시간을 다시 흐르게 해줘야 합니다!
 		Time.timeScale = 1f;
-		if (GameManager.Instance != null) GameManager.Instance.IsPaused = false;
+
+		if (GameManager.Instance != null)
+		{
+			GameManager.Instance.IsPaused = false;
+		}
 
 		if (SceneTransitionManager.Instance != null)
 		{
@@ -105,15 +106,122 @@ public class PauseMenuLogic : MonoBehaviour
 		}
 	}
 
-	// [볼륨 슬라이더용] 마스터 볼륨 조절
+	private void InitializeVolumeSliders()
+	{
+		if (BgmSlider != null && BgmManager.Instance != null)
+		{
+			BgmSlider.value = BgmManager.Instance._volume;
+			BgmSlider.onValueChanged.AddListener(SetBgm);
+		}
+
+		if (SfxSlider != null && SfxManager.Instance != null)
+		{
+			SfxSlider.value = SfxManager.Instance._volume;
+			SfxSlider.onValueChanged.AddListener(SetSfx);
+		}
+	}
+
 	private void SetBgm(float volume)
 	{
-		// BgmManager의 마스터 볼륨을 조절하고 실시간으로 반영합니다.
-		BgmManager.Instance.SetMasterVolume(volume);
+		if (BgmManager.Instance != null)
+		{
+			BgmManager.Instance.SetMasterVolume(volume);
+		}
 	}
+
 	private void SetSfx(float volume)
 	{
-		
-		SfxManager.Instance._volume = volume;
+		if (SfxManager.Instance != null)
+		{
+			SfxManager.Instance._volume = volume;
+		}
+	}
+
+	private void UpdateStageDisplay()
+	{
+		string currentSceneName = SceneManager.GetActiveScene().name;
+		Match match = Regex.Match(currentSceneName, @"^map(\d+)-(\d+)$", RegexOptions.IgnoreCase);
+
+		if (!match.Success)
+		{
+			SetStageImagesVisible(false);
+			SetStageTextVisible(false);
+			return;
+		}
+
+		int chapterNumber = int.Parse(match.Groups[1].Value);
+		int stageNumber = int.Parse(match.Groups[2].Value);
+
+		SetStageImagesVisible(true);
+		SetStageTextVisible(false);
+		SetNumberImage(chapterImg, chapterNumber);
+		SetStageNumberImages(stageNumber);
+	}
+
+	private void SetStageNumberImages(int stageNumber)
+	{
+		if (stageNumber == 10)
+		{
+			SetNumberImage(stageImg, 1);
+			SetNumberImage(stageImg2, 0);
+			SetImageObjectVisible(stageImg2, true);
+			return;
+		}
+
+		SetNumberImage(stageImg, stageNumber);
+		SetImageObjectVisible(stageImg2, false);
+	}
+
+	private void SetNumberImage(Image targetImage, int number)
+	{
+		if (targetImage == null) return;
+
+		Sprite numberSprite = GetNumberSprite(number);
+		targetImage.sprite = numberSprite;
+		targetImage.enabled = numberSprite != null;
+		targetImage.preserveAspect = true;
+	}
+
+	private Sprite GetNumberSprite(int number)
+	{
+		if (number == 0)
+		{
+			return zeroSprite;
+		}
+
+		int index = number - 1;
+		if (numberSprites == null || index < 0 || index >= numberSprites.Length)
+		{
+			return null;
+		}
+
+		return numberSprites[index];
+	}
+
+	private void SetStageImagesVisible(bool visible)
+	{
+		SetImageObjectVisible(chapterImg, visible);
+		SetImageObjectVisible(stageImg, visible);
+
+		if (!visible)
+		{
+			SetImageObjectVisible(stageImg2, false);
+		}
+	}
+
+	private void SetImageObjectVisible(Image image, bool visible)
+	{
+		if (image != null)
+		{
+			image.gameObject.SetActive(visible);
+		}
+	}
+
+	private void SetStageTextVisible(bool visible)
+	{
+		if (stageText != null)
+		{
+			stageText.gameObject.SetActive(visible);
+		}
 	}
 }

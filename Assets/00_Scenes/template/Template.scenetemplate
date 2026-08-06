@@ -65,6 +65,8 @@ MonoBehaviour:
     instantiationMode: 1
   - dependency: {fileID: 8300000, guid: f91ae7d17eace9743a07e49eb7428145, type: 3}
     instantiationMode: 1
+  - dependency: {fileID: 2800000, guid: 92a7b600c8381e048ad947c13be31711, type: 3}
+    instantiationMode: 1
   - dependency: {fileID: 2800000, guid: 4171e861d620b45499c30d97ebdbd03e, type: 3}
     instantiationMode: 1
   - dependency: {fileID: 2800000, guid: cb19a72aeb59a49ecafde7a609066241, type: 3}
@@ -88,8 +90,6 @@ MonoBehaviour:
   - dependency: {fileID: 2800000, guid: 429dea685f68643bf8aec1d0961fa033, type: 3}
     instantiationMode: 1
   - dependency: {fileID: 2800000, guid: 3327a326efc0c4079a8eada111b11d29, type: 3}
-    instantiationMode: 1
-  - dependency: {fileID: 2800000, guid: 6b5af5f7855e2704ba8dc542d2d3cac0, type: 3}
     instantiationMode: 1
   - dependency: {fileID: 2800000, guid: 279657edc397ece4b8029c727adf6ddc, type: 3}
     instantiationMode: 1
@@ -125,11 +125,11 @@ MonoBehaviour:
     instantiationMode: 1
   - dependency: {fileID: 2800000, guid: 57da91ef0c2a5489891995dc81537253, type: 3}
     instantiationMode: 1
-  - dependency: {fileID: 8300000, guid: 908216d87959b084294ebfeabbff07de, type: 3}
-    instantiationMode: 1
   - dependency: {fileID: 544882405507455181, guid: 6ae95ca860837784a92a15ba7e112a44, type: 3}
     instantiationMode: 1
   - dependency: {fileID: 7400000, guid: 85ae770bfb069fb42ab1e635f09ec273, type: 2}
+    instantiationMode: 1
+  - dependency: {fileID: 8300000, guid: 908216d87959b084294ebfeabbff07de, type: 3}
     instantiationMode: 1
   templatePipeline: {fileID: 0}
   badge: {fileID: 0}

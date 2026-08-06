@@ -10,6 +10,8 @@ public class StageRestartManager : MonoBehaviour
 	[Header("Timing")]
 	[SerializeField] private float vanishDuration = 0.18f;
 	[SerializeField] private float cameraMoveDuration = 0.35f;
+	[SerializeField] private Vector3 cameraTargetOffset = Vector3.up;
+	[SerializeField] private bool disableConfinerDuringRestartCameraMove = true;
 
 	[Header("All In 1 Sprite Shader")]
 	[SerializeField] private Material vanishMaterialTemplate;
@@ -108,7 +110,7 @@ public class StageRestartManager : MonoBehaviour
 
 		if (startObj != null)
 		{
-			yield return MoveCameraToPlayerStart(startObj.transform.position + Vector3.up);
+			yield return MoveCameraToPlayerStart(startObj.transform.position + cameraTargetOffset);
 		}
 
 		Time.timeScale = 1f;
@@ -134,7 +136,7 @@ public class StageRestartManager : MonoBehaviour
 
 		if (startObj != null)
 		{
-			yield return MoveCameraToPlayerStart(startObj.transform.position + Vector3.up);
+			yield return MoveCameraToPlayerStart(startObj.transform.position + cameraTargetOffset);
 		}
 		else
 		{
@@ -303,6 +305,8 @@ public class StageRestartManager : MonoBehaviour
 
 		Transform previousFollow = virtualCam.Follow;
 		Transform previousLookAt = virtualCam.LookAt;
+		CinemachineConfiner2D confiner = virtualCam.GetComponent<CinemachineConfiner2D>();
+		bool previousConfinerEnabled = confiner != null && confiner.enabled;
 
 		if (frozenDeathCamera == virtualCam)
 		{
@@ -312,6 +316,10 @@ public class StageRestartManager : MonoBehaviour
 
 		virtualCam.Follow = null;
 		virtualCam.LookAt = null;
+		if (disableConfinerDuringRestartCameraMove && confiner != null)
+		{
+			confiner.enabled = false;
+		}
 
 		Vector3 startPosition = GetCurrentCameraPosition(virtualCam);
 		targetPosition.z = startPosition.z;
@@ -330,6 +338,10 @@ public class StageRestartManager : MonoBehaviour
 		virtualCam.transform.position = targetPosition;
 		virtualCam.Follow = previousFollow;
 		virtualCam.LookAt = previousLookAt;
+		if (confiner != null)
+		{
+			confiner.enabled = previousConfinerEnabled;
+		}
 
 		if (frozenDeathCamera == virtualCam)
 		{

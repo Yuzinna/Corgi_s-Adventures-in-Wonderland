@@ -42,8 +42,8 @@ public class PlayerLogic : MonoBehaviour
 	[Tooltip("플레이어가 자동으로 넘어갈 수 있는 최대 턱 높이입니다. 너무 높이면 낮은 벽을 타고 오르는 것처럼 보일 수 있습니다.")]
 	[SerializeField] private float maxStepCorrectionHeight = 0.12f;
 
-	[Tooltip("이동 방향 앞쪽으로 턱이 있는지 확인하는 거리입니다. 너무 짧으면 보정이 늦고, 너무 길면 먼 벽에도 반응할 수 있습니다.")]
-	[SerializeField] private float stepCorrectionCheckDistance = 0.12f;
+	[Tooltip("이동 방향 앞쪽으로 턱이 있는지 확인하는 거리입니다. 너무 짧으면 큐브 위처럼 동적인 지지면에서 턱을 늦게 감지할 수 있고, 너무 길면 먼 벽에도 반응할 수 있습니다.")]
+	[SerializeField] private float stepCorrectionCheckDistance = 0.24f;
 
 	[Tooltip("콜라이더의 바닥 쪽 모서리에서 살짝 안쪽으로 들어와 검사하는 값입니다. 접촉면의 미세한 떨림을 줄입니다.")]
 	[SerializeField] private float stepCorrectionBottomInset = 0.03f;
@@ -439,19 +439,19 @@ public class PlayerLogic : MonoBehaviour
 		Vector2 lowerCheckOrigin = new Vector2(frontX, gravitySideY + bottomInset * _gravityDirection);
 		Vector2 upperCheckOrigin = new Vector2(frontX, gravitySideY + maxStepHeight * _gravityDirection);
 
-		RaycastHit2D lowerHit = Physics2D.Raycast(lowerCheckOrigin, horizontalDirection, checkDistance, standableLayers);
+		RaycastHit2D lowerHit = FindFirstStepCorrectionHit(lowerCheckOrigin, horizontalDirection, checkDistance);
 		if (lowerHit.collider == null)
 		{
 			return;
 		}
 
-		RaycastHit2D upperHit = Physics2D.Raycast(upperCheckOrigin, horizontalDirection, checkDistance, standableLayers);
+		RaycastHit2D upperHit = FindFirstStepCorrectionHit(upperCheckOrigin, horizontalDirection, checkDistance);
 		if (upperHit.collider != null)
 		{
 			return;
 		}
 
-		if (_col.Cast(stepUpDirection, CreateStepCorrectionFilter(), new RaycastHit2D[1], maxStepHeight) > 0)
+		if (HasBlockingStepCorrectionCastHit(stepUpDirection, maxStepHeight))
 		{
 			return;
 		}
@@ -488,8 +488,96 @@ public class PlayerLogic : MonoBehaviour
 			Mathf.Max(0.01f, bounds.size.y * 0.92f)
 		);
 
-		Collider2D hit = Physics2D.OverlapBox(center, size, 0f, standableLayers);
-		return hit == null || hit == _col;
+		Collider2D[] hits = Physics2D.OverlapBoxAll(center, size, 0f, standableLayers);
+		for (int i = 0; i < hits.Length; i++)
+		{
+			Collider2D hit = hits[i];
+			if (ShouldIgnoreStepCorrectionHit(hit))
+			{
+				continue;
+			}
+
+			return false;
+		}
+
+		return true;
+	}
+
+	private bool HasBlockingStepCorrectionCastHit(Vector2 direction, float distance)
+	{
+		RaycastHit2D[] hits = new RaycastHit2D[8];
+		int hitCount = _col.Cast(direction, CreateStepCorrectionFilter(), hits, distance);
+		for (int i = 0; i < hitCount; i++)
+		{
+			Collider2D hitCollider = hits[i].collider;
+			if (ShouldIgnoreStepCorrectionHit(hitCollider))
+			{
+				continue;
+			}
+
+			if (!IsBlockingHeadroomHit(hits[i], direction))
+			{
+				continue;
+			}
+
+			return true;
+		}
+
+		return false;
+	}
+
+	private bool IsBlockingHeadroomHit(RaycastHit2D hit, Vector2 stepUpDirection)
+	{
+		if (hit.collider == null)
+		{
+			return false;
+		}
+
+		Vector2 expectedCeilingNormal = -stepUpDirection.normalized;
+		return Vector2.Dot(hit.normal, expectedCeilingNormal) > 0.45f;
+	}
+
+	private RaycastHit2D FindFirstStepCorrectionHit(Vector2 origin, Vector2 direction, float distance)
+	{
+		RaycastHit2D[] hits = Physics2D.RaycastAll(origin, direction, distance, standableLayers);
+		for (int i = 0; i < hits.Length; i++)
+		{
+			if (ShouldIgnoreStepCorrectionHit(hits[i].collider))
+			{
+				continue;
+			}
+
+			return hits[i];
+		}
+
+		return default;
+	}
+
+	private bool ShouldIgnoreStepCorrectionHit(Collider2D hit)
+	{
+		if (hit == null || hit == _col || hit.isTrigger || hit.transform.IsChildOf(transform))
+		{
+			return true;
+		}
+
+		return IsCurrentStandingPushableSupport(hit);
+	}
+
+	private bool IsCurrentStandingPushableSupport(Collider2D hit)
+	{
+		PushableStepCorrection pushable = hit.GetComponentInParent<PushableStepCorrection>();
+		if (pushable == null)
+		{
+			return false;
+		}
+
+		Collider2D pushableRootCollider = pushable.GetComponent<Collider2D>();
+		if (pushableRootCollider != null && IsStandingOnPushable(pushableRootCollider))
+		{
+			return true;
+		}
+
+		return IsStandingOnPushable(hit);
 	}
 	#endregion
 

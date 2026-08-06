@@ -55,6 +55,20 @@ public class PlayerInput : BaseInput,Platformer.IPlayerActions
 	{
 		pauseUi = FindAnyObjectByType<PauseMenuLogic>();
 	}
+
+	private void Update()
+	{
+		if (plLogic == null || Keyboard.current == null)
+		{
+			return;
+		}
+
+		if (plLogic._gravityDirection < 0f && Keyboard.current.wKey.wasPressedThisFrame)
+		{
+			plLogic.OnInputDropThrough();
+		}
+	}
+
 	private void OnDisable()
 	{
 		// 이 스크립트가 비활성화되거나 파괴될 때만 콜백 제거
@@ -104,6 +118,11 @@ public class PlayerInput : BaseInput,Platformer.IPlayerActions
 	{
 		if (context.started)
 		{
+			if (plLogic != null && plLogic._gravityDirection < 0f)
+			{
+				return;
+			}
+
 			plLogic.OnInputDropThrough();
 		}
 	}
