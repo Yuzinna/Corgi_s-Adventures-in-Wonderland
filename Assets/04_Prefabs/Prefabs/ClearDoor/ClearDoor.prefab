@@ -4938,6 +4938,7 @@ MonoBehaviour:
   unlockSfx: {fileID: 8300000, guid: c4ce2ae7c5ee21c45998a99183c7e0d2, type: 3}
   clearSfx: {fileID: 8300000, guid: f81f0053abe729645a05a5249e74ce44, type: 3}
   nextSceneName: 
+  autoUnlockWhenNoKeys: 1
   restoreColorRadius: 3.5
   restoreColorFeather: 0.75
   focusCameraOnUnlock: 1

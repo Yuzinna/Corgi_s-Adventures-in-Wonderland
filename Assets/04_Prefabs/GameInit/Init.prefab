@@ -501,12 +501,6 @@ MonoBehaviour:
   loadingSceneName: LoadingScene
   endingInnerWorldSceneName: Ending1
   endingRealitySceneName: EndingReality
-  enableInnerWorldMoodEffect: 1
-  greyscalePitch: 0.92
-  fullColorPitch: 1
-  greyscaleLowPassCutoff: 1800
-  fullColorLowPassCutoff: 22000
-  moodEffectTransitionDuration: 0.5
   bgmSource: {fileID: 3447354557353955744}
 --- !u!82 &3447354557353955744
 AudioSource:

@@ -7,8 +7,14 @@ public static class GameProgressSave
 	private const string LegacyLastPlayedStageKey = "LastPlayedStage";
 	private const string MapScenePrefix = "map";
 	private const string FirstPlayableSceneName = "map1-1";
+	private const string MainMenuSceneName = "MainMenu";
+
+	private static bool _isStageSelectSession;
+	private static bool _openStageSelectPanelOnMainMenu;
+	private static int _stageSelectReturnChapterIndex = -1;
 
 	public static string FirstPlayableScene => FirstPlayableSceneName;
+	public static bool IsStageSelectSession => _isStageSelectSession;
 
 	public static bool HasSavedScene()
 	{
@@ -28,6 +34,11 @@ public static class GameProgressSave
 
 	public static void SaveScene(string sceneName)
 	{
+		if (_isStageSelectSession)
+		{
+			return;
+		}
+
 		if (string.IsNullOrEmpty(sceneName))
 		{
 			return;
@@ -37,8 +48,24 @@ public static class GameProgressSave
 		PlayerPrefs.Save();
 	}
 
+	public static void ClearSavedProgress()
+	{
+		PlayerPrefs.DeleteKey(LastPlayedSceneKey);
+		PlayerPrefs.DeleteKey(LegacyLastPlayedStageKey);
+		PlayerPrefs.Save();
+
+		_isStageSelectSession = false;
+		_openStageSelectPanelOnMainMenu = false;
+		_stageSelectReturnChapterIndex = -1;
+	}
+
 	public static void SaveCurrentSceneIfPlayableMap()
 	{
+		if (_isStageSelectSession)
+		{
+			return;
+		}
+
 		string sceneName = SceneManager.GetActiveScene().name;
 		if (IsPlayableMapScene(sceneName))
 		{
@@ -48,12 +75,86 @@ public static class GameProgressSave
 
 	public static void StartNewGame()
 	{
+		BeginStorySession();
 		SaveScene(FirstPlayableSceneName);
+	}
+
+	public static void BeginStorySession()
+	{
+		_isStageSelectSession = false;
+		_openStageSelectPanelOnMainMenu = false;
+		_stageSelectReturnChapterIndex = -1;
+	}
+
+	public static void BeginContinueSession()
+	{
+		_isStageSelectSession = false;
+		_openStageSelectPanelOnMainMenu = false;
+		_stageSelectReturnChapterIndex = -1;
+	}
+
+	public static void BeginStageSelectSession(string sceneName)
+	{
+		_isStageSelectSession = true;
+		_openStageSelectPanelOnMainMenu = false;
+		_stageSelectReturnChapterIndex = GetChapterIndexFromSceneName(sceneName);
+	}
+
+	public static void RequestStageSelectReturnToMenu()
+	{
+		if (!_isStageSelectSession)
+		{
+			return;
+		}
+
+		_openStageSelectPanelOnMainMenu = true;
+		_isStageSelectSession = false;
+	}
+
+	public static bool ConsumeOpenStageSelectPanelOnMainMenu()
+	{
+		if (SceneManager.GetActiveScene().name != MainMenuSceneName)
+		{
+			return false;
+		}
+
+		bool shouldOpen = _openStageSelectPanelOnMainMenu;
+		_openStageSelectPanelOnMainMenu = false;
+		return shouldOpen;
+	}
+
+	public static bool TryConsumeStageSelectReturnChapterIndex(out int chapterIndex)
+	{
+		chapterIndex = _stageSelectReturnChapterIndex;
+		if (chapterIndex < 0)
+		{
+			chapterIndex = 0;
+			return false;
+		}
+
+		_stageSelectReturnChapterIndex = -1;
+		return true;
 	}
 
 	public static bool IsPlayableMapScene(string sceneName)
 	{
 		return !string.IsNullOrEmpty(sceneName) && sceneName.StartsWith(MapScenePrefix);
+	}
+
+	private static int GetChapterIndexFromSceneName(string sceneName)
+	{
+		if (string.IsNullOrEmpty(sceneName) || !sceneName.StartsWith(MapScenePrefix))
+		{
+			return 0;
+		}
+
+		string remaining = sceneName.Substring(MapScenePrefix.Length);
+		if (remaining.Length == 0 || !int.TryParse(remaining[0].ToString(), out int chapterNumber))
+		{
+			return 0;
+		}
+
+		return Mathf.Clamp(chapterNumber - 1, 0, 2);
 	}
 
 	private static string GetLegacySavedScene()

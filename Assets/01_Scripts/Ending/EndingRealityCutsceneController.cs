@@ -1,6 +1,7 @@
 using System.Collections;
 using UnityEngine;
 using Unity.Cinemachine;
+using UnityEngine.InputSystem;
 
 public class EndingRealityCutsceneController : MonoBehaviour
 {
@@ -50,6 +51,18 @@ public class EndingRealityCutsceneController : MonoBehaviour
 	[Tooltip("Main Camera 직접 추적 속도입니다.")]
 	[SerializeField] private float fallbackCameraFollowSharpness = 8f;
 
+	[Header("인트로 카메라 하강 연출")]
+	[Tooltip("켜두면 엔딩2 시작 시 카메라가 코기 위쪽에서 아래로 내려온 뒤 코기 연출이 시작됩니다.")]
+	[SerializeField] private bool playIntroCameraDrop = true;
+	[Tooltip("카메라가 최종적으로 도착할 위치입니다. 코기 위치에 이 값을 더합니다.")]
+	[SerializeField] private Vector3 introCameraEndOffset = new Vector3(0f, 1.2f, 0f);
+	[Tooltip("최종 위치보다 얼마나 위에서 카메라를 시작할지 정합니다.")]
+	[SerializeField] private float introCameraStartHeight = 3f;
+	[Tooltip("카메라가 위에서 아래로 내려오는 시간입니다.")]
+	[SerializeField] private float introCameraDropDuration = 1.8f;
+	[Tooltip("카메라가 내려오기 전에 위쪽 화면을 잠깐 보여주는 시간입니다.")]
+	[SerializeField] private float introCameraHoldBeforeDrop = 0.25f;
+
 	[Header("타이밍")]
 	[SerializeField] private float startDelay = 0.5f;
 	[SerializeField] private float lyingTrembleDuration = 1.5f;
@@ -74,12 +87,17 @@ public class EndingRealityCutsceneController : MonoBehaviour
 	[SerializeField] private CanvasGroup endingBlackCanvasGroup;
 	[Tooltip("엔딩 크레딧/문구를 담은 CanvasGroup입니다. 처음 알파는 0으로 맞춥니다.")]
 	[SerializeField] private CanvasGroup creditsCanvasGroup;
+	[Tooltip("크레딧이 나온 뒤 아무 키나 누르면 타이틀로 돌아가게 합니다.")]
+	[SerializeField] private bool returnToTitleAfterCredits = true;
+	[Tooltip("크레딧 이후 돌아갈 타이틀 씬 이름입니다.")]
+	[SerializeField] private string titleSceneName = "MainMenu";
 
 	private Vector3 _corgiBasePosition;
 	private float _originalAnimatorSpeed = 1f;
 	private Camera _mainCamera;
 	private bool _useFallbackCameraFollow;
 	private float _groundBottomY;
+	private Transform _introCameraTarget;
 
 	private void Awake()
 	{
@@ -115,7 +133,7 @@ public class EndingRealityCutsceneController : MonoBehaviour
 
 	private void Start()
 	{
-		SetupCameraFollow();
+		SetupCameraReference();
 		StartCoroutine(PlayCutsceneRoutine());
 	}
 
@@ -146,6 +164,9 @@ public class EndingRealityCutsceneController : MonoBehaviour
 		SetCorgiSprite(lyingXEyeSprite);
 		CaptureGroundBottomY();
 		_corgiBasePosition = corgiActor.position;
+
+		yield return PlayIntroCameraDropRoutine();
+		SetupCameraFollow();
 
 		if (startDelay > 0f)
 		{
@@ -302,6 +323,68 @@ public class EndingRealityCutsceneController : MonoBehaviour
 
 		creditsCanvasGroup.alpha = 1f;
 		yield return new WaitForSeconds(Mathf.Max(0f, creditHoldDuration));
+
+		if (returnToTitleAfterCredits)
+		{
+			yield return WaitForReturnToTitleInputRoutine();
+			ReturnToTitle();
+		}
+	}
+
+	private IEnumerator WaitForReturnToTitleInputRoutine()
+	{
+		while (!WasReturnToTitleInputPressed())
+		{
+			yield return null;
+		}
+	}
+
+	private bool WasReturnToTitleInputPressed()
+	{
+		if (Keyboard.current != null && Keyboard.current.anyKey.wasPressedThisFrame)
+		{
+			return true;
+		}
+
+		if (Mouse.current != null &&
+		    (Mouse.current.leftButton.wasPressedThisFrame ||
+		     Mouse.current.rightButton.wasPressedThisFrame ||
+		     Mouse.current.middleButton.wasPressedThisFrame))
+		{
+			return true;
+		}
+
+		if (Gamepad.current != null &&
+		    (Gamepad.current.buttonSouth.wasPressedThisFrame ||
+		     Gamepad.current.buttonEast.wasPressedThisFrame ||
+		     Gamepad.current.buttonWest.wasPressedThisFrame ||
+		     Gamepad.current.buttonNorth.wasPressedThisFrame ||
+		     Gamepad.current.startButton.wasPressedThisFrame))
+		{
+			return true;
+		}
+
+		return false;
+	}
+
+	private void ReturnToTitle()
+	{
+		if (string.IsNullOrWhiteSpace(titleSceneName))
+		{
+			Debug.LogWarning($"{nameof(EndingRealityCutsceneController)} on {name} has no title scene name.");
+			return;
+		}
+
+		GameProgressSave.ClearSavedProgress();
+
+		if (SceneTransitionManager.Instance != null)
+		{
+			SceneTransitionManager.Instance.LoadScene(titleSceneName);
+		}
+		else
+		{
+			UnityEngine.SceneManagement.SceneManager.LoadScene(titleSceneName);
+		}
 	}
 
 	private void SetCorgiSprite(Sprite sprite)
@@ -372,6 +455,100 @@ public class EndingRealityCutsceneController : MonoBehaviour
 		}
 	}
 
+	private IEnumerator PlayIntroCameraDropRoutine()
+	{
+		if (!playIntroCameraDrop || corgiActor == null)
+		{
+			yield break;
+		}
+
+		if (virtualCamera != null)
+		{
+			_introCameraTarget = new GameObject("EndingIntroCameraTarget").transform;
+			_introCameraTarget.SetParent(transform);
+			virtualCamera.LookAt = null;
+
+			Vector3 endPosition = corgiActor.position;
+			endPosition.z = corgiActor.position.z;
+			Vector3 startPosition = endPosition + Vector3.up * introCameraStartHeight;
+			_introCameraTarget.position = startPosition;
+			virtualCamera.Follow = _introCameraTarget;
+
+			if (introCameraHoldBeforeDrop > 0f)
+			{
+				yield return new WaitForSeconds(Mathf.Max(0f, introCameraHoldBeforeDrop));
+			}
+
+			yield return MoveTransformRoutine(_introCameraTarget, startPosition, endPosition, introCameraDropDuration);
+
+			virtualCamera.Follow = _introCameraTarget;
+			yield break;
+		}
+
+		if (!fallbackMoveMainCamera)
+		{
+			yield break;
+		}
+
+		_mainCamera = Camera.main;
+		if (_mainCamera == null)
+		{
+			yield break;
+		}
+
+		_useFallbackCameraFollow = false;
+		Transform mainCameraTransform = _mainCamera.transform;
+		Vector3 fallbackEndPosition = corgiActor.position + fallbackCameraOffset;
+		Vector3 fallbackStartPosition = fallbackEndPosition + Vector3.up * introCameraStartHeight;
+		mainCameraTransform.position = fallbackStartPosition;
+
+		if (introCameraHoldBeforeDrop > 0f)
+		{
+			yield return new WaitForSeconds(Mathf.Max(0f, introCameraHoldBeforeDrop));
+		}
+
+		yield return MoveTransformRoutine(mainCameraTransform, fallbackStartPosition, fallbackEndPosition, introCameraDropDuration);
+	}
+
+	private IEnumerator MoveTransformRoutine(Transform target, Vector3 from, Vector3 to, float duration)
+	{
+		if (target == null)
+		{
+			yield break;
+		}
+
+		if (duration <= 0f)
+		{
+			target.position = to;
+			yield break;
+		}
+
+		float elapsed = 0f;
+		while (elapsed < duration)
+		{
+			elapsed += Time.deltaTime;
+			float t = Mathf.Clamp01(elapsed / duration);
+			float eased = t * t * (3f - 2f * t);
+			target.position = Vector3.Lerp(from, to, eased);
+			yield return null;
+		}
+
+		target.position = to;
+	}
+
+	private void SetupCameraReference()
+	{
+		if (virtualCamera == null)
+		{
+			virtualCamera = FindFirstObjectByType<CinemachineCamera>();
+		}
+
+		if (virtualCamera == null && fallbackMoveMainCamera)
+		{
+			_mainCamera = Camera.main;
+		}
+	}
+
 	private void SetupCameraFollow()
 	{
 		if (!followCorgiWithCamera || corgiActor == null)
@@ -379,16 +556,18 @@ public class EndingRealityCutsceneController : MonoBehaviour
 			return;
 		}
 
-		if (virtualCamera == null)
-		{
-			virtualCamera = FindFirstObjectByType<CinemachineCamera>();
-		}
+		SetupCameraReference();
 
 		if (virtualCamera != null)
 		{
 			virtualCamera.Follow = corgiActor;
 			virtualCamera.LookAt = null;
 			_useFallbackCameraFollow = false;
+			if (_introCameraTarget != null)
+			{
+				Destroy(_introCameraTarget.gameObject);
+				_introCameraTarget = null;
+			}
 			return;
 		}
 

@@ -29,8 +29,8 @@ Material:
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
-    - _GlobalColorRestore: 0
-    - _GreyscaleBlend: 0.5
+    - _GlobalColorRestore: 1
+    - _GreyscaleBlend: 0
     - _RestoreRadius: 0
     - _RestoreSoftness: 0.0001
     m_Colors:

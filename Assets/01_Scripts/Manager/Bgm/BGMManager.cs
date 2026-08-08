@@ -38,31 +38,10 @@ public class BgmManager : MonoBehaviour
 	[Tooltip("두 번째 엔딩씬, 즉 현실세계 엔딩 씬 이름")]
 	[SerializeField] private string endingRealitySceneName = "EndingReality";
 
-	[Header("회색 / 채색 상태 BGM 효과")]
-	[Tooltip("켜두면 내면세계가 회색 상태일 때 BGM의 피치와 고역을 낮춰 다운된 느낌으로 만듭니다.")]
-	[SerializeField] private bool enableInnerWorldMoodEffect = true;
-
-	[Tooltip("회색 상태에서의 BGM 피치입니다. 1보다 낮을수록 살짝 느리고 처진 느낌이 납니다.")]
-	[SerializeField, Range(0.8f, 1f)] private float greyscalePitch = 0.94f;
-
-	[Tooltip("채색 상태에서의 BGM 피치입니다. 보통 1로 둡니다.")]
-	[SerializeField, Range(0.8f, 1.2f)] private float fullColorPitch = 1f;
-
-	[Tooltip("회색 상태에서 남길 고역의 범위입니다. 낮을수록 먹먹하게 들립니다.")]
-	[SerializeField, Range(500f, 22000f)] private float greyscaleLowPassCutoff = 1800f;
-
-	[Tooltip("채색 상태에서의 고역 범위입니다. 보통 22000에 가깝게 둡니다.")]
-	[SerializeField, Range(500f, 22000f)] private float fullColorLowPassCutoff = 22000f;
-
-	[Tooltip("회색/채색 상태가 바뀔 때 BGM 효과가 전환되는 시간입니다.")]
-	[SerializeField] private float moodEffectTransitionDuration = 1.2f;
-
 	[SerializeField] private AudioSource bgmSource;
 	private AudioSource _fadeSource;
 	private AudioLowPassFilter _lowPassFilter;
 	private Coroutine _fadeRoutine;
-	private float _currentMoodColorAmount = 1f;
-	private Transform _playerTransform;
 
 	private void Awake()
 	{
@@ -78,9 +57,9 @@ public class BgmManager : MonoBehaviour
 		bgmSource.playOnAwake = false;
 		_fadeSource = CreateFadeSource();
 		_lowPassFilter = GetComponent<AudioLowPassFilter>();
-		if (_lowPassFilter == null)
+		if (_lowPassFilter != null)
 		{
-			_lowPassFilter = gameObject.AddComponent<AudioLowPassFilter>();
+			_lowPassFilter.enabled = false;
 		}
 	}
 
@@ -96,14 +75,8 @@ public class BgmManager : MonoBehaviour
 
 	private void Start()
 	{
-		_currentMoodColorAmount = GetTargetMoodColorAmount();
 		ApplyBgmMoodEffect();
 		ApplyBgmForScene(SceneManager.GetActiveScene().name);
-	}
-
-	private void LateUpdate()
-	{
-		UpdateBgmMoodEffect();
 	}
 
 	private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
@@ -293,81 +266,21 @@ public class BgmManager : MonoBehaviour
 		return source;
 	}
 
-	private void UpdateBgmMoodEffect()
-	{
-		if (!enableInnerWorldMoodEffect)
-		{
-			_currentMoodColorAmount = 1f;
-			ApplyBgmMoodEffect();
-			return;
-		}
-
-		float target = GetTargetMoodColorAmount();
-		float duration = Mathf.Max(0f, moodEffectTransitionDuration);
-		if (duration <= 0f)
-		{
-			_currentMoodColorAmount = target;
-		}
-		else
-		{
-			_currentMoodColorAmount = Mathf.MoveTowards(
-				_currentMoodColorAmount,
-				target,
-				Time.unscaledDeltaTime / duration
-			);
-		}
-
-		ApplyBgmMoodEffect();
-	}
-
-	private float GetTargetMoodColorAmount()
-	{
-		if (WorldColorStateManager.Instance == null)
-		{
-			return 1f;
-		}
-
-		if (WorldColorStateManager.Instance.IsWorldFullyColorRestored)
-		{
-			return 1f;
-		}
-
-		Transform playerTransform = GetPlayerTransform();
-		if (playerTransform != null && WorldColorStateManager.Instance.IsPlayerColorRestored(playerTransform.position))
-		{
-			return 1f;
-		}
-
-		return 0f;
-	}
-
-	private Transform GetPlayerTransform()
-	{
-		if (_playerTransform != null && _playerTransform.gameObject.activeInHierarchy)
-		{
-			return _playerTransform;
-		}
-
-		GameObject player = GameObject.FindGameObjectWithTag("Player");
-		_playerTransform = player != null ? player.transform : null;
-		return _playerTransform;
-	}
-
 	private void ApplyBgmMoodEffect()
 	{
-		float pitch = Mathf.Lerp(greyscalePitch, fullColorPitch, _currentMoodColorAmount);
 		if (bgmSource != null)
 		{
-			bgmSource.pitch = pitch;
+			bgmSource.pitch = 1f;
 		}
 		if (_fadeSource != null)
 		{
-			_fadeSource.pitch = pitch;
+			_fadeSource.pitch = 1f;
 		}
 
 		if (_lowPassFilter != null)
 		{
-			_lowPassFilter.cutoffFrequency = Mathf.Lerp(greyscaleLowPassCutoff, fullColorLowPassCutoff, _currentMoodColorAmount);
+			_lowPassFilter.cutoffFrequency = 22000f;
+			_lowPassFilter.enabled = false;
 		}
 	}
 

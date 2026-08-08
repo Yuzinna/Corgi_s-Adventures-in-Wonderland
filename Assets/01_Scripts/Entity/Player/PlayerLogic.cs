@@ -97,6 +97,9 @@ public class PlayerLogic : MonoBehaviour
 	private static readonly int AnimHashAlive = Animator.StringToHash("Alive");
 	private const float PushableStandingSurfaceTolerance = 0.08f;
 	private const float PushableStandingHorizontalOverlap = 0.05f;
+	private const float FrontPushableCheckOffset = 0.06f;
+	private const float FrontPushableCheckWidth = 0.12f;
+	private const float FrontPushableCheckHeightScale = 0.72f;
 	#endregion
 
 	#region [2. Unity Lifecycle]
@@ -127,6 +130,8 @@ public class PlayerLogic : MonoBehaviour
 	{
 		if (GameManager.Instance != null && GameManager.Instance.IsPaused) return;
 		UpdateDirectionVisuals();
+		bool hasMoveInput = !_isMovementLocked && Mathf.Abs(_moveX) > 0.01f;
+		_isPushing = ShouldShowPushingAnimation(hasMoveInput);
 		UpdateAnimation();
 	}
 
@@ -196,7 +201,7 @@ public class PlayerLogic : MonoBehaviour
 		}
 
 		bool hasMoveInput = !_isMovementLocked && Mathf.Abs(_moveX) > 0.01f;
-		_isPushing = _isCollidingWithPushable && _isGrounded && hasMoveInput;
+		_isPushing = ShouldShowPushingAnimation(hasMoveInput);
 
 		HandleMovementPhysics(hasMoveInput);
 		HandleJumpPhysics();
@@ -326,8 +331,8 @@ public class PlayerLogic : MonoBehaviour
 
 		Bounds bounds = _col.bounds;
 		float frontX = moveDirection > 0f ? bounds.max.x : bounds.min.x;
-		Vector2 center = new Vector2(frontX + moveDirection * 0.06f, bounds.center.y);
-		Vector2 size = new Vector2(0.12f, bounds.size.y * 0.72f);
+		Vector2 center = new Vector2(frontX + moveDirection * FrontPushableCheckOffset, bounds.center.y);
+		Vector2 size = new Vector2(FrontPushableCheckWidth, bounds.size.y * FrontPushableCheckHeightScale);
 
 		Collider2D[] hits = Physics2D.OverlapBoxAll(center, size, 0f, pushableLayers);
 		for (int i = 0; i < hits.Length; i++)
@@ -356,6 +361,64 @@ public class PlayerLogic : MonoBehaviour
 
 			pushable.RequestPushFromPlayer(moveDirection, Mathf.Abs(_moveX * moveSpeed));
 		}
+	}
+
+	private bool ShouldShowPushingAnimation(bool hasMoveInput)
+	{
+		if (!_isGrounded || !hasMoveInput)
+		{
+			return false;
+		}
+
+		return HasFrontPushableToPush();
+	}
+
+	private bool HasFrontPushableToPush()
+	{
+		if (_col == null)
+		{
+			return false;
+		}
+
+		float moveDirection = Mathf.Sign(_moveX);
+		if (Mathf.Approximately(moveDirection, 0f))
+		{
+			return false;
+		}
+
+		Bounds bounds = _col.bounds;
+		float frontX = moveDirection > 0f ? bounds.max.x : bounds.min.x;
+		Vector2 center = new Vector2(frontX + moveDirection * FrontPushableCheckOffset, bounds.center.y);
+		Vector2 size = new Vector2(FrontPushableCheckWidth, bounds.size.y * FrontPushableCheckHeightScale);
+
+		Collider2D[] hits = Physics2D.OverlapBoxAll(center, size, 0f, pushableLayers);
+		for (int i = 0; i < hits.Length; i++)
+		{
+			Collider2D hit = hits[i];
+			if (hit == null || hit == _col || hit.transform.IsChildOf(transform))
+			{
+				continue;
+			}
+
+			if (IsStandingOnPushable(hit))
+			{
+				continue;
+			}
+
+			if (!IsMovingTowardPushable(hit, moveDirection))
+			{
+				continue;
+			}
+
+			if (hit.GetComponentInParent<PushableStepCorrection>() == null)
+			{
+				continue;
+			}
+
+			return true;
+		}
+
+		return false;
 	}
 
 	private bool IsStandingOnPushable(Collider2D pushableCollider)

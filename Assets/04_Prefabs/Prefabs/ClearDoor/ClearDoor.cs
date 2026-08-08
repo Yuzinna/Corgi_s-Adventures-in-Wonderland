@@ -17,6 +17,10 @@ public class ClearDoor : MonoBehaviour
 	[Header("다음 스테이지 설정")]
 	[SerializeField] private string nextSceneName;
 
+	[Header("열쇠 조건")]
+	[Tooltip("켜두면 씬에 열쇠가 하나도 없을 때 문을 자동으로 열린 상태로 만듭니다. 엔딩/연출 씬처럼 문 연출이 필요 없는 곳에서는 꺼두세요.")]
+	[SerializeField] private bool autoUnlockWhenNoKeys = true;
+
 	[Header("색상 복원 영역")]
 	[Tooltip("모든 열쇠를 먹은 뒤, 문 주변에서 원래 색이 돌아오는 반경입니다.")]
 	[SerializeField] private float restoreColorRadius = 3.5f;
@@ -62,7 +66,7 @@ public class ClearDoor : MonoBehaviour
 
 		SetGlowActive(false);
 
-		if (_totalKeys == 0)
+		if (_totalKeys == 0 && autoUnlockWhenNoKeys)
 		{
 			BeginUnlockSequence();
 		}
@@ -258,6 +262,20 @@ public class ClearDoor : MonoBehaviour
 		if (clearSfx != null && SfxManager.Instance != null)
 		{
 			SfxManager.Instance.PlaySfx(clearSfx);
+		}
+
+		if (GameProgressSave.IsStageSelectSession)
+		{
+			GameProgressSave.RequestStageSelectReturnToMenu();
+			if (SceneTransitionManager.Instance != null)
+			{
+				SceneTransitionManager.Instance.LoadMainMenu();
+			}
+			else
+			{
+				SimpleLoadingManager.LoadScene("MainMenu");
+			}
+			return;
 		}
 
 		if (!string.IsNullOrEmpty(nextSceneName))

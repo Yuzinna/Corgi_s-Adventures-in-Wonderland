@@ -2,6 +2,7 @@
 using UnityEngine.UI;
 using UnityEngine.SceneManagement;
 using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
 
 public class MainMenuController : MonoBehaviour
 {
@@ -35,6 +36,9 @@ public class MainMenuController : MonoBehaviour
 	[SerializeField, Range(0f, 1f)] private float buttonHoverVolume = 0.6f;
 	[SerializeField, Range(0f, 1f)] private float buttonClickVolume = 0.8f;
 
+	[Header("전시장 운영")]
+	[SerializeField] private bool enableF12ProgressReset = true;
+
 	private GameObject _panelBeforeSettings;
 
 	private void Start()
@@ -57,12 +61,28 @@ public class MainMenuController : MonoBehaviour
 		SetupVolumeSlider(sfxSlider, GetCurrentSfxVolume(), SetSfxVolume);
 
 		// 2. 패널 초기 상태 설정 (깔끔하게 한 번만)
-		ShowMainMenu();
-
-		// 3. 💡 이어하기 버튼 활성화 세팅 (수정된 핵심 로직)
-		if (continueButton != null)
+		if (GameProgressSave.ConsumeOpenStageSelectPanelOnMainMenu())
 		{
-			continueButton.interactable = GameProgressSave.HasSavedScene();
+			ShowStageSelect();
+		}
+		else
+		{
+			ShowMainMenu();
+		}
+
+		RefreshContinueButton();
+	}
+
+	private void Update()
+	{
+		if (!enableF12ProgressReset)
+		{
+			return;
+		}
+
+		if (Keyboard.current != null && Keyboard.current.f12Key.wasPressedThisFrame)
+		{
+			ClearContinueProgressFromMainMenu();
 		}
 	}
 
@@ -333,7 +353,23 @@ public class MainMenuController : MonoBehaviour
 
 		if (SceneTransitionManager.Instance != null)
 		{
+			GameProgressSave.BeginContinueSession();
 			SceneTransitionManager.Instance.LoadScene(lastPlayedScene);
+		}
+	}
+
+	private void ClearContinueProgressFromMainMenu()
+	{
+		GameProgressSave.ClearSavedProgress();
+		RefreshContinueButton();
+		Debug.Log("[MainMenu] Continue save data cleared by F12.");
+	}
+
+	private void RefreshContinueButton()
+	{
+		if (continueButton != null)
+		{
+			continueButton.interactable = GameProgressSave.HasSavedScene();
 		}
 	}
 
@@ -398,7 +434,7 @@ public class MainMenuController : MonoBehaviour
 	{
 		Time.timeScale = 1f;
 		string sceneName = "map1-" + stageNumber;
-		GameProgressSave.SaveScene(sceneName);
+		GameProgressSave.BeginStageSelectSession(sceneName);
 		if (SceneTransitionManager.Instance != null)
 		{
 			SceneTransitionManager.Instance.LoadScene(sceneName);

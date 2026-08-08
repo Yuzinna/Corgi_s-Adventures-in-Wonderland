@@ -2,6 +2,7 @@
 using UnityEngine.UI;
 using System.Collections;
 using TMPro;
+using UnityEngine.EventSystems;
 
 public class StageSelectController : MonoBehaviour
 {
@@ -29,9 +30,13 @@ public class StageSelectController : MonoBehaviour
 
 	private void OnEnable()
 	{
-		// 패널이 켜질 때마다 무조건 첫 번째 챕터(평원)로 초기화
-		currentChapter = 0;
-		if (chapterContainer != null) chapterContainer.anchoredPosition = Vector2.zero;
+		if (!GameProgressSave.TryConsumeStageSelectReturnChapterIndex(out currentChapter))
+		{
+			currentChapter = 0;
+		}
+
+		currentChapter = Mathf.Clamp(currentChapter, 0, 2);
+		if (chapterContainer != null) chapterContainer.anchoredPosition = new Vector2(-currentChapter * chapterWidth, chapterContainer.anchoredPosition.y);
 		UpdateArrowButtons();
 		UpdateTitleColor();
 		UpdateChapterTextImage();
@@ -45,6 +50,7 @@ public class StageSelectController : MonoBehaviour
 		SetupButton(rightArrowButton, ClickRightArrow);
 		SetupButton(backButton, ClickBackToModeSelect);
 		SetupButton(backToMainMenuButton, ClickBackToMainMenu);
+		SetupStageButtonDescriptions();
 		UpdateChapterTextImage();
 	}
 
@@ -219,10 +225,149 @@ public class StageSelectController : MonoBehaviour
 	{
 		Time.timeScale = 1f;
 		string sceneName = "map" + stageIdentifier;
-		GameProgressSave.SaveScene(sceneName);
+		GameProgressSave.BeginStageSelectSession(sceneName);
 		if (SceneTransitionManager.Instance != null)
 		{
 			SceneTransitionManager.Instance.LoadScene(sceneName);
 		}
+	}
+
+	private void SetupStageButtonDescriptions()
+	{
+		Button[] buttons = GetComponentsInChildren<Button>(true);
+		foreach (Button button in buttons)
+		{
+			Transform description = FindDescriptionImage(button.transform);
+			if (description == null)
+			{
+				continue;
+			}
+
+			description.gameObject.SetActive(true);
+			CanvasGroup canvasGroup = description.GetComponent<CanvasGroup>();
+			if (canvasGroup == null)
+			{
+				canvasGroup = description.gameObject.AddComponent<CanvasGroup>();
+			}
+
+			StageSelectButtonDescriptionHover hover = button.GetComponent<StageSelectButtonDescriptionHover>();
+			if (hover == null)
+			{
+				hover = button.gameObject.AddComponent<StageSelectButtonDescriptionHover>();
+			}
+
+			hover.SetDescription(canvasGroup);
+		}
+	}
+
+	private Transform FindDescriptionImage(Transform parent)
+	{
+		if (parent == null) return null;
+
+		Transform[] children = parent.GetComponentsInChildren<Transform>(true);
+		foreach (Transform child in children)
+		{
+			if (child == parent)
+			{
+				continue;
+			}
+
+			if (!string.Equals(child.name, "image", System.StringComparison.OrdinalIgnoreCase))
+			{
+				continue;
+			}
+
+			if (child.GetComponentInChildren<TMP_Text>(true) != null)
+			{
+				return child;
+			}
+		}
+
+		return null;
+	}
+}
+
+public class StageSelectButtonDescriptionHover : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
+{
+	[SerializeField] private CanvasGroup descriptionCanvasGroup;
+	[SerializeField, Min(0f)] private float fadeDuration = 0.12f;
+
+	private Coroutine _fadeRoutine;
+
+	public void SetDescription(CanvasGroup target)
+	{
+		descriptionCanvasGroup = target;
+		SetVisibleImmediate(false);
+	}
+
+	public void OnPointerEnter(PointerEventData eventData)
+	{
+		FadeTo(1f);
+	}
+
+	public void OnPointerExit(PointerEventData eventData)
+	{
+		FadeTo(0f);
+	}
+
+	private void OnDisable()
+	{
+		SetVisibleImmediate(false);
+	}
+
+	private void FadeTo(float targetAlpha)
+	{
+		if (descriptionCanvasGroup == null)
+		{
+			return;
+		}
+
+		if (_fadeRoutine != null)
+		{
+			StopCoroutine(_fadeRoutine);
+		}
+
+		descriptionCanvasGroup.gameObject.SetActive(true);
+		descriptionCanvasGroup.interactable = false;
+		descriptionCanvasGroup.blocksRaycasts = false;
+
+		_fadeRoutine = StartCoroutine(FadeRoutine(targetAlpha));
+	}
+
+	private IEnumerator FadeRoutine(float targetAlpha)
+	{
+		float startAlpha = descriptionCanvasGroup.alpha;
+		float safeDuration = Mathf.Max(0.001f, fadeDuration);
+		float elapsed = 0f;
+
+		while (elapsed < safeDuration)
+		{
+			elapsed += Time.unscaledDeltaTime;
+			float t = Mathf.Clamp01(elapsed / safeDuration);
+			descriptionCanvasGroup.alpha = Mathf.Lerp(startAlpha, targetAlpha, t);
+			yield return null;
+		}
+
+		descriptionCanvasGroup.alpha = targetAlpha;
+		_fadeRoutine = null;
+	}
+
+	private void SetVisibleImmediate(bool visible)
+	{
+		if (_fadeRoutine != null)
+		{
+			StopCoroutine(_fadeRoutine);
+			_fadeRoutine = null;
+		}
+
+		if (descriptionCanvasGroup == null)
+		{
+			return;
+		}
+
+		descriptionCanvasGroup.gameObject.SetActive(true);
+		descriptionCanvasGroup.alpha = visible ? 1f : 0f;
+		descriptionCanvasGroup.interactable = false;
+		descriptionCanvasGroup.blocksRaycasts = false;
 	}
 }
