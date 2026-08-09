@@ -13,6 +13,12 @@ public class SfxManager : MonoBehaviour
 	[SerializeField] private float thudCooldown = 0.1f;
 	private float _lastThudTime = -999f;
 	[SerializeField] public float _volume = 1;
+	public float MasterVolume => Mathf.Clamp01(_volume);
+
+	public void SetMasterVolume(float volume)
+	{
+		_volume = Mathf.Clamp01(volume);
+	}
 	private void Awake()
 	{
 		if (Instance != null)

@@ -14,6 +14,10 @@ public class SceneTransitionManager : MonoBehaviour
 	private Coroutine transitionRoutine;
 	private Coroutine fadeRoutine;
 	private bool skipNextSceneFadeIn;
+	private bool isSceneTransitioning;
+	private string pendingTargetSceneName;
+
+	public bool IsSceneTransitioning => isSceneTransitioning;
 
 	private void Awake()
 	{
@@ -43,6 +47,12 @@ public class SceneTransitionManager : MonoBehaviour
 
 	private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
 	{
+		if (isSceneTransitioning && scene.name != "LoadingScene" && scene.name == pendingTargetSceneName)
+		{
+			isSceneTransitioning = false;
+			pendingTargetSceneName = string.Empty;
+		}
+
 		if (skipNextSceneFadeIn)
 		{
 			skipNextSceneFadeIn = false;
@@ -60,6 +70,14 @@ public class SceneTransitionManager : MonoBehaviour
 			Debug.LogWarning("[SceneTransitionManager] Target scene name is empty.");
 			return;
 		}
+
+		if (isSceneTransitioning)
+		{
+			return;
+		}
+
+		isSceneTransitioning = true;
+		pendingTargetSceneName = targetSceneName;
 
 		Time.timeScale = 1f;
 
@@ -84,6 +102,8 @@ public class SceneTransitionManager : MonoBehaviour
 
 	public void RestartCurrentScene()
 	{
+		isSceneTransitioning = false;
+		pendingTargetSceneName = string.Empty;
 		Time.timeScale = 1f;
 
 		if (GameManager.Instance != null)
@@ -109,7 +129,7 @@ public class SceneTransitionManager : MonoBehaviour
 			fadeCanvasGroup.blocksRaycasts = false;
 		}
 
-		SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+		SceneManager.LoadScene(SceneManager.GetActiveScene().path);
 	}
 
 	public void LoadMainMenu()

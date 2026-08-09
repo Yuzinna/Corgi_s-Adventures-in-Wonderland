@@ -22,6 +22,14 @@ public class SimpleLoadingManager : MonoBehaviour
 
 	private void Start()
 	{
+		// Loading must keep running even if an interrupted gameplay coroutine left
+		// the time scale at zero.
+		Time.timeScale = 1f;
+		if (GameManager.Instance != null)
+		{
+			GameManager.Instance.IsPaused = false;
+		}
+
 		if (progressBarImage != null) progressBarImage.fillAmount = 0f;
 
 		if (!string.IsNullOrEmpty(_sceneToLoad))
@@ -40,7 +48,7 @@ public class SimpleLoadingManager : MonoBehaviour
 		// 실제 로딩이 안 끝났거나 OR 최소 시간이 아직 안 지났다면 계속 반복
 		while (op.progress < 0.9f || timer < minLoadTime)
 		{
-			timer += Time.deltaTime;
+			timer += Time.unscaledDeltaTime;
 
 			// 1. 실제 로딩 진행률 (0.9를 1.0으로 정규화)
 			float loadProgress = op.progress / 0.9f;
@@ -65,7 +73,7 @@ public class SimpleLoadingManager : MonoBehaviour
 		}
 
 		// 시각적으로 100%가 된 모습을 아주 잠깐(0.2초) 보여주고 씬 전환
-		yield return new WaitForSeconds(0.2f);
+		yield return new WaitForSecondsRealtime(0.2f);
 
 		if (SceneTransitionManager.Instance != null)
 		{

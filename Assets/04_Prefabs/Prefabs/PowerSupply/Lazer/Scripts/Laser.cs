@@ -44,7 +44,10 @@ public class Laser : MonoBehaviour
 
 		sr.drawMode = SpriteDrawMode.Tiled;
 		// [수정] "Switch" 레이어도 감지할 수 있게 추가!
-		hitLayers = LayerMask.GetMask("Ground", "Mirror", "Interactable", "Portal");
+		// 큐브의 실제 물리 콜라이더는 Pushable 레이어에 있습니다.
+		// InnerSuface(Ground)는 턱 보정용으로 더 작기 때문에, 레이저는
+		// 반드시 Pushable도 함께 검사해 큐브 외형에 맞춰 차단되게 합니다.
+		hitLayers = LayerMask.GetMask("Ground", "Mirror", "Interactable", "Portal", "Pushable");
 		// [수정 1순위 추가!] 내 몸(자식 오브젝트)에 매달려 있는 파티클 시스템을 자동으로 찾아서 할당!
 		hitSpark = GetComponentInChildren<ParticleSystem>();
 	}
@@ -58,8 +61,24 @@ public class Laser : MonoBehaviour
 
 	private void FormLaser()
 	{
-		RaycastHit2D ray = Physics2D.Raycast(transform.position, transform.right, maxDist, hitLayers);
-		float dist = ray.collider != null ? ray.distance : maxDist;
+		// 중심선 하나가 아니라 보이는 빔의 두께만큼 검사합니다.
+		Vector2 castSize = new Vector2(0.02f, Mathf.Max(0.02f, bc.size.y));
+		Collider2D sourceOverlappingCube = Physics2D.OverlapBox(
+			transform.position,
+			castSize,
+			transform.eulerAngles.z,
+			LayerMask.GetMask("Pushable"));
+
+		// 포대와 큐브가 겹쳐 시작점이 큐브 안에 있는 경우도 즉시 차단합니다.
+		bool isBlockedAtSource = sourceOverlappingCube != null;
+		RaycastHit2D ray = isBlockedAtSource
+			? default
+			: Physics2D.BoxCast(transform.position, castSize, transform.eulerAngles.z, transform.right, maxDist, hitLayers);
+		Collider2D hitCollider = isBlockedAtSource ? sourceOverlappingCube : ray.collider;
+		Vector2 hitPoint = isBlockedAtSource ? transform.position : ray.point;
+		float dist = hitCollider != null ? ray.distance : maxDist;
+		if (isBlockedAtSource)
+			dist = 0f;
 
 		sr.size = new Vector2(dist, sr.size.y);
 		bc.size = new Vector2(dist, bc.size.y);
@@ -68,18 +87,18 @@ public class Laser : MonoBehaviour
 		SwitchLogic hitSwitch = null; // 이번 프레임에 찾은 스위치
 
 		// 무언가에 맞았을 때
-		if (ray.collider != null)
+		if (hitCollider != null)
 		{
 			// [파티클 추가] 부딪힌 위치로 파티클을 이동시킨다!
 			if (hitSpark != null)
 			{
-				hitSpark.transform.position = ray.point; // 부딪힌 지점으로 이동
+				hitSpark.transform.position = hitPoint; // 부딪힌 지점으로 이동
 				if (!hitSpark.isPlaying) hitSpark.Play(); // 멈춰있다면 재생
 				Debug.Log("파티클 재생 코드 들어감!");
 			}
 
 			// 1. 거울에 맞았을 때
-			if (ray.collider.CompareTag("Mirror"))
+			if (hitCollider.CompareTag("Mirror"))
 			{
 				// [반사 계산]
 				Vector2 inDir = transform.right;
@@ -99,14 +118,14 @@ public class Laser : MonoBehaviour
 						nextLaser.bounce = this.bounce + 1;
 					}
 					nextLaser.gameObject.SetActive(true);
-					nextLaser.transform.position = ray.point + (refDir * 0.05f);
+					nextLaser.transform.position = hitPoint + (refDir * 0.05f);
 					nextLaser.transform.right = refDir;
 				}
 			}
-			else if (ray.collider.CompareTag("Portal"))
+			else if (hitCollider.CompareTag("Portal"))
 			{
 				// 들어온 포탈의 스크립트 가져오기
-				Portal inPortal = ray.collider.GetComponent<Portal>();
+				Portal inPortal = hitCollider.GetComponent<Portal>();
 
 				// 연결된 반대편 포탈이 있다면?
 				if (inPortal != null && inPortal.linkedPortal != null)
@@ -129,11 +148,11 @@ public class Laser : MonoBehaviour
 				}
 			}
 			// 2. 스위치에 맞았을 때
-			else if (ray.collider.CompareTag("Switch"))
+			else if (hitCollider.CompareTag("Switch"))
 			{
 				if (nextLaser != null) nextLaser.gameObject.SetActive(false); // 다음 레이저는 끈다
 
-				hitSwitch = ray.collider.GetComponent<SwitchLogic>();
+				hitSwitch = hitCollider.GetComponent<SwitchLogic>();
 			}
 			// 3. 벽이나 다른 물체에 맞았을 때
 			else
@@ -164,7 +183,7 @@ public class Laser : MonoBehaviour
 			if (currentSwitch != null)
 			{
 				// 도대체 누가 레이저를 막았는지(또는 허공인지) 이름을 알아냅니다.
-				string culprit = (ray.collider != null) ? ray.collider.gameObject.name : "허공(아무것도 없음)";
+				string culprit = hitCollider != null ? hitCollider.gameObject.name : "허공(아무것도 없음)";
 				Debug.LogWarning($"🚨 레이저 끊어짐! 스위치({currentSwitch.name}) OFF! 범인: {culprit}");
 
 				currentSwitch.SetLaserPower(false);

@@ -133,7 +133,7 @@ public class PauseMenuLogic : MonoBehaviour
 	{
 		if (SfxManager.Instance != null)
 		{
-			SfxManager.Instance._volume = volume;
+			SfxManager.Instance.SetMasterVolume(volume);
 		}
 	}
 

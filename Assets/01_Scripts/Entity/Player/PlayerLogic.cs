@@ -1,4 +1,5 @@
 ﻿using UnityEngine;
+using System.Collections.Generic;
 using Unity.Cinemachine;
 
 [RequireComponent(typeof(Rigidbody2D))]
@@ -25,6 +26,10 @@ public class PlayerLogic : MonoBehaviour
 	[Header("Gravity State")]
 	public float _gravityDirection = 1f;
 
+	[Header("중력 전환 안정화")]
+	[Tooltip("중력 방향이 바뀐 직후 이 시간 동안 점프 입력을 무시합니다. 레이저 중력 스위치가 빠르게 바뀔 때 점프 연타로 벽을 뚫는 현상을 막습니다.")]
+	[SerializeField] private float gravityChangeJumpLockDuration = 0.15f;
+
 	[Header("Layer Settings")]
 	public LayerMask interactLayer;
 	public LayerMask pushableLayers;
@@ -33,6 +38,8 @@ public class PlayerLogic : MonoBehaviour
 	[Header("Ground Check")]
 	public Vector3 groundCheckOffset;
 	public float groundCheckDistance = 1f;
+	[Tooltip("GroundCheck에서 바닥으로 인정할 최소 노멀 값입니다. 0.65면 벽/측면 접촉은 바닥으로 보지 않고, 실제 중력 반대 방향 면만 바닥으로 인정합니다.")]
+	[SerializeField] private float minimumGroundNormal = 0.65f;
 
 	[Header("작은 턱 / 코너 보정 - 기본")]
 	[Tooltip("켜두면 타일맵과 개별 플랫폼 사이의 아주 작은 높이 차이에 걸렸을 때 플레이어를 살짝 위/아래로 보정합니다.")]
@@ -61,6 +68,7 @@ public class PlayerLogic : MonoBehaviour
 	public AudioClip normalJumpSound;
 	public AudioClip floatingJumpSound;
 	public AudioClip hardLandSound;
+	[SerializeField, Range(0f, 1f)] private float jumpSfxVolume = 0.6f;
 
 	[Header("파티클(자식 오브젝트)")]
 	public ParticleSystem landDustParticle;
@@ -72,6 +80,7 @@ public class PlayerLogic : MonoBehaviour
 	// --- State Variables ---
 	private Rigidbody2D _rb;
 	private Collider2D _col;
+	private PlayerDeath _playerDeath;
 
 	private CinemachineImpulseSource _impulseSource;
 
@@ -85,6 +94,13 @@ public class PlayerLogic : MonoBehaviour
 	private IInteractable _forcedInteractable;
 	private int _facingDir = 1;
 	private float _conveyorSpeed = 0f;
+	// Keep the previous belt speed very briefly while adjacent belt contacts are exchanged.
+	// Without this, OnCollisionExit from the previous belt can clear the speed before
+	// OnCollisionStay from the next belt is received.
+	private readonly HashSet<SurfaceEffector2D> _activeConveyorEffectors = new();
+	private const float ConveyorContactGraceTime = 0.05f;
+	private float _conveyorContactGraceTimer;
+	private float _gravityChangeJumpLockTimer;
 
 	// ?대? 怨꾩궛??
 	private float _particleCooldownTimer;
@@ -107,6 +123,7 @@ public class PlayerLogic : MonoBehaviour
 	{
 		_rb = GetComponent<Rigidbody2D>();
 		_col = GetComponent<Collider2D>();
+		_playerDeath = GetComponent<PlayerDeath>();
 		_impulseSource = GetComponent<CinemachineImpulseSource>();
 
 		if (_animator == null) _animator = GetComponent<Animator>();
@@ -128,6 +145,7 @@ public class PlayerLogic : MonoBehaviour
 
 	private void Update()
 	{
+		UpdateLoopSfxVolume();
 		if (GameManager.Instance != null && GameManager.Instance.IsPaused) return;
 		UpdateDirectionVisuals();
 		bool hasMoveInput = !_isMovementLocked && Mathf.Abs(_moveX) > 0.01f;
@@ -138,9 +156,12 @@ public class PlayerLogic : MonoBehaviour
 	private void FixedUpdate()
 	{
 		if (GameManager.Instance != null && GameManager.Instance.IsPaused) return;
+		if (_playerDeath != null && _playerDeath.IsDead) return;
 		if (_rb == null) return;
 
 		if (_particleCooldownTimer > 0f) _particleCooldownTimer -= Time.fixedDeltaTime;
+		if (_gravityChangeJumpLockTimer > 0f) _gravityChangeJumpLockTimer -= Time.fixedDeltaTime;
+		UpdateConveyorContactState();
 
 		bool previousGrounded = _isGrounded;
 		_isGrounded = GroundCheck();
@@ -212,6 +233,7 @@ public class PlayerLogic : MonoBehaviour
 	public void OnInputJump()
 	{
 		if (_isMovementLocked) return;
+		if (_gravityChangeJumpLockTimer > 0f) return;
 
 		if (GameManager.Instance != null && !GameManager.Instance.IsPaused)
 		{
@@ -448,20 +470,44 @@ public class PlayerLogic : MonoBehaviour
 
 	private void HandleJumpPhysics()
 	{
+		if (_gravityChangeJumpLockTimer > 0f)
+		{
+			_jumpInputReceived = false;
+			return;
+		}
+
 		if (_isGrounded && _jumpInputReceived)
 		{
 			_rb.linearVelocity = new Vector2(_rb.linearVelocity.x, 0f);
 			_rb.AddForce(Vector2.up * _gravityDirection * CurrentJumpForce, ForceMode2D.Impulse);
 
-			if (audioSourceSFX != null)
+			bool isFloating = GravityManager.Instance != null && GravityManager.Instance.IsFloatingEnabled;
+			AudioClip jumpClip = isFloating ? floatingJumpSound : normalJumpSound;
+			if (jumpClip != null)
 			{
-				bool isFloating = GravityManager.Instance != null && GravityManager.Instance.IsFloatingEnabled;
-				audioSourceSFX.Stop();
-				audioSourceSFX.clip = isFloating ? floatingJumpSound : normalJumpSound;
-				audioSourceSFX.Play();
+				if (SfxManager.Instance != null)
+				{
+					SfxManager.Instance.PlaySfx(jumpClip, jumpSfxVolume);
+				}
+				else if (audioSourceSFX != null)
+				{
+					audioSourceSFX.PlayOneShot(jumpClip);
+				}
 			}
 		}
 		_jumpInputReceived = false;
+	}
+
+	private void UpdateLoopSfxVolume()
+	{
+		if (audioSourceLoop == null)
+		{
+			return;
+		}
+
+		audioSourceLoop.volume = SfxManager.Instance != null
+			? SfxManager.Instance.MasterVolume
+			: 1f;
 	}
 
 	private bool GroundCheck()
@@ -471,9 +517,24 @@ public class PlayerLogic : MonoBehaviour
 		float boxWidth = _col.bounds.size.x * 0.8f;
 		Vector2 size = new Vector2(boxWidth, 0.1f);
 
-		RaycastHit2D hit = Physics2D.BoxCast(rayStart, size, 0f, Vector2.down * _gravityDirection, groundCheckDistance, standableLayers);
+		RaycastHit2D[] hits = Physics2D.BoxCastAll(rayStart, size, 0f, Vector2.down * _gravityDirection, groundCheckDistance, standableLayers);
+		Vector2 groundNormal = Vector2.up * _gravityDirection;
 
-		return hit.collider != null;
+		for (int i = 0; i < hits.Length; i++)
+		{
+			RaycastHit2D hit = hits[i];
+			if (hit.collider == null || hit.collider == _col || hit.collider.isTrigger || hit.collider.transform.IsChildOf(transform))
+			{
+				continue;
+			}
+
+			if (Vector2.Dot(hit.normal, groundNormal) >= minimumGroundNormal)
+			{
+				return true;
+			}
+		}
+
+		return false;
 	}
 
 	private void TryApplyStepCorrection(bool isMoving)
@@ -649,6 +710,14 @@ public class PlayerLogic : MonoBehaviour
 	{
 		if (_rb == null) return;
 
+		float nextGravityDirection = direction == eGravityDirection.Normal ? 1f : -1f;
+		bool directionChanged = !Mathf.Approximately(_gravityDirection, nextGravityDirection);
+		if (directionChanged)
+		{
+			_jumpInputReceived = false;
+			_gravityChangeJumpLockTimer = Mathf.Max(_gravityChangeJumpLockTimer, gravityChangeJumpLockDuration);
+		}
+
 		if (direction == eGravityDirection.Normal)
 		{
 			_gravityDirection = 1f;
@@ -710,6 +779,8 @@ public class PlayerLogic : MonoBehaviour
 
 	private void OnCollisionStay2D(Collision2D other)
 	{
+		UpdateConveyorSpeed(other);
+
 		if (_isMovementLocked)
 		{
 			return;
@@ -739,7 +810,6 @@ public class PlayerLogic : MonoBehaviour
 					pushable.RequestPushFromPlayer(Mathf.Sign(_moveX), Mathf.Abs(_moveX * moveSpeed));
 				}
 			}
-			UpdateConveyorSpeed(other);
 		}
 	}
 
@@ -795,9 +865,12 @@ public class PlayerLogic : MonoBehaviour
 			_isCollidingWithPushable = false;
 		}
 
-		if (other.gameObject.GetComponent<SurfaceEffector2D>() != null)
+
+		SurfaceEffector2D effector = other.gameObject.GetComponent<SurfaceEffector2D>();
+		if (effector != null)
 		{
-			_conveyorSpeed = 0f;
+			_activeConveyorEffectors.Remove(effector);
+			_conveyorContactGraceTimer = ConveyorContactGraceTime;
 		}
 	}
 
@@ -806,8 +879,27 @@ public class PlayerLogic : MonoBehaviour
 		SurfaceEffector2D effector = collision.gameObject.GetComponent<SurfaceEffector2D>();
 		if (effector != null)
 		{
+			_activeConveyorEffectors.Add(effector);
 			_conveyorSpeed = effector.speed;
+			_conveyorContactGraceTimer = ConveyorContactGraceTime;
 		}
+	}
+
+	private void UpdateConveyorContactState()
+	{
+		_activeConveyorEffectors.RemoveWhere(effector => effector == null || !effector.isActiveAndEnabled);
+		if (_activeConveyorEffectors.Count > 0)
+		{
+			return;
+		}
+
+		if (_conveyorContactGraceTimer > 0f)
+		{
+			_conveyorContactGraceTimer -= Time.fixedDeltaTime;
+			return;
+		}
+
+		_conveyorSpeed = 0f;
 	}
 	#endregion
 }

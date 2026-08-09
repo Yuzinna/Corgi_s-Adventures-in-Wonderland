@@ -1,4 +1,5 @@
 ﻿using UnityEngine;
+using System.Collections.Generic;
 using Unity.Cinemachine;
 
 [RequireComponent(typeof(Rigidbody2D))]
@@ -16,6 +17,12 @@ public class GravityObjectLogic : MonoBehaviour
 	private bool _isPushable;
 	private eGravityDirection _currentDirection;
 	private float _conveyorSpeed = 0f;
+	// Adjacent belt segments can exchange collision callbacks in different orders.
+	// Keep the previous speed briefly so a leaving segment cannot freeze the cube
+	// before the next segment reports its continuing contact.
+	private readonly HashSet<SurfaceEffector2D> _activeConveyorEffectors = new();
+	private const float ConveyorContactGraceTime = 0.05f;
+	private float _conveyorContactGraceTimer;
 	private bool _isTouchingMovingBlock = false;
 	private float _externalPushAssistTimer = 0f;
 
@@ -50,6 +57,7 @@ public class GravityObjectLogic : MonoBehaviour
 		if (GravityManager.Instance == null) return;
 
 		SyncGravityState();
+		UpdateConveyorContactState();
 		HandlePhysicsAndConstraints();
 
 		if (_externalPushAssistTimer > 0f)
@@ -267,14 +275,42 @@ public class GravityObjectLogic : MonoBehaviour
 
 	private void OnCollisionExit2D(Collision2D other)
 	{
-		if (other.gameObject.GetComponent<SurfaceEffector2D>() != null) _conveyorSpeed = 0f;
+		SurfaceEffector2D effector = other.gameObject.GetComponent<SurfaceEffector2D>();
+		if (effector != null)
+		{
+			_activeConveyorEffectors.Remove(effector);
+			_conveyorContactGraceTimer = ConveyorContactGraceTime;
+		}
+
 		if (other.gameObject.GetComponent<MovingBlock>() != null) _isTouchingMovingBlock = false;
 	}
 
 	private void UpdateConveyorSpeed(Collision2D collision)
 	{
 		SurfaceEffector2D effector = collision.gameObject.GetComponent<SurfaceEffector2D>();
-		if (effector != null) _conveyorSpeed = effector.speed;
+		if (effector != null)
+		{
+			_activeConveyorEffectors.Add(effector);
+			_conveyorSpeed = effector.speed;
+			_conveyorContactGraceTimer = ConveyorContactGraceTime;
+		}
+	}
+
+	private void UpdateConveyorContactState()
+	{
+		_activeConveyorEffectors.RemoveWhere(effector => effector == null || !effector.isActiveAndEnabled);
+		if (_activeConveyorEffectors.Count > 0)
+		{
+			return;
+		}
+
+		if (_conveyorContactGraceTimer > 0f)
+		{
+			_conveyorContactGraceTimer -= Time.fixedDeltaTime;
+			return;
+		}
+
+		_conveyorSpeed = 0f;
 	}
 
 	public void TeleportTo(Vector2 newPosition)

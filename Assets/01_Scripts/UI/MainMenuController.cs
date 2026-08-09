@@ -310,7 +310,7 @@ public class MainMenuController : MonoBehaviour
 	{
 		if (SfxManager.Instance != null)
 		{
-			SfxManager.Instance._volume = Mathf.Clamp01(volume);
+			SfxManager.Instance.SetMasterVolume(volume);
 		}
 	}
 

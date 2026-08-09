@@ -53,6 +53,7 @@ public class ClearDoor : MonoBehaviour
 	private bool _isUnlocking;
 
 	public bool IsOpen => _isOpen;
+	public bool IsUnlocking => _isUnlocking;
 
 	private void Start()
 	{
@@ -102,6 +103,11 @@ public class ClearDoor : MonoBehaviour
 	{
 		_isUnlocking = true;
 
+		while (!CameraFocusSequenceLock.TryAcquire(this))
+		{
+			yield return null;
+		}
+
 		CinemachineCamera virtualCamera = FindFirstObjectByType<CinemachineCamera>();
 		Transform player = GameObject.FindGameObjectWithTag("Player")?.transform;
 
@@ -109,6 +115,7 @@ public class ClearDoor : MonoBehaviour
 		{
 			UnlockDoorVisuals();
 			_isUnlocking = false;
+			CameraFocusSequenceLock.Release(this);
 			yield break;
 		}
 
@@ -188,6 +195,7 @@ public class ClearDoor : MonoBehaviour
 		}
 
 		_isUnlocking = false;
+		CameraFocusSequenceLock.Release(this);
 	}
 
 	private IEnumerator MoveCameraRoutine(CinemachineCamera virtualCamera, Vector3 from, Vector3 to, float fromSize, float toSize, float duration)

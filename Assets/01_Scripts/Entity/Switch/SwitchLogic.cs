@@ -38,6 +38,10 @@ public class SwitchLogic : MonoBehaviour, IInteractable
 	[Tooltip("현재 중력 방향에서 누를 수 없는 Inverse Switch에 곱해질 색입니다.")]
 	[SerializeField] private Color unavailableColor = Color.white;
 
+	[Header("레이저 중력 스위치 안정화")]
+	[Tooltip("레이저가 Inverse Switch를 켜고 끌 때 이 시간만큼 신호가 유지되어야 실제 중력 전환을 적용합니다. 상자/레이저가 떨릴 때 중력이 프레임 단위로 왕복하는 것을 막습니다.")]
+	[SerializeField] private float laserInverseDebounceDuration = 0.12f;
+
 	[Header("Floating Switch 시간 제한")]
 	[Tooltip("Floating Switch 위에 표시되는 카운트다운 바의 루트 오브젝트입니다.")]
 	[SerializeField] private Transform durationBarRoot;
@@ -84,6 +88,8 @@ public class SwitchLogic : MonoBehaviour, IInteractable
 	private bool _hasInteractionVisualState;
 	private bool _isOn;
 	private bool _isLaserHitting;
+	private bool _pendingLaserPower;
+	private Coroutine _laserPowerDebounceRoutine;
 	private Coroutine _floatingTimerRoutine;
 	private bool _isEndingTimedFloating;
 	private float _floatingRemaining;
@@ -103,10 +109,16 @@ public class SwitchLogic : MonoBehaviour, IInteractable
 	private Vector2 _expiredOriginalPlayerVelocity;
 	private bool _expiredOriginalPlayerSimulated;
 	private bool _expiredOriginalPlayerLogicEnabled;
+	private bool _expiredCameraFocusActive;
+
+	private static SwitchLogic _timedFloatingOwner;
+	private static SwitchLogic _expiredCameraFocusOwner;
+	private static float _globalFloatingRemaining;
+	private static float _globalFloatingDuration = 20f;
 
 	public bool IsOn => _isOn;
-	public float FloatingRemaining => _floatingRemaining;
-	public float FloatingDuration => floatingDuration;
+	public float FloatingRemaining => GetDisplayedFloatingRemaining();
+	public float FloatingDuration => GetDisplayedFloatingDuration();
 
 	private void Awake()
 	{
@@ -129,11 +141,23 @@ public class SwitchLogic : MonoBehaviour, IInteractable
 	private void Update()
 	{
 		UpdateSpriteAnimation();
+		UpdateDurationBarVisual();
 	}
 
 	private void OnDestroy()
 	{
 		UnsubscribeFromGravityEvents();
+		if (_laserPowerDebounceRoutine != null)
+		{
+			StopCoroutine(_laserPowerDebounceRoutine);
+			_laserPowerDebounceRoutine = null;
+		}
+		RestoreExpiredCameraFocusIfNeeded();
+		if (_timedFloatingOwner == this)
+		{
+			_timedFloatingOwner = null;
+			_globalFloatingRemaining = 0f;
+		}
 	}
 
 	public void Initialize()
@@ -201,10 +225,7 @@ public class SwitchLogic : MonoBehaviour, IInteractable
 
 		if (!isEnabled && _floatingTimerRoutine != null && !_isEndingTimedFloating)
 		{
-			StopCoroutine(_floatingTimerRoutine);
-			_floatingTimerRoutine = null;
-			_floatingRemaining = 0f;
-			UpdateDurationBarVisual();
+			StopTimedFloatingVisual();
 		}
 	}
 
@@ -255,6 +276,40 @@ public class SwitchLogic : MonoBehaviour, IInteractable
 	}
 
 	public void SetLaserPower(bool powerOn)
+	{
+		if (switchType == eSwitch.Inverse && laserInverseDebounceDuration > 0f)
+		{
+			if (_isLaserHitting == powerOn && _laserPowerDebounceRoutine == null)
+			{
+				return;
+			}
+
+			_pendingLaserPower = powerOn;
+			if (_laserPowerDebounceRoutine != null)
+			{
+				StopCoroutine(_laserPowerDebounceRoutine);
+			}
+
+			_laserPowerDebounceRoutine = StartCoroutine(ApplyLaserPowerAfterDebounce(powerOn));
+			return;
+		}
+
+		ApplyLaserPowerImmediate(powerOn);
+	}
+
+	private IEnumerator ApplyLaserPowerAfterDebounce(bool expectedPower)
+	{
+		yield return new WaitForSeconds(laserInverseDebounceDuration);
+
+		if (_pendingLaserPower == expectedPower)
+		{
+			ApplyLaserPowerImmediate(expectedPower);
+		}
+
+		_laserPowerDebounceRoutine = null;
+	}
+
+	private void ApplyLaserPowerImmediate(bool powerOn)
 	{
 		if (_isLaserHitting == powerOn) return;
 
@@ -308,28 +363,69 @@ public class SwitchLogic : MonoBehaviour, IInteractable
 
 	private void StartTimedFloating()
 	{
+		if (_expiredCameraFocusOwner != null && _expiredCameraFocusOwner != this)
+		{
+			_expiredCameraFocusOwner.StopTimedFloatingVisual();
+		}
+
+		if (_timedFloatingOwner != null && _timedFloatingOwner != this)
+		{
+			_timedFloatingOwner.StopTimedFloatingVisual();
+		}
+
 		if (_floatingTimerRoutine != null)
 		{
-			StopCoroutine(_floatingTimerRoutine);
+			StopTimedFloatingVisual();
 		}
 
 		GravityManager.Instance.SetFloatingAndLock(true, true);
+		_timedFloatingOwner = this;
+		_globalFloatingDuration = Mathf.Max(0.01f, floatingDuration);
 		_floatingTimerRoutine = StartCoroutine(TimedFloatingRoutine());
+	}
+
+	private void StopTimedFloatingVisual()
+	{
+		if (_floatingTimerRoutine != null)
+		{
+			StopCoroutine(_floatingTimerRoutine);
+			_floatingTimerRoutine = null;
+		}
+
+		RestoreExpiredCameraFocusIfNeeded();
+		_isEndingTimedFloating = false;
+		_floatingRemaining = 0f;
+		if (_timedFloatingOwner == this)
+		{
+			_timedFloatingOwner = null;
+			_globalFloatingRemaining = 0f;
+		}
+		UpdateDurationBarVisual();
 	}
 
 	private IEnumerator TimedFloatingRoutine()
 	{
 		_floatingRemaining = Mathf.Max(0.01f, floatingDuration);
+		_globalFloatingDuration = _floatingRemaining;
+		_globalFloatingRemaining = _floatingRemaining;
 		UpdateDurationBarVisual();
 
 		while (_floatingRemaining > 0f && GravityManager.Instance != null && GravityManager.Instance.IsFloatingEnabled)
 		{
 			_floatingRemaining -= Time.deltaTime;
+			if (_timedFloatingOwner == this)
+			{
+				_globalFloatingRemaining = Mathf.Max(0f, _floatingRemaining);
+			}
 			UpdateDurationBarVisual();
 			yield return null;
 		}
 
 		_floatingRemaining = 0f;
+		if (_timedFloatingOwner == this)
+		{
+			_globalFloatingRemaining = 0f;
+		}
 		UpdateDurationBarVisual();
 
 		_isEndingTimedFloating = true;
@@ -340,7 +436,7 @@ public class SwitchLogic : MonoBehaviour, IInteractable
 			GravityManager.Instance.SetFloatingAndLock(false, false);
 		}
 
-		if (expiredViewHoldDuration > 0f && focusCameraOnFloatingExpired)
+		if (expiredViewHoldDuration > 0f && _expiredCameraFocusActive)
 		{
 			yield return new WaitForSeconds(expiredViewHoldDuration);
 		}
@@ -349,19 +445,33 @@ public class SwitchLogic : MonoBehaviour, IInteractable
 
 		_isEndingTimedFloating = false;
 		_floatingTimerRoutine = null;
+		if (_timedFloatingOwner == this)
+		{
+			_timedFloatingOwner = null;
+		}
 	}
 
 	private IEnumerator FloatingExpiredCameraRoutine()
 	{
-		if (!focusCameraOnFloatingExpired)
+		if (!focusCameraOnFloatingExpired || ShouldSkipFloatingExpiredCameraForClearDoor())
 		{
 			yield break;
 		}
+
+		if (!CameraFocusSequenceLock.TryAcquire(this))
+		{
+			_expiredCameraFocusActive = false;
+			yield break;
+		}
+
+		_expiredCameraFocusActive = true;
 
 		_expiredVirtualCamera = FindFirstObjectByType<CinemachineCamera>();
 		_expiredPlayer = GameObject.FindGameObjectWithTag("Player")?.transform;
 		if (_expiredVirtualCamera == null || _expiredPlayer == null)
 		{
+			_expiredCameraFocusActive = false;
+			CameraFocusSequenceLock.Release(this);
 			yield break;
 		}
 
@@ -370,6 +480,7 @@ public class SwitchLogic : MonoBehaviour, IInteractable
 		_expiredConfiner = _expiredVirtualCamera.GetComponent<CinemachineConfiner2D>();
 		_expiredOriginalConfinerEnabled = _expiredConfiner != null && _expiredConfiner.enabled;
 		_expiredOriginalOrthographicSize = _expiredVirtualCamera.Lens.OrthographicSize;
+		_expiredCameraFocusOwner = this;
 
 		if (pausePlayerDuringExpiredCamera)
 		{
@@ -406,9 +517,15 @@ public class SwitchLogic : MonoBehaviour, IInteractable
 		yield return MoveCameraRoutine(_expiredVirtualCamera, startPosition, focusPosition, _expiredOriginalOrthographicSize, targetSize, expiredCameraMoveDuration);
 	}
 
+	private bool ShouldSkipFloatingExpiredCameraForClearDoor()
+	{
+		ClearDoor clearDoor = FindFirstObjectByType<ClearDoor>();
+		return clearDoor != null && (clearDoor.IsOpen || clearDoor.IsUnlocking);
+	}
+
 	private IEnumerator ReturnCameraAfterExpiredRoutine()
 	{
-		if (!focusCameraOnFloatingExpired || _expiredVirtualCamera == null || _expiredPlayer == null)
+		if (!_expiredCameraFocusActive || _expiredVirtualCamera == null || _expiredPlayer == null)
 		{
 			yield break;
 		}
@@ -443,6 +560,61 @@ public class SwitchLogic : MonoBehaviour, IInteractable
 
 		_expiredVirtualCamera = null;
 		_expiredPlayer = null;
+		_expiredPlayerRigidbody = null;
+		_expiredPlayerLogic = null;
+		_expiredConfiner = null;
+		_expiredCameraFocusActive = false;
+		if (_expiredCameraFocusOwner == this)
+		{
+			_expiredCameraFocusOwner = null;
+		}
+		CameraFocusSequenceLock.Release(this);
+	}
+
+	private void RestoreExpiredCameraFocusIfNeeded()
+	{
+		if (!_expiredCameraFocusActive)
+		{
+			return;
+		}
+
+		if (_expiredVirtualCamera != null)
+		{
+			_expiredVirtualCamera.Follow = _expiredOriginalFollow != null ? _expiredOriginalFollow : _expiredPlayer;
+			_expiredVirtualCamera.LookAt = _expiredOriginalLookAt;
+			_expiredVirtualCamera.Lens.OrthographicSize = _expiredOriginalOrthographicSize;
+		}
+
+		if (_expiredConfiner != null)
+		{
+			_expiredConfiner.enabled = _expiredOriginalConfinerEnabled;
+		}
+
+		if (pausePlayerDuringExpiredCamera)
+		{
+			if (_expiredPlayerLogic != null)
+			{
+				_expiredPlayerLogic.enabled = _expiredOriginalPlayerLogicEnabled || !_expiredPlayerLogic.enabled;
+			}
+
+			if (_expiredPlayerRigidbody != null)
+			{
+				_expiredPlayerRigidbody.simulated = _expiredOriginalPlayerSimulated || !_expiredPlayerRigidbody.simulated;
+				_expiredPlayerRigidbody.linearVelocity = _expiredOriginalPlayerVelocity;
+			}
+		}
+
+		_expiredVirtualCamera = null;
+		_expiredPlayer = null;
+		_expiredPlayerRigidbody = null;
+		_expiredPlayerLogic = null;
+		_expiredConfiner = null;
+		_expiredCameraFocusActive = false;
+		if (_expiredCameraFocusOwner == this)
+		{
+			_expiredCameraFocusOwner = null;
+		}
+		CameraFocusSequenceLock.Release(this);
 	}
 
 	private IEnumerator MoveCameraRoutine(CinemachineCamera virtualCamera, Vector3 from, Vector3 to, float fromSize, float toSize, float duration)
@@ -478,15 +650,22 @@ public class SwitchLogic : MonoBehaviour, IInteractable
 	{
 		if (switchType == eSwitch.Floating)
 		{
-			if (_floatingTimerRoutine != null)
+			if (targetState)
 			{
-				StopCoroutine(_floatingTimerRoutine);
-				_floatingTimerRoutine = null;
-				_floatingRemaining = 0f;
-				UpdateDurationBarVisual();
+				if (timedFloatingManualMode)
+				{
+					StartTimedFloating();
+				}
+				else
+				{
+					GravityManager.Instance.SetFloatingAndLock(true, true);
+				}
+
+				return;
 			}
 
-			GravityManager.Instance.SetFloatingAndLock(targetState, targetState);
+			StopTimedFloatingVisual();
+			GravityManager.Instance.SetFloatingAndLock(false, false);
 		}
 		else
 		{
@@ -581,7 +760,9 @@ public class SwitchLogic : MonoBehaviour, IInteractable
 
 	private void UpdateDurationBarVisual()
 	{
-		bool shouldShow = switchType == eSwitch.Floating && timedFloatingManualMode && _floatingRemaining > 0f;
+		float displayedRemaining = GetDisplayedFloatingRemaining();
+		float displayedDuration = GetDisplayedFloatingDuration();
+		bool shouldShow = switchType == eSwitch.Floating && timedFloatingManualMode && displayedRemaining > 0f;
 
 		if (durationBarRoot != null)
 		{
@@ -590,8 +771,57 @@ public class SwitchLogic : MonoBehaviour, IInteractable
 
 		if (durationBarFill != null)
 		{
-			float ratio = floatingDuration <= 0f ? 0f : Mathf.Clamp01(_floatingRemaining / floatingDuration);
+			float ratio = displayedDuration <= 0f ? 0f : Mathf.Clamp01(displayedRemaining / displayedDuration);
 			durationBarFill.localScale = new Vector3(_durationFillOriginalScale.x * ratio, _durationFillOriginalScale.y, _durationFillOriginalScale.z);
+		}
+	}
+
+	private float GetDisplayedFloatingRemaining()
+	{
+		if (switchType == eSwitch.Floating && timedFloatingManualMode)
+		{
+			return _globalFloatingRemaining;
+		}
+
+		return _floatingRemaining;
+	}
+
+	private float GetDisplayedFloatingDuration()
+	{
+		if (switchType == eSwitch.Floating && timedFloatingManualMode)
+		{
+			return _globalFloatingDuration;
+		}
+
+		return floatingDuration;
+	}
+}
+
+public static class CameraFocusSequenceLock
+{
+	private static object _owner;
+
+	public static bool TryAcquire(object owner)
+	{
+		if (owner == null)
+		{
+			return false;
+		}
+
+		if (_owner == null || _owner == owner)
+		{
+			_owner = owner;
+			return true;
+		}
+
+		return false;
+	}
+
+	public static void Release(object owner)
+	{
+		if (_owner == owner)
+		{
+			_owner = null;
 		}
 	}
 }

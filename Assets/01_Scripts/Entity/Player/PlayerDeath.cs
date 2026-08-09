@@ -12,6 +12,7 @@ public class PlayerDeath : MonoBehaviour
 	public AudioClip deathSfx;
 
 	private bool _isDead = false;
+	public bool IsDead => _isDead;
 
 	public void Die()
 	{

@@ -23,6 +23,12 @@ public class Stage1Entry : MonoBehaviour
 
 	private IEnumerator Start()
 	{
+		if (StageRestartManager.Instance != null && StageRestartManager.Instance.ConsumeSkipNextStageEntrySequence())
+		{
+			enabled = false;
+			yield break;
+		}
+
 		// 1. 플레이어 스폰 대기
 		while (_player == null)
 		{

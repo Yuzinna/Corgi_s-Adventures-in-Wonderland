@@ -107,7 +107,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Portal
   teleportParticle: {fileID: 6502828569377397679}
   linkedPortal: {fileID: 7475657928936522270}
-  teleportSfx: {fileID: 8300000, guid: 553e2453fa68dc844a634042dd5a8e37, type: 3}
+  teleportSfx: {fileID: 8300000, guid: c3df858255a94b34cbb15850ebf722fb, type: 3}
   sfxVolume: 1
   maxFallSpeed: 6
   RotationSpace: 1
@@ -256,7 +256,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Portal
   teleportParticle: {fileID: 3320929276402596378}
   linkedPortal: {fileID: 2140339904883651141}
-  teleportSfx: {fileID: 8300000, guid: 553e2453fa68dc844a634042dd5a8e37, type: 3}
+  teleportSfx: {fileID: 8300000, guid: c3df858255a94b34cbb15850ebf722fb, type: 3}
   sfxVolume: 1
   maxFallSpeed: 6
   RotationSpace: 1

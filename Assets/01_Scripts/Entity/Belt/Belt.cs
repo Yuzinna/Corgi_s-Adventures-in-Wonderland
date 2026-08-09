@@ -20,11 +20,29 @@ public class Belt : MonoBehaviour
 	[Tooltip("마지막 접촉 이후 이 시간 동안 접촉이 갱신되지 않으면 벨트에서 내려간 것으로 판단합니다.")]
 	[SerializeField] private float contactGraceTime = 0.08f;
 
+	[Header("Belt Seam Assist")]
+	[Tooltip("서로 맞닿은 벨트의 내부 콜라이더 모서리에 코기나 큐브가 걸릴 때만, 진행 방향으로 아주 짧게 보정합니다.")]
+	[SerializeField] private bool enableSeamAssist = true;
+
+	[Tooltip("벨트 끝부분에서 이 거리 안에 있을 때만 인접 벨트를 검사합니다.")]
+	[SerializeField, Min(0.01f)] private float seamDetectionDistance = 0.08f;
+
+	[Tooltip("인접 벨트가 확인됐을 때 경계를 넘기기 위해 이동시키는 거리입니다.")]
+	[SerializeField, Min(0.01f)] private float seamCrossingDistance = 0.06f;
+
+	[Tooltip("같은 높이의 다른 Belt 프리팹만 같은 벨트 줄로 판단하는 허용 오차입니다.")]
+	[SerializeField, Min(0.001f)] private float seamHeightTolerance = 0.03f;
+
 	private readonly Dictionary<Collider2D, float> _activeRiders = new Dictionary<Collider2D, float>();
 	private AudioSource _loopSource;
+	private BoxCollider2D _bodyCollider;
+	private SurfaceEffector2D[] _surfaceEffectors;
 
 	private void Awake()
 	{
+		_bodyCollider = GetComponent<BoxCollider2D>();
+		_surfaceEffectors = GetComponentsInChildren<SurfaceEffector2D>();
+
 		_loopSource = GetComponent<AudioSource>();
 		if (_loopSource == null)
 		{
@@ -45,6 +63,7 @@ public class Belt : MonoBehaviour
 	private void OnCollisionStay2D(Collision2D collision)
 	{
 		RegisterRiderIfValid(collision);
+		TryAssistRiderAcrossSeam(collision);
 	}
 
 	private void LateUpdate()
@@ -65,6 +84,109 @@ public class Belt : MonoBehaviour
 		{
 			_activeRiders[riderCollider] = Time.time;
 		}
+	}
+
+	private void TryAssistRiderAcrossSeam(Collision2D collision)
+	{
+		if (!enableSeamAssist || _bodyCollider == null || !IsValidRider(collision))
+		{
+			return;
+		}
+
+		Rigidbody2D rider = collision.rigidbody;
+		Collider2D riderCollider = collision.collider;
+		if (rider == null || riderCollider == null)
+		{
+			return;
+		}
+
+		float moveDirection = GetRiderMoveDirection(rider, riderCollider);
+		if (Mathf.Abs(moveDirection) < 0.01f)
+		{
+			return;
+		}
+
+		// A rider that is already moving across the joint does not need correction.
+		// Only intervene when the collider seam has effectively stopped it.
+		if (rider.linearVelocity.x * Mathf.Sign(moveDirection) > 0.05f)
+		{
+			return;
+		}
+
+		Bounds beltBounds = _bodyCollider.bounds;
+		Bounds riderBounds = riderCollider.bounds;
+		float seamX = moveDirection > 0f ? beltBounds.max.x : beltBounds.min.x;
+		float riderFrontX = moveDirection > 0f ? riderBounds.max.x : riderBounds.min.x;
+
+		if (Mathf.Abs(riderFrontX - seamX) > seamDetectionDistance || !HasAlignedNeighbour(seamX, moveDirection, beltBounds))
+		{
+			return;
+		}
+
+		rider.position += Vector2.right * Mathf.Sign(moveDirection) * seamCrossingDistance;
+	}
+
+	private float GetRiderMoveDirection(Rigidbody2D rider, Collider2D riderCollider)
+	{
+		PlayerLogic player = riderCollider.GetComponentInParent<PlayerLogic>();
+		if (player != null && Mathf.Abs(player._moveX) > 0.01f)
+		{
+			return Mathf.Sign(player._moveX);
+		}
+
+		if (Mathf.Abs(rider.linearVelocity.x) > 0.01f)
+		{
+			return Mathf.Sign(rider.linearVelocity.x);
+		}
+
+		return GetSurfaceSpeedForGravity(rider.gravityScale);
+	}
+
+	private float GetSurfaceSpeedForGravity(float riderGravityScale)
+	{
+		if (_surfaceEffectors == null)
+		{
+			return 0f;
+		}
+
+		float requiredSurfaceY = riderGravityScale >= 0f ? 1f : -1f;
+		for (int i = 0; i < _surfaceEffectors.Length; i++)
+		{
+			SurfaceEffector2D effector = _surfaceEffectors[i];
+			BoxCollider2D surfaceCollider = effector != null ? effector.GetComponent<BoxCollider2D>() : null;
+			if (surfaceCollider != null && Mathf.Sign(surfaceCollider.offset.y) == requiredSurfaceY)
+			{
+				return effector.speed;
+			}
+		}
+
+		return 0f;
+	}
+
+	private bool HasAlignedNeighbour(float seamX, float moveDirection, Bounds beltBounds)
+	{
+		float probeWidth = Mathf.Max(0.02f, seamDetectionDistance * 0.5f);
+		Vector2 probeCenter = new Vector2(seamX + Mathf.Sign(moveDirection) * probeWidth, beltBounds.center.y);
+		Vector2 probeSize = new Vector2(probeWidth * 2f, Mathf.Max(0.01f, beltBounds.size.y * 0.9f));
+		Collider2D[] hits = Physics2D.OverlapBoxAll(probeCenter, probeSize, 0f, 1 << gameObject.layer);
+
+		for (int i = 0; i < hits.Length; i++)
+		{
+			Belt neighbour = hits[i] != null ? hits[i].GetComponentInParent<Belt>() : null;
+			if (neighbour == null || neighbour == this || neighbour._bodyCollider == null)
+			{
+				continue;
+			}
+
+			Bounds neighbourBounds = neighbour._bodyCollider.bounds;
+			if (Mathf.Abs(neighbourBounds.max.y - beltBounds.max.y) <= seamHeightTolerance &&
+				Mathf.Abs(neighbourBounds.min.y - beltBounds.min.y) <= seamHeightTolerance)
+			{
+				return true;
+			}
+		}
+
+		return false;
 	}
 
 	private bool IsValidRider(Collision2D collision)
@@ -133,7 +255,7 @@ public class Belt : MonoBehaviour
 			return;
 		}
 
-		float masterVolume = SfxManager.Instance != null ? SfxManager.Instance._volume : 1f;
+		float masterVolume = SfxManager.Instance != null ? SfxManager.Instance.MasterVolume : 1f;
 		float targetVolume = _activeRiders.Count > 0 ? loopVolume * masterVolume : 0f;
 		float fadeSpeed = fadeDuration <= 0f ? float.MaxValue : Time.deltaTime / fadeDuration;
 

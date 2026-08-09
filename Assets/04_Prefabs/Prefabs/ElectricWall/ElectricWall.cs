@@ -311,7 +311,7 @@ public class ElectricWall : MonoBehaviour
 			return;
 		}
 
-		float masterVolume = SfxManager.Instance != null ? SfxManager.Instance._volume : 1f;
+		float masterVolume = SfxManager.Instance != null ? SfxManager.Instance.MasterVolume : 1f;
 		blockedElectricLoopSource.volume = blockedElectricLoopVolume * masterVolume;
 	}
 
