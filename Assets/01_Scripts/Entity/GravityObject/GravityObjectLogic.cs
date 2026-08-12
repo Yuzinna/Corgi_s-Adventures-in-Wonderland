@@ -155,11 +155,14 @@ public class GravityObjectLogic : MonoBehaviour
 	{
 		RigidbodyConstraints2D constraints = RigidbodyConstraints2D.FreezeRotation;
 		bool shouldFreezeX = false;
+		bool isExternallyPushed = _externalPushAssistTimer > 0f;
 
 		if (!_isPushable)
 		{
 			// [스위치 OFF] 
-			if (_conveyorSpeed == 0f && !_isTouchingMovingBlock)
+			// 플레이어가 직접 밀거나, 그 위에 쌓인 큐브를 함께 운반하는 동안에는
+			// X축 고정을 풀어야 두 큐브가 같은 거리만큼 움직일 수 있습니다.
+			if (_conveyorSpeed == 0f && !_isTouchingMovingBlock && !isExternallyPushed)
 			{
 				shouldFreezeX = true;
 			}
@@ -168,7 +171,6 @@ public class GravityObjectLogic : MonoBehaviour
 		{
 			// [스위치 ON - 저중력 상태]
 			bool isRestingOnFloor = IsRestingOnFloor();
-			bool isExternallyPushed = _externalPushAssistTimer > 0f;
 
 			// 🚨 핵심 규칙 🚨
 			// 내가 맨 아래 깔려있는 큐브(바닥)인데, 플레이어가 실제로 미는 중이 아니라면 -> 엑스칼리버처럼 바닥에 X축 고정!

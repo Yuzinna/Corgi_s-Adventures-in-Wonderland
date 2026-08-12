@@ -41,6 +41,16 @@ public class PushableStepCorrection : MonoBehaviour
 	[Tooltip("한 번에 몇 개의 상자까지 연쇄로 밀어줄지 정합니다.")]
 	[SerializeField] private int maxPushAssistChainLength = 3;
 
+	[Header("쌓인 큐브 운반 보정")]
+	[Tooltip("플레이어가 아래 큐브를 밀 때 그 위(역중력에서는 아래)에 안정적으로 쌓인 큐브도 같은 가로 속도로 함께 운반합니다. 큐브 마찰을 0으로 유지하기 위한 보정입니다.")]
+	[SerializeField] private bool enableStackCarry = true;
+
+	[Tooltip("쌓인 큐브의 접촉 여부를 찾기 위해 중력 반대 방향으로 검사할 거리입니다. 큐브 콜라이더 사이의 미세한 여유를 포함해야 합니다.")]
+	[SerializeField, Min(0.01f)] private float stackCarryCheckDistance = 0.08f;
+
+	[Tooltip("쌓인 큐브로 인정할 최소 가로 겹침 비율입니다. 0.7이면 두 큐브 폭의 70% 이상이 겹칠 때만 함께 이동합니다.")]
+	[SerializeField, Range(0.1f, 1f)] private float stackCarryMinimumHorizontalOverlap = 0.7f;
+
 	[Header("작은 턱 / 코너 보정 - 충돌 레이어")]
 	[Tooltip("상자가 바닥/플랫폼/다른 상자로 판단할 레이어입니다. 일반적으로 Ground와 Pushable을 포함합니다.")]
 	[SerializeField] private LayerMask standableLayers;
@@ -200,6 +210,12 @@ public class PushableStepCorrection : MonoBehaviour
 		{
 			next.ReceivePushAssist(pushDirection, speed, remainingDepth - 1);
 		}
+
+		PushableStepCorrection stacked = FindStackedPushable();
+		if (stacked != null && stacked != this)
+		{
+			stacked.ReceivePushAssist(pushDirection, speed, remainingDepth - 1);
+		}
 	}
 
 	private void StopResidualPushVelocityIfNeeded(bool hadPushAssistLastFixedFrame)
@@ -214,11 +230,9 @@ public class PushableStepCorrection : MonoBehaviour
 			return;
 		}
 
-		if (!IsGrounded(GetStepUpDirection()))
-		{
-			return;
-		}
-
+		// 플레이어 밀기 또는 쌓인 큐브 운반으로 받은 속도는, 입력이 끝난
+		// 첫 물리 프레임에 반드시 멈춥니다. 위 큐브는 접촉 판정이 한 프레임
+		// 늦어질 수 있어 바닥 판정에 의존하면 관성처럼 한 번 더 미끄러집니다.
 		_rb.linearVelocity = new Vector2(0f, _rb.linearVelocity.y);
 	}
 
@@ -259,6 +273,69 @@ public class PushableStepCorrection : MonoBehaviour
 			{
 				nearestDistance = distanceToHit;
 				nearest = pushable;
+			}
+		}
+
+		return nearest;
+	}
+
+	private PushableStepCorrection FindStackedPushable()
+	{
+		if (!enableStackCarry || _col == null)
+		{
+			return null;
+		}
+
+		Bounds ownBounds = _col.bounds;
+		Vector2 stackDirection = GetStepUpDirection();
+		float checkDistance = Mathf.Max(0.01f, stackCarryCheckDistance);
+		float stackSideY = stackDirection.y > 0f ? ownBounds.max.y : ownBounds.min.y;
+		Vector2 center = new Vector2(
+			ownBounds.center.x,
+			stackSideY + stackDirection.y * checkDistance * 0.5f);
+		Vector2 size = new Vector2(ownBounds.size.x * 0.98f, checkDistance);
+
+		Collider2D[] hits = Physics2D.OverlapBoxAll(center, size, 0f, pushableLayers);
+		PushableStepCorrection nearest = null;
+		float nearestVerticalDistance = float.MaxValue;
+		const float verticalContactTolerance = 0.03f;
+
+		for (int i = 0; i < hits.Length; i++)
+		{
+			Collider2D hit = hits[i];
+			if (hit == null || IsOwnCollider(hit))
+			{
+				continue;
+			}
+
+			PushableStepCorrection stacked = hit.GetComponentInParent<PushableStepCorrection>();
+			if (stacked == null || stacked == this || stacked._col == null)
+			{
+				continue;
+			}
+
+			Bounds stackedBounds = stacked._col.bounds;
+			float horizontalOverlap = Mathf.Min(ownBounds.max.x, stackedBounds.max.x) -
+				Mathf.Max(ownBounds.min.x, stackedBounds.min.x);
+			float requiredOverlap = Mathf.Min(ownBounds.size.x, stackedBounds.size.x) *
+				Mathf.Clamp01(stackCarryMinimumHorizontalOverlap);
+			if (horizontalOverlap < requiredOverlap)
+			{
+				continue;
+			}
+
+			float verticalDistance = stackDirection.y > 0f
+				? stackedBounds.min.y - ownBounds.max.y
+				: ownBounds.min.y - stackedBounds.max.y;
+			if (verticalDistance < -verticalContactTolerance || verticalDistance > checkDistance + verticalContactTolerance)
+			{
+				continue;
+			}
+
+			if (verticalDistance < nearestVerticalDistance)
+			{
+				nearestVerticalDistance = verticalDistance;
+				nearest = stacked;
 			}
 		}
 
