@@ -58,12 +58,22 @@ public class PlayerInput : BaseInput,Platformer.IPlayerActions
 
 	private void Update()
 	{
-		if (plLogic == null || Keyboard.current == null)
+		if (plLogic == null)
 		{
 			return;
 		}
 
-		if (plLogic._gravityDirection < 0f && Keyboard.current.wKey.wasPressedThisFrame)
+		Keyboard keyboard = Keyboard.current;
+		bool isShiftHeld = keyboard != null &&
+			(keyboard.leftShiftKey.isPressed || keyboard.rightShiftKey.isPressed);
+		plLogic.SetPullHeld(isShiftHeld);
+
+		if (keyboard == null)
+		{
+			return;
+		}
+
+		if (plLogic._gravityDirection < 0f && keyboard.wKey.wasPressedThisFrame)
 		{
 			plLogic.OnInputDropThrough();
 		}
@@ -71,6 +81,11 @@ public class PlayerInput : BaseInput,Platformer.IPlayerActions
 
 	private void OnDisable()
 	{
+		if (plLogic != null)
+		{
+			plLogic.SetPullHeld(false);
+		}
+
 		// 이 스크립트가 비활성화되거나 파괴될 때만 콜백 제거
 		if (InputManager.Instance != null && _isCallbackRegistered)
 		{

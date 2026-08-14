@@ -12047,8 +12047,13 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6460218142052722940, guid: 0eac6685ec97e3e4a91e7bf137771ee9, type: 3}
       propertyPath: m_text
-      value: "\uC8FC\uC758! \uB9E4\uC6B0 \uC704\uD5D8\uD55C \uAD6C\uBA4D\uC785\uB2C8\uB2E4.
-        \uAC00\uC9C0\uACE0 \uC788\uB294 \uACF5\uC73C\uB85C \uAD6C\uBA4D\uC744 \uB9C9\uC73C\uC138\uC694."
+      value: "\uC55E\uC758 \uBD88\uAE38\uD55C \uAD6C\uBA4D\uC744 \uB9C9\uC544\uBCF4\uC138\uC694.\uADF8\uB9AC\uACE0
+        \uBB34\uC2A8\uC77C\uC774 \uBC8C\uC5B4\uC9C8\uC9C0 \uD55C\uBC88 \uCCB4\uD5D8\uD574
+        \uBCF4\uC138\uC694!"
+      objectReference: {fileID: 0}
+    - target: {fileID: 6460218142052722940, guid: 0eac6685ec97e3e4a91e7bf137771ee9, type: 3}
+      propertyPath: m_fontSize
+      value: 41.15
       objectReference: {fileID: 0}
     - target: {fileID: 8498114350956849551, guid: 0eac6685ec97e3e4a91e7bf137771ee9, type: 3}
       propertyPath: m_Type
@@ -69159,7 +69164,8 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4900892866523173003, guid: 85fb323959f0d5845a46741725bd429d, type: 3}
       propertyPath: 'dialogues.Array.data[1]'
-      value: "\uC74C? \uB10C \uB204\uAD6C\uC57C? "
+      value: "\uC74C? \uB10C \uB204\uAD6C\uC57C? \uB450\uBC1C\uB85C \uC11C\uC788\uB294
+        \uAC15\uC544\uC9C0\uB77C\uB2C8.. <b>\uD798</b>\uB3C4 \uC5C6\uC5B4 \uBCF4\uC774\uB124"
       objectReference: {fileID: 0}
     - target: {fileID: 4900892866523173003, guid: 85fb323959f0d5845a46741725bd429d, type: 3}
       propertyPath: 'dialogues.Array.data[2]'
@@ -69206,8 +69212,8 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4900892866523173003, guid: 85fb323959f0d5845a46741725bd429d, type: 3}
       propertyPath: 'repeatDialogues.Array.data[0]'
-      value: "\uC624\uB298 \uB0A0\uC528\uB3C4 \uB9D1\uC544\uC11C \uAE30\uBD84\uC774
-        \uC88B\uB124."
+      value: "\uC5EC\uAE30\uB294 \uC6D0\uB798 \uC774\uB807\uAC8C \uC0C9\uC774\uC5C8\uB098\uACE0?
+        \uC6D0\uB798 \uC0C9\uC774\uB780 \uBB54\uB370?"
       objectReference: {fileID: 0}
     - target: {fileID: 4900892866523173003, guid: 85fb323959f0d5845a46741725bd429d, type: 3}
       propertyPath: floatingExpiredDialogues.Array.size

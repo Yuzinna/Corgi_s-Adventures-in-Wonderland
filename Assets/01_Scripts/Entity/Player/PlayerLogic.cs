@@ -89,6 +89,7 @@ public class PlayerLogic : MonoBehaviour
 	private bool _isCollidingWithPushable;
 
 	[HideInInspector] public float _moveX;
+	public bool IsPullHeld { get; private set; }
 	private bool _jumpInputReceived = false;
 	private bool _isMovementLocked;
 	private IInteractable _forcedInteractable;
@@ -230,6 +231,11 @@ public class PlayerLogic : MonoBehaviour
 	#endregion
 
 	#region [3. Input Methods]
+	public void SetPullHeld(bool held)
+	{
+		IsPullHeld = held && !_isMovementLocked;
+	}
+
 	public void OnInputJump()
 	{
 		if (_isMovementLocked) return;
@@ -360,7 +366,7 @@ public class PlayerLogic : MonoBehaviour
 		for (int i = 0; i < hits.Length; i++)
 		{
 			Collider2D hit = hits[i];
-			if (hit == null || hit == _col || hit.transform.IsChildOf(transform))
+			if (hit == null || hit.isTrigger || hit == _col || hit.transform.IsChildOf(transform))
 			{
 				continue;
 			}
@@ -376,7 +382,7 @@ public class PlayerLogic : MonoBehaviour
 			}
 
 			PushableStepCorrection pushable = hit.GetComponentInParent<PushableStepCorrection>();
-			if (pushable == null)
+			if (pushable == null || !pushable.CanBePushed)
 			{
 				continue;
 			}
@@ -417,7 +423,7 @@ public class PlayerLogic : MonoBehaviour
 		for (int i = 0; i < hits.Length; i++)
 		{
 			Collider2D hit = hits[i];
-			if (hit == null || hit == _col || hit.transform.IsChildOf(transform))
+			if (hit == null || hit.isTrigger || hit == _col || hit.transform.IsChildOf(transform))
 			{
 				continue;
 			}
@@ -432,7 +438,11 @@ public class PlayerLogic : MonoBehaviour
 				continue;
 			}
 
-			if (hit.GetComponentInParent<PushableStepCorrection>() == null)
+			PushableStepCorrection pushable = hit.GetComponentInParent<PushableStepCorrection>();
+			// 실제 이동 가능 여부와 애니메이션은 별개입니다. FloatingSwitch가 OFF라
+			// 상자가 고정되어 있어도, 플레이어가 상자를 향해 힘을 주고 있으면
+			// 걷기 대신 밀기 애니메이션을 보여줍니다.
+			if (pushable == null)
 			{
 				continue;
 			}
@@ -834,6 +844,7 @@ public class PlayerLogic : MonoBehaviour
 		_isMovementLocked = locked;
 		if (locked)
 		{
+			IsPullHeld = false;
 			_moveX = 0f;
 			_jumpInputReceived = false;
 			if (_rb != null)

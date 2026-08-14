@@ -52,6 +52,7 @@ public static class GameProgressSave
 	{
 		PlayerPrefs.DeleteKey(LastPlayedSceneKey);
 		PlayerPrefs.DeleteKey(LegacyLastPlayedStageKey);
+		SavePointProgress.ClearCheckpoint();
 		PlayerPrefs.Save();
 
 		_isStageSelectSession = false;
@@ -76,6 +77,7 @@ public static class GameProgressSave
 	public static void StartNewGame()
 	{
 		BeginStorySession();
+		SavePointProgress.ClearCheckpoint();
 		SaveScene(FirstPlayableSceneName);
 	}
 

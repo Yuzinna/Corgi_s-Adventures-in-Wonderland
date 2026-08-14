@@ -25,6 +25,7 @@ public class GravityObjectLogic : MonoBehaviour
 	private float _conveyorContactGraceTimer;
 	private bool _isTouchingMovingBlock = false;
 	private float _externalPushAssistTimer = 0f;
+	public bool IsPushable => _isPushable;
 
 	[Header("SFX & VFX - Landing")]
 	[SerializeField] private AudioClip landThudClip;
@@ -159,9 +160,9 @@ public class GravityObjectLogic : MonoBehaviour
 
 		if (!_isPushable)
 		{
-			// [스위치 OFF] 
-			// 플레이어가 직접 밀거나, 그 위에 쌓인 큐브를 함께 운반하는 동안에는
-			// X축 고정을 풀어야 두 큐브가 같은 거리만큼 움직일 수 있습니다.
+			// 플레이어가 OFF 상태의 상자를 직접 미는 요청은 PushableStepCorrection에서
+			// 차단합니다. 이미 허용된 아랫상자가 전달한 쌓임/연쇄 운반은 받아야
+			// 윗상자가 마찰로 함께 이동하므로 외부 밀기 보조 동안에는 고정을 풉니다.
 			if (_conveyorSpeed == 0f && !_isTouchingMovingBlock && !isExternallyPushed)
 			{
 				shouldFreezeX = true;

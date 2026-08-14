@@ -263,6 +263,9 @@ public class BgmManager : MonoBehaviour
 		source.loop = true;
 		source.playOnAwake = false;
 		source.spatialBlend = 0f;
+		// 크로스페이드 중 새로 생성되는 소스도 기본 BGM 소스와 같은
+		// Audio Mixer 그룹을 사용해야 전환 도중 음량이 달라지지 않습니다.
+		source.outputAudioMixerGroup = bgmSource != null ? bgmSource.outputAudioMixerGroup : null;
 		return source;
 	}
 

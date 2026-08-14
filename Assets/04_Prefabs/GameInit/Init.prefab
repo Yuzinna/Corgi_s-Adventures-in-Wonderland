@@ -152,6 +152,9 @@ MonoBehaviour:
   cameraMoveDuration: 0.35
   cameraTargetOffset: {x: 0, y: 1, z: 0}
   disableConfinerDuringRestartCameraMove: 0
+  zoomInDuringRestartCameraMove: 1
+  restartMoveOrthographicSize: 2.5
+  restartZoomOutDuration: 0.4
   vanishMaterialTemplate: {fileID: 2100000, guid: 5d89f8f97348457c9fee71937ef4dafd, type: 2}
   vanishFlashColor: {r: 0.55, g: 0.95, b: 1, a: 1}
   vanishFlashGlow: 4
@@ -214,7 +217,7 @@ AudioSource:
   m_GameObject: {fileID: 3221623240458293038}
   m_Enabled: 1
   serializedVersion: 4
-  OutputAudioMixerGroup: {fileID: 0}
+  OutputAudioMixerGroup: {fileID: 24300002, guid: f04fb7edc10c2124a9c5ded8ef5b2e3c, type: 2}
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 0}
   m_PlayOnAwake: 1
@@ -511,7 +514,7 @@ AudioSource:
   m_GameObject: {fileID: 9155793267913987532}
   m_Enabled: 1
   serializedVersion: 4
-  OutputAudioMixerGroup: {fileID: 0}
+  OutputAudioMixerGroup: {fileID: 24300002, guid: f04fb7edc10c2124a9c5ded8ef5b2e3c, type: 2}
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 0}
   m_PlayOnAwake: 1

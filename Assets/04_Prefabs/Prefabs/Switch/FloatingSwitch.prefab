@@ -271,6 +271,62 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_MaskInteraction: 0
   m_SpriteSortPoint: 0
+--- !u!1 &920100001
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 920100002}
+  - component: {fileID: 920100003}
+  m_Layer: 7
+  m_Name: BlackHoleSuctionParticle
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &920100002
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 920100001}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 6819391142193829504}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &920100003
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 920100001}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7d9c58e45a724758a7be131d9318f724, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BlackHoleSuctionParticles
+  outerRadius: 0.85
+  coreRadius: 0.04
+  verticalScale: 0.72
+  particleLifetime: 1.15
+  revolutions: 1.4
+  emissionRate: 34
+  maxParticles: 96
+  particleMaterial: {fileID: 2100000, guid: 80c971b72c6e4bbeab58f97f20c31c9f, type: 2}
+  outerColor: {r: 0.2, g: 0.95, b: 1, a: 0.9}
+  innerColor: {r: 0.24161245, g: 0.22467962, b: 0.254717, a: 0.75}
+  particleSize: 0.075
+  sortingOrder: 2
 --- !u!1 &6028165702803554503
 GameObject:
   m_ObjectHideFlags: 0
@@ -284,6 +340,7 @@ GameObject:
   - component: {fileID: 810100001}
   - component: {fileID: -7566334738636999832}
   - component: {fileID: 2993000701828328657}
+  - component: {fileID: 2925707809147928872}
   m_Layer: 7
   m_Name: FloatingSwitch
   m_TagString: Switch
@@ -306,6 +363,7 @@ Transform:
   m_Children:
   - {fileID: 910100002}
   - {fileID: 910100008}
+  - {fileID: 920100002}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &-8810894281735698574
@@ -330,6 +388,11 @@ MonoBehaviour:
   - {fileID: -4035037289760562080, guid: b52bf05c8ba777e47bcf923c98f38a3b, type: 3}
   - {fileID: -1580373019033541132, guid: b52bf05c8ba777e47bcf923c98f38a3b, type: 3}
   visualFrameRate: 8
+  interactableMaterial: {fileID: 0}
+  unavailableMaterial: {fileID: 0}
+  interactableColor: {r: 1, g: 1, b: 1, a: 1}
+  unavailableColor: {r: 1, g: 1, b: 1, a: 1}
+  laserInverseDebounceDuration: 0.12
   durationBarRoot: {fileID: 910100002}
   durationBarFill: {fileID: 910100005}
   floatingDuration: 20
@@ -477,3 +540,25 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_MaskInteraction: 0
   m_SpriteSortPoint: 0
+--- !u!95 &2925707809147928872
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6028165702803554503}
+  m_Enabled: 0
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: 54d19c63b95a9d949a103dbd656ed294, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0

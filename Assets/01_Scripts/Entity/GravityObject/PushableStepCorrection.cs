@@ -41,6 +41,13 @@ public class PushableStepCorrection : MonoBehaviour
 	[Tooltip("한 번에 몇 개의 상자까지 연쇄로 밀어줄지 정합니다.")]
 	[SerializeField] private int maxPushAssistChainLength = 3;
 
+	[Tooltip("밀기 방향 앞의 높은 턱이나 벽에 막혔는지 검사할 거리입니다. 막혀 있으면 쌓인 큐브에도 속도를 전달하지 않습니다.")]
+	[SerializeField, Min(0.01f)] private float blockedTerrainCheckDistance = 0.05f;
+
+	[Header("Shift 큐브 끌기")]
+	[Tooltip("WallDetectTrigger 안의 플레이어가 Shift를 누르고 큐브 반대 방향으로 이동하면 큐브를 끕니다.")]
+	[SerializeField] private bool enableWallPull = true;
+
 	[Header("쌓인 큐브 운반 보정")]
 	[Tooltip("플레이어가 아래 큐브를 밀 때 그 위(역중력에서는 아래)에 안정적으로 쌓인 큐브도 같은 가로 속도로 함께 운반합니다. 큐브 마찰을 0으로 유지하기 위한 보정입니다.")]
 	[SerializeField] private bool enableStackCarry = true;
@@ -48,8 +55,8 @@ public class PushableStepCorrection : MonoBehaviour
 	[Tooltip("쌓인 큐브의 접촉 여부를 찾기 위해 중력 반대 방향으로 검사할 거리입니다. 큐브 콜라이더 사이의 미세한 여유를 포함해야 합니다.")]
 	[SerializeField, Min(0.01f)] private float stackCarryCheckDistance = 0.08f;
 
-	[Tooltip("쌓인 큐브로 인정할 최소 가로 겹침 비율입니다. 0.7이면 두 큐브 폭의 70% 이상이 겹칠 때만 함께 이동합니다.")]
-	[SerializeField, Range(0.1f, 1f)] private float stackCarryMinimumHorizontalOverlap = 0.7f;
+	[Tooltip("쌓인 큐브로 인정할 최소 가로 겹침 비율입니다. 0.1이면 윗면에 조금이라도 안정적으로 걸친 큐브를 함께 이동시킵니다.")]
+	[SerializeField, Range(0.1f, 1f)] private float stackCarryMinimumHorizontalOverlap = 0.1f;
 
 	[Header("작은 턱 / 코너 보정 - 충돌 레이어")]
 	[Tooltip("상자가 바닥/플랫폼/다른 상자로 판단할 레이어입니다. 일반적으로 Ground와 Pushable을 포함합니다.")]
@@ -60,21 +67,24 @@ public class PushableStepCorrection : MonoBehaviour
 
 	private Rigidbody2D _rb;
 	private Collider2D _col;
+	private Collider2D _wallDetectTrigger;
 	private GravityObjectLogic _gravityObjectLogic;
 	private readonly RaycastHit2D[] _castHits = new RaycastHit2D[8];
 	private readonly RaycastHit2D[] _raycastHits = new RaycastHit2D[8];
 	private readonly ContactPoint2D[] _contactPoints = new ContactPoint2D[8];
 	private float _activePlayerPushDirection;
-	private bool _receivedPushAssistThisFixedFrame;
-	private bool _receivedPushAssistLastFixedFrame;
+	private bool _hasActivePushAssist;
+	private float _lastPushAssistFixedTime = float.NegativeInfinity;
 	private const float SidePushMinimumHorizontalNormal = 0.45f;
 	private const float SidePushMaximumVerticalNormal = 0.75f;
 	private const float SidePushMinimumVerticalOverlapRatio = 0.2f;
+	public bool CanBePushed => _gravityObjectLogic == null || _gravityObjectLogic.IsPushable;
 
 	private void Awake()
 	{
 		_rb = GetComponent<Rigidbody2D>();
 		_col = GetComponent<Collider2D>();
+		_wallDetectTrigger = FindWallDetectTrigger();
 		_gravityObjectLogic = GetComponent<GravityObjectLogic>();
 
 		if (pushableLayers.value == 0)
@@ -85,17 +95,15 @@ public class PushableStepCorrection : MonoBehaviour
 
 	private void FixedUpdate()
 	{
-		bool hadPushAssistLastFixedFrame = _receivedPushAssistLastFixedFrame;
-		_receivedPushAssistThisFixedFrame = false;
+		TryApplyWallPull();
 		TryApplyPushAssist();
 		TryApplyStepCorrection();
-		StopResidualPushVelocityIfNeeded(hadPushAssistLastFixedFrame);
-		_receivedPushAssistLastFixedFrame = _receivedPushAssistThisFixedFrame;
+		StopResidualPushVelocityIfNeeded();
 	}
 
 	public void RequestPushFromPlayer(float pushDirection, float desiredSpeed)
 	{
-		if (!enablePushAssist || _rb == null || _col == null || Mathf.Abs(pushDirection) < 0.01f)
+		if (!CanBePushed || !enablePushAssist || _rb == null || _col == null || Mathf.Abs(pushDirection) < 0.01f)
 		{
 			return;
 		}
@@ -170,7 +178,7 @@ public class PushableStepCorrection : MonoBehaviour
 	{
 		_activePlayerPushDirection = 0f;
 
-		if (!enablePushAssist || _rb == null || _col == null)
+		if (!CanBePushed || !enablePushAssist || _rb == null || _col == null)
 		{
 			return;
 		}
@@ -184,14 +192,93 @@ public class PushableStepCorrection : MonoBehaviour
 		ApplyPushVelocityToChain(pushDirection, Mathf.Max(0.01f, pushAssistSpeed), Mathf.Max(1, maxPushAssistChainLength));
 	}
 
-	private void ApplyPushVelocityToChain(float pushDirection, float speed, int remainingDepth)
+	private void TryApplyWallPull()
 	{
+		if (!enableWallPull || !CanBePushed || !enablePushAssist ||
+			_rb == null || _col == null || _wallDetectTrigger == null)
+		{
+			return;
+		}
+
+		Bounds triggerBounds = _wallDetectTrigger.bounds;
+		Collider2D[] hits = Physics2D.OverlapBoxAll(triggerBounds.center, triggerBounds.size, 0f);
+
+		for (int i = 0; i < hits.Length; i++)
+		{
+			Collider2D hit = hits[i];
+			if (hit == null || hit.isTrigger || IsOwnCollider(hit))
+			{
+				continue;
+			}
+
+			PlayerLogic player = hit.GetComponentInParent<PlayerLogic>();
+			if (player == null || !player.IsPullHeld || Mathf.Abs(player._moveX) < 0.01f)
+			{
+				continue;
+			}
+
+			float playerSide = hit.bounds.center.x - _col.bounds.center.x;
+			if (Mathf.Abs(playerSide) < 0.01f)
+			{
+				continue;
+			}
+
+			float pullDirection = Mathf.Sign(playerSide);
+			float playerMoveDirection = Mathf.Sign(player._moveX);
+			if (playerMoveDirection != pullDirection)
+			{
+				continue;
+			}
+
+			_activePlayerPushDirection = pullDirection;
+			float pullSpeed = Mathf.Max(0.01f, Mathf.Abs(player._moveX * player.moveSpeed));
+			ApplyPushVelocityToChain(
+				pullDirection,
+				pullSpeed,
+				Mathf.Max(1, maxPushAssistChainLength),
+				true);
+			return;
+		}
+	}
+
+	private Collider2D FindWallDetectTrigger()
+	{
+		Collider2D[] childColliders = GetComponentsInChildren<Collider2D>(true);
+		for (int i = 0; i < childColliders.Length; i++)
+		{
+			Collider2D childCollider = childColliders[i];
+			if (childCollider != null && childCollider.isTrigger && childCollider.name == "WallDetectTrigger")
+			{
+				return childCollider;
+			}
+		}
+
+		return null;
+	}
+
+	private void ApplyPushVelocityToChain(
+		float pushDirection,
+		float speed,
+		int remainingDepth,
+		bool matchHorizontalSpeed = false)
+	{
+		// 스위치 상태는 플레이어가 처음 미는 진입점에서만 검사합니다.
+		// 여기까지 전달된 요청은 이미 허용된 상자의 연쇄/쌓임 운반이므로,
+		// 윗상자도 같은 속도를 받아 떨어지지 않게 해야 합니다.
 		if (remainingDepth <= 0 || _rb == null || _col == null)
 		{
 			return;
 		}
 
-		_receivedPushAssistThisFixedFrame = true;
+		if (IsBlockedByUnpushableTerrain(pushDirection))
+		{
+			// 아랫상자가 높은 턱이나 벽에 막혀 실제로 이동할 수 없다면
+			// 적층 운반도 시작하지 않아 윗상자만 미끄러지는 현상을 막습니다.
+			return;
+		}
+
+		_hasActivePushAssist = true;
+		_lastPushAssistFixedTime = Time.fixedTime;
 
 		Vector2 velocity = _rb.linearVelocity;
 		if (_gravityObjectLogic != null)
@@ -199,7 +286,9 @@ public class PushableStepCorrection : MonoBehaviour
 			_gravityObjectLogic.RequestExternalPushAssist();
 		}
 
-		if (Mathf.Abs(velocity.x) < speed || Mathf.Sign(velocity.x) != Mathf.Sign(pushDirection))
+		if (matchHorizontalSpeed ||
+			Mathf.Abs(velocity.x) < speed ||
+			Mathf.Sign(velocity.x) != Mathf.Sign(pushDirection))
 		{
 			velocity.x = pushDirection * speed;
 			_rb.linearVelocity = velocity;
@@ -208,38 +297,77 @@ public class PushableStepCorrection : MonoBehaviour
 		PushableStepCorrection next = FindNextPushable(pushDirection);
 		if (next != null && next != this)
 		{
-			next.ReceivePushAssist(pushDirection, speed, remainingDepth - 1);
+			next.ReceivePushAssist(pushDirection, speed, remainingDepth - 1, matchHorizontalSpeed);
 		}
 
 		PushableStepCorrection stacked = FindStackedPushable();
 		if (stacked != null && stacked != this)
 		{
-			stacked.ReceivePushAssist(pushDirection, speed, remainingDepth - 1);
+			stacked.ReceivePushAssist(pushDirection, speed, remainingDepth - 1, matchHorizontalSpeed);
 		}
 	}
 
-	private void StopResidualPushVelocityIfNeeded(bool hadPushAssistLastFixedFrame)
+	private bool IsBlockedByUnpushableTerrain(float pushDirection)
 	{
-		if (_rb == null || _receivedPushAssistThisFixedFrame || !hadPushAssistLastFixedFrame)
+		Bounds bounds = _col.bounds;
+		Vector2 stepUpDirection = GetStepUpDirection();
+		float gravitySideY = stepUpDirection.y > 0f ? bounds.min.y : bounds.max.y;
+		float probeHeight = Mathf.Max(0.01f, maxStepCorrectionHeight) + 0.02f;
+		float probeY = gravitySideY + stepUpDirection.y * probeHeight;
+		probeY = Mathf.Clamp(probeY, bounds.min.y + 0.05f, bounds.max.y - 0.05f);
+
+		float frontX = pushDirection > 0f ? bounds.max.x : bounds.min.x;
+		Vector2 direction = Vector2.right * Mathf.Sign(pushDirection);
+		Vector2 origin = new Vector2(frontX - direction.x * 0.01f, probeY);
+		float distance = Mathf.Max(0.01f, blockedTerrainCheckDistance + 0.01f);
+		RaycastHit2D hit = FindFirstExternalRaycastHit(origin, direction, distance, standableLayers);
+		if (hit.collider == null)
 		{
-			return;
+			return false;
 		}
 
-		if (Mathf.Abs(_rb.linearVelocity.x) < 0.01f)
+		// 다른 큐브는 지형 장애물이 아니라 기존 연쇄 밀기 대상으로 처리합니다.
+		PushableStepCorrection pushable = hit.collider.GetComponentInParent<PushableStepCorrection>();
+		if (pushable != null && pushable != this)
 		{
-			return;
+			return false;
 		}
 
-		// 플레이어 밀기 또는 쌓인 큐브 운반으로 받은 속도는, 입력이 끝난
-		// 첫 물리 프레임에 반드시 멈춥니다. 위 큐브는 접촉 판정이 한 프레임
-		// 늦어질 수 있어 바닥 판정에 의존하면 관성처럼 한 번 더 미끄러집니다.
-		_rb.linearVelocity = new Vector2(0f, _rb.linearVelocity.y);
+		return Vector2.Dot(hit.normal, -direction) > 0.45f;
 	}
 
-	private void ReceivePushAssist(float pushDirection, float speed, int remainingDepth)
+	private void StopResidualPushVelocityIfNeeded()
+	{
+		if (_rb == null || !_hasActivePushAssist)
+		{
+			return;
+		}
+
+		// PlayerLogic과 각 상자의 FixedUpdate 실행 순서는 보장되지 않습니다.
+		// bool을 프레임 시작에 초기화하면 상자 업데이트 뒤에 들어온 요청 기록이
+		// 유실될 수 있으므로, 마지막 요청이 현재 물리 스텝의 것인지 시간으로 확인합니다.
+		if (Time.fixedTime - _lastPushAssistFixedTime < Time.fixedDeltaTime * 0.5f)
+		{
+			return;
+		}
+
+		_hasActivePushAssist = false;
+		if (Mathf.Abs(_rb.linearVelocity.x) >= 0.01f)
+		{
+			// 단차 아래로 떨어져 바닥 고정이 풀려도 마지막 밀기 속도가
+			// 공중과 아래층까지 계속 남지 않도록 즉시 제거합니다.
+			_rb.linearVelocity = new Vector2(0f, _rb.linearVelocity.y);
+		}
+	}
+
+	private void ReceivePushAssist(
+		float pushDirection,
+		float speed,
+		int remainingDepth,
+		bool matchHorizontalSpeed = false)
 	{
 		_activePlayerPushDirection = pushDirection;
-		ApplyPushVelocityToChain(pushDirection, speed, remainingDepth);
+		ApplyPushVelocityToChain(pushDirection, speed, remainingDepth, matchHorizontalSpeed);
 	}
 
 	private PushableStepCorrection FindNextPushable(float pushDirection)
@@ -257,7 +385,7 @@ public class PushableStepCorrection : MonoBehaviour
 		for (int i = 0; i < hits.Length; i++)
 		{
 			Collider2D hit = hits[i];
-			if (hit == null || IsOwnCollider(hit))
+			if (hit == null || hit.isTrigger || IsOwnCollider(hit))
 			{
 				continue;
 			}
@@ -303,7 +431,7 @@ public class PushableStepCorrection : MonoBehaviour
 		for (int i = 0; i < hits.Length; i++)
 		{
 			Collider2D hit = hits[i];
-			if (hit == null || IsOwnCollider(hit))
+			if (hit == null || hit.isTrigger || IsOwnCollider(hit))
 			{
 				continue;
 			}
@@ -478,7 +606,7 @@ public class PushableStepCorrection : MonoBehaviour
 		for (int i = 0; i < hits.Length; i++)
 		{
 			Collider2D hit = hits[i];
-			if (hit == null || IsOwnCollider(hit))
+			if (hit == null || hit.isTrigger || IsOwnCollider(hit))
 			{
 				continue;
 			}
@@ -498,7 +626,7 @@ public class PushableStepCorrection : MonoBehaviour
 		for (int i = 0; i < hitCount; i++)
 		{
 			RaycastHit2D hit = _raycastHits[i];
-			if (hit.collider == null || IsOwnCollider(hit.collider))
+			if (hit.collider == null || hit.collider.isTrigger || IsOwnCollider(hit.collider))
 			{
 				continue;
 			}

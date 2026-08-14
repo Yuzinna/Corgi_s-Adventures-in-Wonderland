@@ -40,6 +40,7 @@ public class StageRestartManager : MonoBehaviour
 	private bool frozenDeathImpulseListenerPreviousEnabled;
 	private GameObject restartCameraTargetObject;
 	private GameObject deathCameraTargetObject;
+	private GameObject checkpointSpawnPointObject;
 
 	private void Awake()
 	{
@@ -167,7 +168,9 @@ public class StageRestartManager : MonoBehaviour
 
 	public bool ConsumeSkipNextStageEntrySequence()
 	{
-		bool shouldSkip = skipNextStageEntrySequence;
+		bool hasSavedCheckpoint = !GameProgressSave.IsStageSelectSession &&
+			SavePointProgress.IsSavedMiddleScene(SceneManager.GetActiveScene().name);
+		bool shouldSkip = skipNextStageEntrySequence || hasSavedCheckpoint;
 		skipNextStageEntrySequence = false;
 		return shouldSkip;
 	}
@@ -188,6 +191,35 @@ public class StageRestartManager : MonoBehaviour
 
 	public Transform GetRestartSpawnPoint()
 	{
+		string activeSceneName = SceneManager.GetActiveScene().name;
+		bool isSavedBaseScene = !GameProgressSave.IsStageSelectSession &&
+			SavePointProgress.IsSavedBaseScene(activeSceneName);
+		bool isSavedMiddleScene = !GameProgressSave.IsStageSelectSession &&
+			SavePointProgress.IsSavedMiddleScene(activeSceneName);
+
+		if (isSavedBaseScene || isSavedMiddleScene)
+		{
+			SavePointLogic sceneSavePoint = FindFirstObjectByType<SavePointLogic>(FindObjectsInactive.Exclude);
+			if (sceneSavePoint != null)
+			{
+				return sceneSavePoint.SpawnPoint;
+			}
+		}
+
+		// Middle 씬에 SavePoint가 아직 배치되지 않은 경우에만 원본에서 저장한
+		// 좌표를 대체값으로 사용합니다. 원본 씬 직접 실행에는 적용하지 않습니다.
+		if (isSavedMiddleScene &&
+			SavePointProgress.TryGetSpawnPosition(activeSceneName, out Vector3 checkpointPosition))
+		{
+			if (checkpointSpawnPointObject == null)
+			{
+				checkpointSpawnPointObject = new GameObject("__SavePointSpawnPoint");
+			}
+
+			checkpointSpawnPointObject.transform.position = checkpointPosition;
+			return checkpointSpawnPointObject.transform;
+		}
+
 		GameObject restartSpawnPoint = GameObject.Find("RestartSpawnPoint");
 		if (restartSpawnPoint != null)
 		{
@@ -214,7 +246,7 @@ public class StageRestartManager : MonoBehaviour
 			GameManager.Instance.IsPaused = false;
 		}
 
-		string currentScenePath = SceneManager.GetActiveScene().path;
+		string restartScene = GetRestartSceneIdentifier();
 		GameObject player = GameObject.FindWithTag("Player");
 		Transform startPoint = GetRestartSpawnPoint();
 
@@ -237,7 +269,7 @@ public class StageRestartManager : MonoBehaviour
 		{
 			SceneTransitionManager.Instance.SkipNextSceneFadeIn();
 		}
-		SceneManager.LoadScene(currentScenePath);
+		SceneManager.LoadScene(restartScene);
 	}
 
 	private IEnumerator RestartCurrentStageAfterDeathRoutine()
@@ -249,7 +281,7 @@ public class StageRestartManager : MonoBehaviour
 			GameManager.Instance.IsPaused = false;
 		}
 
-		string currentScenePath = SceneManager.GetActiveScene().path;
+		string restartScene = GetRestartSceneIdentifier();
 		Transform startPoint = GetRestartSpawnPoint();
 
 		if (startPoint != null)
@@ -269,7 +301,19 @@ public class StageRestartManager : MonoBehaviour
 		{
 			SceneTransitionManager.Instance.SkipNextSceneFadeIn();
 		}
-		SceneManager.LoadScene(currentScenePath);
+		SceneManager.LoadScene(restartScene);
+	}
+
+	private string GetRestartSceneIdentifier()
+	{
+		Scene activeScene = SceneManager.GetActiveScene();
+		if (!GameProgressSave.IsStageSelectSession &&
+			SavePointProgress.TryGetRestartSceneName(activeScene.name, out string middleSceneName))
+		{
+			return middleSceneName;
+		}
+
+		return activeScene.path;
 	}
 
 	private void PlayRestartSfx()

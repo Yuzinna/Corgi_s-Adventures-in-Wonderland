@@ -323,9 +323,14 @@ public class SwitchLogic : MonoBehaviour, IInteractable
 		{
 			if (timedFloatingManualMode)
 			{
-				if (!targetState)
+				// 제한시간 방식은 ON 상태에서 다시 눌러도 끄지 않고,
+				// 현재 카운트다운을 처음 설정된 최대 시간으로 충전합니다.
+				if (_timedFloatingOwner != null &&
+				    _timedFloatingOwner._floatingTimerRoutine != null &&
+				    !_timedFloatingOwner._isEndingTimedFloating)
 				{
-					return false;
+					_timedFloatingOwner.RefreshTimedFloatingTimer();
+					return true;
 				}
 
 				StartTimedFloating();
@@ -382,6 +387,15 @@ public class SwitchLogic : MonoBehaviour, IInteractable
 		_timedFloatingOwner = this;
 		_globalFloatingDuration = Mathf.Max(0.01f, floatingDuration);
 		_floatingTimerRoutine = StartCoroutine(TimedFloatingRoutine());
+	}
+
+	private void RefreshTimedFloatingTimer()
+	{
+		_floatingRemaining = Mathf.Max(0.01f, floatingDuration);
+		_globalFloatingDuration = _floatingRemaining;
+		_globalFloatingRemaining = _floatingRemaining;
+		UpdateDurationBarVisual();
+		PlaySwitchSfx(true);
 	}
 
 	private void StopTimedFloatingVisual()

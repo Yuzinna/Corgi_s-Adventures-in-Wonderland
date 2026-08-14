@@ -58790,19 +58790,13 @@ PrefabInstance:
     - target: {fileID: 6460218142052722940, guid: 0eac6685ec97e3e4a91e7bf137771ee9, type: 3}
       propertyPath: m_text
       value: "\uC704\uD5D8! \uACE0\uC555 \uC804\uAE30 \uD750\uB984 \uBC0F \uAC10\uC804
-        \uC8FC\uC758! \uBCF8 \uAD6C\uC5ED\uC740 \uC7A5\uCE58 \uC0AC\uC774\uB85C \uB208\uC5D0
-        \uBCF4\uC774\uC9C0 \uC54A\uB294 \uAC15\uD55C \uACE0\uC555 \uC804\uB958\uAC00
-        \uC77C\uC9C1\uC120\uC73C\uB85C \uD750\uB974\uACE0 \uC788\uC2B5\uB2C8\uB2E4.
-        \uB9E8\uBAB8\uC73C\uB85C \uD1B5\uACFC \uC2DC \uADF9\uC2EC\uD55C \uAC10\uC804
-        \uC704\uD5D8\uC774 \uC788\uC2B5\uB2C8\uB2E4.[p]\n\uC548\uC804 \uC218\uCE59
-        : \uC804\uAE30\uAC00 \uD1B5\uD558\uC9C0 \uC54A\uB294 \uBE44\uC804\uB3C4\uC131
-        \uBB3C\uCCB4\uB97C \uBC00\uC5B4 \uB123\uC5B4 \uC804\uB958\uC758 \uACBD\uB85C\uB97C
-        \uC644\uBCBD\uD788 \uCC28\uB2E8\uD55C \uD6C4, \uC548\uC804\uC774 \uD655\uBCF4\uB41C
-        \uC0C1\uD0DC\uC5D0\uC11C \uD1B5\uACFC\uD558\uC2ED\uC2DC\uC624."
+        \uC8FC\uC758! \n\uC774 \uC804\uAE43\uC904\uC740 \uC2DC\uC791\uACFC \uB05D\uC774
+        \uC874\uC7AC\uD569\uB2C8\uB2E4. [p]\uADF8 \uB450 \uC0AC\uC774\uB97C \uB9C9\uC544\uBCFC\uC218
+        \uC788\uC9C0 \uC54A\uC744\uAE4C\uC694?"
       objectReference: {fileID: 0}
     - target: {fileID: 6460218142052722940, guid: 0eac6685ec97e3e4a91e7bf137771ee9, type: 3}
       propertyPath: m_fontSize
-      value: 28
+      value: 32.65
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

@@ -146,6 +146,7 @@ MonoBehaviour:
   _baseJumpForce: 9
   floatingJumpMultiplier: 1.3
   _gravityDirection: 1
+  gravityChangeJumpLockDuration: 0.15
   interactLayer:
     serializedVersion: 2
     m_Bits: 128
@@ -157,6 +158,7 @@ MonoBehaviour:
     m_Bits: 1344
   groundCheckOffset: {x: 0, y: -0.5, z: 0}
   groundCheckDistance: 0.3
+  minimumGroundNormal: 0.65
   enableStepCorrection: 1
   maxStepCorrectionHeight: 0.4
   stepCorrectionCheckDistance: 0.24
@@ -169,7 +171,8 @@ MonoBehaviour:
   walkSound: {fileID: 0}
   normalJumpSound: {fileID: 8300000, guid: f91ae7d17eace9743a07e49eb7428145, type: 3}
   floatingJumpSound: {fileID: 8300000, guid: 803cb6ff6d310264f82b8f0329e6a98e, type: 3}
-  hardLandSound: {fileID: 8300000, guid: 19e21a5399d173e40b433ab6465306da, type: 3}
+  hardLandSound: {fileID: 8300000, guid: 2d11ac8de4e7b7f4da3ec4beea1f6f88, type: 3}
+  jumpSfxVolume: 0.6
   landDustParticle: {fileID: 5072013085018842173}
   minFallDistanceForImpulse: 2.1
   _isGrounded: 0
@@ -505,7 +508,7 @@ BoxCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: -0.01594907, y: -0.3}
+  m_Offset: {x: -0.056278415, y: -0.30310228}
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0.5}
@@ -515,7 +518,7 @@ BoxCollider2D:
     drawMode: 0
     adaptiveTiling: 0
   m_AutoTiling: 0
-  m_Size: {x: 0.6581019, y: 0.9}
+  m_Size: {x: 0.51539934, y: 0.9062045}
   m_EdgeRadius: 0
 --- !u!114 &870300001
 MonoBehaviour:
