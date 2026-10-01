@@ -135,7 +135,24 @@ public class SwitchLogic : MonoBehaviour, IInteractable
 	{
 		Initialize();
 		SubscribeToGravityEvents();
+		StartInitialFloatingTimerIfNeeded();
 		UpdateDurationBarVisual();
+	}
+
+	private void StartInitialFloatingTimerIfNeeded()
+	{
+		if (switchType != eSwitch.Floating ||
+			!timedFloatingManualMode ||
+			GravityManager.Instance == null ||
+			!GravityManager.Instance.IsFloatingEnabled ||
+			_timedFloatingOwner != null)
+		{
+			return;
+		}
+
+		// GravityManager의 씬 초기값으로 이미 켜진 Floating 상태도
+		// 플레이어가 직접 스위치를 누른 것처럼 최대 제한시간부터 시작합니다.
+		StartTimedFloating();
 	}
 
 	private void Update()

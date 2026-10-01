@@ -172,9 +172,30 @@ public enum eGravityDirection
 	Inverse,
 }
 
+[Serializable]
+public class SceneGravityInitialState
+{
+	[Tooltip("초기 중력 상태를 적용할 씬 이름입니다. 확장자 없이 정확히 입력합니다. 예: map1-5Middle")]
+	public string sceneName;
+
+	[Tooltip("해당 씬이 시작할 때 적용할 중력 방향입니다.")]
+	public eGravityDirection direction = eGravityDirection.Normal;
+
+	[Tooltip("해당 씬이 시작할 때 Floating(저중력/부유) 상태를 켤지 정합니다.")]
+	public bool floatingEnabled;
+}
+
 public class GravityManager : MonoBehaviour
 {
 	public static GravityManager Instance { get; private set; }
+
+	[Header("씬 시작 중력 상태")]
+	[Tooltip("아래 목록에 등록되지 않은 씬에서 사용할 기본 중력 방향입니다.")]
+	[SerializeField] private eGravityDirection defaultDirection = eGravityDirection.Normal;
+	[Tooltip("아래 목록에 등록되지 않은 씬에서 Floating(저중력/부유) 상태를 켤지 정합니다.")]
+	[SerializeField] private bool defaultFloatingEnabled;
+	[Tooltip("Middle 씬처럼 시작부터 퍼즐 상태가 달라야 하는 씬만 추가합니다. 씬 이름이 일치하면 기본값보다 이 설정이 우선합니다.")]
+	[SerializeField] private SceneGravityInitialState[] sceneInitialStates = Array.Empty<SceneGravityInitialState>();
 
 	public eGravityDirection CurrentDirection { get; private set; } = eGravityDirection.Normal;
 	public bool IsFloatingEnabled { get; private set; } = false;
@@ -217,26 +238,55 @@ public class GravityManager : MonoBehaviour
 
 	private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
 	{
-		ResetGravityState();
+		ResetGravityState(scene.name);
 	}
 
-	private void ResetGravityState()
+	private void ResetGravityState(string sceneName)
 	{
 		// 🚨 [핵심 해결책] 이전 씬의 유령 스위치들이 이벤트를 듣고 에러를 뿜지 못하도록, 
 		// 씬이 재시작되면 매니저에 연결된 모든 이벤트(구독자)를 가차 없이 초기화(null) 해버립니다!
 		OnGravityDirectionChanged = null;
 		OnFloatingStateChanged = null;
 
-		CurrentDirection = eGravityDirection.Normal;
-		IsFloatingEnabled = false;
+		ResolveInitialState(sceneName, out eGravityDirection initialDirection, out bool initialFloating);
+		CurrentDirection = initialDirection;
+		IsFloatingEnabled = initialFloating;
 
 		_directionLockCount = 0;
 		_floatingLockCount = 0;
 
 		ApplyToAllGravityObjects();
 
-		// (이벤트를 날릴 필요도 없습니다. 새 스위치들은 Start()에서 이 정상화된 상태를 스스로 읽어갑니다.)
-		Debug.Log("🔄 맵 초기화 완료! 중력과 시스템 잠금이 완벽하게 포맷되었습니다.");
+		// 새 스위치들은 Start()에서 이 상태를 읽기 때문에 별도의 이벤트 호출은 필요 없습니다.
+		Debug.Log($"🔄 [{sceneName}] 중력 초기화 완료: 방향={CurrentDirection}, Floating={IsFloatingEnabled}");
+	}
+
+	private void ResolveInitialState(string sceneName, out eGravityDirection direction, out bool floatingEnabled)
+	{
+		direction = defaultDirection;
+		floatingEnabled = defaultFloatingEnabled;
+
+		if (sceneInitialStates == null)
+		{
+			return;
+		}
+
+		foreach (SceneGravityInitialState state in sceneInitialStates)
+		{
+			if (state == null || string.IsNullOrWhiteSpace(state.sceneName))
+			{
+				continue;
+			}
+
+			if (!string.Equals(state.sceneName.Trim(), sceneName, StringComparison.OrdinalIgnoreCase))
+			{
+				continue;
+			}
+
+			direction = state.direction;
+			floatingEnabled = state.floatingEnabled;
+			return;
+		}
 	}
 
 	// ==========================================

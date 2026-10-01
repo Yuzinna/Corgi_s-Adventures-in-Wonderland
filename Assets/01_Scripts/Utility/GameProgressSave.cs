@@ -83,6 +83,7 @@ public static class GameProgressSave
 
 	public static void BeginStorySession()
 	{
+		SavePointProgress.ClearStageSelectCheckpoint();
 		_isStageSelectSession = false;
 		_openStageSelectPanelOnMainMenu = false;
 		_stageSelectReturnChapterIndex = -1;
@@ -90,6 +91,7 @@ public static class GameProgressSave
 
 	public static void BeginContinueSession()
 	{
+		SavePointProgress.ClearStageSelectCheckpoint();
 		_isStageSelectSession = false;
 		_openStageSelectPanelOnMainMenu = false;
 		_stageSelectReturnChapterIndex = -1;
@@ -97,6 +99,7 @@ public static class GameProgressSave
 
 	public static void BeginStageSelectSession(string sceneName)
 	{
+		SavePointProgress.ClearStageSelectCheckpoint();
 		_isStageSelectSession = true;
 		_openStageSelectPanelOnMainMenu = false;
 		_stageSelectReturnChapterIndex = GetChapterIndexFromSceneName(sceneName);
@@ -109,6 +112,7 @@ public static class GameProgressSave
 			return;
 		}
 
+		SavePointProgress.ClearStageSelectCheckpoint();
 		_openStageSelectPanelOnMainMenu = true;
 		_isStageSelectSession = false;
 	}

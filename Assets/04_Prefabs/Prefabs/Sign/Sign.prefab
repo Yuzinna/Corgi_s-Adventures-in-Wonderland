@@ -322,7 +322,7 @@ MonoBehaviour:
   tutorialCanvasGroup: {fileID: 2052947713896588307}
   fadeSpeed: 3
   signText: {fileID: 6460218142052722940}
-  maxCharactersPerPage: 50
+  maxCharactersPerPage: 60
   nextPageKey: 101
   resetToFirstPageOnEnter: 1
   manualPageBreakToken: '[p]'

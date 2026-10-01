@@ -44,3 +44,27 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2868df8765d47ec4bbb5338602d4b689, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GravityManager
+  defaultDirection: 0
+  defaultFloatingEnabled: 0
+  sceneInitialStates:
+  - sceneName: map2-3Middle
+    direction: 0
+    floatingEnabled: 1
+  - sceneName: map2-5Middle
+    direction: 0
+    floatingEnabled: 1
+  - sceneName: map2-8Middle
+    direction: 0
+    floatingEnabled: 1
+  - sceneName: map2-9Middle
+    direction: 1
+    floatingEnabled: 0
+  - sceneName: map2-10Middle
+    direction: 1
+    floatingEnabled: 0
+  - sceneName: map3-4Middle
+    direction: 1
+    floatingEnabled: 1
+  - sceneName: map3-5Middle
+    direction: 0
+    floatingEnabled: 1

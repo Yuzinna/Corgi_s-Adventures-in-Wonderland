@@ -9,10 +9,17 @@ public static class SavePointProgress
 	private const string PositionZKey = "SavePoint.PositionZ";
 	private const string MiddleSuffix = "Middle";
 
+	// Stage Select에서는 스토리 모드의 PlayerPrefs 체크포인트를 덮어쓰지 않고
+	// 현재 선택 플레이가 끝날 때까지만 임시 체크포인트를 유지합니다.
+	private static bool _hasStageSelectCheckpoint;
+	private static string _stageSelectBaseSceneName = "";
+	private static string _stageSelectMiddleSceneName = "";
+	private static Vector3 _stageSelectPosition;
+
 	public static bool TryActivate(string currentSceneName, Vector3 savePointPosition, out string middleSceneName)
 	{
 		middleSceneName = GetMiddleSceneName(currentSceneName);
-		if (GameProgressSave.IsStageSelectSession || string.IsNullOrEmpty(middleSceneName))
+		if (string.IsNullOrEmpty(middleSceneName))
 		{
 			return false;
 		}
@@ -24,6 +31,15 @@ public static class SavePointProgress
 		}
 
 		string baseSceneName = RemoveMiddleSuffix(currentSceneName);
+		if (GameProgressSave.IsStageSelectSession)
+		{
+			_hasStageSelectCheckpoint = true;
+			_stageSelectBaseSceneName = baseSceneName;
+			_stageSelectMiddleSceneName = middleSceneName;
+			_stageSelectPosition = savePointPosition;
+			return true;
+		}
+
 		PlayerPrefs.SetString(BaseSceneKey, baseSceneName);
 		PlayerPrefs.SetString(MiddleSceneKey, middleSceneName);
 		PlayerPrefs.SetFloat(PositionXKey, savePointPosition.x);
@@ -44,7 +60,7 @@ public static class SavePointProgress
 			return false;
 		}
 
-		restartSceneName = PlayerPrefs.GetString(MiddleSceneKey, "");
+		restartSceneName = GetSavedMiddleSceneName();
 		return !string.IsNullOrEmpty(restartSceneName) &&
 			Application.CanStreamedLevelBeLoaded(restartSceneName);
 	}
@@ -57,23 +73,33 @@ public static class SavePointProgress
 			return false;
 		}
 
-		position = new Vector3(
-			PlayerPrefs.GetFloat(PositionXKey),
-			PlayerPrefs.GetFloat(PositionYKey),
-			PlayerPrefs.GetFloat(PositionZKey));
+		position = GameProgressSave.IsStageSelectSession
+			? _stageSelectPosition
+			: new Vector3(
+				PlayerPrefs.GetFloat(PositionXKey),
+				PlayerPrefs.GetFloat(PositionYKey),
+				PlayerPrefs.GetFloat(PositionZKey));
 		return true;
 	}
 
 	public static bool IsSavedBaseScene(string sceneName)
 	{
-		string savedBaseScene = PlayerPrefs.GetString(BaseSceneKey, "");
+		string savedBaseScene = GetSavedBaseSceneName();
 		return !string.IsNullOrEmpty(savedBaseScene) && sceneName == savedBaseScene;
 	}
 
 	public static bool IsSavedMiddleScene(string sceneName)
 	{
-		string savedMiddleScene = PlayerPrefs.GetString(MiddleSceneKey, "");
+		string savedMiddleScene = GetSavedMiddleSceneName();
 		return !string.IsNullOrEmpty(savedMiddleScene) && sceneName == savedMiddleScene;
+	}
+
+	public static void ClearStageSelectCheckpoint()
+	{
+		_hasStageSelectCheckpoint = false;
+		_stageSelectBaseSceneName = "";
+		_stageSelectMiddleSceneName = "";
+		_stageSelectPosition = default;
 	}
 
 	public static void ClearCheckpoint()
@@ -93,10 +119,30 @@ public static class SavePointProgress
 			return false;
 		}
 
-		string baseSceneName = PlayerPrefs.GetString(BaseSceneKey, "");
-		string middleSceneName = PlayerPrefs.GetString(MiddleSceneKey, "");
+		string baseSceneName = GetSavedBaseSceneName();
+		string middleSceneName = GetSavedMiddleSceneName();
 		return !string.IsNullOrEmpty(baseSceneName) &&
 			(sceneName == baseSceneName || sceneName == middleSceneName);
+	}
+
+	private static string GetSavedBaseSceneName()
+	{
+		if (GameProgressSave.IsStageSelectSession)
+		{
+			return _hasStageSelectCheckpoint ? _stageSelectBaseSceneName : "";
+		}
+
+		return PlayerPrefs.GetString(BaseSceneKey, "");
+	}
+
+	private static string GetSavedMiddleSceneName()
+	{
+		if (GameProgressSave.IsStageSelectSession)
+		{
+			return _hasStageSelectCheckpoint ? _stageSelectMiddleSceneName : "";
+		}
+
+		return PlayerPrefs.GetString(MiddleSceneKey, "");
 	}
 
 	private static string GetMiddleSceneName(string sceneName)

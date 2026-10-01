@@ -395,7 +395,7 @@ MonoBehaviour:
   laserInverseDebounceDuration: 0.12
   durationBarRoot: {fileID: 910100002}
   durationBarFill: {fileID: 910100005}
-  floatingDuration: 20
+  floatingDuration: 40
   timedFloatingManualMode: 1
   requirePlayerColliderOverlapForFloating: 1
   focusCameraOnFloatingExpired: 1

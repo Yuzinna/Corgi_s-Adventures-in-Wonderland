@@ -19,7 +19,15 @@ public class SinglePlatformLogic : MonoBehaviour
 	}
 	private void Start()
 	{
-		
+		if (GravityManager.Instance == null)
+		{
+			Debug.LogError("SinglePlatformLogic이 GravityManager를 찾지 못했습니다.", gameObject);
+			return;
+		}
+
+		// Middle 씬이 처음부터 Inverse 상태로 시작해도 플랫폼 방향이 맞도록
+		// 현재 중력 방향을 먼저 적용합니다.
+		setInverseCollider(GravityManager.Instance.CurrentDirection);
 		GravityManager.Instance.OnGravityDirectionChanged += setInverseCollider;
 	}
 	public void setInverseCollider(eGravityDirection direction)

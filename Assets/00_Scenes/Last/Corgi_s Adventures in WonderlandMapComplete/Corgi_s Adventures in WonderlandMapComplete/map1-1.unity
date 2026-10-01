@@ -227,7 +227,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8899849546585080954, guid: 6a6a1ea54e2372f489723c9739a0cb48, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -0.211
+      value: -0.19
       objectReference: {fileID: 0}
     - target: {fileID: 8899849546585080954, guid: 6a6a1ea54e2372f489723c9739a0cb48, type: 3}
       propertyPath: m_LocalPosition.z
@@ -695,6 +695,68 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 7840343401764829936, guid: 948ae1bb86ba5a74ca462a52b5372894, type: 3}
   m_PrefabInstance: {fileID: 282255493}
   m_PrefabAsset: {fileID: 0}
+--- !u!1001 &285274913
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 2126267841771457416, guid: 0eac6685ec97e3e4a91e7bf137771ee9, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -8.93
+      objectReference: {fileID: 0}
+    - target: {fileID: 2126267841771457416, guid: 0eac6685ec97e3e4a91e7bf137771ee9, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -2.5373788
+      objectReference: {fileID: 0}
+    - target: {fileID: 2126267841771457416, guid: 0eac6685ec97e3e4a91e7bf137771ee9, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2126267841771457416, guid: 0eac6685ec97e3e4a91e7bf137771ee9, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2126267841771457416, guid: 0eac6685ec97e3e4a91e7bf137771ee9, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2126267841771457416, guid: 0eac6685ec97e3e4a91e7bf137771ee9, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2126267841771457416, guid: 0eac6685ec97e3e4a91e7bf137771ee9, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2126267841771457416, guid: 0eac6685ec97e3e4a91e7bf137771ee9, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2126267841771457416, guid: 0eac6685ec97e3e4a91e7bf137771ee9, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2126267841771457416, guid: 0eac6685ec97e3e4a91e7bf137771ee9, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3845270674481266937, guid: 0eac6685ec97e3e4a91e7bf137771ee9, type: 3}
+      propertyPath: m_Name
+      value: Sign (7)
+      objectReference: {fileID: 0}
+    - target: {fileID: 6460218142052722940, guid: 0eac6685ec97e3e4a91e7bf137771ee9, type: 3}
+      propertyPath: m_text
+      value: "\uC6D0\uB798 \uC0C9\uC744 \uB418\uCC3E\uC740 \uCF54\uAE30\uB294 \uC810\uD504 
+        \uB192\uC774\uB3C4 \uC62C\uB77C\uAC11\uB2C8\uB2E4."
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 0eac6685ec97e3e4a91e7bf137771ee9, type: 3}
 --- !u!1001 &302335166
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -12047,13 +12109,13 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6460218142052722940, guid: 0eac6685ec97e3e4a91e7bf137771ee9, type: 3}
       propertyPath: m_text
-      value: "\uC55E\uC758 \uBD88\uAE38\uD55C \uAD6C\uBA4D\uC744 \uB9C9\uC544\uBCF4\uC138\uC694.\uADF8\uB9AC\uACE0
-        \uBB34\uC2A8\uC77C\uC774 \uBC8C\uC5B4\uC9C8\uC9C0 \uD55C\uBC88 \uCCB4\uD5D8\uD574
-        \uBCF4\uC138\uC694!"
+      value: "\uC55E\uC758 \uBD88\uAE38\uD55C \uAD6C\uBA4D\uC744 [E]\uD0A4\uB97C
+        \uB20C\uB7EC\uC11C \uB9C9\uC544\uBCF4\uC138\uC694.\uADF8\uB9AC\uACE0 \uBB34\uC2A8\uC77C\uC774
+        \uBC8C\uC5B4\uC9C8\uC9C0 \uD55C\uBC88 \uCCB4\uD5D8\uD574 \uBCF4\uC138\uC694!"
       objectReference: {fileID: 0}
     - target: {fileID: 6460218142052722940, guid: 0eac6685ec97e3e4a91e7bf137771ee9, type: 3}
       propertyPath: m_fontSize
-      value: 41.15
+      value: 40.65
       objectReference: {fileID: 0}
     - target: {fileID: 8498114350956849551, guid: 0eac6685ec97e3e4a91e7bf137771ee9, type: 3}
       propertyPath: m_Type
@@ -70124,3 +70186,4 @@ SceneRoots:
   - {fileID: 861518370}
   - {fileID: 1910030566}
   - {fileID: 626679079}
+  - {fileID: 285274913}

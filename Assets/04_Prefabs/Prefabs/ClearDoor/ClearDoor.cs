@@ -54,11 +54,14 @@ public class ClearDoor : MonoBehaviour
 
 	public bool IsOpen => _isOpen;
 	public bool IsUnlocking => _isUnlocking;
+	public int RemainingKeys => Mathf.Max(0, _totalKeys - _collectedKeys);
+	public event System.Action<int> OnRemainingKeysChanged;
 
 	private void Start()
 	{
 		DoorKey[] keysInMap = FindObjectsByType<DoorKey>(FindObjectsSortMode.None);
 		_totalKeys = keysInMap.Length;
+		OnRemainingKeysChanged?.Invoke(RemainingKeys);
 
 		if (unlockParticle != null && unlockParticle.isPlaying)
 		{
@@ -76,6 +79,7 @@ public class ClearDoor : MonoBehaviour
 	public void AddKey()
 	{
 		_collectedKeys++;
+		OnRemainingKeysChanged?.Invoke(RemainingKeys);
 		if (_collectedKeys >= _totalKeys && !_isOpen && !_isUnlocking)
 		{
 			BeginUnlockSequence();

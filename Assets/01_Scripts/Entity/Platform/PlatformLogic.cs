@@ -21,8 +21,24 @@ public class PlatformLogic : MonoBehaviour
 	}
 	private void Start()
 	{
-		//중력 방향이 바뀌면 호출할 함수
+		if (GravityManager.Instance == null)
+		{
+			Debug.LogError("PlatformLogic이 GravityManager를 찾지 못했습니다.", gameObject);
+			return;
+		}
+
+		// 씬이 처음부터 Inverse 상태일 수도 있으므로 현재 방향을 즉시 반영한 뒤
+		// 이후의 중력 방향 변경 이벤트를 구독합니다.
+		setInverseCollider(GravityManager.Instance.CurrentDirection);
 		GravityManager.Instance.OnGravityDirectionChanged += setInverseCollider;
+	}
+
+	private void OnDestroy()
+	{
+		if (GravityManager.Instance != null)
+		{
+			GravityManager.Instance.OnGravityDirectionChanged -= setInverseCollider;
+		}
 	}
 	public void setInverseCollider(eGravityDirection direction)
 	{

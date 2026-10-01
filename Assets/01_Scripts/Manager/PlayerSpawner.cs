@@ -249,8 +249,7 @@ public class PlayerSpawner : MonoBehaviour
 		if (StageRestartManager.Instance != null)
 		{
 			Transform restartSpawnPoint = StageRestartManager.Instance.GetRestartSpawnPoint();
-			bool hasSavedCheckpoint = !GameProgressSave.IsStageSelectSession &&
-				SavePointProgress.IsSavedMiddleScene(SceneManager.GetActiveScene().name);
+			bool hasSavedCheckpoint = SavePointProgress.IsSavedMiddleScene(SceneManager.GetActiveScene().name);
 			if (restartSpawnPoint != null &&
 				(StageRestartManager.Instance.ShouldSkipNextStageEntrySequence() || hasSavedCheckpoint))
 			{

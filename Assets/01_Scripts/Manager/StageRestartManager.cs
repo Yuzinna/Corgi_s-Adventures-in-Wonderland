@@ -168,8 +168,7 @@ public class StageRestartManager : MonoBehaviour
 
 	public bool ConsumeSkipNextStageEntrySequence()
 	{
-		bool hasSavedCheckpoint = !GameProgressSave.IsStageSelectSession &&
-			SavePointProgress.IsSavedMiddleScene(SceneManager.GetActiveScene().name);
+		bool hasSavedCheckpoint = SavePointProgress.IsSavedMiddleScene(SceneManager.GetActiveScene().name);
 		bool shouldSkip = skipNextStageEntrySequence || hasSavedCheckpoint;
 		skipNextStageEntrySequence = false;
 		return shouldSkip;
@@ -192,10 +191,8 @@ public class StageRestartManager : MonoBehaviour
 	public Transform GetRestartSpawnPoint()
 	{
 		string activeSceneName = SceneManager.GetActiveScene().name;
-		bool isSavedBaseScene = !GameProgressSave.IsStageSelectSession &&
-			SavePointProgress.IsSavedBaseScene(activeSceneName);
-		bool isSavedMiddleScene = !GameProgressSave.IsStageSelectSession &&
-			SavePointProgress.IsSavedMiddleScene(activeSceneName);
+		bool isSavedBaseScene = SavePointProgress.IsSavedBaseScene(activeSceneName);
+		bool isSavedMiddleScene = SavePointProgress.IsSavedMiddleScene(activeSceneName);
 
 		if (isSavedBaseScene || isSavedMiddleScene)
 		{
@@ -307,8 +304,7 @@ public class StageRestartManager : MonoBehaviour
 	private string GetRestartSceneIdentifier()
 	{
 		Scene activeScene = SceneManager.GetActiveScene();
-		if (!GameProgressSave.IsStageSelectSession &&
-			SavePointProgress.TryGetRestartSceneName(activeScene.name, out string middleSceneName))
+		if (SavePointProgress.TryGetRestartSceneName(activeScene.name, out string middleSceneName))
 		{
 			return middleSceneName;
 		}
