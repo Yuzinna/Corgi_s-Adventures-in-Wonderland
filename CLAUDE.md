@@ -35,7 +35,10 @@ Corgi's Adventures in Wonderland 작업 규칙. 세션 시작 때 자동으로 �
 
 ## 4. 씬과 폴더 규칙
 
-- 새 방은 `Assets/00_Scenes/World/{00_Hub, 01_Meadow, 02_Cave, 03_PinkMountain, 04_Final, _Test}/` 아래에 둔다.
+- **탐험형(동굴이야기식) 게임에 쓰는 씬은 모두 `Assets/00_Scenes/World/` 아래에 저장한다.**
+  하위 폴더는 `{00_Hub, 01_Meadow, 02_Cave, 03_PinkMountain, 04_Final, _Test}`다.
+  새 방, 허브, 통로, 테스트 씬을 다른 폴더에 만들지 않는다.
+  `World/` 밖의 씬(`Last/`, `MainMenu`, `Loading`, `Synopsis`, `Ending` 등)은 기존 것이며 M7 전까지 건드리지 않는다.
 - 씬 이름은 `{지역}_{종류}{번호}`다. 예: `Meadow_P03`(퍼즐 방), `Cave_C02`(통로 방), `Hub_Village`.
   **씬 이름은 프로젝트 전체에서 중복 금지**다. `LoadScene`과 `RoomExit.targetScene`이 이름으로 찾는다.
 - 기존 맵은 원본을 옮기지 않는다. **복제(Ctrl+D) 후 새 폴더로 옮기고 이름을 바꾼다.**
