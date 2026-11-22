@@ -94,7 +94,6 @@ public class Laser : MonoBehaviour
 			{
 				hitSpark.transform.position = hitPoint; // 부딪힌 지점으로 이동
 				if (!hitSpark.isPlaying) hitSpark.Play(); // 멈춰있다면 재생
-				Debug.Log("파티클 재생 코드 들어감!");
 			}
 
 			// 1. 거울에 맞았을 때
