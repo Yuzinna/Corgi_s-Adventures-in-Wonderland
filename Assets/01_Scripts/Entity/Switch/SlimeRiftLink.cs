@@ -33,6 +33,7 @@ public class SlimeRiftLink : MonoBehaviour
 	private Coroutine _npcRoutine;
 	private Coroutine _switchRoutine;
 	private Material _switchOverlayMaterial;
+	private PlayerCompanionSlime _companion;
 
 	private void Awake()
 	{
@@ -83,6 +84,12 @@ public class SlimeRiftLink : MonoBehaviour
 
 	private void OnDisable()
 	{
+		// 구멍이 사라지면 구멍에 가 있던 동료 슬라임이 어깨로 돌아오게 한다.
+		if (_companion != null && _companion.IsAway)
+		{
+			_companion.ReturnToShoulder();
+		}
+
 		if (restoreOriginalActiveState && linkedSlimeNpc != null)
 		{
 			linkedSlimeNpc.SetActive(_originalNpcActive);
@@ -103,7 +110,22 @@ public class SlimeRiftLink : MonoBehaviour
 		{
 			StopCoroutine(_npcRoutine);
 		}
-		if (linkedSlimeNpc != null)
+
+		// 어깨 위 동료 슬라임이 있으면 그 슬라임이 구멍으로 날아가 막는다.
+		// 동료가 없는 기존 맵은 안내 NPC 슬라임이 사라지는 지금 연출을 그대로 쓴다.
+		PlayerCompanionSlime companion = FindCompanion();
+		if (companion != null)
+		{
+			if (isRiftBlocked)
+			{
+				companion.SendTo(transform.position);
+			}
+			else
+			{
+				companion.ReturnToShoulder();
+			}
+		}
+		else if (linkedSlimeNpc != null)
 		{
 			_npcRoutine = StartCoroutine(SetNpcActiveRoutine(!isRiftBlocked, instant));
 		}
@@ -116,6 +138,17 @@ public class SlimeRiftLink : MonoBehaviour
 		{
 			_switchRoutine = StartCoroutine(SetSwitchOverlayRoutine(isRiftBlocked, instant));
 		}
+	}
+
+	/// <summary>지금 구멍에 보낼 수 있는 동료 슬라임을 찾는다. 합류 전이거나 씬에 없으면 null.</summary>
+	private PlayerCompanionSlime FindCompanion()
+	{
+		if (_companion == null)
+		{
+			_companion = FindFirstObjectByType<PlayerCompanionSlime>();
+		}
+
+		return _companion != null && _companion.IsAvailable ? _companion : null;
 	}
 
 	private IEnumerator SetNpcActiveRoutine(bool active, bool instant)

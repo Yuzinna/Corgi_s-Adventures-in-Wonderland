@@ -37,6 +37,14 @@ public class WorldColorStateManager : MonoBehaviour
 	private static readonly int RestoreRadiusId = Shader.PropertyToID("_RestoreRadius");
 	private static readonly int RestoreSoftnessId = Shader.PropertyToID("_RestoreSoftness");
 	private static readonly int GlobalColorRestoreId = Shader.PropertyToID("_GlobalColorRestore");
+	private static readonly int SpotCenterId = Shader.PropertyToID("_SpotCenter");
+	private static readonly int SpotRadiusId = Shader.PropertyToID("_SpotRadius");
+	private static readonly int SpotSoftnessId = Shader.PropertyToID("_SpotSoftness");
+
+	// 회색 세계에서도 원래 색을 유지하는 작은 원형 영역(어깨 위 슬라임 동료). 한 번에 하나만 둔다.
+	private Transform _spotTarget;
+	private float _spotRadius;
+	private float _spotSoftness = 0.0001f;
 
 	private bool _globalColorRestored;
 	private float _currentGlobalColorRestore;
@@ -110,6 +118,28 @@ public class WorldColorStateManager : MonoBehaviour
 		ApplyMaterialState();
 	}
 
+	/// <summary>
+	/// target 주변 반경(월드 유닛)만 회색화에서 제외한다. 슬라임 동료가 파란색을 유지하는 데 쓴다.
+	/// 씬이 로드되면 초기화되므로 쓰는 쪽이 보이는 동안 매 프레임 다시 호출한다.
+	/// </summary>
+	public void SetColorSpot(Transform target, float radius, float softness)
+	{
+		_spotTarget = target;
+		_spotRadius = Mathf.Max(0f, radius);
+		_spotSoftness = Mathf.Max(0.0001f, softness);
+	}
+
+	public void ClearColorSpot(Transform target)
+	{
+		if (_spotTarget != target)
+		{
+			return;
+		}
+
+		_spotTarget = null;
+		_spotRadius = 0f;
+	}
+
 	public bool IsPlayerColorRestored(Vector3 worldPosition)
 	{
 		if (IsWorldFullyColorRestored)
@@ -158,6 +188,9 @@ public class WorldColorStateManager : MonoBehaviour
 		restoreCenter = null;
 		restoreRadius = 0f;
 		restoreSoftness = 0.1f;
+
+		_spotTarget = null;
+		_spotRadius = 0f;
 	}
 
 	private bool IsFullColorScene(string sceneName)
@@ -220,6 +253,38 @@ public class WorldColorStateManager : MonoBehaviour
 		if (worldColorMaterial.HasProperty(RestoreSoftnessId))
 		{
 			worldColorMaterial.SetFloat(RestoreSoftnessId, viewportSoftness);
+		}
+
+		ApplyColorSpotState(mainCamera);
+	}
+
+	private void ApplyColorSpotState(Camera mainCamera)
+	{
+		Vector3 spotCenter = Vector3.zero;
+		float spotViewportRadius = 0f;
+		float spotViewportSoftness = 0.0001f;
+
+		if (mainCamera != null && _spotTarget != null && _spotRadius > 0f)
+		{
+			Vector3 worldPosition = _spotTarget.position;
+			spotCenter = mainCamera.WorldToViewportPoint(worldPosition);
+			Vector3 radiusPoint = mainCamera.WorldToViewportPoint(worldPosition + Vector3.up * _spotRadius);
+			Vector3 softnessPoint = mainCamera.WorldToViewportPoint(worldPosition + Vector3.up * _spotSoftness);
+			spotViewportRadius = Mathf.Abs(radiusPoint.y - spotCenter.y);
+			spotViewportSoftness = Mathf.Max(0.0001f, Mathf.Abs(softnessPoint.y - spotCenter.y));
+		}
+
+		if (worldColorMaterial.HasProperty(SpotCenterId))
+		{
+			worldColorMaterial.SetVector(SpotCenterId, spotCenter);
+		}
+		if (worldColorMaterial.HasProperty(SpotRadiusId))
+		{
+			worldColorMaterial.SetFloat(SpotRadiusId, spotViewportRadius);
+		}
+		if (worldColorMaterial.HasProperty(SpotSoftnessId))
+		{
+			worldColorMaterial.SetFloat(SpotSoftnessId, spotViewportSoftness);
 		}
 	}
 }

@@ -86,6 +86,9 @@ public class PlayerLogic : MonoBehaviour
 
 	public bool IsPullHeld { get; private set; }
 
+	/// <summary>코기가 바라보는 좌우 방향입니다. 오른쪽이 1, 왼쪽이 -1입니다.</summary>
+	public int FacingDir => _facingDir;
+
 	// --- State Variables ---
 	private Rigidbody2D _rb;
 	private Collider2D _col;
