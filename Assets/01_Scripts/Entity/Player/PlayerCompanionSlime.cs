@@ -34,6 +34,9 @@ public class PlayerCompanionSlime : MonoBehaviour
 	[Header("애니메이션")]
 	[SerializeField] private Sprite[] idleFrames;
 	[SerializeField] private float frameRate = 6f;
+	[Tooltip("구멍으로 날아가거나 돌아오는 동안 쓰는 프레임입니다. 비어 있으면 idle 프레임을 그대로 씁니다.")]
+	[SerializeField] private Sprite[] flyFrames;
+	[SerializeField] private float flyFrameRate = 12f;
 
 	[Header("색 유지")]
 	[Tooltip("회색 세계에서 슬라임 주변을 원래 색으로 두는 반경(월드 유닛)입니다. 0이면 사용하지 않습니다.")]
@@ -159,6 +162,12 @@ public class PlayerCompanionSlime : MonoBehaviour
 		float distance = Vector3.Distance(start, getTarget());
 		float duration = Mathf.Clamp(distance / Mathf.Max(0.01f, travelSpeed), minTravelDuration, maxTravelDuration);
 
+		// 날아가는 방향을 보도록 좌우를 맞추고, 비행 프레임으로 바꾼다.
+		if (spriteRenderer != null)
+		{
+			spriteRenderer.flipX = getTarget().x < start.x;
+		}
+
 		float elapsed = 0f;
 		while (elapsed < duration)
 		{
@@ -169,6 +178,7 @@ public class PlayerCompanionSlime : MonoBehaviour
 			Vector3 position = Vector3.Lerp(start, getTarget(), eased);
 			position.y += Mathf.Sin(eased * Mathf.PI) * arcHeight;
 			transform.position = position;
+			AnimateFly(elapsed);
 			yield return null;
 		}
 
@@ -230,6 +240,18 @@ public class PlayerCompanionSlime : MonoBehaviour
 		}
 
 		spriteRenderer.sprite = idleFrames[Mathf.Clamp(_frameIndex, 0, idleFrames.Length - 1)];
+	}
+
+	private void AnimateFly(float elapsed)
+	{
+		Sprite[] frames = (flyFrames != null && flyFrames.Length > 0) ? flyFrames : idleFrames;
+		if (spriteRenderer == null || frames == null || frames.Length == 0)
+		{
+			return;
+		}
+
+		int index = flyFrameRate > 0f ? (int)(elapsed * flyFrameRate) % frames.Length : 0;
+		spriteRenderer.sprite = frames[index];
 	}
 
 	private void ApplyVisibility(bool visible)
