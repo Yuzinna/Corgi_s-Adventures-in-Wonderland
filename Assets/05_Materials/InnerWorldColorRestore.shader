@@ -7,6 +7,9 @@
 		_RestoreRadius ("Restore Radius", Float) = 0
 		_RestoreSoftness ("Restore Softness", Float) = 1
 		_GlobalColorRestore ("Global Color Restore", Range(0, 1)) = 0
+		_SpotCenter ("Color Spot Center", Vector) = (0, 0, 0, 0)
+		_SpotRadius ("Color Spot Radius", Float) = 0
+		_SpotSoftness ("Color Spot Softness", Float) = 1
 	}
 
 	SubShader
@@ -32,6 +35,9 @@
 			float _RestoreRadius;
 			float _RestoreSoftness;
 			float _GlobalColorRestore;
+			float4 _SpotCenter;
+			float _SpotRadius;
+			float _SpotSoftness;
 
 			float4 Frag(Varyings input) : SV_Target0
 			{
@@ -50,6 +56,14 @@
 				float softness = max(_RestoreSoftness, 0.0001);
 				float restoreMask = 1.0 - smoothstep(_RestoreRadius, _RestoreRadius + softness, distanceToCenter);
 				restoreMask = max(restoreMask, saturate(_GlobalColorRestore));
+
+				// Small circle that keeps its original colour (companion slime). Radius 0 disables it.
+				float2 spotDelta = uv - _SpotCenter.xy;
+				spotDelta.x *= aspect;
+				float spotSoftness = max(_SpotSoftness, 0.0001);
+				float spotMask = 1.0 - smoothstep(_SpotRadius, _SpotRadius + spotSoftness, length(spotDelta));
+				spotMask *= step(0.0001, _SpotRadius);
+				restoreMask = max(restoreMask, spotMask);
 
 				color.rgb = lerp(greyscaleColor, color.rgb, saturate(restoreMask));
 				return color;
