@@ -18,7 +18,7 @@ public class ClearDoor : MonoBehaviour
 	[SerializeField] private string nextSceneName;
 
 	[Header("열쇠 조건")]
-	[Tooltip("켜두면 씬에 열쇠가 하나도 없을 때 문을 자동으로 열린 상태로 만듭니다. 엔딩/연출 씬처럼 문 연출이 필요 없는 곳에서는 꺼두세요.")]
+	[Tooltip("켜두면 씬에 열쇠가 하나도 없을 때 문을 연출(카메라 이동, 파티클, 효과음) 없이 처음부터 열린 상태로 만듭니다. 엔딩/연출 씬처럼 문이 열리면 안 되는 곳에서는 꺼두세요.")]
 	[SerializeField] private bool autoUnlockWhenNoKeys = true;
 
 	[Header("색상 복원 영역")]
@@ -72,8 +72,25 @@ public class ClearDoor : MonoBehaviour
 
 		if (_totalKeys == 0 && autoUnlockWhenNoKeys)
 		{
-			BeginUnlockSequence();
+			// 열쇠가 없는 맵은 열리는 연출(카메라 이동, 파티클, 효과음)을 보여줄 이유가 없다.
+			// 플레이 시작부터 이미 열려 있는 상태로 둔다.
+			OpenInstantly();
 		}
+	}
+
+	/// <summary>
+	/// 카메라 이동, 파티클, 효과음 없이 문을 열린 상태로 만든다.
+	/// 열쇠가 없는 맵과, 이미 해결된 방에 다시 들어왔을 때(탐험형의 영구 해결 플래그)처럼
+	/// 연출 없이 열려 있어야 하는 경우에 쓴다. 이미 열렸거나 연출 중이면 아무것도 하지 않는다.
+	/// </summary>
+	public void OpenInstantly()
+	{
+		if (_isOpen || _isUnlocking)
+		{
+			return;
+		}
+
+		UnlockDoorVisuals(false);
 	}
 
 	public void AddKey()
@@ -226,7 +243,8 @@ public class ClearDoor : MonoBehaviour
 		virtualCamera.Lens.OrthographicSize = toSize;
 	}
 
-	private void UnlockDoorVisuals()
+	/// <param name="playEffects">false면 파티클과 효과음 없이 열린 상태(빛, 색상 복원 영역)만 적용한다.</param>
+	private void UnlockDoorVisuals(bool playEffects = true)
 	{
 		if (_isOpen)
 		{
@@ -236,14 +254,17 @@ public class ClearDoor : MonoBehaviour
 		_isOpen = true;
 		SetGlowActive(true);
 
-		if (unlockParticle != null)
+		if (playEffects)
 		{
-			unlockParticle.Play();
-		}
+			if (unlockParticle != null)
+			{
+				unlockParticle.Play();
+			}
 
-		if (unlockSfx != null && SfxManager.Instance != null)
-		{
-			SfxManager.Instance.PlaySfx(unlockSfx);
+			if (unlockSfx != null && SfxManager.Instance != null)
+			{
+				SfxManager.Instance.PlaySfx(unlockSfx);
+			}
 		}
 
 		if (WorldColorStateManager.Instance != null)
