@@ -1,0 +1,116 @@
+# 탐험형 전환 — 진행 현황
+
+기준 설계는 `design.md`(무엇을 만들 것인가)이고, 이 문서는 **어디까지 왔는가**를 적는다.
+작업을 이어갈 때 이 문서를 먼저 읽는다. 마지막 갱신: 2026-11-23.
+
+## 1. 한눈에 보기
+
+| 마일스톤 | 상태 |
+|---|---|
+| Phase 0 (CLAUDE.md, 설계서, 죽은 코드 정리) | 완료 |
+| M1 기반 시스템 (GameFlags, SaveSystem 등) | 구현과 커밋 완료. EditMode 테스트 실행 결과는 이 문서에 기록돼 있지 않다(5장) |
+| 슬라임 동료 (M3·M4의 일부를 앞당김) | 구현 완료, 테스트 씬에서 검증함 |
+| 튜토리얼 씬 2개 + 허브 씬 | 첫 번째 `Meadow_Start`만 있음. 두 번째와 허브는 사용자가 만들 예정 |
+| **M2 방 이동** | **미착수. 다음 구현 대상** |
+| M3 초원 수직 슬라이스, M4 능력, M5~M7 | 미착수 |
+
+**저장소 상태 (2026-11-23)**
+- 코드 수정은 워크트리 `.claude/worktrees/add-claude-md`의 브랜치 `exploration`에서 한다. HEAD `793e271`.
+- Unity 에디터와 UnityMCP는 메인 체크아웃에 연결되어 있다. 브랜치 `try-exploration`(`exploration`과 같은 커밋). `main`은 `7786b26`로 그대로이고, 아무것도 push하지 않았다.
+- `exploration`은 `main`에서 곧바로 이어진 커밋들이다(fast-forward 가능). 이 문서를 넣은 커밋이 `793e271` 위에 하나 더 있다.
+
+## 2. 완료한 것 (커밋 순)
+
+| 커밋 | 내용 |
+|---|---|
+| `1b2ed5b`, `204635f` | CLAUDE.md, 설계서(`design.md`) |
+| `b7455ee` | 죽은 코드 삭제(`GameRoot`, `SceneManagerWithCine`, `MainMenuUI`, `GameSceneSaver`, `SimplexWall`, `LaserEmitter` 등) |
+| `796863d` | M1: `Assets/01_Scripts/Core/`(어셈블리 `Corgi.Core`)에 `GameFlags`, `FlagStore`, `SaveData`, `SaveSystem`, `GameSession`, `PersistentId`, `FlagPickup`. EditMode 테스트 24개(`Assets/Tests/EditMode/`) |
+| `a77562e` | 구 씬 폴더 `...MapComplete`, `...MapsBuild` 삭제 |
+| `76fb01f`, `111d93e` | CLAUDE.md: 탐험형 씬은 `Assets/00_Scenes/World/` 아래, 답변은 한국어 |
+| `3f0ba83` | 설계서 "새 방 ↔ 원본 맵" 표에 `Meadow_Start` 기록 |
+| `14fcae2` | 플레이어 스크립트 정리: `PlayerLogic`의 중복 검사 통합, 물리 쿼리 버퍼화, `MoveX`/`GravityDirection` 프로퍼티화, `PlayerDeath`에서 걷기 소리 정지 버그 수정 |
+| `d3f2725` | `ClearDoor.OpenInstantly()`. 열쇠 없는 맵에서 시작 시 열림 연출 제거 |
+| `3628305`, `9d1f8af`, `cda15d0`, `6554080` | 슬라임 동료 코드, 색 유지 셰이더, 프리팹 설정 메뉴, 문서 |
+| `a167f21` | 슬라임 도트 9프레임과 생성기(`Tools/sprite_gen/make_slime_companion.py`) |
+| `e83921d`, `2e71cd4`, `793e271` | `noFilter` 경고 수정, 눌린 구멍으로만 슬라임 보내기, 디버그 도구 자동 합류 옵션과 상태 줄 |
+
+**씬 (메인 체크아웃에만 있고 git에 올라가지 않음)**
+- `Assets/00_Scenes/World/01_Meadow/Meadow_Start.unity`: 동굴이야기 오프닝식 첫 방. 문은 자리 표시용 `ClearDoor`(`nextSceneName` 비움)다.
+- `Assets/00_Scenes/World/_Test/Test_SlimeCompanion.unity`: 슬라임 확인용. 구멍 2개(A는 `requiredFlagId` 있음, B는 없음), `ExplorationDebugTools`(`startWithSlimeJoined` 켬).
+
+## 3. 슬라임 동료 시스템 (요약)
+
+세계관: 이 세계는 코기의 **심상**이다. 슬라임은 코기의 장난감 "슬라임 공"이고, 구멍은 **심상의 틈**이다. 틈을 막으면 월드와 코기의 색이 돌아와 점프력 ×1.3, 상자 이동이 가능해진다(20초). 이 설정은 이미 게임 안(시놉시스, NPC 대사, Ending1, `WorldColorStateManager`)에 있다.
+
+동작
+- 튜토리얼 구간에는 슬라임도 구멍도 없다. 허브에서 슬라임을 만나면 `FlagIds.CompanionSlimeJoined`(`companion_slime_joined`)가 켜지고, 슬라임이 코기 어깨에 붙는다.
+- 구멍(`SwitchLogic`, `Floating`) 앞에서 E: 슬라임이 구멍으로 날아가 막고, 20초 뒤 틈이 다시 열리면 어깨로 돌아온다. 구멍이 여러 개면 **눌린 구멍으로만** 간다(`SwitchLogic.TimedFloatingOwner`).
+- 새 맵의 구멍은 `SwitchLogic.requiredFlagId`에 위 플래그를 넣어 합류 전에는 눌리지 않게 한다. 비워 두면 기존 동작이고, 동료가 없는 기존 맵(`Last/`)은 안내 NPC 슬라임이 구멍을 막는 연출 그대로다.
+- 회색 세계에서도 슬라임은 파란색이다. 회색화가 화면 전체 후처리라서 `InnerWorldColorRestore.shader`에 두 번째 복원 원(`_Spot*`)을 추가했고, `WorldColorStateManager.SetColorSpot`으로 슬라임 주변 반경 0.5만 원래 색을 유지한다.
+
+파일
+- `Assets/01_Scripts/Entity/Player/PlayerCompanionSlime.cs` (프리팹 `PlayerOrigin` 아래 자식 `SlimeCompanion`에 붙음)
+- `Assets/01_Scripts/Entity/Switch/SlimeRiftLink.cs`, `SwitchLogic.cs`
+- `Assets/01_Scripts/Core/FlagIds.cs`
+- `Assets/01_Scripts/Editor/SlimeCompanionSetup.cs` (메뉴 `Corgi/Setup Slime Companion`: 자식 추가/갱신과 스프라이트 임포트 설정)
+- `Assets/02_Resources/Sprites/Companion/Slime/*.png` (대기 6, 비행 2, 공중 1. 코드에서 공중 프레임은 아직 안 씀)
+- `Assets/01_Scripts/Test/ExplorationDebugTools.cs` (F6: 합류 토글, 화면 아래에 상태 줄)
+
+## 4. 확정한 결정
+
+- 슬라임은 어깨 스프라이트가 아니라 **코기 하위 자식 오브젝트**로 둔다(코기 시트를 다시 그리지 않아도 되고, 구멍으로 떨어져 나가는 연출이 가능).
+- 회색 세계에서 슬라임은 **파란색 유지**.
+- 능력은 **구멍 앞에서만**, 구멍에 닿아야 E(거리 제한 없음). 구멍 없이 쓰는 부유 능력은 두지 않는다(`ability_float`와 그 봉인 구역은 폐기, 봉인이 필요한 능력은 중력 반전뿐).
+- 튜토리얼 씬 2개를 지나 허브에서 슬라임을 만난다. 튜토리얼은 회색으로 진행한다.
+- 새 씬은 모두 `Assets/00_Scenes/World/` 아래, 씬 이름은 프로젝트 전체에서 중복 금지.
+- 사용자에게는 한국어로 답한다(CLAUDE.md에 명시).
+
+## 5. 알려진 문제와 주의
+
+- **스크립트로 칠한 타일맵은 콜라이더가 안 생길 수 있다.** 플레이 시작 때 바닥 콜라이더가 만들어지지 않아 플레이어가 떨어진다. 에디터에서 `Tilemap.RefreshAllTiles()` 후 `TilemapCollider2D`를 껐다 켜고 씬을 저장하면 해결된다(테스트 씬에 적용함). 타일 팔레트로 칠할 때는 보통 문제가 없었다.
+- **`RootGrid` 프리팹의 타일맵 세 개는 기본으로 (-4, -2) 오프셋**이 있다. 코드로 칠하거나 오브젝트를 배치할 때 이 값을 0으로 돌릴지 정해야 한다. `Meadow_Start`는 오프셋을 그대로 두고 오브젝트를 맞췄고, 카메라 범위(`CameraBoundary`)는 사용자가 맞춘 값이다.
+- **`BGMManager`, `GameplayHUD`, `PauseMenuLogic`이 씬 이름 `map숫자-숫자`에 의존한다.** 새 씬에서는 BGM이 메뉴 음악이 되고 HUD 스테이지 라벨이 비어 보인다. M2의 `RoomInfo`에서 해결한다.
+- 슬라임은 조명의 영향을 받는 머티리얼이라 어두운 씬(`Meadow_Start`)에서는 코기보다 어둡게 보일 수 있다.
+- 에디터 창이 비활성이면 플레이가 멈춘다(`Application.runInBackground=false`). 자동 검증할 때만 문제다.
+- 씬 이름 `Meadow_Start`는 CLAUDE.md의 이름 규칙(`{지역}_{종류}{번호}`)에서 벗어난 시작 방 예외다.
+- 확인하지 못한 것: 실제 키보드 F6/E 입력, M1 `EditMode` 테스트 24개의 실행 결과(Test Runner로 한 번 돌려 확인할 것), 두 번째 튜토리얼 이후의 흐름.
+
+## 6. 열린 결정
+
+- 허브 NPC 구성과 역할
+- 구멍을 "코기의 불안한 기억이 뚫은 것"으로 확정할지(비어 있는 설명 5곳을 메우는 제안: 구멍의 정체, 20초는 슬라임이 버티는 시간, 색과 능력의 연결, 레일 위 상자 예외 한 줄, 능력 이름)
+- 중력 반전 능력의 조작(토글/홀드)과 키
+- 세이브 슬롯 수, `map1-S`·`map2-0`의 역할, 엔딩 후 세이브 유지 여부
+- 슬라임 도트의 최종 모양(지금은 단순한 둥근 모양, 기존 NPC처럼 가장자리가 삐죽한 모양도 가능)과 어깨 위치(`PlayerCompanionSlime`의 Shoulder Offset)
+
+## 7. 다음 할 일 (순서)
+
+1. 사용자: 두 번째 튜토리얼 씬과 허브 씬 제작(`Meadow_Start`를 복제해서 `World/` 아래에).
+2. **M2 방 이동** (`design.md` 7.3과 마일스톤 표 참고):
+   1. `RoomInfo`(area enum) 만들고 BGM, HUD, 일시정지 표시를 이름 파싱 대신 `RoomInfo`로. `map` 접두사는 폴백으로 유지
+   2. `GravityManager`의 씬 로드 시 이벤트 구독자 일괄 `null` 초기화 제거, 구독자는 `OnDisable`에서 해제
+   3. `RoomEntrance`, `RoomExit`
+   4. `SceneTransitionManager.LoadRoom(scene, entranceId)`: 로딩 씬을 거치지 않고 페이드 시간을 인자로
+   5. `PlayerSpawner.GetSpawnPoint`에 입구 ID 최우선 분기, 사망 시 방에 마지막으로 들어온 입구에서 부활(탐험 모드에서는 `StageRestartManager`의 Middle 분기 건너뜀)
+   6. `StageValidator`에 `RoomExit` 대상 검사, `EditorBuildSettings`에 새 씬 등록
+3. 튜토리얼 → 허브 연결과 허브에서 슬라임 합류 연출(M3). 합류 연출에서 `FlagIds.CompanionSlimeJoined`를 켠다.
+4. 이후 M3~M7은 `design.md` 마일스톤 표를 따른다. 레거시 삭제(M7)는 마지막에 한다.
+
+## 8. 확인 방법
+
+- 컴파일: `powershell -NoProfile -File Tools\compile_check.ps1`(끝에 `exit=0`). 워크트리에서 코드를 고칠 때 쓴다.
+- 슬라임: 메인에서 `Test_SlimeCompanion`을 열고 Play. 자동 합류. 게임 뷰를 클릭한 뒤 F6으로 합류 토글, 구멍(원형 아이콘)에 닿고 E.
+- 프리팹 갱신: 메뉴 `Corgi/Setup Slime Companion`(여러 번 실행해도 안전).
+- EditMode 테스트(M1): Test Runner에서 `Corgi.Core.Tests`.
+
+## 9. 아직 커밋되지 않은 것
+
+- 메인 체크아웃: 새 `.meta` 파일들(`FlagIds.cs`, `PlayerCompanionSlime.cs`, `SlimeCompanionSetup.cs`, 스프라이트 폴더와 PNG 9개), 씬 2개와 `World/` 폴더, 설정 도구로 바뀐 `PlayerOrigin.prefab`. 정상 동작을 확인한 뒤 커밋한다.
+- 사용자 작업(`map1-1.unity`, `ppt`, `EditorBuildSettings`, `Packages`, 지운 `Test`/`StarBoundMapsOrigin` 폴더 등)은 이 기록과 무관하다.
+- 워크트리를 Unity로 열어서 생긴 변경(`Template.scenetemplate`, `Plugins/AllIn1SpriteShader`, `ProjectSettings`)은 의도한 것이 아니므로 커밋하지 않는다.
+
+## 10. 작업 방법 메모
+
+- 메인에 반영: 메인 폴더에서 `git merge --ff-only exploration`. 사용자 체크아웃을 바꾸는 일이라 매번 사용자에게 확인한다. `git -c core.longpaths=true`를 쓴다(이력에 긴 경로 파일이 있다).
+- UnityMCP로 플레이 모드 검증을 할 때: `Application.runInBackground = true`와 `Time.captureDeltaTime = 0.02f`를 임시로 쓰고 끝나면 되돌린다. 플레이를 끈 직후 연결이 잠시 끊기므로 15초쯤 기다린다. 입력은 `OnInputInteract` 같은 메서드를 직접 호출하고, 순간이동은 `transform.position`으로 한다(`rb.position`은 transform에 바로 반영되지 않는다).
