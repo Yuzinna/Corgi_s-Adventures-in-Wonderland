@@ -280,8 +280,7 @@ public class PlayerLogic : MonoBehaviour
 	/// </summary>
 	private static ContactFilter2D CreateFilter(LayerMask mask)
 	{
-		ContactFilter2D filter = new ContactFilter2D();
-		filter.NoFilter();
+		ContactFilter2D filter = ContactFilter2D.noFilter;
 		filter.SetLayerMask(mask);
 		return filter;
 	}
