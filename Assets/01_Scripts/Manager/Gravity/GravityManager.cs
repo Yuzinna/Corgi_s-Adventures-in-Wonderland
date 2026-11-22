@@ -224,8 +224,8 @@ public class GravityManager : MonoBehaviour
 		var players = FindObjectsByType<PlayerLogic>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
 		foreach (var player in players)
 		{
-			// 플레이어는 기존 함수 이름 그대로 둡니다.
-			player.ApplyGravityAndFloatingState(CurrentDirection, IsFloatingEnabled);
+			// 플레이어는 중력 방향만 필요하다. 부유 상태는 PlayerLogic이 점프력을 계산할 때 직접 읽는다.
+			player.ApplyGravityDirection(CurrentDirection);
 		}
 	}
 }

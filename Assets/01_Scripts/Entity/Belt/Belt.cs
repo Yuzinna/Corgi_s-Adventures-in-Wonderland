@@ -129,9 +129,9 @@ public class Belt : MonoBehaviour
 	private float GetRiderMoveDirection(Rigidbody2D rider, Collider2D riderCollider)
 	{
 		PlayerLogic player = riderCollider.GetComponentInParent<PlayerLogic>();
-		if (player != null && Mathf.Abs(player._moveX) > 0.01f)
+		if (player != null && Mathf.Abs(player.MoveX) > 0.01f)
 		{
-			return Mathf.Sign(player._moveX);
+			return Mathf.Sign(player.MoveX);
 		}
 
 		if (Mathf.Abs(rider.linearVelocity.x) > 0.01f)

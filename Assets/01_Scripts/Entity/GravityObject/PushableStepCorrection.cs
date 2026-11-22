@@ -212,7 +212,7 @@ public class PushableStepCorrection : MonoBehaviour
 			}
 
 			PlayerLogic player = hit.GetComponentInParent<PlayerLogic>();
-			if (player == null || !player.IsPullHeld || Mathf.Abs(player._moveX) < 0.01f)
+			if (player == null || !player.IsPullHeld || Mathf.Abs(player.MoveX) < 0.01f)
 			{
 				continue;
 			}
@@ -224,14 +224,14 @@ public class PushableStepCorrection : MonoBehaviour
 			}
 
 			float pullDirection = Mathf.Sign(playerSide);
-			float playerMoveDirection = Mathf.Sign(player._moveX);
+			float playerMoveDirection = Mathf.Sign(player.MoveX);
 			if (playerMoveDirection != pullDirection)
 			{
 				continue;
 			}
 
 			_activePlayerPushDirection = pullDirection;
-			float pullSpeed = Mathf.Max(0.01f, Mathf.Abs(player._moveX * player.moveSpeed));
+			float pullSpeed = Mathf.Max(0.01f, Mathf.Abs(player.MoveX * player.moveSpeed));
 			ApplyPushVelocityToChain(
 				pullDirection,
 				pullSpeed,
@@ -514,7 +514,7 @@ public class PushableStepCorrection : MonoBehaviour
 			}
 
 			PlayerLogic player = other.GetComponent<PlayerLogic>();
-			if (player == null || Mathf.Abs(player._moveX) < 0.01f)
+			if (player == null || Mathf.Abs(player.MoveX) < 0.01f)
 			{
 				continue;
 			}
@@ -524,7 +524,7 @@ public class PushableStepCorrection : MonoBehaviour
 				continue;
 			}
 
-			float playerDirection = Mathf.Sign(player._moveX);
+			float playerDirection = Mathf.Sign(player.MoveX);
 			float playerRelativeX = other.bounds.center.x - _col.bounds.center.x;
 			bool playerIsPushingTowardBox =
 				(playerRelativeX < 0f && playerDirection > 0f) ||

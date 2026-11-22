@@ -10,9 +10,6 @@ public class PlayerInnerWorldColor : MonoBehaviour
 	[Tooltip("색상 복원/회색화에 사용할 SpriteRenderer입니다. 비어 있으면 현재 오브젝트에서 찾습니다.")]
 	[SerializeField] private SpriteRenderer targetRenderer;
 
-	[Tooltip("런타임에 머티리얼 인스턴스를 복제해서 플레이어 개별 색상 값을 조절합니다.")]
-	[SerializeField] private bool instantiateMaterialOnAwake = true;
-
 	private static readonly int GreyscaleBlendId = Shader.PropertyToID("_GreyscaleBlend");
 	private Material _runtimeMaterial;
 	private float _lastAppliedValue = -1f;
@@ -24,7 +21,8 @@ public class PlayerInnerWorldColor : MonoBehaviour
 			targetRenderer = GetComponent<SpriteRenderer>();
 		}
 
-		if (targetRenderer != null && instantiateMaterialOnAwake && targetRenderer.sharedMaterial != null)
+		// 공유 머티리얼을 건드리지 않도록 플레이어 전용 인스턴스를 만들어 색상 값을 따로 조절한다.
+		if (targetRenderer != null && targetRenderer.sharedMaterial != null)
 		{
 			_runtimeMaterial = new Material(targetRenderer.sharedMaterial);
 			targetRenderer.material = _runtimeMaterial;
@@ -49,15 +47,10 @@ public class PlayerInnerWorldColor : MonoBehaviour
 		}
 	}
 
-	public void ApplyCurrentState(bool force = false)
+	private void ApplyCurrentState(bool force)
 	{
 		bool restored = WorldColorStateManager.Instance != null && WorldColorStateManager.Instance.IsPlayerColorRestored(transform.position);
 		SetGreyscaleBlend(restored ? 0f : defaultGreyscaleBlend, force);
-	}
-
-	public void SetColorRestored(bool restored)
-	{
-		SetGreyscaleBlend(restored ? 0f : defaultGreyscaleBlend, true);
 	}
 
 	private void SetGreyscaleBlend(float value, bool force)
