@@ -91,6 +91,10 @@ M7에서 삭제할 것들이다. **새로 늘리지 않는다.**
 ## 8. 관련 문서
 
 - `specs/002-exploration-structure/progress.md` — **진행 현황, 확정한 결정, 알려진 문제, 다음 할 일. 작업을 시작하기 전에 먼저 읽는다.**
+  아래 줄이 이 파일을 세션 시작 때 자동으로 가져온다. 내용이 보이지 않으면 직접 읽는다.
+
+@specs/002-exploration-structure/progress.md
+
 - `specs/002-exploration-structure/design.md` — 기준 설계. 마일스톤 M1~M7이 있다.
   "기존 코드 영향" 표에 빠진 점: 씬에서 `ClearDoor`를 직접 찾아 쓰는 호출처 6곳
   (`SwitchLogic:553`, `StageRestartManager:157`, `GameplayHUD:77`, `NPCGuideLogic:260`, `DoorKey:19`, `StageValidator:18`)과
