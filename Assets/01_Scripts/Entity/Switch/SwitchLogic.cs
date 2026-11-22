@@ -121,6 +121,10 @@ public class SwitchLogic : MonoBehaviour, IInteractable
 	private static float _globalFloatingDuration = 20f;
 
 	public bool IsOn => _isOn;
+
+	/// <summary>지금 제한시간 부유를 돌리고 있는(실제로 눌린) Floating Switch. 없으면 null.</summary>
+	public static SwitchLogic TimedFloatingOwner => _timedFloatingOwner;
+
 	public float FloatingRemaining => GetDisplayedFloatingRemaining();
 	public float FloatingDuration => GetDisplayedFloatingDuration();
 

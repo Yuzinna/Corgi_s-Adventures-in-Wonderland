@@ -118,7 +118,12 @@ public class SlimeRiftLink : MonoBehaviour
 		{
 			if (isRiftBlocked)
 			{
-				companion.SendTo(transform.position);
+				// 씬에 구멍이 여러 개여도 모두 같은 부유 상태를 보므로, 실제로 눌린(타이머를 가진) 구멍으로만 보낸다.
+				SwitchLogic owner = SwitchLogic.TimedFloatingOwner;
+				if (owner == null || owner == switchLogic)
+				{
+					companion.SendTo(transform.position);
+				}
 			}
 			else
 			{
