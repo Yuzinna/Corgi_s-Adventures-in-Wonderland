@@ -1,0 +1,83 @@
+# CLAUDE.md
+
+Corgi's Adventures in Wonderland 작업 규칙. 세션 시작 때 자동으로 로드된다. 길게 늘리지 말고 요약과 규칙만 둔다.
+
+## 1. 프로젝트와 방향
+
+- Unity 6000.2.6f2, URP 17.2, Cinemachine 3.1.5, Input System 1.14.2 기반의 2D 퍼즐 플랫포머다.
+- **방향:** 선형 스테이지 선택 구조에서 **동굴이야기(Cave Story)식 탐험형(메트로배니아)** 으로 전환 중이다.
+  방들이 서로 연결되고, 능력과 아이템으로 진행하며, 허브 마을이 있고, 세계 상태가 영구 유지된다.
+- 기준 설계: `specs/002-exploration-structure/design.md`. 이 문서가 전환의 기준이다.
+- 하지 않는 것: 전투, 무기, 경험치/레벨. 위협 요소는 기존 함정(바위, 전기벽, 레이저, 킬 타일맵 등)만 쓴다.
+
+## 2. 핵심 개념 (코드를 읽기 전에 알아야 할 것)
+
+- **"Floating"은 저중력이 아니다.** 큐브를 밀 수 있게 하는 모드다. 스위치로 켜면 20초 타이머가 돈다.
+  OFF일 때 큐브는 X축이 고정된다. 켜져 있으면 점프력 ×1.3, 월드 색 복원도 함께 일어난다.
+- 중력은 **방향(Normal/Inverse)과 Floating의 독립된 두 축**이다.
+  레이저 입력은 `GravityManager`의 락 카운트(방향용, 부유용 각각)로 관리한다.
+  락이 걸려 있으면 수동 스위치가 거부된다. 능력도 같은 규칙을 따라야 한다.
+- 위험물은 전부 `PlayerDeath.Die()`로, 씬 리로드는 `StageRestartManager`로 모인다.
+- 월드 회색화는 URP RendererFeature(`InnerWorldColorRendererFeature`)와 `WorldColorStateManager`가 맡는다.
+
+## 3. 신규 구현 규칙 (설계 7장에서 확정된 것)
+
+- 진행 상태는 **`GameFlags` 하나**로 관리한다.
+  - ID 규칙은 `{분류}_{대상}_{상태}`다. 예: `door_cave_gate_open`, `puzzle_map2-3_solved`, `area_meadow_restored`.
+  - 문자열 리터럴을 직접 쓰지 않는다. `FlagId` 또는 `const` 모음으로 관리한다.
+- **영구 / 초기화 구분**
+  - 영구: 키 아이템, 능력, 보상 문(`ClearDoor`), 지름길 문, 퍼즐 방의 "해결됨" 플래그.
+  - 방에 다시 들어오면 초기화: 퍼즐 방의 블록 위치, 스위치 상태, 퍼즐용 `DoorKey`.
+- 저장은 **세이브 포인트에서만** 한다(JSON). 플레이 중 상태는 메모리(`GameSession`)에만 두고, 세이브 포인트에서 디스크에 쓴다.
+- 방 이동은 `RoomExit` / `RoomEntrance`와 `SceneTransitionManager.LoadRoom(scene, entranceId)`로 한다.
+  죽으면 그 방에 마지막으로 들어온 입구에서 부활하고 방 상태는 초기화된다.
+- 능력은 `PlayerAbilities`로 처리한다. 기존 퍼즐 방은 `AbilityBlockZone`(봉인 구역)으로 보호해서 퍼즐이 깨지지 않게 한다.
+
+## 4. 씬과 폴더 규칙
+
+- 새 방은 `Assets/00_Scenes/World/{00_Hub, 01_Meadow, 02_Cave, 03_PinkMountain, 04_Final, _Test}/` 아래에 둔다.
+- 씬 이름은 `{지역}_{종류}{번호}`다. 예: `Meadow_P03`(퍼즐 방), `Cave_C02`(통로 방), `Hub_Village`.
+  **씬 이름은 프로젝트 전체에서 중복 금지**다. `LoadScene`과 `RoomExit.targetScene`이 이름으로 찾는다.
+- 기존 맵은 원본을 옮기지 않는다. **복제(Ctrl+D) 후 새 폴더로 옮기고 이름을 바꾼다.**
+  원본(`Last/` 등)은 탐험형 M7 정리 전까지 수정하지 않는다. 그래야 기존 스테이지 버전이 계속 플레이 가능하다.
+  복제할 때마다 설계서의 "새 방 ↔ 원본 맵" 표에 기록한다.
+- 스크립트는 `Assets/01_Scripts/`에 둔다. 단 `Assets/04_Prefabs/Prefabs/` 아래에도 스크립트가 있다
+  (`ClearDoor`, `SavePointLogic`, `NPCGuideLogic`, `DoorKey`, 함정류). 수정 전에 양쪽을 모두 확인한다.
+
+## 5. 레거시 처리 방침
+
+M7에서 삭제할 것들이다. **새로 늘리지 않는다.**
+
+- 삭제 예정: `StageSelectController`, `SavePointProgress`, `GameProgressSave`의 스테이지 선택 세션 코드, `Middle` 씬 18개.
+- 확장 금지: `ClearDoor.nextSceneName`(일방통행 이동), `GameplayHUD`의 `map\d+-\d+` 정규식, `PlayerPrefs` 저장.
+  새 기능은 `GameFlags` / `SaveSystem` 위에 만든다.
+- 바로 지워도 되는 죽은 코드(별도 커밋으로 정리):
+  `GravityManager.cs` 1~164줄(구버전 주석), `GameRoot`, `SceneManagerWithCine`, `MainMenuUI`, `GameSceneSaver`,
+  `SimplexWall`(빈 클래스), `LaserEmitter`(`Laser`와 중복, `using NUnit.Framework` 포함), `Laser.cs`의 매 프레임 `Debug.Log`.
+
+## 6. 작업 습관
+
+- 스크립트를 만들거나 고친 뒤에는 컴파일 에러를 확인한다(UnityMCP `read_console`). 확인 전에는 새 컴포넌트를 쓰지 않는다.
+- 일부 `.cs`가 CP949라 한글 주석이 깨져 보인다. 수정할 때 인코딩을 확인하고, 새 파일은 UTF-8로 쓴다.
+- 입력은 InputAction 기준이다. 레거시 `Input.GetKeyDown`과 `Keyboard.current` 직접 폴링은 새로 늘리지 않는다.
+- 각 마일스톤(M1~M7)은 **플레이해서 확인 가능한 상태**로 끝낸다.
+- 이력에 Windows 경로 길이를 넘는 파일명이 있어 워크트리 생성이 `Filename too long`으로 실패한다.
+  설정을 바꾸지 않고 `git -c core.longpaths=true worktree add ...`로 만들면 된다.
+
+## 7. 미정 사항 (설계 10장, 결정되면 지운다)
+
+- 허브 마을 NPC 구성과 역할
+- 능력 조작 방식(중력 반전을 토글로 할지, 누르는 동안만 유지할지)
+- `map1-S`, `map2-0`의 역할
+- 지역별 퍼즐 방의 필수 / 선택 구분
+- 수집 요소(색 조각) 도입 여부와 보상
+- 세이브 슬롯 개수
+- 엔딩 분기 (수집률에 따른 `Ending1` / `EndingReality` 분리)
+
+## 8. 관련 문서
+
+- `specs/002-exploration-structure/design.md` — 기준 설계. 마일스톤 M1~M7이 있다.
+  "기존 코드 영향" 표에 빠진 점: 씬에서 `ClearDoor`를 직접 찾아 쓰는 호출처 6곳
+  (`SwitchLogic:553`, `StageRestartManager:157`, `GameplayHUD:77`, `NPCGuideLogic:260`, `DoorKey:19`, `StageValidator:18`)과
+  저장 호출처(`PlayerSpawner:99,252`, `GameManager:96`). 줄 번호는 2026-11-22 기준이다. M1·M2 전에 반영한다.
+- `specs/001-player-movement-interaction/*` — DOTween 기반의 옛 설계다. 실제 코드(`PlayerLogic.cs`)와 다르다. 참고용으로만 본다.
