@@ -14,8 +14,21 @@ public class ExplorationDebugTools : MonoBehaviour
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
 	[SerializeField] private string debugSavePointId = "debug";
 
+	[Header("슬라임 동료")]
+	[Tooltip("켜면 플레이 시작과 동시에 슬라임이 합류한 상태가 됩니다. 허브 없이 슬라임을 확인하는 테스트 씬용입니다. 끄면 F6으로 직접 켜야 슬라임이 보입니다.")]
+	[SerializeField] private bool startWithSlimeJoined;
+
 	private string _message = string.Empty;
 	private readonly StringBuilder _builder = new StringBuilder();
+	private GUIStyle _statusStyle;
+
+	private void Start()
+	{
+		if (startWithSlimeJoined)
+		{
+			GameFlags.Set(FlagIds.CompanionSlimeJoined);
+		}
+	}
 
 	private void Update()
 	{
@@ -85,6 +98,19 @@ public class ExplorationDebugTools : MonoBehaviour
 		}
 
 		GUI.Label(new Rect(10f, 10f, 700f, 600f), _builder.ToString());
+
+		// 슬라임은 합류 플래그가 켜져야만 보이므로, 지금 상태와 켜는 방법을 큰 글씨로 계속 보여준다.
+		if (_statusStyle == null)
+		{
+			_statusStyle = new GUIStyle(GUI.skin.label) { fontSize = 22, fontStyle = FontStyle.Bold };
+			_statusStyle.normal.textColor = Color.yellow;
+		}
+
+		bool joined = GameFlags.Has(FlagIds.CompanionSlimeJoined);
+		string status = joined
+			? "슬라임 동료: 합류함 (F6으로 해제)"
+			: "슬라임 동료: 아직 합류 전이라 안 보임 — 게임 뷰를 클릭한 뒤 F6";
+		GUI.Label(new Rect(10f, Screen.height - 44f, Screen.width - 20f, 40f), status, _statusStyle);
 	}
 #endif
 }
