@@ -1,0 +1,169 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+/// <summary>
+/// 플레이 중의 메모리 상태. 디스크에는 세이브 포인트에서만 쓴다.
+/// 게임을 끄면 마지막 세이브 시점으로 돌아간다(동굴이야기 방식).
+/// 플레이어 오브젝트가 씬마다 새로 만들어지므로, 능력과 인벤토리는 플레이어가 아니라 여기에 둔다.
+/// </summary>
+public static class GameSession
+{
+	public static readonly FlagStore Flags = new FlagStore();
+
+	/// <summary>획득한 능력 ID. (M4에서 PlayerAbilities가 사용)</summary>
+	public static readonly HashSet<string> Abilities = new HashSet<string>(StringComparer.Ordinal);
+
+	/// <summary>아이템 ID와 개수. (M5에서 사용)</summary>
+	public static readonly Dictionary<string, int> Inventory = new Dictionary<string, int>(StringComparer.Ordinal);
+
+	/// <summary>방문한 방(씬 이름). 지도 UI용.</summary>
+	public static readonly HashSet<string> VisitedRooms = new HashSet<string>(StringComparer.Ordinal);
+
+	public static float PlayTime;
+
+	/// <summary>마지막으로 저장하거나 불러온 세이브 포인트의 방과 ID.</summary>
+	public static string SceneName;
+	public static string SavePointId;
+
+	/// <summary>다음 방에서 플레이어가 나타날 입구 ID. (M2에서 RoomExit이 설정, PlayerSpawner가 소비)</summary>
+	public static string PendingEntranceId;
+
+	/// <summary>true면 탐험형 경로, false면 기존 스테이지 선택 경로. 레거시를 M7까지 살려 두기 위한 분기 플래그.</summary>
+	public static bool IsExploration;
+
+	// 에디터의 "Enter Play Mode Options"에서 도메인 리로드를 꺼도 플레이를 시작할 때마다 깨끗한 상태로 시작한다.
+	[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+	private static void ResetOnPlayStart()
+	{
+		Reset();
+	}
+
+	/// <summary>새 게임 상태로 되돌린다. FlagStore 인스턴스와 구독자는 유지된다.</summary>
+	public static void Reset()
+	{
+		Flags.ClearAll();
+		Abilities.Clear();
+		Inventory.Clear();
+		VisitedRooms.Clear();
+		PlayTime = 0f;
+		SceneName = null;
+		SavePointId = null;
+		PendingEntranceId = null;
+		IsExploration = false;
+	}
+
+	public static SaveData CreateSaveData(string sceneName, string savePointId)
+	{
+		SaveData data = new SaveData
+		{
+			sceneName = sceneName,
+			savePointId = savePointId,
+			playTime = PlayTime,
+			flags = Flags.ExportFlags(),
+			counters = Flags.ExportCounters(),
+		};
+
+		data.abilities.AddRange(Abilities);
+		data.abilities.Sort(StringComparer.Ordinal);
+
+		foreach (KeyValuePair<string, int> pair in Inventory)
+		{
+			if (pair.Value > 0)
+			{
+				data.inventory.Add(new ItemStack { id = pair.Key, count = pair.Value });
+			}
+		}
+
+		data.inventory.Sort((a, b) => string.CompareOrdinal(a.id, b.id));
+
+		data.visitedRooms.AddRange(VisitedRooms);
+		data.visitedRooms.Sort(StringComparer.Ordinal);
+
+		return data;
+	}
+
+	/// <summary>저장 데이터로 메모리 상태를 통째로 교체한다. 씬을 불러오기 전에 호출해야 한다.</summary>
+	public static void Apply(SaveData data)
+	{
+		if (data == null)
+		{
+			return;
+		}
+
+		Flags.Import(data.flags, data.counters);
+
+		Abilities.Clear();
+		if (data.abilities != null)
+		{
+			foreach (string id in data.abilities)
+			{
+				if (!string.IsNullOrEmpty(id))
+				{
+					Abilities.Add(id);
+				}
+			}
+		}
+
+		Inventory.Clear();
+		if (data.inventory != null)
+		{
+			foreach (ItemStack stack in data.inventory)
+			{
+				if (stack != null && !string.IsNullOrEmpty(stack.id) && stack.count > 0)
+				{
+					Inventory[stack.id] = stack.count;
+				}
+			}
+		}
+
+		VisitedRooms.Clear();
+		if (data.visitedRooms != null)
+		{
+			foreach (string room in data.visitedRooms)
+			{
+				if (!string.IsNullOrEmpty(room))
+				{
+					VisitedRooms.Add(room);
+				}
+			}
+		}
+
+		PlayTime = data.playTime;
+		SceneName = data.sceneName;
+		SavePointId = data.savePointId;
+		PendingEntranceId = null;
+	}
+
+	/// <summary>세이브 포인트에서 현재 상태를 디스크에 쓴다.</summary>
+	public static bool SaveAtSavePoint(string sceneName, string savePointId, int slot = SaveSystem.DefaultSlot)
+	{
+		SceneName = sceneName;
+		SavePointId = savePointId;
+
+		if (!string.IsNullOrEmpty(sceneName))
+		{
+			VisitedRooms.Add(sceneName);
+		}
+
+		bool saved = SaveSystem.Save(CreateSaveData(sceneName, savePointId), slot);
+		if (saved)
+		{
+			Debug.Log($"[GameSession] Saved at {sceneName}/{savePointId} (slot {slot}).");
+		}
+
+		return saved;
+	}
+
+	/// <summary>디스크의 세이브를 메모리로 불러온다. 파일이 없거나 깨졌으면 false이고 메모리는 그대로다.</summary>
+	public static bool LoadFromDisk(int slot = SaveSystem.DefaultSlot)
+	{
+		if (!SaveSystem.TryLoad(out SaveData data, slot))
+		{
+			return false;
+		}
+
+		Apply(data);
+		return true;
+	}
+}

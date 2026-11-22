@@ -43,6 +43,11 @@ Corgi's Adventures in Wonderland 작업 규칙. 세션 시작 때 자동으로 �
   복제할 때마다 설계서의 "새 방 ↔ 원본 맵" 표에 기록한다.
 - 스크립트는 `Assets/01_Scripts/`에 둔다. 단 `Assets/04_Prefabs/Prefabs/` 아래에도 스크립트가 있다
   (`ClearDoor`, `SavePointLogic`, `NPCGuideLogic`, `DoorKey`, 함정류). 수정 전에 양쪽을 모두 확인한다.
+- **어셈블리 규칙:** 순수 로직(`GameFlags`, `FlagStore`, `SaveSystem`, `GameSession`, `PersistentId`)은 `Assets/01_Scripts/Core/`
+  (어셈블리 `Corgi.Core`)에 둔다. 기본 어셈블리(Assembly-CSharp)는 `Corgi.Core`를 쓸 수 있지만 **반대는 안 된다.**
+  따라서 `Corgi.Core`는 `PlayerLogic`, `GravityManager`, `SceneTransitionManager` 같은 기존 클래스를 참조할 수 없다.
+  기존 클래스에 의존하는 신규 코드(`RoomExit`, `PlayerAbilities` 등)는 `Corgi.Core` 밖에 둔다.
+  EditMode 테스트는 `Assets/Tests/EditMode/`(어셈블리 `Corgi.Core.Tests`)에 있고, `Corgi.Core`만 테스트할 수 있다.
 
 ## 5. 레거시 처리 방침
 
@@ -58,6 +63,7 @@ M7에서 삭제할 것들이다. **새로 늘리지 않는다.**
 ## 6. 작업 습관
 
 - 스크립트를 만들거나 고친 뒤에는 컴파일 에러를 확인한다(UnityMCP `read_console`). 확인 전에는 새 컴포넌트를 쓰지 않는다.
+  단 워크트리의 변경은 main을 열어 둔 Unity 에디터가 컴파일하지 않는다. 워크트리를 에디터로 열거나 병합한 뒤 확인한다.
 - 일부 `.cs`가 CP949라 한글 주석이 깨져 보인다. 수정할 때 인코딩을 확인하고, 새 파일은 UTF-8로 쓴다.
 - 입력은 InputAction 기준이다. 레거시 `Input.GetKeyDown`과 `Keyboard.current` 직접 폴링은 새로 늘리지 않는다.
 - 각 마일스톤(M1~M7)은 **플레이해서 확인 가능한 상태**로 끝낸다.
