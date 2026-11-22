@@ -17,6 +17,9 @@ Corgi's Adventures in Wonderland 작업 규칙. 세션 시작 때 자동으로 �
 - 중력은 **방향(Normal/Inverse)과 Floating의 독립된 두 축**이다.
   레이저 입력은 `GravityManager`의 락 카운트(방향용, 부유용 각각)로 관리한다.
   락이 걸려 있으면 수동 스위치가 거부된다. 능력도 같은 규칙을 따라야 한다.
+- **슬라임 동료**: 허브에서 합류하면(`FlagIds.CompanionSlimeJoined`) 코기 어깨 위(`PlayerCompanionSlime`)에 붙어 다닌다.
+  구멍(Floating Switch) 앞에서 E를 누르면 슬라임이 구멍으로 날아가 막고(20초), 끝나면 돌아온다. 튜토리얼에는 슬라임도 구멍도 없다.
+  새 맵의 구멍은 `SwitchLogic.requiredFlagId`에 이 플래그를 넣어 합류 전에는 눌리지 않게 한다.
 - 위험물은 전부 `PlayerDeath.Die()`로, 씬 리로드는 `StageRestartManager`로 모인다.
 - 월드 회색화는 URP RendererFeature(`InnerWorldColorRendererFeature`)와 `WorldColorStateManager`가 맡는다.
 
