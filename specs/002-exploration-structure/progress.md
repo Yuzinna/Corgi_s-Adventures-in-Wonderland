@@ -67,6 +67,13 @@
 - 확인용 씬 `World/_Test/Test_ElectricBarrier`: 상자로 막은 벽, 스위치 연동 벽. 플레이로 확인함(상자 뒤 안전, 앞 사망, 전원 꺼짐 안전, 안에 서 있을 때 전원 켜면 사망, 사망 후 방 초기화).
 - 위험물(전기벽, 쿵쿵이 `GravityCrusher`, 불꽃)은 **색 복원과 무관하게 항상 작동**하는 것으로 제안함(미확정). 색은 "도움이 되는 것이 깨어난다"(상자, 발판 등)로 좁히는 방향을 논의 중이다(6장).
 
+## 3-3. 문 두 종류: 잠긴 문(ClearDoor)과 방 연결문(OpenDoor) (2026-11-23)
+
+탐험형에서는 맵마다 열쇠를 다 모을 필요가 없으므로, 문의 역할을 나눈다.
+- `ClearDoor`(그림은 닫힌 문): 열쇠로 여는 **잠긴 문**. 이번에 스크립트와 프리팹은 바꾸지 않았다(열려도 그림은 그대로이고 빛만 켜진다. 열릴 때 그림을 바꾸는 선택 기능은 아직 없음).
+- `OpenDoor`(`Assets/04_Prefabs/Prefabs/ClearDoor/OpenDoor.prefab`, 그림 `OpenDoor_Upper/Lower.png`): 열린 그림 + `RoomExit`(문, E로 이동) + 발밑의 `RoomEntrance`(도착 지점). 씬에 놓고 `RoomExit`의 Target Scene(필요하면 Target Entrance Id)과 `Entrance`의 Entrance Id(`from_{출발 씬 이름}`)를 채운다. 새 스크립트는 없고 기존 `RoomExit`, `RoomEntrance`를 재사용한다.
+- 그림 생성기 `Tools/sprite_gen/make_open_door.py`, 프리팹 생성 메뉴 `Corgi/Setup Open Door`(다시 실행하면 프리팹을 새로 만든다). 플레이로 확인함(E로 `Test_RoomB`로 이동해 지정한 입구에서 생성).
+
 ## 4. 확정한 결정
 
 - 슬라임은 어깨 스프라이트가 아니라 **코기 하위 자식 오브젝트**로 둔다(코기 시트를 다시 그리지 않아도 되고, 구멍으로 떨어져 나가는 연출이 가능).
