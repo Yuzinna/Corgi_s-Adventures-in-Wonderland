@@ -1,10 +1,10 @@
-using UnityEditor;
+﻿using UnityEditor;
 using UnityEngine;
 
 /// <summary>
 /// 레일 톱날(RailSaw) 프리팹 3종(초원, 동굴, 분홍 산맥 팔레트)을 만드는 설정 도구. 메뉴: Corgi/Setup Rail Saw.
 /// 스프라이트는 Tools/sprite_gen/make_rail_saw.py가 만든 Assets/02_Resources/Sprites/Props/RailSaw/*.png를 쓴다.
-/// 프리팹은 Assets/04_Prefabs/Prefabs/RailSaw/ 에 만든다.
+/// 프리팹은 Assets/04_Prefabs/Prefabs/RailSaw/ 에 만든다. 직선(RailSaw_*)과 경로형 예시(RailSawPath_*: 닫힌 ㅁ자) 두 종류다.
 /// 다시 실행하면 프리팹을 처음부터 다시 만든다(프리팹에 손으로 한 수정은 사라진다). 씬에 놓은 인스턴스는 연결이 유지된다.
 /// </summary>
 public static class RailSawSetup
@@ -55,18 +55,28 @@ public static class RailSawSetup
 				continue;
 			}
 
-			Build(skin, frames, rail, cap, lit, particle, loopClip);
-			built++;
+			Sprite[] corners = LoadCorners(skin.key);
+			if (corners.Length < 4)
+			{
+				Debug.LogError($"[RailSawSetup] '{skin.key}' 모서리 스프라이트(corner_{skin.key}_ld/lu/rd/ru)를 찾지 못했습니다. make_rail_saw.py를 다시 실행하세요.");
+				continue;
+			}
+
+			Build(skin, frames, rail, cap, corners, lit, particle, loopClip, false);
+			Build(skin, frames, rail, cap, corners, lit, particle, loopClip, true);
+			built += 2;
 		}
 
 		AssetDatabase.SaveAssets();
 		AssetDatabase.Refresh();
-		Debug.Log($"[RailSawSetup] 프리팹 {built}개를 만들었습니다: {PrefabFolder}");
+		Debug.Log($"[RailSawSetup] 프리팹 {built}개를 만들었습니다(직선 RailSaw_*, 경로형 RailSawPath_*): {PrefabFolder}");
 	}
 
-	private static void Build(Skin skin, Sprite[] frames, Sprite rail, Sprite cap, Material lit, Material particleMaterial, AudioClip loopClip)
+	/// <summary>path가 false면 직선 톱날(RailSaw_*), true면 경로형 예시(RailSawPath_*: 닫힌 ㅁ자)를 만든다. 동작은 같은 RailSaw 스크립트다.</summary>
+	private static void Build(Skin skin, Sprite[] frames, Sprite rail, Sprite cap, Sprite[] corners, Material lit, Material particleMaterial, AudioClip loopClip, bool path)
 	{
-		GameObject root = new GameObject(skin.prefabName);
+		string prefabName = path ? skin.prefabName.Replace("RailSaw_", "RailSawPath_") : skin.prefabName;
+		GameObject root = new GameObject(prefabName);
 		try
 		{
 			AudioSource loop = root.AddComponent<AudioSource>();
@@ -91,6 +101,29 @@ public static class RailSawSetup
 			so.FindProperty("sparks").objectReferenceValue = sparks;
 			so.FindProperty("loopSource").objectReferenceValue = loop;
 			so.FindProperty("jamLoopSfx").objectReferenceValue = loopClip;
+			SerializedProperty cornerArray = so.FindProperty("cornerSprites");
+			cornerArray.arraySize = corners.Length;
+			for (int i = 0; i < corners.Length; i++)
+			{
+				cornerArray.GetArrayElementAtIndex(i).objectReferenceValue = corners[i];
+			}
+
+			if (path)
+			{
+				// 경로형 예시: 닫힌 ㅁ자(5x3칸). 직선용 레일과 막이는 끄고, 실행 중과 미리보기에서는 경로 그림이 자동으로 만들어진다.
+				Vector2[] square = { new Vector2(0f, 0f), new Vector2(5f, 0f), new Vector2(5f, -3f), new Vector2(0f, -3f) };
+				SerializedProperty pointArray = so.FindProperty("points");
+				pointArray.arraySize = square.Length;
+				for (int i = 0; i < square.Length; i++)
+				{
+					pointArray.GetArrayElementAtIndex(i).vector2Value = square[i];
+				}
+
+				so.FindProperty("closed").boolValue = true;
+				railRenderer.enabled = false;
+				capStart.enabled = false;
+				capEnd.enabled = false;
+			}
 			SerializedProperty array = so.FindProperty("bladeFrames");
 			array.arraySize = frames.Length;
 			for (int i = 0; i < frames.Length; i++)
@@ -100,7 +133,7 @@ public static class RailSawSetup
 
 			so.ApplyModifiedPropertiesWithoutUndo();
 
-			PrefabUtility.SaveAsPrefabAsset(root, $"{PrefabFolder}/{skin.prefabName}.prefab");
+			PrefabUtility.SaveAsPrefabAsset(root, $"{PrefabFolder}/{prefabName}.prefab");
 		}
 		finally
 		{
@@ -157,6 +190,23 @@ public static class RailSawSetup
 		renderer.sharedMaterial = material;
 		renderer.sortingOrder = 4;
 		return ps;
+	}
+
+	/// <summary>직각 모서리 4장을 ld, lu, rd, ru 순서로 가져온다(RailSaw.cornerSprites의 순서).</summary>
+	private static Sprite[] LoadCorners(string skinKey)
+	{
+		string[] orients = { "ld", "lu", "rd", "ru" };
+		System.Collections.Generic.List<Sprite> list = new System.Collections.Generic.List<Sprite>();
+		foreach (string orient in orients)
+		{
+			Sprite sprite = LoadSprite($"corner_{skinKey}_{orient}");
+			if (sprite != null)
+			{
+				list.Add(sprite);
+			}
+		}
+
+		return list.ToArray();
 	}
 
 	private static Sprite LoadSprite(string name)

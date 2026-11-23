@@ -6,6 +6,7 @@ Output (transparent PNG), for each skin in {meadow, cave, mountain}:
   saw_<skin>_0..3   24x24  blade, 8 teeth, 4 frames = one tooth period (11.25 deg per frame), loop for a seamless spin
   rail_<skin>       16x16  rail strip, seamless horizontally; drawn with SpriteRenderer "Tiled"
   cap_<skin>        16x24  rail end stop, block sits on the RIGHT half (mirror it for the start end)
+  corner_<skin>_<ld|lu|rd|ru>  16x16  right-angle rail corner joining the horizontal arm (l/r) and vertical arm (d/u)
 
 Usage:  python make_rail_saw.py <output_dir> [preview_png]
 """
@@ -165,14 +166,115 @@ def make_cap(skin):
     return rows
 
 
+CORNERS = ("ld", "lu", "rd", "ru")  # which two sides the corner joins: l/r = horizontal arm, d/u = vertical arm
+
+
+def make_corner(skin, orient):
+    """16x16 right-angle rail corner. Light always comes from the top-left, so every orientation is drawn, not rotated."""
+    c = SKINS[skin]
+    h, v = orient[0], orient[1]
+
+    def base(x, y):  # output pixel -> coordinates of the 'ld' design
+        return (15 - x if h == "r" else x), (15 - y if v == "u" else y)
+
+    def in_body(x, y):
+        bx, by = base(x, y)
+        return (bx <= 11 and 4 <= by <= 11) or (4 <= bx <= 11 and by >= 4)
+
+    def in_slot(x, y):
+        bx, by = base(x, y)
+        return (bx <= 9 and 6 <= by <= 9) or (6 <= bx <= 9 and by >= 6)
+
+    def is_outline(x, y):
+        if not in_body(x, y):
+            return False
+        return not (in_body(x - 1, y) and in_body(x + 1, y) and in_body(x, y - 1) and in_body(x, y + 1))
+
+    rows = []
+    for y in range(SIZE):
+        row = []
+        for x in range(SIZE):
+            if not in_body(x, y):
+                row.append(CLEAR)
+            elif is_outline(x, y):
+                row.append(rgba(c["outline"]))
+            elif base(x, y) == (10, 5):
+                row.append(rgba(c["tip"]))  # rivet on the outer corner
+            elif in_slot(x, y):
+                row.append(rgba(c["slot"]))
+            elif is_outline(x - 1, y) or is_outline(x, y - 1):
+                row.append(rgba(c["light"]))
+            else:
+                row.append(rgba(c["dark"]))
+        rows.append(row)
+    return rows
+
+
+def rot90_ccw(tile):
+    """Rotate a square tile 90 degrees counter-clockwise (top edge becomes the left edge)."""
+    n = len(tile)
+    out = [[CLEAR] * n for _ in range(n)]
+    for y in range(n):
+        for x in range(n):
+            out[n - 1 - x][y] = tile[y][x]
+    return out
+
+
+def loop_preview(path, scale=8):
+    """A 7x5 tile rectangle loop (rails + four corners) to check that the joints line up."""
+    bg = (0x28, 0x2C, 0x34, 255)
+    cols, rows_n = 7, 5
+    for_skin = []
+    for skin in SKINS:
+        rail_h = make_rail(skin)
+        rail_v = rot90_ccw(rail_h)
+        grid = [[None] * cols for _ in range(rows_n)]
+        for x in range(1, cols - 1):
+            grid[0][x] = rail_h
+            grid[rows_n - 1][x] = rail_h
+        for y in range(1, rows_n - 1):
+            grid[y][0] = rail_v
+            grid[y][cols - 1] = rail_v
+        grid[0][0] = make_corner(skin, "rd")
+        grid[0][cols - 1] = make_corner(skin, "ld")
+        grid[rows_n - 1][0] = make_corner(skin, "ru")
+        grid[rows_n - 1][cols - 1] = make_corner(skin, "lu")
+        for_skin.append(grid)
+
+    pad = 1
+    width = len(for_skin) * (cols * SIZE + pad * SIZE) + pad * SIZE
+    height = rows_n * SIZE + 2 * pad * SIZE
+    canvas = [[bg] * width for _ in range(height)]
+    for si, grid in enumerate(for_skin):
+        ox = pad * SIZE + si * (cols * SIZE + pad * SIZE)
+        oy = pad * SIZE
+        for gy in range(rows_n):
+            for gx in range(cols):
+                tile = grid[gy][gx]
+                if tile is None:
+                    continue
+                for y in range(SIZE):
+                    for x in range(SIZE):
+                        if tile[y][x][3]:
+                            canvas[oy + gy * SIZE + y][ox + gx * SIZE + x] = tile[y][x]
+    big = []
+    for row in canvas:
+        wide = [px for px in row for _ in range(scale)]
+        for _ in range(scale):
+            big.append(wide)
+    write_png(path, big)
+
+
 def preview(path, scale=8):
-    """Contact sheet: per skin a row of 4 blade frames, a rail piece and a cap, on a dark background."""
+    """Contact sheet: per skin a row of 4 blade frames, a rail piece, a cap and the 4 corners, on a dark background."""
     bg = (0x28, 0x2C, 0x34, 255)
     tiles = []
     for skin in SKINS:
         line = [make_blade(skin, f) for f in range(FRAMES)]
         line.append(make_rail(skin))
         line.append(make_cap(skin))
+        for orient in CORNERS:
+            line.append(make_corner(skin, orient))
         tiles.append(line)
     cols = max(len(t) for t in tiles)
     pad = 2
@@ -201,10 +303,15 @@ def main(out_dir, preview_path=None):
             write_png(os.path.join(out_dir, "saw_%s_%d.png" % (skin, f)), make_blade(skin, f))
         write_png(os.path.join(out_dir, "rail_%s.png" % skin), make_rail(skin))
         write_png(os.path.join(out_dir, "cap_%s.png" % skin), make_cap(skin))
+        for orient in CORNERS:
+            write_png(os.path.join(out_dir, "corner_%s_%s.png" % (skin, orient)), make_corner(skin, orient))
     print("wrote %d skins to %s" % (len(SKINS), out_dir))
     if preview_path:
         preview(preview_path)
         print("preview:", preview_path)
+        loop_path = os.path.splitext(preview_path)[0] + "_loop.png"
+        loop_preview(loop_path)
+        print("loop preview:", loop_path)
 
 
 if __name__ == "__main__":

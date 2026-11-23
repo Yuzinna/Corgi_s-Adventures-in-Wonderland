@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 using UnityEngine.SceneManagement;
 
 /// <summary>
@@ -126,6 +126,16 @@ public class ElectricBarrier : MonoBehaviour, IPowerable
 		if (sparks != null && sparks.isPlaying)
 		{
 			sparks.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+		}
+	}
+
+	/// <summary>경로형(ElectricBarrierPath)이 구간 길이를 정할 때 쓴다. 에디터 미리보기에서는 바로 그림에 반영한다.</summary>
+	public void SetLength(float value)
+	{
+		length = Mathf.Max(2f, value);
+		if (!Application.isPlaying)
+		{
+			ApplyLayout();
 		}
 	}
 

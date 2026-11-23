@@ -332,6 +332,13 @@ MonoBehaviour:
   endPause: 0.4
   startPhase: 0
   startReversed: 0
+  points: []
+  closed: 0
+  cornerSprites:
+  - {fileID: 21300000, guid: 8dd6dde44672207418c5eff2aefb2299, type: 3}
+  - {fileID: 21300000, guid: 7f169edcacdd85a46adae17cc78c8a33, type: 3}
+  - {fileID: 21300000, guid: 6e83044f0e4660f4ba3e6677c7e0cd2d, type: 3}
+  - {fileID: 21300000, guid: 953592ca0cd048649b1a247563d0f65c, type: 3}
   startPowered: 1
   killRadius: 0.62
   blockRadius: 0.75

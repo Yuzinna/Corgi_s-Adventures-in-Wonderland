@@ -1,4 +1,4 @@
-using UnityEditor;
+﻿using UnityEditor;
 using UnityEngine;
 using UnityEngine.Rendering.Universal;
 
@@ -14,6 +14,7 @@ public static class ElectricBarrierSetup
 	private const string PrefabFolder = "Assets/04_Prefabs/Prefabs/ElectricWall";
 	private const string BarrierPrefabPath = PrefabFolder + "/ElectricBarrier.prefab";
 	private const string SwitchPrefabPath = PrefabFolder + "/PowerSwitch.prefab";
+	private const string PathPrefabPath = PrefabFolder + "/ElectricBarrierPath.prefab";
 	private const string LoopClipPath = PrefabFolder + "/Sounds/white_noise_long.wav";
 	private const string LitMaterialPath = "Packages/com.unity.render-pipelines.universal/Runtime/Materials/Sprite-Lit-Default.mat";
 	private const string UnlitMaterialPath = "Packages/com.unity.render-pipelines.universal/Runtime/Materials/Sprite-Unlit-Default.mat";
@@ -42,11 +43,12 @@ public static class ElectricBarrierSetup
 		AudioClip loopClip = AssetDatabase.LoadAssetAtPath<AudioClip>(LoopClipPath);
 
 		BuildBarrier(beamFrames, postOn, postOff, flareFrames, lit, unlit, particle, loopClip);
+		BuildBarrierPath();
 		BuildSwitch(switchOn, switchOff, lit);
 
 		AssetDatabase.SaveAssets();
 		AssetDatabase.Refresh();
-		Debug.Log($"[ElectricBarrierSetup] 만들었습니다: {BarrierPrefabPath}, {SwitchPrefabPath}");
+		Debug.Log($"[ElectricBarrierSetup] 만들었습니다: {BarrierPrefabPath}, {PathPrefabPath}, {SwitchPrefabPath}");
 	}
 
 	private static void BuildBarrier(Sprite[] beamFrames, Sprite[] postOn, Sprite postOff, Sprite[] flareFrames,
@@ -89,6 +91,32 @@ public static class ElectricBarrierSetup
 			so.ApplyModifiedPropertiesWithoutUndo();
 
 			PrefabUtility.SaveAsPrefabAsset(root, BarrierPrefabPath);
+		}
+		finally
+		{
+			Object.DestroyImmediate(root);
+		}
+	}
+
+	/// <summary>경로형 전기벽(ㄱ자 예시). 구간마다 ElectricBarrier 프리팹을 놓는 컨테이너라서 위에서 만든 직선 프리팹이 먼저 있어야 한다.</summary>
+	private static void BuildBarrierPath()
+	{
+		AssetDatabase.ImportAsset(BarrierPrefabPath);
+		ElectricBarrier segment = AssetDatabase.LoadAssetAtPath<ElectricBarrier>(BarrierPrefabPath);
+		if (segment == null)
+		{
+			Debug.LogError($"[ElectricBarrierSetup] 직선 전기벽 프리팹을 읽지 못해 경로형을 만들지 못했습니다: {BarrierPrefabPath}");
+			return;
+		}
+
+		GameObject root = new GameObject("ElectricBarrierPath");
+		try
+		{
+			ElectricBarrierPath path = root.AddComponent<ElectricBarrierPath>();
+			SerializedObject so = new SerializedObject(path);
+			so.FindProperty("segmentPrefab").objectReferenceValue = segment;
+			so.ApplyModifiedPropertiesWithoutUndo();
+			PrefabUtility.SaveAsPrefabAsset(root, PathPrefabPath);
 		}
 		finally
 		{
