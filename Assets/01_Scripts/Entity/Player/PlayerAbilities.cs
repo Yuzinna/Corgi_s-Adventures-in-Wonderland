@@ -15,6 +15,7 @@ using UnityEngine;
 public class PlayerAbilities : MonoBehaviour
 {
 	private const float LandingGrace = 0.12f;
+	private const float DeniedToastInterval = 1.5f;
 
 	/// <summary>능력을 새로 얻었을 때(이미 가진 능력은 알리지 않는다).</summary>
 	public static event Action<string> OnAbilityGranted;
@@ -29,6 +30,7 @@ public class PlayerAbilities : MonoBehaviour
 	private bool _applyingFlip;
 	private string _lastLine;
 	private bool _lastUsable;
+	private float _lastDeniedToast = -10f;
 
 	public static bool Has(string abilityId)
 	{
@@ -143,6 +145,15 @@ public class PlayerAbilities : MonoBehaviour
 	/// <summary>Q 입력. 지금은 능력이 하나뿐이라 거꾸로 발바닥을 쓴다.</summary>
 	public void OnInputAbility()
 	{
+		// 능력을 가졌는데 방이 허용하지 않으면 이유를 알려 준다(연타해도 문구가 쌓이지 않게 간격을 둔다).
+		if (Has(AbilityIds.GravityFlip) && !RoomInfo.CurrentAllowsGravityFlip
+			&& Time.unscaledTime - _lastDeniedToast >= DeniedToastInterval)
+		{
+			_lastDeniedToast = Time.unscaledTime;
+			HudOverlay.Toast("이곳에서는 " + DisplayName(AbilityIds.GravityFlip) + "을 쓸 수 없다", 1.5f);
+			return;
+		}
+
 		TryUseGravityFlip();
 	}
 
