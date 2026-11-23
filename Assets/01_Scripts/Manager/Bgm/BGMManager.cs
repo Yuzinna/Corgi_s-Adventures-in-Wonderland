@@ -118,6 +118,15 @@ public class BgmManager : MonoBehaviour
 			return;
 		}
 
+		// 탐험형 방: 씬 이름 대신 방의 RoomInfo.area로 고른다. RoomInfo가 없는 기존 맵은 아래 이름 규칙을 그대로 쓴다.
+		if (TryGetAreaBgm(sceneName, out clip, out volume))
+		{
+			return;
+		}
+
+		clip = menuBgm;
+		volume = menuVolume;
+
 		if (sceneName.StartsWith(mapScenePrefix))
 		{
 			string remaining = sceneName.Substring(mapScenePrefix.Length);
@@ -137,6 +146,46 @@ public class BgmManager : MonoBehaviour
 				clip = chapter3Bgm;
 				volume = ch3Volume;
 			}
+		}
+	}
+
+	/// <summary>
+	/// 활성 씬에 RoomInfo가 있고 그 지역의 BGM이 정해져 있으면 true.
+	/// 초원/동굴/분홍 산맥은 챕터 1/2/3 BGM을 쓴다. 허브, 최종 지역, 지역 없음은 전용 BGM이 생길 때까지 false(메뉴 BGM).
+	/// 다른 씬(추가 로드, 다음 씬 미리보기)은 RoomInfo로 알 수 없으므로 활성 씬일 때만 본다.
+	/// </summary>
+	private bool TryGetAreaBgm(string sceneName, out AudioClip clip, out float volume)
+	{
+		clip = null;
+		volume = 0f;
+
+		if (sceneName != SceneManager.GetActiveScene().name)
+		{
+			return false;
+		}
+
+		RoomInfo room = RoomInfo.Current;
+		if (room == null)
+		{
+			return false;
+		}
+
+		switch (room.Area)
+		{
+			case RoomArea.Meadow:
+				clip = chapter1Bgm;
+				volume = ch1Volume;
+				return clip != null;
+			case RoomArea.Cave:
+				clip = chapter2Bgm;
+				volume = ch2Volume;
+				return clip != null;
+			case RoomArea.PinkMountain:
+				clip = chapter3Bgm;
+				volume = ch3Volume;
+				return clip != null;
+			default:
+				return false;
 		}
 	}
 

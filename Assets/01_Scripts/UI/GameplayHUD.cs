@@ -53,7 +53,11 @@ public class GameplayHUD : MonoBehaviour
 	{
 		UnbindClearDoor();
 
-		bool isPlayableMap = TryGetStageLabel(sceneName, out string stageLabel);
+		// 탐험형 방(RoomInfo가 있는 씬)이 우선이고, 없으면 기존 map숫자-숫자 규칙을 쓴다.
+		RoomInfo room = RoomInfo.Current;
+		bool isExplorationRoom = room != null;
+		string stageLabel = "";
+		bool isPlayableMap = isExplorationRoom || TryGetStageLabel(sceneName, out stageLabel);
 		SetHudVisible(isPlayableMap);
 		if (!isPlayableMap)
 		{
@@ -62,11 +66,36 @@ public class GameplayHUD : MonoBehaviour
 
 		if (stageText != null)
 		{
-			stageText.text = $"현재 스테이지 : {stageLabel}";
+			if (isExplorationRoom)
+			{
+				string roomName = room.DisplayName;
+				stageText.gameObject.SetActive(!string.IsNullOrEmpty(roomName));
+				stageText.text = roomName;
+			}
+			else
+			{
+				stageText.gameObject.SetActive(true);
+				stageText.text = $"현재 스테이지 : {stageLabel}";
+			}
 		}
 
+		// 열쇠가 없는 통로/허브 방에서 "남은 열쇠 : 0"이 뜨지 않게, 탐험형 방은 열쇠가 있을 때만 보인다.
+		SetKeyTextVisible(!isExplorationRoom || HasKeyPuzzle());
 		SetRemainingKeyText(0);
 		_bindDoorRoutine = StartCoroutine(BindClearDoorAfterSceneStart());
+	}
+
+	private static bool HasKeyPuzzle()
+	{
+		return FindFirstObjectByType<ClearDoor>() != null || FindFirstObjectByType<DoorKey>() != null;
+	}
+
+	private void SetKeyTextVisible(bool visible)
+	{
+		if (keyText != null)
+		{
+			keyText.gameObject.SetActive(visible);
+		}
 	}
 
 	private IEnumerator BindClearDoorAfterSceneStart()

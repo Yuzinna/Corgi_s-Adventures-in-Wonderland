@@ -12,7 +12,7 @@
 | M1 기반 시스템 (GameFlags, SaveSystem 등) | 구현과 커밋 완료. EditMode 테스트 실행 결과는 이 문서에 기록돼 있지 않다(5장) |
 | 슬라임 동료 (M3·M4의 일부를 앞당김) | 구현 완료, 테스트 씬에서 검증함 |
 | 튜토리얼 씬 2개 + 허브 씬 | 첫 번째 `Meadow_Start`만 있음. 두 번째와 허브는 사용자가 만들 예정 |
-| **M2 방 이동** | **진행 중.** 입구/출구/`LoadRoom`/입구 기반 생성과 부활 코드 작성, 컴파일 통과, `RoomInfo`(부활 방식)/`RoomSavePoint` 포함해 메인(`try-exploration`)에 병합, 테스트 씬에서 플레이 검증 완료(입구 이동, 입구 부활, 세이브 포인트 부활). 남은 것: `RoomInfo`를 BGM/HUD/일시정지에 연결, `GravityManager` 구독 정리, `StageValidator` |
+| **M2 방 이동** | **진행 중.** 입구/출구/`LoadRoom`/입구 기반 생성과 부활 코드 작성, 컴파일 통과, `RoomInfo`(부활 방식)/`RoomSavePoint` 포함해 메인(`try-exploration`)에 병합, 테스트 씬에서 플레이 검증 완료(입구 이동, 입구 부활, 세이브 포인트 부활). `RoomInfo`를 BGM/HUD/일시정지에 연결(코드 작성, 컴파일 통과, 씬 플레이 확인은 아직). 남은 것: `GravityManager` 구독 정리, `StageValidator` |
 | M3 초원 수직 슬라이스, M4 능력, M5~M7 | 미착수 |
 
 **저장소 상태 (2026-11-23)**
@@ -75,7 +75,7 @@
 
 - **스크립트로 칠한 타일맵은 콜라이더가 안 생길 수 있다.** 플레이 시작 때 바닥 콜라이더가 만들어지지 않아 플레이어가 떨어진다. 에디터에서 `Tilemap.RefreshAllTiles()` 후 `TilemapCollider2D`를 껐다 켜고 씬을 저장하면 해결된다(테스트 씬에 적용함). 타일 팔레트로 칠할 때는 보통 문제가 없었다.
 - **`RootGrid` 프리팹의 타일맵 세 개는 기본으로 (-4, -2) 오프셋**이 있다. 코드로 칠하거나 오브젝트를 배치할 때 이 값을 0으로 돌릴지 정해야 한다. `Meadow_Start`는 오프셋을 그대로 두고 오브젝트를 맞췄고, 카메라 범위(`CameraBoundary`)는 사용자가 맞춘 값이다.
-- **`BGMManager`, `GameplayHUD`, `PauseMenuLogic`이 씬 이름 `map숫자-숫자`에 의존한다.** 새 씬에서는 BGM이 메뉴 음악이 되고 HUD 스테이지 라벨이 비어 보인다. M2의 `RoomInfo`에서 해결한다.
+- **`BGMManager`, `GameplayHUD`, `PauseMenuLogic`은 `RoomInfo`가 있는 씬이면 그것을 먼저 쓰고, 없으면 기존 `map숫자-숫자` 이름 규칙으로 폴백한다.** BGM은 `RoomInfo.area`가 초원/동굴/분홍 산맥일 때 챕터 1/2/3 BGM, 허브/최종/지역 없음은 메뉴 BGM(전용 곡이 생기면 `BgmManager.TryGetAreaBgm`에 추가). HUD는 방 이름(`displayName`, 없으면 지역 이름)을 보이고 열쇠 텍스트는 `ClearDoor`/`DoorKey`가 있을 때만 보인다. 일시정지 화면은 숫자 이미지 대신 `stageText`에 방 이름을 쓴다.
 - 슬라임은 조명의 영향을 받는 머티리얼이라 어두운 씬(`Meadow_Start`)에서는 코기보다 어둡게 보일 수 있다.
 - 에디터 창이 비활성이면 플레이가 멈춘다(`Application.runInBackground=false`). 자동 검증할 때만 문제다.
 - 씬 이름 `Meadow_Start`는 CLAUDE.md의 이름 규칙(`{지역}_{종류}{번호}`)에서 벗어난 시작 방 예외다.
@@ -93,7 +93,7 @@
 
 1. 사용자: 두 번째 튜토리얼 씬과 허브 씬 제작(`Meadow_Start`를 복제해서 `World/` 아래에).
 2. **M2 방 이동** (`design.md` 7.3과 마일스톤 표 참고):
-   1. `RoomInfo`(area enum) 만들고 BGM, HUD, 일시정지 표시를 이름 파싱 대신 `RoomInfo`로. `map` 접두사는 폴백으로 유지
+   1. ~~`RoomInfo`로 BGM, HUD, 일시정지 표시~~ (작성함, `map` 접두사는 폴백으로 유지). **플레이 확인은 아직**: 방에 `RoomInfo`를 두고 BGM/HUD 라벨/일시정지 이름이 바뀌는지
    2. `GravityManager`의 씬 로드 시 이벤트 구독자 일괄 `null` 초기화 제거, 구독자는 `OnDisable`에서 해제
    3. ~~`RoomEntrance`, `RoomExit`~~ (작성함, `Assets/01_Scripts/Room/`)
    4. ~~`SceneTransitionManager.LoadRoom`~~ (작성함)

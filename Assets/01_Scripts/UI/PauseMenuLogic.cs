@@ -139,6 +139,21 @@ public class PauseMenuLogic : MonoBehaviour
 
 	private void UpdateStageDisplay()
 	{
+		// 탐험형 방은 숫자 이미지 대신 방 이름을 텍스트로 보여 준다.
+		RoomInfo room = RoomInfo.Current;
+		if (room != null)
+		{
+			SetStageImagesVisible(false);
+			if (stageText != null)
+			{
+				string roomName = room.DisplayName;
+				stageText.text = roomName;
+				SetStageTextVisible(!string.IsNullOrEmpty(roomName));
+			}
+
+			return;
+		}
+
 		string currentSceneName = SceneManager.GetActiveScene().name;
 		Match match = Regex.Match(currentSceneName, @"^map(\d+)-(\d+)$", RegexOptions.IgnoreCase);
 
