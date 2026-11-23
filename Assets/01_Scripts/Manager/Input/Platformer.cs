@@ -215,7 +215,7 @@ public partial class @Platformer: IInputActionCollection2, IDisposable
                 {
                     ""name"": """",
                     ""id"": ""7a1d8ddd-5608-4e71-b6d3-d5db78fa96d1"",
-                    ""path"": ""<Keyboard>/y"",
+                    ""path"": ""<Keyboard>/r"",
                     ""interactions"": """",
                     ""processors"": """",
                     ""groups"": "";Keyboard&Mouse"",

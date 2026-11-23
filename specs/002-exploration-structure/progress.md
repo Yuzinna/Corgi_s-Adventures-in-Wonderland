@@ -148,7 +148,8 @@
   - 새 상호작용 대상이 "막힐 수 있다"면 `IInteractionGate`만 구현하고 프리팹에 `InteractionDialogue`를 붙이면 된다. 지금 구현한 대상은 `SwitchLogic`(Floating의 `requiredFlagId` 미충족, 기본 "아직 아무 일도 일어나지 않는다."), `RoomExit`(Door 타입이 닫힘, 기본 `lockedMessage` → "굳게 닫혀 있다."). 가장자리 통로(`EdgeTrigger`)는 멈추면 안 되므로 기존 토스트 그대로.
 - 대화 중 막는 입력: Esc(`GameManager.TogglePause`, `PauseMenuLogic.Update`, `PlayerInput.OnPause`), Q(`PlayerAbilities.OnInputAbility`), Y(`PlayerInput.OnRestart`). 이동, 점프, 드롭, 당기기는 `SetMovementLocked`가 막는다.
 - 창 위치: 기본은 화면 아래. 코기가 화면 아래쪽(뷰포트 y < 0.42)에 있어 창에 가려질 것 같으면 **위쪽에 띄운다**(방 맨 아래에 서 있을 때 코기가 가려지는 것을 확인하고 추가). 위치 판정은 열릴 때 한 번.
-- 아직 안 한 것: 위쪽 배치의 플레이 확인, Y 재시작 차단 실제 키 확인, 이름표/얼굴/선택지, 저장 완료와 능력 획득 안내를 대화창으로 바꾸는 일.
+- 재시작 키는 Y에서 **R**로 바꿨다(`Platformer.inputactions`의 Restart 바인딩, 2026-11-24).
+- 아직 안 한 것: R 재시작 차단과 E의 실제 키 입력 확인, 이름표/얼굴/선택지, 저장 완료와 능력 획득 안내를 대화창으로 바꾸는 일.
 
 ## 4. 확정한 결정
 

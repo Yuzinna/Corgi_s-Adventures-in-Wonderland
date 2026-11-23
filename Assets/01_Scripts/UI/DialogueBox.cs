@@ -10,7 +10,7 @@ using UnityEngine.UI;
 /// 필요할 때 스스로 만들어지고 씬이 바뀌면 사라진다(HudOverlay와 같은 방식).
 /// 사용: DialogueBox.Show(new[] { "여기엔 아무것도 없다." }). 열려 있는 동안은 DialogueBox.IsOpen이 true다.
 /// 입력은 플레이어의 "강제 상호작용 대상"(PlayerLogic.SetForcedInteractable)으로 받으므로 새 키 바인딩이 필요 없다.
-/// 열려 있는 동안 막아야 하는 입력(Esc 일시정지, Q 능력, Y 재시작)은 각 입력 처리부가 IsOpen을 확인한다.
+/// 열려 있는 동안 막아야 하는 입력(Esc 일시정지, Q 능력, R 재시작)은 각 입력 처리부가 IsOpen을 확인한다.
 /// </summary>
 public class DialogueBox : MonoBehaviour, IInteractable
 {
