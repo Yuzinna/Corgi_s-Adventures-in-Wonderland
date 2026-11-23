@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>죽었을 때 어디서 부활할지.</summary>
@@ -37,9 +38,53 @@ public class RoomInfo : MonoBehaviour
 	[Tooltip("색이 돌아왔을 때(부유 상태) 점프력 x1.3을 줄지. 탐험형 방에서는 끈다: 색의 효과는 주변 사물이 깨어나는 것(ColorRestoredObject)이다. 기존 퍼즐처럼 점프 보너스가 필요한 방만 켠다.")]
 	[SerializeField] private bool restoredJumpBonus = false;
 
+	[Tooltip("거꾸로 발바닥(중력 반전 능력)을 이 방에서 쓸 수 있는지. 퍼즐 방은 끈다. RoomInfo가 없는 기존 맵(Last/)에서는 항상 쓸 수 없다.")]
+	[SerializeField] private bool allowGravityFlip = true;
+
+	[Tooltip("카메라 경계(CameraBoundary)에서 멀리 벗어나 오래 머물면 입구에서 부활시킨다(능력으로 맵 밖에 나가 갇히는 것을 막는 안전장치). 경계를 쓰지 않는 방이면 아무 일도 하지 않는다.")]
+	[SerializeField] private bool guardRoomBounds = true;
+
+	private static readonly List<RoomInfo> Active = new List<RoomInfo>();
+
 	public RoomArea Area => area;
 	public RespawnMode RespawnMode => respawnMode;
 	public bool RestoredJumpBonus => restoredJumpBonus;
+	public bool AllowGravityFlip => allowGravityFlip;
+	public bool GuardRoomBounds => guardRoomBounds;
+
+	private void Awake()
+	{
+		if (guardRoomBounds && GetComponent<RoomBoundsGuard>() == null)
+		{
+			gameObject.AddComponent<RoomBoundsGuard>();
+		}
+	}
+
+	private void OnEnable()
+	{
+		if (!Active.Contains(this))
+		{
+			Active.Add(this);
+		}
+	}
+
+	private void OnDisable()
+	{
+		Active.Remove(this);
+	}
+
+	/// <summary>
+	/// 지금 방에서 거꾸로 발바닥을 쓸 수 있는지. 매 프레임 불러도 되도록 탐색하지 않고 켜진 RoomInfo 목록을 쓴다.
+	/// RoomInfo가 없는 방(기존 Last/ 맵)은 false.
+	/// </summary>
+	public static bool CurrentAllowsGravityFlip
+	{
+		get
+		{
+			Active.RemoveAll(info => info == null);
+			return Active.Count > 0 && Active[Active.Count - 1].allowGravityFlip;
+		}
+	}
 
 	/// <summary>화면에 표시할 이름. 직접 적은 이름이 우선이고, 없으면 지역 이름. 둘 다 없으면 빈 문자열.</summary>
 	public string DisplayName => !string.IsNullOrEmpty(displayName) ? displayName : AreaLabel(area);

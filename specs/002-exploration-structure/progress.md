@@ -108,6 +108,8 @@
 튜토리얼 구조(튜토리얼 1에 능력 획득 후 다시 와야 닿는 숨겨진 방, 튜토리얼 2에 허브로 가는 문과 챕터 1 클리어 뒤 열리는 동굴 문)를 만들 수 있게 한 시스템이다. 맵 제작은 사용자가 한다.
 - **능력(`PlayerAbilities`, `Assets/01_Scripts/Entity/Player/`)**: 보유 여부는 `GameSession.Abilities`(세이브에 포함)이고, 얻으면 같은 ID의 플래그도 켜진다(그래서 문 조건에 `ability_gravity_flip`을 그대로 쓸 수 있다). ID는 `AbilityIds`(`Core`). `PlayerInput`이 플레이어에 컴포넌트를 붙여 주므로 프리팹은 고치지 않았다. 능력이 없으면 아무 일도 하지 않는다(기존 `Last/` 맵 그대로).
 - **거꾸로 발바닥(Q)**: 중력 방향을 뒤집는다. `GravityManager.TryChangeDirectionManual`을 쓰므로 스위치가 방향을 잠그고 있으면 거부된다. **뒤집은 뒤 착지해야 다시 쓸 수 있다**(설계서 5.1). 입력은 `Platformer.inputactions`에 `Ability` 액션(Q)을 추가했다. **토글/홀드 결정(CLAUDE.md 7장)은 확정이 아니다**: 지금은 "누를 때마다 뒤집기(토글) + 착지 제한"이고 키도 임시다.
+- **방 단위 허용(`RoomInfo.allowGravityFlip`)**: 방이 허용하지 않으면 능력을 쓸 수 없다(HUD 능력 줄이 회색). 기본은 허용이고, 퍼즐 방은 끈다. **`RoomInfo`가 없는 기존 `Last/` 맵은 항상 금지**라서 능력을 얻고 1맵으로 돌아가도 기존 퍼즐이 깨지지 않는다. 그래서 튜토리얼 1, 2와 허브처럼 능력을 쓰게 할 `World/` 씬에는 `RoomInfo`를 꼭 둔다(`Area`는 BGM과 HUD 이름에 영향). 중력은 씬이 로드될 때마다 초기화되므로 뒤집힌 채 다른 방으로 넘어가지 않는다.
+- **방 경계 안전장치(`RoomBoundsGuard`)**: `RoomInfo.guardRoomBounds`(기본 켜짐)이면 자동으로 붙는다. 플레이어가 카메라 경계(`CinemachineConfiner2D`의 Bounding Shape)에서 `margin`(3칸) 넘게 벗어나 `graceSeconds`(2초) 넘게 있으면 `PlayerDeath.Die()`로 입구 부활. 카메라 경계가 없는 방에서는 아무 일도 하지 않는다. **경계 밖에 숨겨진 방을 두면 부활해 버리므로** 숨겨진 방은 카메라 경계 안에 넣거나 `margin`을 키운다.
 - **`AbilityBlockZone`**: 트리거 콜라이더 안에서는 능력을 쓸 수 없다(기존 퍼즐 방 보호용). 능력으로 뒤집힌 채 들어오면 갇히지 않도록 중력을 원래대로 돌린다.
 - **`AbilityPickup`(프리팹 `Assets/04_Prefabs/Prefabs/Ability/AbilityPickup_GravityFlip`)**: 닿으면 능력을 주고 영구히 사라진다(`PersistentId`로 기억. **씬 이름을 바꾸면 "먹음" 기록이 풀리므로 이름을 정한 뒤에 쓴다**). 그림은 거꾸로 된 발바닥 도트(`Tools/sprite_gen/make_ability_icon.py`). 메뉴 `Corgi/Setup Ability Pickup`.
 - **화면 안내(`HudOverlay`)**: 위쪽에 잠깐 뜨는 문구(토스트)와 왼쪽 아래의 능력 줄(`[Q] 거꾸로 발바닥`, 쓸 수 없을 때 회색). 글꼴은 `GameplayHUD`의 글꼴을 따라간다.

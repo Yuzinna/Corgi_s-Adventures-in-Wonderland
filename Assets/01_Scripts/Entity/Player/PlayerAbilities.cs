@@ -8,6 +8,7 @@ using UnityEngine;
 ///
 /// 거꾸로 발바닥(<see cref="AbilityIds.GravityFlip"/>, Q): 중력 방향을 뒤집는다. GravityManager의 수동 스위치와 같은 경로를 쓰므로
 /// 스위치가 방향을 잠그고 있으면 거부된다. 뒤집은 뒤 착지해야 다시 쓸 수 있다.
+/// 방(<see cref="RoomInfo.AllowGravityFlip"/>)이 허용하지 않으면 쓸 수 없다. RoomInfo가 없는 기존 맵은 항상 쓸 수 없다.
 /// 능력 봉인 구역(<see cref="AbilityBlockZone"/>) 안에서는 쓸 수 없다. 능력으로 뒤집힌 채 봉인 구역에 들어가면 중력을 원래대로 돌린다(갇힘 방지).
 /// </summary>
 [DisallowMultipleComponent]
@@ -97,6 +98,12 @@ public class PlayerAbilities : MonoBehaviour
 
 		if (abilityId == AbilityIds.GravityFlip)
 		{
+			// 방이 허용하지 않으면(퍼즐 방, RoomInfo가 없는 기존 맵) 쓸 수 없다.
+			if (!RoomInfo.CurrentAllowsGravityFlip)
+			{
+				return false;
+			}
+
 			GravityManager gravity = GravityManager.Instance;
 			return gravity != null && !gravity.IsDirectionLocked && !_flipSpent;
 		}
