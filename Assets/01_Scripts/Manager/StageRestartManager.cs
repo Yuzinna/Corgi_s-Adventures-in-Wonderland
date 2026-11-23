@@ -285,8 +285,24 @@ public class StageRestartManager : MonoBehaviour
 			GameManager.Instance.IsPaused = false;
 		}
 
-		string restartScene = GetRestartSceneIdentifier();
-		Transform startPoint = GetRestartSpawnPoint();
+		string restartScene;
+		Transform startPoint;
+
+		if (TryGetSavePointRespawn(out string savePointScene, out string savePointEntranceId))
+		{
+			// 탐험형: 이 방이 SavePoint 부활로 설정돼 있으면 마지막 세이브 포인트의 방으로 간다.
+			// 플래그(진행 상황)는 메모리에 그대로 둔다. 다른 방이면 카메라 이동은 건너뛴다.
+			restartScene = savePointScene;
+			GameSession.PendingEntranceId = savePointEntranceId;
+			bool sameScene = savePointScene == SceneManager.GetActiveScene().name;
+			RoomEntrance target = sameScene ? RoomEntrance.Find(savePointEntranceId) : null;
+			startPoint = target != null ? target.transform : null;
+		}
+		else
+		{
+			restartScene = GetRestartSceneIdentifier();
+			startPoint = GetRestartSpawnPoint();
+		}
 
 		if (startPoint != null)
 		{
@@ -306,6 +322,32 @@ public class StageRestartManager : MonoBehaviour
 			SceneTransitionManager.Instance.SkipNextSceneFadeIn();
 		}
 		SceneManager.LoadScene(restartScene);
+	}
+
+	/// <summary>
+	/// 현재 방이 RespawnMode.SavePoint이고, 저장된 세이브 포인트(씬과 입구 ID)가 있으며 그 씬을 불러올 수 있을 때 true.
+	/// 하나라도 빠지면 false가 되어 기존의 "방 입구 부활"로 대체된다.
+	/// </summary>
+	private static bool TryGetSavePointRespawn(out string sceneName, out string entranceId)
+	{
+		sceneName = GameSession.SceneName;
+		entranceId = GameSession.SavePointId;
+
+		if (!GameSession.IsExploration ||
+			RoomInfo.CurrentRespawnMode != RespawnMode.SavePoint ||
+			string.IsNullOrEmpty(sceneName) ||
+			string.IsNullOrEmpty(entranceId))
+		{
+			return false;
+		}
+
+		if (!Application.CanStreamedLevelBeLoaded(sceneName))
+		{
+			Debug.LogWarning($"[StageRestartManager] Save point scene '{sceneName}' is not in the build settings. Respawning at the room entrance instead.");
+			return false;
+		}
+
+		return true;
 	}
 
 	private string GetRestartSceneIdentifier()

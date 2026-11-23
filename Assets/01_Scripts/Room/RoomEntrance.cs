@@ -15,6 +15,15 @@ public class RoomEntrance : MonoBehaviour
 	public string EntranceId => entranceId;
 	public Vector2 SpawnVelocity => spawnVelocity;
 
+	/// <summary>
+	/// 입구 ID 규칙: 출발한 씬 이름 앞에 "from_"을 붙인다. 예) Meadow_P02에서 오면 "from_Meadow_P02".
+	/// RoomExit.targetEntranceId를 비워 두면 이 규칙으로 도착 입구를 찾으므로, 출구에는 대상 씬만 적으면 된다.
+	/// </summary>
+	public static string IdFromScene(string sourceSceneName)
+	{
+		return "from_" + sourceSceneName;
+	}
+
 	/// <summary>활성 씬에서 ID가 같은 입구를 찾는다. 없으면 null.</summary>
 	public static RoomEntrance Find(string id)
 	{

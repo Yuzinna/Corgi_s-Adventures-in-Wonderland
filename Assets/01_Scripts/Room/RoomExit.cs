@@ -20,7 +20,7 @@ public class RoomExit : MonoBehaviour, IInteractable
 	[Tooltip("이동할 방의 씬 이름. 빌드 설정에 등록돼 있어야 한다.")]
 	[SerializeField] private string targetScene;
 
-	[Tooltip("도착할 방에 있는 RoomEntrance의 ID.")]
+	[Tooltip("도착할 방에 있는 RoomEntrance의 ID. 비워 두면 \"from_{이 방의 씬 이름}\" 입구로 간다. 같은 방으로 가는 출구가 둘 이상일 때만 직접 적는다.")]
 	[SerializeField] private string targetEntranceId;
 
 	[SerializeField] private RoomExitType type = RoomExitType.EdgeTrigger;
@@ -84,7 +84,11 @@ public class RoomExit : MonoBehaviour, IInteractable
 			return;
 		}
 
-		SceneTransitionManager.Instance.LoadRoom(targetScene, targetEntranceId, fadeDuration);
+		string entranceId = string.IsNullOrEmpty(targetEntranceId)
+			? RoomEntrance.IdFromScene(gameObject.scene.name)
+			: targetEntranceId;
+
+		SceneTransitionManager.Instance.LoadRoom(targetScene, entranceId, fadeDuration);
 	}
 
 	private void OnDrawGizmos()
