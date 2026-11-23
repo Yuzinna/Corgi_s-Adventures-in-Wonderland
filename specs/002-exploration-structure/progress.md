@@ -12,7 +12,7 @@
 | M1 기반 시스템 (GameFlags, SaveSystem 등) | 구현과 커밋 완료. EditMode 테스트 실행 결과는 이 문서에 기록돼 있지 않다(5장) |
 | 슬라임 동료 (M3·M4의 일부를 앞당김) | 구현 완료, 테스트 씬에서 검증함 |
 | 튜토리얼 씬 2개 + 허브 씬 | 첫 번째 `Meadow_Start`만 있음. 두 번째와 허브는 사용자가 만들 예정 |
-| **M2 방 이동** | **진행 중.** 입구/출구/`LoadRoom`/입구 기반 생성과 부활 코드 작성, 컴파일 통과, 커밋 `c16c769`로 메인(`try-exploration`)에 병합함. 아직 씬에서 플레이 검증 안 함. 남은 것: `RoomInfo`, `GravityManager` 구독 정리, `StageValidator`/빌드 설정 |
+| **M2 방 이동** | **진행 중.** 입구/출구/`LoadRoom`/입구 기반 생성과 부활 코드 작성, 컴파일 통과, `RoomInfo`(부활 방식)/`RoomSavePoint` 포함해 메인(`try-exploration`)에 병합, 테스트 씬에서 플레이 검증 완료(입구 이동, 입구 부활, 세이브 포인트 부활). 남은 것: `RoomInfo`를 BGM/HUD/일시정지에 연결, `GravityManager` 구독 정리, `StageValidator` |
 | M3 초원 수직 슬라이스, M4 능력, M5~M7 | 미착수 |
 
 **저장소 상태 (2026-11-23)**
@@ -97,8 +97,8 @@
    2. `GravityManager`의 씬 로드 시 이벤트 구독자 일괄 `null` 초기화 제거, 구독자는 `OnDisable`에서 해제
    3. ~~`RoomEntrance`, `RoomExit`~~ (작성함, `Assets/01_Scripts/Room/`)
    4. ~~`SceneTransitionManager.LoadRoom`~~ (작성함)
-   5. ~~`PlayerSpawner`/`StageRestartManager`의 입구 분기~~ (작성함, `RoomEntrance.ResolveSpawnEntrance`). **플레이 검증은 아직**: 씬 2개에 입구/출구를 배치하고 왕복, 사망 부활 확인
-   6. `StageValidator`에 `RoomExit` 대상 검사, `EditorBuildSettings`에 새 씬 등록
+   5. ~~`PlayerSpawner`/`StageRestartManager`의 입구 분기~~ (작성함, `RoomEntrance.ResolveSpawnEntrance`). 플레이 검증 완료: 가장자리/문 이동, 입구 부활, 세이브 포인트 부활
+   6. `StageValidator`에 `RoomExit` 대상 검사(빌드 설정 등록은 함)
 3. 튜토리얼 → 허브 연결과 허브에서 슬라임 합류 연출(M3). 합류 연출에서 `FlagIds.CompanionSlimeJoined`를 켠다.
 4. 이후 M3~M7은 `design.md` 마일스톤 표를 따른다. 레거시 삭제(M7)는 마지막에 한다.
 
@@ -111,8 +111,9 @@
 
 ## 9. 아직 커밋되지 않은 것
 
-- 메인 체크아웃: 새 `.meta` 파일들(`FlagIds.cs`, `PlayerCompanionSlime.cs`, `SlimeCompanionSetup.cs`, 스프라이트 폴더와 PNG 9개), 씬 2개와 `World/` 폴더, 설정 도구로 바뀐 `PlayerOrigin.prefab`. 정상 동작을 확인한 뒤 커밋한다.
-- 사용자 작업(`map1-1.unity`, `ppt`, `EditorBuildSettings`, `Packages`, 지운 `Test`/`StarBoundMapsOrigin` 폴더 등)은 이 기록과 무관하다.
+- 메인 체크아웃의 `.meta`, `World/` 씬 5개, `PlayerOrigin.prefab`, `InnerWorldColorRestore.mat`, `EditorBuildSettings`(World 씬 4개 등록)는 2026-11-23에 커밋했다(`c32a1be`, `e748c13`, `40937f6`).
+- 테스트 씬 `Test_RoomA/B`에는 `RoomInfo`와 `RoomSavePoint`가 디스크에 저장돼 있지 않다. 세이브 포인트 부활 검증은 사용자가 저장하지 않은 상태의 씬에서 했다. 다시 검증하려면 씬에 직접 배치한다.
+- 사용자 작업(`map1-1.unity`, `ppt`, `.gitignore`, `Dontdestroy.cs`, `Packages`, 지운 `Test`/`StarBoundMapsOrigin` 폴더 등)은 이 기록과 무관하다.
 - 워크트리를 Unity로 열어서 생긴 변경(`Template.scenetemplate`, `Plugins/AllIn1SpriteShader`, `ProjectSettings`)은 의도한 것이 아니므로 커밋하지 않는다.
 
 ## 10. 작업 방법 메모
