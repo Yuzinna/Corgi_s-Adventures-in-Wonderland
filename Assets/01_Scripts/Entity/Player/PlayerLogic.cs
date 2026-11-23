@@ -19,7 +19,8 @@ public class PlayerLogic : MonoBehaviour
 		get
 		{
 			bool isFloating = GravityManager.Instance != null && GravityManager.Instance.IsFloatingEnabled;
-			return isFloating ? _baseJumpForce * floatingJumpMultiplier : _baseJumpForce;
+			// 탐험형 방(RoomInfo가 있는 방)은 기본으로 보너스가 없다. 색의 효과는 ColorRestoredObject가 맡는다.
+			return isFloating && RoomInfo.CurrentRestoredJumpBonus ? _baseJumpForce * floatingJumpMultiplier : _baseJumpForce;
 		}
 	}
 

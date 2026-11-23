@@ -34,8 +34,12 @@ public class RoomInfo : MonoBehaviour
 	[Tooltip("HUD와 일시정지 화면에 표시할 방 이름. 비워 두면 지역 이름(예: 초원)을 쓴다.")]
 	[SerializeField] private string displayName;
 
+	[Tooltip("색이 돌아왔을 때(부유 상태) 점프력 x1.3을 줄지. 탐험형 방에서는 끈다: 색의 효과는 주변 사물이 깨어나는 것(ColorRestoredObject)이다. 기존 퍼즐처럼 점프 보너스가 필요한 방만 켠다.")]
+	[SerializeField] private bool restoredJumpBonus = false;
+
 	public RoomArea Area => area;
 	public RespawnMode RespawnMode => respawnMode;
+	public bool RestoredJumpBonus => restoredJumpBonus;
 
 	/// <summary>화면에 표시할 이름. 직접 적은 이름이 우선이고, 없으면 지역 이름. 둘 다 없으면 빈 문자열.</summary>
 	public string DisplayName => !string.IsNullOrEmpty(displayName) ? displayName : AreaLabel(area);
@@ -55,6 +59,16 @@ public class RoomInfo : MonoBehaviour
 
 	/// <summary>활성 씬의 RoomInfo. 없으면 null. 호출이 잦은 곳에서 쓰지 않는다(탐색 비용).</summary>
 	public static RoomInfo Current => FindFirstObjectByType<RoomInfo>(FindObjectsInactive.Exclude);
+
+	/// <summary>색 복원 중 점프 보너스를 줄지. RoomInfo가 없는 기존 맵(Last/)은 기존대로 true.</summary>
+	public static bool CurrentRestoredJumpBonus
+	{
+		get
+		{
+			RoomInfo info = Current;
+			return info == null || info.restoredJumpBonus;
+		}
+	}
 
 	/// <summary>현재 방의 부활 방식. RoomInfo가 없으면 Entrance.</summary>
 	public static RespawnMode CurrentRespawnMode

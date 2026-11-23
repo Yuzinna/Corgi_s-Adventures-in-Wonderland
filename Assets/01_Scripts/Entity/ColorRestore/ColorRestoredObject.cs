@@ -1,0 +1,204 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+/// <summary>
+/// 색이 돌아오면 깨어나는 사물. 세계가 회색일 때는 흐릿한 윤곽뿐이고 충돌하지 않으며(지나갈 수 있다),
+/// 슬라임이 틈을 막아 색이 돌아오면 또렷해지고 단단해진다(밟을 수 있다). 색이 사라지면 다시 흐려진다.
+///
+/// 색 복원을 "코기가 강해진다"가 아니라 "세계의 도움이 되는 것들이 깨어난다"로 쓰기 위한 컴포넌트다.
+/// 위험물(전기벽, 쿵쿵이, 불꽃)에는 쓰지 않는다. 위험물은 색과 무관하게 항상 작동한다.
+///
+/// 단단해지는 시점은 색이 화면에 돌아오는 정도(WorldColorStateManager.ColorRestoreAmount)가 기준이다.
+/// 색이 돌아오는 동안은 지나갈 수 있고, 색이 빠지기 시작하면 잠깐 더 밟을 수 있다(점프 타이밍 여유).
+/// 켜지는 순간 코기나 상자가 겹쳐 있으면 겹침이 풀릴 때까지 단단해지지 않는다(끼임 방지).
+/// </summary>
+public class ColorRestoredObject : MonoBehaviour
+{
+	[Header("충돌")]
+	[Tooltip("색이 돌아왔을 때만 켜질 콜라이더. 비워 두면 이 오브젝트와 자식의 트리거가 아닌 콜라이더를 모두 쓴다.")]
+	[SerializeField] private List<Collider2D> colliders = new List<Collider2D>();
+
+	[Header("표시")]
+	[Tooltip("색에 따라 흐려질 스프라이트. 비워 두면 이 오브젝트와 자식의 SpriteRenderer를 모두 쓴다.")]
+	[SerializeField] private List<SpriteRenderer> renderers = new List<SpriteRenderer>();
+
+	[Tooltip("회색 세계에서의 투명도. 0이면 안 보이고 1이면 평소와 같다. 윤곽만 보이게 0.25~0.4 정도가 알맞다.")]
+	[SerializeField, Range(0f, 1f)] private float dormantAlpha = 0.3f;
+
+	[Tooltip("회색 세계에서 원래 색에 곱할 색. 약간 어둡게 하고 싶을 때 쓴다.")]
+	[SerializeField] private Color dormantTint = Color.white;
+
+	[Header("전환")]
+	[Tooltip("색 복원 정도(0~1)가 이 값을 넘으면 단단해진다. 0.5면 전환 시간의 절반이 지난 뒤에 단단해지고, 색이 빠질 때도 절반이 지나면 사라진다.")]
+	[SerializeField, Range(0.05f, 1f)] private float solidThreshold = 0.5f;
+
+	private readonly List<Color> _baseColors = new List<Color>();
+	private readonly Collider2D[] _overlapBuffer = new Collider2D[16];
+	private bool _solid;
+	private bool _initialized;
+
+	/// <summary>지금 밟을 수 있는 상태인지.</summary>
+	public bool IsSolid => _solid;
+
+	private void Awake()
+	{
+		Initialize();
+	}
+
+	private void Initialize()
+	{
+		if (_initialized)
+		{
+			return;
+		}
+
+		_initialized = true;
+
+		if (colliders.Count == 0)
+		{
+			foreach (Collider2D col in GetComponentsInChildren<Collider2D>(true))
+			{
+				if (!col.isTrigger)
+				{
+					colliders.Add(col);
+				}
+			}
+		}
+
+		if (renderers.Count == 0)
+		{
+			renderers.AddRange(GetComponentsInChildren<SpriteRenderer>(true));
+		}
+
+		_baseColors.Clear();
+		for (int i = 0; i < renderers.Count; i++)
+		{
+			_baseColors.Add(renderers[i] != null ? renderers[i].color : Color.white);
+		}
+
+		SetColliders(false);
+		_solid = false;
+		ApplyVisual(0f);
+	}
+
+	private void OnEnable()
+	{
+		Initialize();
+	}
+
+	private void Update()
+	{
+		WorldColorStateManager manager = WorldColorStateManager.Instance;
+		float amount = manager != null ? manager.ColorRestoreAmount : 0f;
+
+		ApplyVisual(amount);
+
+		bool shouldBeSolid = amount > solidThreshold;
+		if (shouldBeSolid == _solid)
+		{
+			return;
+		}
+
+		if (shouldBeSolid)
+		{
+			// 코기나 상자가 겹쳐 있으면 끼이지 않도록 다음 프레임에 다시 시도한다.
+			if (TryBecomeSolid())
+			{
+				_solid = true;
+			}
+		}
+		else
+		{
+			SetColliders(false);
+			_solid = false;
+		}
+	}
+
+	private bool TryBecomeSolid()
+	{
+		SetColliders(true);
+
+		ContactFilter2D filter = new ContactFilter2D { useTriggers = false };
+		for (int i = 0; i < colliders.Count; i++)
+		{
+			Collider2D col = colliders[i];
+			if (col == null)
+			{
+				continue;
+			}
+
+			int count = col.Overlap(filter, _overlapBuffer);
+			for (int j = 0; j < count; j++)
+			{
+				Collider2D other = _overlapBuffer[j];
+				if (other == null || other.transform.IsChildOf(transform))
+				{
+					continue;
+				}
+
+				Rigidbody2D body = other.attachedRigidbody;
+				if (body != null && body.bodyType == RigidbodyType2D.Dynamic)
+				{
+					SetColliders(false);
+					return false;
+				}
+			}
+		}
+
+		return true;
+	}
+
+	private void SetColliders(bool enabled)
+	{
+		for (int i = 0; i < colliders.Count; i++)
+		{
+			if (colliders[i] != null)
+			{
+				colliders[i].enabled = enabled;
+			}
+		}
+	}
+
+	private void ApplyVisual(float amount)
+	{
+		Color tint = dormantTint;
+		tint.a = dormantAlpha;
+
+		for (int i = 0; i < renderers.Count; i++)
+		{
+			if (renderers[i] == null)
+			{
+				continue;
+			}
+
+			Color baseColor = _baseColors[i];
+			Color dormant = new Color(baseColor.r * tint.r, baseColor.g * tint.g, baseColor.b * tint.b, baseColor.a * tint.a);
+			renderers[i].color = Color.Lerp(dormant, baseColor, amount);
+		}
+	}
+
+	private void OnDisable()
+	{
+		// 비활성화되면 원래 색으로 돌려 둔다(콜라이더는 다시 켜질 때 Update가 정한다).
+		for (int i = 0; i < renderers.Count && i < _baseColors.Count; i++)
+		{
+			if (renderers[i] != null)
+			{
+				renderers[i].color = _baseColors[i];
+			}
+		}
+	}
+
+	private void OnDrawGizmosSelected()
+	{
+		Gizmos.color = new Color(1f, 0.85f, 0.2f, 0.9f);
+		foreach (Collider2D col in colliders.Count > 0 ? colliders : new List<Collider2D>(GetComponentsInChildren<Collider2D>()))
+		{
+			if (col != null)
+			{
+				Bounds bounds = col.bounds;
+				Gizmos.DrawWireCube(bounds.center, bounds.size);
+			}
+		}
+	}
+}

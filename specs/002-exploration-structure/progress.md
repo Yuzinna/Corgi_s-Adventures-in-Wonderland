@@ -1,7 +1,7 @@
 # 탐험형 전환 — 진행 현황
 
 기준 설계는 `design.md`(무엇을 만들 것인가)이고, 이 문서는 **어디까지 왔는가**를 적는다.
-작업을 이어갈 때 이 문서를 먼저 읽는다. 마지막 갱신: 2026-11-23.
+작업을 이어갈 때 이 문서를 먼저 읽는다. 마지막 갱신: 2026-11-23(색 복원 효과 확정).
 `CLAUDE.md`가 이 파일을 매 세션 가져오므로 **짧게 유지한다**(끝난 항목은 줄이고, 자세한 이력은 git 로그에 맡긴다).
 
 ## 1. 한눈에 보기
@@ -65,7 +65,7 @@
 - `PowerSwitch`(프리팹 `PowerSwitch.prefab`): E로 켜고 끄는 레버. `targets`에 `IPowerable`(지금은 `ElectricBarrier`만)을 끌어다 놓는다. 켜짐 = 전원 공급, `invertSignal`로 뒤집을 수 있다. 방 상태는 입장 때마다 초기화된다. 불꽃(`SurfaceCrawler`)은 아직 이 스위치를 누르지 못한다(`SwitchLogic`만 찾음).
 - 코드는 `Assets/01_Scripts/Entity/Power/`, 스프라이트는 `Assets/02_Resources/Sprites/Props/ElectricBarrier/`(생성기 `Tools/sprite_gen/make_electric_barrier.py`), 프리팹 생성은 메뉴 `Corgi/Setup Electric Barrier`(다시 실행하면 프리팹을 새로 만든다).
 - 확인용 씬 `World/_Test/Test_ElectricBarrier`: 상자로 막은 벽, 스위치 연동 벽. 플레이로 확인함(상자 뒤 안전, 앞 사망, 전원 꺼짐 안전, 안에 서 있을 때 전원 켜면 사망, 사망 후 방 초기화).
-- 위험물(전기벽, 쿵쿵이 `GravityCrusher`, 불꽃)은 **색 복원과 무관하게 항상 작동**하는 것으로 제안함(미확정). 색은 "도움이 되는 것이 깨어난다"(상자, 발판 등)로 좁히는 방향을 논의 중이다(6장).
+- 위험물(전기벽, 쿵쿵이 `GravityCrusher`, 불꽃)은 **색 복원과 무관하게 항상 작동**한다(확정). 색의 역할은 3-4장.
 
 ## 3-3. 문 두 종류: 잠긴 문(ClearDoor)과 방 연결문(OpenDoor) (2026-11-23)
 
@@ -73,6 +73,14 @@
 - `ClearDoor`(그림은 닫힌 문): 열쇠로 여는 **잠긴 문**. 이번에 스크립트와 프리팹은 바꾸지 않았다(열려도 그림은 그대로이고 빛만 켜진다. 열릴 때 그림을 바꾸는 선택 기능은 아직 없음).
 - `OpenDoor`(`Assets/04_Prefabs/Prefabs/ClearDoor/OpenDoor.prefab`, 그림 `OpenDoor_Upper/Lower.png`): 열린 그림 + `RoomExit`(문, E로 이동) + 발밑의 `RoomEntrance`(도착 지점). 씬에 놓고 `RoomExit`의 Target Scene(필요하면 Target Entrance Id)과 `Entrance`의 Entrance Id(`from_{출발 씬 이름}`)를 채운다. 새 스크립트는 없고 기존 `RoomExit`, `RoomEntrance`를 재사용한다.
 - 그림 생성기 `Tools/sprite_gen/make_open_door.py`, 프리팹 생성 메뉴 `Corgi/Setup Open Door`(다시 실행하면 프리팹을 새로 만든다). 플레이로 확인함(E로 `Test_RoomB`로 이동해 지정한 입구에서 생성).
+
+## 3-4. 색 복원의 효과: 도움이 되는 것이 깨어난다 (2026-11-23)
+
+색 복원 = 상자 이동 + 점프력 x1.3은 서사가 이어지지 않아, 색은 **세계의 도움이 되는 것들이 깨어나는 것**으로 좁혔다. 코기 본인의 능력은 중력 반전뿐이다.
+- **점프 보너스 끔:** `PlayerLogic.CurrentJumpForce`가 `RoomInfo.CurrentRestoredJumpBonus`를 본다. `RoomInfo`가 있는 방(탐험형)은 기본 꺼짐, 기존 맵(`Last/`, `RoomInfo` 없음)은 기존대로 x1.3. 점프 보너스가 필요한 탐험형 방은 `RoomInfo`의 Restored Jump Bonus를 켠다. 소리(`floatingJumpSound`)는 그대로다.
+- **`ColorRestoredObject`** (`Assets/01_Scripts/Entity/ColorRestore/`): 오브젝트에 붙이면 회색 세계에서는 흐릿한 윤곽(투명도 `dormantAlpha` 0.3)에 충돌 없음(지나갈 수 있음), 색이 돌아오면 또렷해지고 단단해진다(밟을 수 있음). 기준은 `WorldColorStateManager.ColorRestoreAmount`(화면의 색 복원 정도)이고 `solidThreshold`(0.5)를 넘으면 단단해진다. 색이 빠질 때도 절반이 지나야 사라져 점프 타이밍에 여유가 있다. 켜지는 순간 코기나 상자가 겹쳐 있으면 겹침이 풀릴 때까지 단단해지지 않는다(끼임 방지). 비워 두면 자신과 자식의 트리거가 아닌 콜라이더와 모든 `SpriteRenderer`를 쓴다.
+- 확인용 씬 `World/_Test/Test_ColorRestored`(빌드 설정 등록, `RoomInfo` 있음, 발판 2개). 플레이로 확인함: 회색일 때 콜라이더 꺼짐, 색이 돌아오면 켜지고 발판 위에 섬, 색이 빠지면 사라지고 낙하, 겹쳐 있으면 대기했다가 비켜나면 단단해짐, 점프력 9(보너스 꺼짐)/11.7(켬)/11.7(`RoomInfo` 없음).
+- 아직 없는 것: 발판 전용 프리팹과 도트(지금은 아무 스프라이트에 붙여 쓴다), 회색일 때 윤곽만 그리는 전용 스프라이트.
 
 ## 4. 확정한 결정
 
@@ -101,7 +109,6 @@
 
 - 허브 NPC 구성과 역할
 - 구멍을 "코기의 불안한 기억이 뚫은 것"으로 확정할지(비어 있는 설명 5곳을 메우는 제안: 구멍의 정체, 20초는 슬라임이 버티는 시간, 색과 능력의 연결, 레일 위 상자 예외 한 줄, 능력 이름)
-- **색 복원의 효과 (2026-11-23 논의 중):** 지금은 색 복원 = 상자 이동 + 점프력 x1.3이라 서사가 안 이어진다. 제안: 색은 "도움이 되는 것이 깨어난다"(상자 이동, 색의 발판처럼 회색일 땐 윤곽뿐인 오브젝트)로 좁히고, 점프 보너스는 탐험형 방(`IsExploration`)에서 끈다(`Last/` 맵이 x1.3을 전제하는지 먼저 확인). 코기 본인의 능력은 중력 반전뿐. 사용자 확정 전이라 문서(`design.md` 89행, `CLAUDE.md` 2장)는 아직 안 바꿨다.
 - 중력 반전 능력의 조작(토글/홀드)과 키
 - 세이브 슬롯 수, `map1-S`·`map2-0`의 역할, 엔딩 후 세이브 유지 여부
 - 슬라임 도트의 최종 모양(지금은 단순한 둥근 모양, 기존 NPC처럼 가장자리가 삐죽한 모양도 가능)과 어깨 위치(`PlayerCompanionSlime`의 Shoulder Offset)

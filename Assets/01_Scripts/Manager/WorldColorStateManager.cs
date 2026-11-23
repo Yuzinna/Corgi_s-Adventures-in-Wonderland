@@ -54,6 +54,9 @@ public class WorldColorStateManager : MonoBehaviour
 	public bool IsFloatingColorRestored => GravityManager.Instance != null && GravityManager.Instance.IsFloatingEnabled;
 	public bool IsWorldFullyColorRestored => _globalColorRestored || IsFloatingColorRestored;
 
+	/// <summary>화면에 적용 중인 색 복원 정도(0 회색 ~ 1 원색). 전환 시간 동안 서서히 변한다.</summary>
+	public float ColorRestoreAmount => _currentGlobalColorRestore;
+
 	private void Awake()
 	{
 		if (Instance != null && Instance != this)
