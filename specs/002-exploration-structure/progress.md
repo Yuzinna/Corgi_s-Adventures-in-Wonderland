@@ -62,7 +62,7 @@
 ## 3-2. 새 전기벽과 전원 스위치 (2026-11-23)
 
 기존 `ElectricWall`(칸 단위 조각을 상자 중심 기준으로 가려서 막았는지 애매함, 파티클 단조로움)을 대체하는 신형. **기존 프리팹과 스크립트는 그대로 두었다**(`Last/` 맵이 계속 쓴다). 새 방에서만 신형을 쓴다.
-- `ElectricBarrier`(프리팹 `Assets/04_Prefabs/Prefabs/ElectricWall/ElectricBarrier.prefab`): 빔이 연속 타일 스프라이트라 길이가 자유롭고, 상자의 **가까운 가장자리**에서 정확히 끊긴다. 그려진 구간과 죽는 구간이 항상 같다. 길이는 인스펙터 `length`(기둥 중심 간 거리). 세로 벽은 90도 회전. 프레임, 뒤집기, 간격을 무작위로 바꿔 단조롭지 않게 했고 상자 접촉점에 도트 불꽃(파티클)과 섬광이 나온다.
+- `ElectricBarrier`(프리팹 `Assets/04_Prefabs/Prefabs/Hazards/ElectricWall/ElectricBarrier.prefab`): 빔이 연속 타일 스프라이트라 길이가 자유롭고, 상자의 **가까운 가장자리**에서 정확히 끊긴다. 그려진 구간과 죽는 구간이 항상 같다. 길이는 인스펙터 `length`(기둥 중심 간 거리). 세로 벽은 90도 회전. 프레임, 뒤집기, 간격을 무작위로 바꿔 단조롭지 않게 했고 상자 접촉점에 도트 불꽃(파티클)과 섬광이 나온다.
 - `PowerSwitch`(프리팹 `PowerSwitch.prefab`): E로 켜고 끄는 레버. `targets`에 `IPowerable`(지금은 `ElectricBarrier`만)을 끌어다 놓는다. 켜짐 = 전원 공급, `invertSignal`로 뒤집을 수 있다. 방 상태는 입장 때마다 초기화된다. 불꽃(`SurfaceCrawler`)은 아직 이 스위치를 누르지 못한다(`SwitchLogic`만 찾음).
 - 코드는 `Assets/01_Scripts/Entity/Power/`, 스프라이트는 `Assets/02_Resources/Sprites/Props/ElectricBarrier/`(생성기 `Tools/sprite_gen/make_electric_barrier.py`), 프리팹 생성은 메뉴 `Corgi/Setup Electric Barrier`(다시 실행하면 프리팹을 새로 만든다).
 - 확인용 씬 `World/_Test/Test_ElectricBarrier`: 상자로 막은 벽, 스위치 연동 벽. 플레이로 확인함(상자 뒤 안전, 앞 사망, 전원 꺼짐 안전, 안에 서 있을 때 전원 켜면 사망, 사망 후 방 초기화).
@@ -72,7 +72,7 @@
 
 탐험형에서는 맵마다 열쇠를 다 모을 필요가 없으므로, 문의 역할을 나눈다.
 - `ClearDoor`(그림은 닫힌 문): 열쇠로 여는 **잠긴 문**. 이번에 스크립트와 프리팹은 바꾸지 않았다(열려도 그림은 그대로이고 빛만 켜진다. 열릴 때 그림을 바꾸는 선택 기능은 아직 없음).
-- `OpenDoor`(`Assets/04_Prefabs/Prefabs/ClearDoor/OpenDoor.prefab`, 그림 `OpenDoor_Upper/Lower.png`): 열린 그림 + `RoomExit`(문, E로 이동) + 발밑의 `RoomEntrance`(도착 지점). 씬에 놓고 `RoomExit`의 Target Scene(필요하면 Target Entrance Id)과 `Entrance`의 Entrance Id(`from_{출발 씬 이름}`)를 채운다. 새 스크립트는 없고 기존 `RoomExit`, `RoomEntrance`를 재사용한다.
+- `OpenDoor`(`Assets/04_Prefabs/Prefabs/Doors/ClearDoor/OpenDoor.prefab`, 그림 `OpenDoor_Upper/Lower.png`): 열린 그림 + `RoomExit`(문, E로 이동) + 발밑의 `RoomEntrance`(도착 지점). 씬에 놓고 `RoomExit`의 Target Scene(필요하면 Target Entrance Id)과 `Entrance`의 Entrance Id(`from_{출발 씬 이름}`)를 채운다. 새 스크립트는 없고 기존 `RoomExit`, `RoomEntrance`를 재사용한다.
 - 그림 생성기 `Tools/sprite_gen/make_open_door.py`, 프리팹 생성 메뉴 `Corgi/Setup Open Door`(다시 실행하면 프리팹을 새로 만든다). 플레이로 확인함(E로 `Test_RoomB`로 이동해 지정한 입구에서 생성).
 
 ## 3-4. 색 복원의 효과: 도움이 되는 것이 깨어난다 (2026-11-23)
@@ -89,7 +89,7 @@
 - `RailSaw`(`Assets/01_Scripts/Entity/Power/`): 레일 위를 왕복하는 회전 톱날. 닿으면 `PlayerDeath.Die()`. 인스펙터 `length`(톱날 중심이 오가는 거리), `speed`, `endPause`, `startPhase`(여러 개를 엇갈리게), `startReversed`. 로컬 X축이 레일 방향이고 세로는 90도 회전.
 - **상자("Cube")가 앞을 막으면 톱날이 멈춘다**(걸린 상태, 불꽃과 소리). 상자를 치우면 다시 움직인다. 멈춘 톱날도 위험하다. 이미 톱날과 겹친 채 놓인 상자는 계속 걸리게 한다.
 - `PowerSwitch`(`IPowerable`)로 켜고 끈다. 꺼지면 멈추고 어두워지며 위험하지 않다(켜질 때 겹쳐 있으면 죽는다).
-- 프리팹 `Assets/04_Prefabs/Prefabs/RailSaw/`: `RailSaw_Meadow`(풀색, 노란 가시), `RailSaw_Cave`(푸른 결정), `RailSaw_Mountain`(붉은 불씨). 동작은 모두 같은 스크립트. 메뉴 `Corgi/Setup Rail Saw`(다시 실행하면 프리팹을 새로 만든다).
+- 프리팹 `Assets/04_Prefabs/Prefabs/Hazards/RailSaw/`: `RailSaw_Meadow`(풀색, 노란 가시), `RailSaw_Cave`(푸른 결정), `RailSaw_Mountain`(붉은 불씨). 동작은 모두 같은 스크립트. 메뉴 `Corgi/Setup Rail Saw`(다시 실행하면 프리팹을 새로 만든다).
 - 그림: 톱날 24x24(지름 1.5칸) 4프레임, 레일 타일, 끝 막이. 생성기 `Tools/sprite_gen/make_rail_saw.py`, 출력 `Assets/02_Resources/Sprites/Props/RailSaw/`. 톱날 반지름이 0.75라서 바닥에 올리려면 중심을 바닥에서 0.75 위에 둔다.
 - 확인용 씬 `World/_Test/Test_RailSaw`(빌드 설정 등록). 플레이로 확인함: 왕복과 끝 정지, 상자에 걸림(간격 0.755)과 해제 후 재개, 스위치로 끄면 안전과 켜면 사망, 세로 레일, 사망 후 방 초기화.
 - 아직 없는 것: 톱날 전용 회전 소리(지금은 걸렸을 때 전기벽과 같은 소리), 불꽃(`SurfaceCrawler`)이 스위치를 누르는 기능.
@@ -111,7 +111,7 @@
 - **방 단위 허용(`RoomInfo.allowGravityFlip`)**: 방이 허용하지 않으면 능력을 쓸 수 없다(HUD 능력 줄이 회색이고, Q를 누르면 "이곳에서는 거꾸로 발바닥을 쓸 수 없다" 문구가 뜬다. 능력이 없으면 문구도 없다). 기본은 허용이고, 퍼즐 방은 끈다. **`RoomInfo`가 없는 기존 `Last/` 맵은 항상 금지**라서 능력을 얻고 1맵으로 돌아가도 기존 퍼즐이 깨지지 않는다. 그래서 튜토리얼 1, 2와 허브처럼 능력을 쓰게 할 `World/` 씬에는 `RoomInfo`를 꼭 둔다(`Area`는 BGM과 HUD 이름에 영향). 중력은 씬이 로드될 때마다 초기화되므로 뒤집힌 채 다른 방으로 넘어가지 않는다.
 - **방 경계 안전장치(`RoomBoundsGuard`)**: `RoomInfo.guardRoomBounds`(기본 켜짐)이면 자동으로 붙는다. 플레이어가 카메라 경계(`CinemachineConfiner2D`의 Bounding Shape)에서 `margin`(3칸) 넘게 벗어나 `graceSeconds`(2초) 넘게 있으면 `PlayerDeath.Die()`로 입구 부활. 카메라 경계가 없는 방에서는 아무 일도 하지 않는다. **경계 밖에 숨겨진 방을 두면 부활해 버리므로** 숨겨진 방은 카메라 경계 안에 넣거나 `margin`을 키운다.
 - **`AbilityBlockZone`**: 트리거 콜라이더 안에서는 능력을 쓸 수 없다(기존 퍼즐 방 보호용). 능력으로 뒤집힌 채 들어오면 갇히지 않도록 중력을 원래대로 돌린다.
-- **`AbilityPickup`(프리팹 `Assets/04_Prefabs/Prefabs/Ability/AbilityPickup_GravityFlip`)**: 닿으면 능력을 주고 영구히 사라진다(`PersistentId`로 기억. **씬 이름을 바꾸면 "먹음" 기록이 풀리므로 이름을 정한 뒤에 쓴다**). 그림은 거꾸로 된 발바닥 도트(`Tools/sprite_gen/make_ability_icon.py`). 메뉴 `Corgi/Setup Ability Pickup`.
+- **`AbilityPickup`(프리팹 `Assets/04_Prefabs/Prefabs/Abilities/Ability/AbilityPickup_GravityFlip`)**: 닿으면 능력을 주고 영구히 사라진다(`PersistentId`로 기억. **씬 이름을 바꾸면 "먹음" 기록이 풀리므로 이름을 정한 뒤에 쓴다**). 그림은 거꾸로 된 발바닥 도트(`Tools/sprite_gen/make_ability_icon.py`). 메뉴 `Corgi/Setup Ability Pickup`.
 - **화면 안내(`HudOverlay`)**: 위쪽에 잠깐 뜨는 문구(토스트)와 왼쪽 아래의 능력 줄(`[Q] 거꾸로 발바닥`, 쓸 수 없을 때 회색). 글꼴은 `GameplayHUD`의 글꼴을 따라간다.
 - **조건부 문(`GatedDoor` 프리팹 + `DoorGate`)**: `RoomExit`의 Required Flag Id(예: `area_meadow_restored`, `ability_gravity_flip`)가 안 맞으면 닫힌 문(`ClearDoor` 그림), 맞으면 열린 문 그림이다. 닫힌 문에서 E를 누르면 문이 흔들리고 `RoomExit`의 Locked Message가 화면에 뜬다. 조건이 맞는 순간 문이 열린 그림으로 바뀐다. 메뉴 `Corgi/Setup Open Door`가 `OpenDoor`와 함께 만든다.
 - **플래그**: `FlagIds.AreaMeadowRestored`(`area_meadow_restored`) = 챕터 1(초원) 클리어. **켜는 쪽(초원 마지막 방)은 아직 없다**(`FlagPickup`의 Grant Flag에 이 ID를 쓰면 된다).

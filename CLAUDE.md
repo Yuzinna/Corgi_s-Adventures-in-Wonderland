@@ -51,6 +51,7 @@ Corgi's Adventures in Wonderland 작업 규칙. 세션 시작 때 자동으로 �
   복제할 때마다 설계서의 "새 방 ↔ 원본 맵" 표에 기록한다.
 - 스크립트는 `Assets/01_Scripts/`에 둔다. 단 `Assets/04_Prefabs/Prefabs/` 아래에도 스크립트가 있다
   (`ClearDoor`, `SavePointLogic`, `NPCGuideLogic`, `DoorKey`, 함정류). 수정 전에 양쪽을 모두 확인한다.
+  프리팹은 쓰임새별 폴더 `Hazards`(장애물), `Abilities`(능력), `Puzzle`(퍼즐 장치), `Doors`(문, 열쇠), `World`(월드 구성), `Characters`(캐릭터) 아래에 두고, 새 프리팹도 여기에 맞춰 넣는다.
 - **어셈블리 규칙:** 순수 로직(`GameFlags`, `FlagStore`, `SaveSystem`, `GameSession`, `PersistentId`)은 `Assets/01_Scripts/Core/`
   (어셈블리 `Corgi.Core`)에 둔다. 기본 어셈블리(Assembly-CSharp)는 `Corgi.Core`를 쓸 수 있지만 **반대는 안 된다.**
   따라서 `Corgi.Core`는 `PlayerLogic`, `GravityManager`, `SceneTransitionManager` 같은 기존 클래스를 참조할 수 없다.

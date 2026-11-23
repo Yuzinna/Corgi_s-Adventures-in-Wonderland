@@ -10,7 +10,7 @@ using UnityEngine;
 /// </summary>
 public static class SlimeCompanionSetup
 {
-	private const string PlayerPrefabPath = "Assets/04_Prefabs/Prefabs/Player/PlayerOrigin.prefab";
+	private const string PlayerPrefabPath = "Assets/04_Prefabs/Prefabs/Characters/Player/PlayerOrigin.prefab";
 	private const string SlimeSpriteFolder = "Assets/02_Resources/Sprites/Companion/Slime";
 	private const string SpriteLitDefaultPath = "Packages/com.unity.render-pipelines.universal/Runtime/Materials/Sprite-Lit-Default.mat";
 	private const string ChildName = "SlimeCompanion";

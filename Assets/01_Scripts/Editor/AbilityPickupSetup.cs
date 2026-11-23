@@ -5,13 +5,13 @@ using UnityEngine.Rendering.Universal;
 /// <summary>
 /// 능력 획득 오브젝트(AbilityPickup) 프리팹을 만드는 설정 도구. 메뉴: Corgi/Setup Ability Pickup.
 /// 그림은 Tools/sprite_gen/make_ability_icon.py가 만든 Assets/02_Resources/Sprites/Props/Ability/gravity_paw(.png, _glow.png)를 쓴다.
-/// 프리팹은 Assets/04_Prefabs/Prefabs/Ability/AbilityPickup_GravityFlip.prefab. 거꾸로 발바닥(ability_gravity_flip)을 준다.
+/// 프리팹은 Assets/04_Prefabs/Prefabs/Abilities/Ability/AbilityPickup_GravityFlip.prefab. 거꾸로 발바닥(ability_gravity_flip)을 준다.
 /// 다시 실행하면 프리팹을 새로 만든다(손으로 한 수정은 사라진다). 씬에 놓은 인스턴스의 연결은 유지된다.
 /// </summary>
 public static class AbilityPickupSetup
 {
 	private const string SpriteFolder = "Assets/02_Resources/Sprites/Props/Ability";
-	private const string PrefabFolder = "Assets/04_Prefabs/Prefabs/Ability";
+	private const string PrefabFolder = "Assets/04_Prefabs/Prefabs/Abilities/Ability";
 	private const string PrefabPath = PrefabFolder + "/AbilityPickup_GravityFlip.prefab";
 	private const string LitMaterialPath = "Packages/com.unity.render-pipelines.universal/Runtime/Materials/Sprite-Lit-Default.mat";
 	private const float PixelsPerUnit = 16f;
@@ -32,7 +32,7 @@ public static class AbilityPickupSetup
 
 		if (!AssetDatabase.IsValidFolder(PrefabFolder))
 		{
-			AssetDatabase.CreateFolder("Assets/04_Prefabs/Prefabs", "Ability");
+			AssetDatabase.CreateFolder("Assets/04_Prefabs/Prefabs/Abilities", "Ability");
 		}
 
 		Material lit = AssetDatabase.LoadAssetAtPath<Material>(LitMaterialPath);

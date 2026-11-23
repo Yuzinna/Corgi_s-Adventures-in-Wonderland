@@ -4,14 +4,14 @@ using UnityEngine.Rendering.Universal;
 
 /// <summary>
 /// 새 전기벽(ElectricBarrier)과 전원 스위치(PowerSwitch) 프리팹을 만드는 설정 도구.
-/// 메뉴: Corgi/Setup Electric Barrier. 프리팹은 기존 전기벽과 같은 폴더(Assets/04_Prefabs/Prefabs/ElectricWall)에 만든다.
+/// 메뉴: Corgi/Setup Electric Barrier. 프리팹은 기존 전기벽과 같은 폴더(Assets/04_Prefabs/Prefabs/Hazards/ElectricWall)에 만든다.
 /// 스프라이트는 Tools/sprite_gen/make_electric_barrier.py가 만든 Assets/02_Resources/Sprites/Props/ElectricBarrier/*.png를 쓴다.
 /// 다시 실행하면 두 프리팹을 처음부터 다시 만든다(프리팹에 손으로 한 수정은 사라진다). 씬에 놓은 인스턴스는 연결이 유지된다.
 /// </summary>
 public static class ElectricBarrierSetup
 {
 	private const string SpriteFolder = "Assets/02_Resources/Sprites/Props/ElectricBarrier";
-	private const string PrefabFolder = "Assets/04_Prefabs/Prefabs/ElectricWall";
+	private const string PrefabFolder = "Assets/04_Prefabs/Prefabs/Hazards/ElectricWall";
 	private const string BarrierPrefabPath = PrefabFolder + "/ElectricBarrier.prefab";
 	private const string SwitchPrefabPath = PrefabFolder + "/PowerSwitch.prefab";
 	private const string PathPrefabPath = PrefabFolder + "/ElectricBarrierPath.prefab";

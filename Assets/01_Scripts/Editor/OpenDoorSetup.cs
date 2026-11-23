@@ -11,7 +11,7 @@ using UnityEngine;
 /// </summary>
 public static class OpenDoorSetup
 {
-	private const string DoorFolder = "Assets/04_Prefabs/Prefabs/ClearDoor";
+	private const string DoorFolder = "Assets/04_Prefabs/Prefabs/Doors/ClearDoor";
 	private const string UpperPath = DoorFolder + "/OpenDoor_Upper.png";
 	private const string LowerPath = DoorFolder + "/OpenDoor_Lower.png";
 	private const string ClearDoorPrefabPath = DoorFolder + "/ClearDoor.prefab";

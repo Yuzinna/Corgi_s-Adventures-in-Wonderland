@@ -2,7 +2,7 @@
 using UnityEngine.SceneManagement;
 
 /// <summary>
-/// 새 전기벽. 기존 ElectricWall(Assets/04_Prefabs/Prefabs/ElectricWall/ElectricWall.cs)을 대체한다.
+/// 새 전기벽. 기존 ElectricWall(Assets/04_Prefabs/Prefabs/Hazards/ElectricWall/ElectricWall.cs)을 대체한다.
 ///
 /// 기존과 다른 점
 /// - 빔이 한 장의 연속 스프라이트(타일 모드)라서 길이가 자유롭고, 상자가 막으면 상자의 "가까운 가장자리"에서 정확히 끊긴다.
