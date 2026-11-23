@@ -1,7 +1,7 @@
 # 탐험형 전환 — 진행 현황
 
 기준 설계는 `design.md`(무엇을 만들 것인가)이고, 이 문서는 **어디까지 왔는가**를 적는다.
-작업을 이어갈 때 이 문서를 먼저 읽는다. 마지막 갱신: 2026-11-23(능력 시스템 최소판, 조건부 문, 새 게임 시작 연결).
+작업을 이어갈 때 이 문서를 먼저 읽는다. 마지막 갱신: 2026-11-23(능력 시스템 최소판, 조건부 문, 새 게임 시작 연결, 방 단위 능력 허용과 경계 안전장치, 프리팹 폴더 정리).
 `CLAUDE.md`가 이 파일을 매 세션 가져오므로 **짧게 유지한다**(끝난 항목은 줄이고, 자세한 이력은 git 로그에 맡긴다).
 
 ## 1. 한눈에 보기
@@ -120,6 +120,22 @@
 - 확인용 씬 `World/_Test/Test_Abilities`(빌드 설정 등록). 플레이로 확인함: 능력 없을 때 Q 무반응과 문 닫힘, 획득(토스트, 능력 줄, 능력 문이 열림, 초원 문은 그대로), Q로 뒤집기와 공중에서 두 번째 거부, 착지 후 되돌리기, 봉인 구역에서 사용 불가와 자동 복귀, 닫힌 문 상호작용(흔들림, 문구), 플래그로 문이 열리고 `Test_RoomA`로 이동, 방을 다시 열어도 획득 오브젝트가 사라진 채 문이 열려 있음, 실제 Q 키 입력(Input System 이벤트).
 - 아직 없는 것: HUD 능력 아이콘, 획득 연출(멈춤, 반짝임, 소리)과 효과음, 새 게임 → 튜토리얼 1 전체 흐름(시놉시스를 끝까지 보고 도착하는 것)의 플레이 확인.
 
+## 3-8. 프리팹 폴더 구조와 튜토리얼 맵 제작 체크리스트 (2026-11-23)
+
+프리팹은 `Assets/04_Prefabs/Prefabs/` 아래 쓰임새별 폴더에 둔다(커밋 `797a217`, GUID 유지). 새 프리팹도 같은 분류로 넣는다.
+- `Hazards`(장애물): `ElectricWall`, `RailSaw`(+`path/`), `FireBall`, `GravityCrusher`, `Rock`, `PowerSupply`(레이저, 거울), `simplexWall`
+- `Abilities`: `Ability` / `Puzzle`(퍼즐 장치): `Switch`, `Cube`, `Belt`, `MovingBlock`, `platform`, `Teleport`
+- `Doors`: `ClearDoor`(OpenDoor, GatedDoor 포함), `Key` / `World`: `SavePoint`, `Sign`, `Torch`, `MineralLight`, `Backgrounds` / `Characters`: `Player`, `NPC`, `PlayerStart`
+- 그대로 둔 것: `GameInit`, `Synopsis`, `Tilemap`, `Guide.prefab`. 설정 도구(`Corgi/Setup ...`)의 경로는 새 위치로 바꿨다. 옛 `Last/` 맵 씬은 열어서 점검하지 않았다(GUID는 모두 유지).
+
+**튜토리얼 1, 2, 허브 씬을 만들 때**
+1. `World/` 아래에 두고 이름을 프로젝트 전체에서 겹치지 않게 한다. Build Settings에 등록한다.
+2. 씬마다 `RoomInfo`를 둔다(없으면 능력 금지). 튜토리얼과 허브는 `Allow Gravity Flip` 켬, 퍼즐 방은 끔. `Area`는 BGM에 영향(`None`=메뉴 곡).
+3. 능력으로 올라가는 숨겨진 방은 카메라 경계(`CinemachineConfiner2D`의 Bounding Shape) 안에 둔다. 밖이면 `RoomBoundsGuard`가 부활시킨다.
+4. 문: `RoomExit`의 Target Scene과 도착 쪽 `RoomEntrance`(`from_{씬 이름}`)를 채운다. 능력을 얻고 튜토리얼 1로 돌아오려면 튜토리얼 2에서 1로 가는 문도 필요하다.
+5. 튜토리얼 2의 동굴 문은 `GatedDoor`의 Required Flag Id에 `area_meadow_restored`. 켜는 쪽(초원 마지막 방의 `FlagPickup` Grant Flag)은 아직 없다.
+6. 씬 이름을 바꾸면 `IntroCutscene.nextSceneName`(Synopsis)과 `GameProgressSave.FirstPlayableSceneName`을 같이 바꾼다. 능력 획득 오브젝트의 "먹음" 기록도 씬 이름이 키라서 이름을 확정한 뒤에 놓는다.
+
 ## 4. 확정한 결정
 
 - 슬라임은 어깨 스프라이트가 아니라 **코기 하위 자식 오브젝트**로 둔다(코기 시트를 다시 그리지 않아도 되고, 구멍으로 떨어져 나가는 연출이 가능).
@@ -153,7 +169,7 @@
 
 ## 7. 다음 할 일 (순서)
 
-1. 사용자: 두 번째 튜토리얼 씬과 허브 씬 제작(`Meadow_Start`를 복제해서 `World/` 아래에).
+1. 사용자: 튜토리얼 1, 2와 허브 씬 제작(3-8장 체크리스트). 만든 뒤 새 게임 → 시놉시스 → 튜토리얼 1 전체 흐름을 플레이로 확인한다(아직 안 함). 이어서 이어하기를 `World/` 씬에 연결, 능력 획득 연출(멈춤, 반짝임, 소리)과 HUD 아이콘.
 2. **M2 방 이동** (`design.md` 7.3과 마일스톤 표 참고):
    1. ~~`RoomInfo`로 BGM, HUD, 일시정지 표시~~ (작성함, `map` 접두사는 폴백으로 유지). **플레이 확인은 아직**: 방에 `RoomInfo`를 두고 BGM/HUD 라벨/일시정지 이름이 바뀌는지
    2. `GravityManager`의 씬 로드 시 이벤트 구독자 일괄 `null` 초기화 제거, 구독자는 `OnDisable`에서 해제
