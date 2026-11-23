@@ -214,6 +214,9 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/00_Scenes/World/_Test/Test_ColorRestored.unity
     guid: a1ae0cdc5e7b6154283610fc0ca14738
+  - enabled: 1
+    path: Assets/00_Scenes/World/_Test/Test_RailSaw.unity
+    guid: 91066ab1b7f027d4aa20709082c078a8
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
   m_UseUCBPForAssetBundles: 0

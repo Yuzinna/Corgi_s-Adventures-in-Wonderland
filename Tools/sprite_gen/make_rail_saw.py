@@ -1,0 +1,211 @@
+"""
+Generates the pixel art for the rail saw (a spinning blade that patrols a rail), in three chapter palettes.
+Pure Python (no Pillow). 16 px per unit, hard pixels, black-ish outline like the other props.
+
+Output (transparent PNG), for each skin in {meadow, cave, mountain}:
+  saw_<skin>_0..3   24x24  blade, 8 teeth, 4 frames = one tooth period (11.25 deg per frame), loop for a seamless spin
+  rail_<skin>       16x16  rail strip, seamless horizontally; drawn with SpriteRenderer "Tiled"
+  cap_<skin>        16x24  rail end stop, block sits on the RIGHT half (mirror it for the start end)
+
+Usage:  python make_rail_saw.py <output_dir> [preview_png]
+"""
+import math
+import os
+import struct
+import sys
+import zlib
+
+SIZE = 16      # rail tile
+BLADE = 24     # blade diameter in px (1.5 units)
+K = BLADE / 16.0  # blade shapes are designed at 16 px and scaled
+TEETH = 8
+FRAMES = 4
+
+SKINS = {
+    # meadow: thorny green wheel, pale-yellow thorn tips
+    "meadow": {
+        "outline": (0x1D, 0x2B, 0x1A), "light": (0x9B, 0xD2, 0x5A), "mid": (0x5F, 0x9A, 0x3C),
+        "dark": (0x3B, 0x6A, 0x2A), "tip": (0xF4, 0xE7, 0xA0), "hub": (0xD9, 0xC2, 0x6A),
+        "hubdark": (0x7A, 0x5A, 0x24), "slot": (0x10, 0x18, 0x10),
+    },
+    # cave: blue crystal wheel, white crystal tips
+    "cave": {
+        "outline": (0x12, 0x1A, 0x33), "light": (0x7F, 0xC4, 0xFF), "mid": (0x3D, 0x6F, 0xD6),
+        "dark": (0x28, 0x45, 0x8F), "tip": (0xD8, 0xF4, 0xFF), "hub": (0x9F, 0xD6, 0xFF),
+        "hubdark": (0x1E, 0x2E, 0x66), "slot": (0x0A, 0x0E, 0x1C),
+    },
+    # mountain: red ember wheel, yellow ember tips
+    "mountain": {
+        "outline": (0x2A, 0x0F, 0x1C), "light": (0xFF, 0x7A, 0x8A), "mid": (0xC8, 0x37, 0x5A),
+        "dark": (0x7A, 0x1F, 0x3D), "tip": (0xFF, 0xD2, 0x7A), "hub": (0xFF, 0xB1, 0x5A),
+        "hubdark": (0x8A, 0x3A, 0x1A), "slot": (0x16, 0x08, 0x10),
+    },
+}
+
+
+def write_png(path, rows):
+    height, width = len(rows), len(rows[0])
+    raw = b"".join(b"\x00" + bytes(c for px in row for c in px) for row in rows)
+
+    def chunk(tag, data):
+        body = tag + data
+        return struct.pack(">I", len(data)) + body + struct.pack(">I", zlib.crc32(body) & 0xFFFFFFFF)
+
+    png = (
+        b"\x89PNG\r\n\x1a\n"
+        + chunk(b"IHDR", struct.pack(">IIBBBBB", width, height, 8, 6, 0, 0, 0))
+        + chunk(b"IDAT", zlib.compress(raw, 9))
+        + chunk(b"IEND", b"")
+    )
+    with open(path, "wb") as f:
+        f.write(png)
+
+
+CLEAR = (0, 0, 0, 0)
+
+
+def rgba(rgb):
+    return (rgb[0], rgb[1], rgb[2], 255)
+
+
+def tooth_edge(theta, phase):
+    """Blade radius at an angle: slow ramp up to a tip, then a sharp drop (a leaning saw tooth)."""
+    period = 2 * math.pi / TEETH
+    u = ((theta - phase) / period) % 1.0
+    p = u / 0.8 if u < 0.8 else (1.0 - u) / 0.2
+    return (4.8 + 3.2 * p) * K
+
+
+def make_blade(skin, frame):
+    c = SKINS[skin]
+    phase = frame * (2 * math.pi / TEETH) / FRAMES
+    center = BLADE / 2.0
+    filled = [[False] * BLADE for _ in range(BLADE)]
+    for y in range(BLADE):
+        for x in range(BLADE):
+            dx, dy = x + 0.5 - center, y + 0.5 - center
+            r = math.hypot(dx, dy)
+            filled[y][x] = r <= tooth_edge(math.atan2(dy, dx), phase)
+
+    # holes that orbit with the blade, so the spin reads clearly
+    holes = []
+    for k in range(4):
+        a = phase + k * math.pi / 2
+        holes.append((center + math.cos(a) * 4.4 * K, center + math.sin(a) * 4.4 * K))
+
+    rows = []
+    for y in range(BLADE):
+        row = []
+        for x in range(BLADE):
+            if not filled[y][x]:
+                row.append(CLEAR)
+                continue
+
+            def outside(nx, ny):
+                return nx < 0 or ny < 0 or nx >= BLADE or ny >= BLADE or not filled[ny][nx]
+
+            if outside(x - 1, y) or outside(x + 1, y) or outside(x, y - 1) or outside(x, y + 1):
+                row.append(rgba(c["outline"]))
+                continue
+
+            dx, dy = x + 0.5 - center, y + 0.5 - center
+            r = math.hypot(dx, dy)
+            if any(math.hypot(x + 0.5 - hx, y + 0.5 - hy) < 1.0 * K for hx, hy in holes):
+                row.append(rgba(c["outline"]))
+            elif r < 1.6 * K:
+                row.append(rgba(c["hub"]))
+            elif r < 2.8 * K:
+                row.append(rgba(c["hubdark"]))
+            elif r > 6.0 * K:
+                row.append(rgba(c["tip"]))
+            else:
+                shade = (dx + dy) / (r + 1e-6)  # light from the top-left
+                if shade < -0.35:
+                    row.append(rgba(c["light"]))
+                elif shade > 0.45:
+                    row.append(rgba(c["dark"]))
+                else:
+                    row.append(rgba(c["mid"]))
+        rows.append(row)
+    return rows
+
+
+def make_rail(skin):
+    c = SKINS[skin]
+    rows = [[CLEAR] * SIZE for _ in range(SIZE)]
+    for x in range(SIZE):
+        rows[4][x] = rgba(c["outline"])
+        rows[5][x] = rgba(c["light"])
+        for y in (6, 7, 8, 9):
+            rows[y][x] = rgba(c["slot"])
+        rows[10][x] = rgba(c["dark"])
+        rows[11][x] = rgba(c["outline"])
+    for x in (3, 11):  # rivets on the upper rim
+        rows[5][x] = rgba(c["tip"])
+    return rows
+
+
+def make_cap(skin):
+    """Stop block on the right half: x 10..15, y 2..21, with a bolt. Mirror for the other end."""
+    c = SKINS[skin]
+    rows = [[CLEAR] * SIZE for _ in range(BLADE)]
+    for y in range(2, 22):
+        for x in range(10, 16):
+            edge = x in (10, 15) or y in (2, 21)
+            if edge:
+                rows[y][x] = rgba(c["outline"])
+            elif x == 11:
+                rows[y][x] = rgba(c["light"])
+            elif x == 14:
+                rows[y][x] = rgba(c["dark"])
+            else:
+                rows[y][x] = rgba(c["mid"])
+    rows[4][12] = rgba(c["tip"])
+    rows[19][12] = rgba(c["tip"])
+    return rows
+
+
+def preview(path, scale=8):
+    """Contact sheet: per skin a row of 4 blade frames, a rail piece and a cap, on a dark background."""
+    bg = (0x28, 0x2C, 0x34, 255)
+    tiles = []
+    for skin in SKINS:
+        line = [make_blade(skin, f) for f in range(FRAMES)]
+        line.append(make_rail(skin))
+        line.append(make_cap(skin))
+        tiles.append(line)
+    cols = max(len(t) for t in tiles)
+    pad = 2
+    cell = BLADE + pad
+    width, height = cols * cell + pad, len(tiles) * cell + pad
+    canvas = [[bg] * width for _ in range(height)]
+    for ry, line in enumerate(tiles):
+        for cx, tile in enumerate(line):
+            for y in range(len(tile)):
+                for x in range(len(tile[0])):
+                    px = tile[y][x]
+                    if px[3]:
+                        canvas[pad + ry * cell + y][pad + cx * cell + x] = px
+    big = []
+    for row in canvas:
+        wide = [px for px in row for _ in range(scale)]
+        for _ in range(scale):
+            big.append(wide)
+    write_png(path, big)
+
+
+def main(out_dir, preview_path=None):
+    os.makedirs(out_dir, exist_ok=True)
+    for skin in SKINS:
+        for f in range(FRAMES):
+            write_png(os.path.join(out_dir, "saw_%s_%d.png" % (skin, f)), make_blade(skin, f))
+        write_png(os.path.join(out_dir, "rail_%s.png" % skin), make_rail(skin))
+        write_png(os.path.join(out_dir, "cap_%s.png" % skin), make_cap(skin))
+    print("wrote %d skins to %s" % (len(SKINS), out_dir))
+    if preview_path:
+        preview(preview_path)
+        print("preview:", preview_path)
+
+
+if __name__ == "__main__":
+    main(sys.argv[1] if len(sys.argv) > 1 else "out", sys.argv[2] if len(sys.argv) > 2 else None)
