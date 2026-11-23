@@ -58,6 +58,15 @@
 - `Assets/02_Resources/Sprites/Companion/Slime/*.png` (대기 6, 비행 2, 공중 1. 코드에서 공중 프레임은 아직 안 씀)
 - `Assets/01_Scripts/Test/ExplorationDebugTools.cs` (F6: 합류 토글, 화면 아래에 상태 줄)
 
+## 3-2. 새 전기벽과 전원 스위치 (2026-11-23)
+
+기존 `ElectricWall`(칸 단위 조각을 상자 중심 기준으로 가려서 막았는지 애매함, 파티클 단조로움)을 대체하는 신형. **기존 프리팹과 스크립트는 그대로 두었다**(`Last/` 맵이 계속 쓴다). 새 방에서만 신형을 쓴다.
+- `ElectricBarrier`(프리팹 `Assets/04_Prefabs/Prefabs/ElectricWall/ElectricBarrier.prefab`): 빔이 연속 타일 스프라이트라 길이가 자유롭고, 상자의 **가까운 가장자리**에서 정확히 끊긴다. 그려진 구간과 죽는 구간이 항상 같다. 길이는 인스펙터 `length`(기둥 중심 간 거리). 세로 벽은 90도 회전. 프레임, 뒤집기, 간격을 무작위로 바꿔 단조롭지 않게 했고 상자 접촉점에 도트 불꽃(파티클)과 섬광이 나온다.
+- `PowerSwitch`(프리팹 `PowerSwitch.prefab`): E로 켜고 끄는 레버. `targets`에 `IPowerable`(지금은 `ElectricBarrier`만)을 끌어다 놓는다. 켜짐 = 전원 공급, `invertSignal`로 뒤집을 수 있다. 방 상태는 입장 때마다 초기화된다. 불꽃(`SurfaceCrawler`)은 아직 이 스위치를 누르지 못한다(`SwitchLogic`만 찾음).
+- 코드는 `Assets/01_Scripts/Entity/Power/`, 스프라이트는 `Assets/02_Resources/Sprites/Props/ElectricBarrier/`(생성기 `Tools/sprite_gen/make_electric_barrier.py`), 프리팹 생성은 메뉴 `Corgi/Setup Electric Barrier`(다시 실행하면 프리팹을 새로 만든다).
+- 확인용 씬 `World/_Test/Test_ElectricBarrier`: 상자로 막은 벽, 스위치 연동 벽. 플레이로 확인함(상자 뒤 안전, 앞 사망, 전원 꺼짐 안전, 안에 서 있을 때 전원 켜면 사망, 사망 후 방 초기화).
+- 위험물(전기벽, 쿵쿵이 `GravityCrusher`, 불꽃)은 **색 복원과 무관하게 항상 작동**하는 것으로 제안함(미확정). 색은 "도움이 되는 것이 깨어난다"(상자, 발판 등)로 좁히는 방향을 논의 중이다(6장).
+
 ## 4. 확정한 결정
 
 - 슬라임은 어깨 스프라이트가 아니라 **코기 하위 자식 오브젝트**로 둔다(코기 시트를 다시 그리지 않아도 되고, 구멍으로 떨어져 나가는 연출이 가능).
@@ -85,6 +94,7 @@
 
 - 허브 NPC 구성과 역할
 - 구멍을 "코기의 불안한 기억이 뚫은 것"으로 확정할지(비어 있는 설명 5곳을 메우는 제안: 구멍의 정체, 20초는 슬라임이 버티는 시간, 색과 능력의 연결, 레일 위 상자 예외 한 줄, 능력 이름)
+- **색 복원의 효과 (2026-11-23 논의 중):** 지금은 색 복원 = 상자 이동 + 점프력 x1.3이라 서사가 안 이어진다. 제안: 색은 "도움이 되는 것이 깨어난다"(상자 이동, 색의 발판처럼 회색일 땐 윤곽뿐인 오브젝트)로 좁히고, 점프 보너스는 탐험형 방(`IsExploration`)에서 끈다(`Last/` 맵이 x1.3을 전제하는지 먼저 확인). 코기 본인의 능력은 중력 반전뿐. 사용자 확정 전이라 문서(`design.md` 89행, `CLAUDE.md` 2장)는 아직 안 바꿨다.
 - 중력 반전 능력의 조작(토글/홀드)과 키
 - 세이브 슬롯 수, `map1-S`·`map2-0`의 역할, 엔딩 후 세이브 유지 여부
 - 슬라임 도트의 최종 모양(지금은 단순한 둥근 모양, 기존 NPC처럼 가장자리가 삐죽한 모양도 가능)과 어깨 위치(`PlayerCompanionSlime`의 Shoulder Offset)

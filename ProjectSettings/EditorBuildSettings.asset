@@ -208,6 +208,9 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/00_Scenes/World/_Test/Test_RoomB.unity
     guid: 83be8ac2260c2964a9a6afe6e1a397ea
+  - enabled: 1
+    path: Assets/00_Scenes/World/_Test/Test_ElectricBarrier.unity
+    guid: b4da294f297aea74f82c9e0711eebf96
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
   m_UseUCBPForAssetBundles: 0
