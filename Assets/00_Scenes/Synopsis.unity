@@ -1230,7 +1230,7 @@ MonoBehaviour:
   startFadeOutDelay: 3
   fadeDuration: 1.5
   initialFallSpeed: 40
-  nextSceneName: map1-1
+  nextSceneName: Meadow_Start
 --- !u!114 &1474521478
 MonoBehaviour:
   m_ObjectHideFlags: 0

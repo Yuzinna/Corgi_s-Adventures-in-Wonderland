@@ -1,0 +1,238 @@
+﻿using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+/// <summary>
+/// 플레이어 능력. 보유 여부는 <see cref="GameSession.Abilities"/>(저장됨)에 있고, 이 컴포넌트는 "지금 쓸 수 있는가"와 사용을 맡는다.
+/// PlayerInput이 플레이어에 붙여 주므로 프리팹을 고칠 필요가 없다. 능력이 없으면 아무 일도 하지 않는다(기존 맵은 그대로).
+///
+/// 거꾸로 발바닥(<see cref="AbilityIds.GravityFlip"/>, Q): 중력 방향을 뒤집는다. GravityManager의 수동 스위치와 같은 경로를 쓰므로
+/// 스위치가 방향을 잠그고 있으면 거부된다. 뒤집은 뒤 착지해야 다시 쓸 수 있다.
+/// 능력 봉인 구역(<see cref="AbilityBlockZone"/>) 안에서는 쓸 수 없다. 능력으로 뒤집힌 채 봉인 구역에 들어가면 중력을 원래대로 돌린다(갇힘 방지).
+/// </summary>
+[DisallowMultipleComponent]
+public class PlayerAbilities : MonoBehaviour
+{
+	private const float LandingGrace = 0.12f;
+
+	/// <summary>능력을 새로 얻었을 때(이미 가진 능력은 알리지 않는다).</summary>
+	public static event Action<string> OnAbilityGranted;
+
+	private readonly HashSet<AbilityBlockZone> _zones = new HashSet<AbilityBlockZone>();
+	private PlayerLogic _player;
+	private PlayerDeath _death;
+	private GravityManager _subscribedTo;
+	private bool _flipSpent;          // 뒤집은 뒤 아직 착지하지 않았다
+	private float _flipTime = -10f;
+	private bool _invertedByAbility;  // 지금의 뒤집힌 중력이 능력 때문이다
+	private bool _applyingFlip;
+	private string _lastLine;
+	private bool _lastUsable;
+
+	public static bool Has(string abilityId)
+	{
+		return !string.IsNullOrEmpty(abilityId) && GameSession.Abilities.Contains(abilityId);
+	}
+
+	/// <summary>능력을 준다. 같은 ID의 플래그도 함께 켠다(플래그 조건으로 문을 열 수 있게). 처음 얻을 때만 true.</summary>
+	public static bool Grant(string abilityId)
+	{
+		if (string.IsNullOrEmpty(abilityId))
+		{
+			return false;
+		}
+
+		bool added = GameSession.Abilities.Add(abilityId);
+		GameFlags.Set(abilityId);
+		if (added)
+		{
+			OnAbilityGranted?.Invoke(abilityId);
+		}
+
+		return added;
+	}
+
+	/// <summary>능력을 거둔다(디버그와 테스트용). 같은 ID의 플래그도 끈다.</summary>
+	public static void Revoke(string abilityId)
+	{
+		if (string.IsNullOrEmpty(abilityId))
+		{
+			return;
+		}
+
+		GameSession.Abilities.Remove(abilityId);
+		GameFlags.Clear(abilityId);
+	}
+
+	public static string DisplayName(string abilityId)
+	{
+		switch (abilityId)
+		{
+			case AbilityIds.GravityFlip: return "거꾸로 발바닥";
+			default: return abilityId;
+		}
+	}
+
+	/// <summary>봉인 구역 안에 있는지.</summary>
+	public bool IsBlocked
+	{
+		get
+		{
+			_zones.RemoveWhere(zone => zone == null || !zone.isActiveAndEnabled);
+			return _zones.Count > 0;
+		}
+	}
+
+	public bool CanUse(string abilityId)
+	{
+		if (!Has(abilityId) || IsBlocked)
+		{
+			return false;
+		}
+
+		if (_death != null && _death.IsDead)
+		{
+			return false;
+		}
+
+		if (abilityId == AbilityIds.GravityFlip)
+		{
+			GravityManager gravity = GravityManager.Instance;
+			return gravity != null && !gravity.IsDirectionLocked && !_flipSpent;
+		}
+
+		return true;
+	}
+
+	private void Awake()
+	{
+		_player = GetComponent<PlayerLogic>();
+		_death = GetComponent<PlayerDeath>();
+	}
+
+	private void OnEnable()
+	{
+		Subscribe();
+	}
+
+	private void OnDisable()
+	{
+		Unsubscribe();
+		_zones.Clear();
+		_lastLine = null;
+		HudOverlay.SetAbilityLine(string.Empty, false);
+	}
+
+	private void Update()
+	{
+		if (_flipSpent && _player != null && _player.IsGrounded && Time.time - _flipTime > LandingGrace)
+		{
+			_flipSpent = false;
+		}
+
+		RefreshLine();
+	}
+
+	/// <summary>Q 입력. 지금은 능력이 하나뿐이라 거꾸로 발바닥을 쓴다.</summary>
+	public void OnInputAbility()
+	{
+		TryUseGravityFlip();
+	}
+
+	public bool TryUseGravityFlip()
+	{
+		if (!CanUse(AbilityIds.GravityFlip))
+		{
+			return false;
+		}
+
+		GravityManager gravity = GravityManager.Instance;
+		eGravityDirection next = gravity.CurrentDirection == eGravityDirection.Normal
+			? eGravityDirection.Inverse
+			: eGravityDirection.Normal;
+
+		_applyingFlip = true;
+		bool changed = gravity.TryChangeDirectionManual(next);
+		_applyingFlip = false;
+		if (!changed)
+		{
+			return false;
+		}
+
+		_flipSpent = true;
+		_flipTime = Time.time;
+		_invertedByAbility = next == eGravityDirection.Inverse;
+		return true;
+	}
+
+	/// <summary>AbilityBlockZone이 호출한다.</summary>
+	public void EnterBlockZone(AbilityBlockZone zone)
+	{
+		_zones.Add(zone);
+
+		// 능력으로 뒤집힌 채 봉인 구역에 들어오면 능력으로 돌아올 수 없으므로 원래대로 돌려 준다.
+		GravityManager gravity = GravityManager.Instance;
+		if (_invertedByAbility && gravity != null && gravity.CurrentDirection == eGravityDirection.Inverse && !gravity.IsDirectionLocked)
+		{
+			_applyingFlip = true;
+			gravity.TryChangeDirectionManual(eGravityDirection.Normal);
+			_applyingFlip = false;
+			_invertedByAbility = false;
+		}
+	}
+
+	public void ExitBlockZone(AbilityBlockZone zone)
+	{
+		_zones.Remove(zone);
+	}
+
+	private void Subscribe()
+	{
+		GravityManager gravity = GravityManager.Instance;
+		if (gravity != null && _subscribedTo != gravity)
+		{
+			Unsubscribe();
+			gravity.OnGravityDirectionChanged += HandleDirectionChanged;
+			_subscribedTo = gravity;
+		}
+	}
+
+	private void Unsubscribe()
+	{
+		if (_subscribedTo != null)
+		{
+			_subscribedTo.OnGravityDirectionChanged -= HandleDirectionChanged;
+		}
+
+		_subscribedTo = null;
+	}
+
+	private void HandleDirectionChanged(eGravityDirection direction)
+	{
+		// 스위치 등 능력 밖의 원인으로 바뀌면 "능력으로 뒤집힘" 표시를 지운다.
+		if (!_applyingFlip)
+		{
+			_invertedByAbility = false;
+		}
+	}
+
+	private void RefreshLine()
+	{
+		// GravityManager는 씬 사이에 살아 있으므로 늦게 생겨도 구독한다.
+		if (_subscribedTo == null)
+		{
+			Subscribe();
+		}
+
+		string line = Has(AbilityIds.GravityFlip) ? "[Q] " + DisplayName(AbilityIds.GravityFlip) : string.Empty;
+		bool usable = CanUse(AbilityIds.GravityFlip);
+		if (line == _lastLine && usable == _lastUsable)
+		{
+			return;
+		}
+
+		_lastLine = line;
+		_lastUsable = usable;
+		HudOverlay.SetAbilityLine(line, usable);
+	}
+}

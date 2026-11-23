@@ -220,6 +220,9 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/00_Scenes/World/_Test/Test_PathHazards.unity
     guid: f5d0144abb05fc547ac73db16af9edb0
+  - enabled: 1
+    path: Assets/00_Scenes/World/_Test/Test_Abilities.unity
+    guid: 26a91ec3cce794140a85a8afcf5c39d7
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
   m_UseUCBPForAssetBundles: 0

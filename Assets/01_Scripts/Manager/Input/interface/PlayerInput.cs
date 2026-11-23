@@ -5,11 +5,19 @@ using UnityEngine.InputSystem;
 public class PlayerInput : BaseInput, Platformer.IPlayerActions
 {
 	private PlayerLogic plLogic;
+	private PlayerAbilities plAbilities;
 	private bool _isCallbackRegistered = false;
 
 	private void Awake()
 	{
 		plLogic = GetComponent<PlayerLogic>();
+		// 능력 컴포넌트는 프리팹을 고치지 않도록 여기서 붙인다. 능력이 없으면 아무 일도 하지 않는다.
+		plAbilities = GetComponent<PlayerAbilities>();
+		if (plAbilities == null)
+		{
+			plAbilities = gameObject.AddComponent<PlayerAbilities>();
+		}
+
 		if (plLogic == null)
 		{
 			Debug.LogError("PlayerInput requires a PlayerLogic on the same GameObject.");
@@ -137,6 +145,14 @@ public class PlayerInput : BaseInput, Platformer.IPlayerActions
 		}
 
 		plLogic.OnInputDropThrough();
+	}
+
+	public void OnAbility(InputAction.CallbackContext context)
+	{
+		if (context.started && plAbilities != null)
+		{
+			plAbilities.OnInputAbility();
+		}
 	}
 
 	public void OnRestart(InputAction.CallbackContext context)

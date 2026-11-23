@@ -7,6 +7,7 @@ using UnityEngine.SceneManagement;
 /// M1 검증용 디버그 도구. _Test 씬에 빈 오브젝트로 붙여서 쓴다. 에디터와 개발 빌드에서만 동작한다.
 ///   F5: 현재 상태를 저장 / F9: 저장을 불러오고 씬 다시 로드 / F8: 메모리와 저장 파일 초기화 후 씬 다시 로드
 ///   F6: 슬라임 동료 합류 플래그(companion_slime_joined) 토글
+///   F7: 능력 '거꾸로 발바닥'(ability_gravity_flip) 토글 / F3: 초원 클리어 플래그(area_meadow_restored) 토글
 /// 화면 왼쪽 위에 켜진 플래그와 카운터를 표시한다.
 /// </summary>
 public class ExplorationDebugTools : MonoBehaviour
@@ -18,6 +19,10 @@ public class ExplorationDebugTools : MonoBehaviour
 	[Tooltip("켜면 플레이 시작과 동시에 슬라임이 합류한 상태가 됩니다. 허브 없이 슬라임을 확인하는 테스트 씬용입니다. 끄면 F6으로 직접 켜야 슬라임이 보입니다.")]
 	[SerializeField] private bool startWithSlimeJoined;
 
+	[Header("능력과 진행")]
+	[Tooltip("켜면 플레이 시작과 동시에 거꾸로 발바닥(중력 반전)을 가진 상태가 됩니다. 능력 획득 전의 길을 건너뛰고 확인할 때 씁니다.")]
+	[SerializeField] private bool startWithGravityFlip;
+
 	private string _message = string.Empty;
 	private readonly StringBuilder _builder = new StringBuilder();
 	private GUIStyle _statusStyle;
@@ -27,6 +32,11 @@ public class ExplorationDebugTools : MonoBehaviour
 		if (startWithSlimeJoined)
 		{
 			GameFlags.Set(FlagIds.CompanionSlimeJoined);
+		}
+
+		if (startWithGravityFlip)
+		{
+			PlayerAbilities.Grant(AbilityIds.GravityFlip);
 		}
 	}
 
@@ -60,6 +70,32 @@ public class ExplorationDebugTools : MonoBehaviour
 			SaveSystem.Delete();
 			SceneManager.LoadScene(SceneManager.GetActiveScene().name);
 		}
+		else if (keyboard.f7Key.wasPressedThisFrame)
+		{
+			if (PlayerAbilities.Has(AbilityIds.GravityFlip))
+			{
+				PlayerAbilities.Revoke(AbilityIds.GravityFlip);
+				_message = "능력 거꾸로 발바닥: 해제";
+			}
+			else
+			{
+				PlayerAbilities.Grant(AbilityIds.GravityFlip);
+				_message = "능력 거꾸로 발바닥: 획득 (Q로 사용)";
+			}
+		}
+		else if (keyboard.f3Key.wasPressedThisFrame)
+		{
+			if (GameFlags.Has(FlagIds.AreaMeadowRestored))
+			{
+				GameFlags.Clear(FlagIds.AreaMeadowRestored);
+				_message = "초원 클리어: 해제";
+			}
+			else
+			{
+				GameFlags.Set(FlagIds.AreaMeadowRestored);
+				_message = "초원 클리어: 켜짐";
+			}
+		}
 		else if (keyboard.f6Key.wasPressedThisFrame)
 		{
 			// 허브 없이 슬라임 동료 합류 상태를 켜고 끈다.
@@ -79,13 +115,14 @@ public class ExplorationDebugTools : MonoBehaviour
 	private void OnGUI()
 	{
 		_builder.Clear();
-		_builder.AppendLine("[F5] 저장  [F9] 불러오기  [F8] 초기화  [F6] 슬라임 동료 합류 토글");
+		_builder.AppendLine("[F5] 저장  [F9] 불러오기  [F8] 초기화  [F6] 슬라임 동료 합류 토글  [F7] 거꾸로 발바닥 토글  [F3] 초원 클리어 토글");
 		if (!string.IsNullOrEmpty(_message))
 		{
 			_builder.AppendLine(_message);
 		}
 
 		_builder.AppendLine($"세이브 파일: {(SaveSystem.Exists() ? "있음" : "없음")}");
+		_builder.AppendLine("능력: " + (GameSession.Abilities.Count == 0 ? "없음" : string.Join(", ", GameSession.Abilities)));
 		_builder.AppendLine("플래그:");
 		foreach (string flag in GameSession.Flags.ExportFlags())
 		{

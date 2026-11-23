@@ -32,10 +32,18 @@ public class RoomExit : MonoBehaviour, IInteractable
 	[Tooltip("비어 있지 않으면 이 플래그가 켜져 있어야 통과할 수 있다. (예: 능력 보유, 문 열림)")]
 	[SerializeField] private string requiredFlagId;
 
+	[Tooltip("닫혀 있을 때 화면에 보일 문구(예: 아직 열리지 않는다). 비워 두면 아무 문구도 보이지 않는다.")]
 	[SerializeField] private string lockedMessage;
 
 	public string TargetScene => targetScene;
 	public string TargetEntranceId => targetEntranceId;
+	public string RequiredFlagId => requiredFlagId;
+
+	/// <summary>조건(플래그)이 없거나 이미 만족했다. false면 닫혀 있다.</summary>
+	public bool IsUnlocked => string.IsNullOrEmpty(requiredFlagId) || GameFlags.Has(requiredFlagId);
+
+	/// <summary>닫힌 출구에 들어가려 했을 때. 문 그림이 흔들리는 등의 연출에 쓴다.</summary>
+	public event System.Action Blocked;
 
 	private void Reset()
 	{
@@ -68,11 +76,12 @@ public class RoomExit : MonoBehaviour, IInteractable
 
 	private void TryEnter()
 	{
-		if (!string.IsNullOrEmpty(requiredFlagId) && !GameFlags.Has(requiredFlagId))
+		if (!IsUnlocked)
 		{
+			Blocked?.Invoke();
 			if (!string.IsNullOrEmpty(lockedMessage))
 			{
-				Debug.Log($"[RoomExit] Locked: {lockedMessage}");
+				HudOverlay.Toast(lockedMessage, 2f);
 			}
 
 			return;

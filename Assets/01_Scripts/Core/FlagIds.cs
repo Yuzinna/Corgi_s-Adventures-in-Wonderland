@@ -6,4 +6,7 @@ public static class FlagIds
 {
 	/// <summary>허브에서 슬라임을 만나 어깨 위 동료로 합류했다. 이후 구멍(심상의 틈)에 슬라임을 보낼 수 있다.</summary>
 	public const string CompanionSlimeJoined = "companion_slime_joined";
+
+	/// <summary>초원(챕터 1)을 끝냈다. 동굴(챕터 2)로 가는 문을 여는 조건이다. 켜는 쪽(초원 마지막 방)은 FlagPickup 등으로 이 ID를 쓴다.</summary>
+	public const string AreaMeadowRestored = "area_meadow_restored";
 }

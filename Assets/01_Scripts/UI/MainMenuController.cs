@@ -333,6 +333,8 @@ public class MainMenuController : MonoBehaviour
 	{
 		Time.timeScale = 1f;
 
+		// 이전 판의 플래그, 능력, 진행 상태가 남지 않도록 새 게임 상태로 되돌린다.
+		GameSession.Reset();
 		GameProgressSave.StartNewGame();
 
 		if (SceneTransitionManager.Instance != null)
