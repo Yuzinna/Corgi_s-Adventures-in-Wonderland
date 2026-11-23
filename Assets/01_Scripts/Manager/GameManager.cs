@@ -68,6 +68,9 @@ public class GameManager : MonoBehaviour
 
 	public void TogglePause()
 	{
+		// 하단 대화창이 열려 있는 동안은 일시정지로 바꾸지 않는다(timeScale이 대화창 소유라 1로 돌아가 버린다).
+		if (DialogueBox.IsOpen) return;
+
 		IsPaused = !IsPaused;
 		Time.timeScale = IsPaused ? 0f : 1f;
 		OnPauseToggled?.Invoke(IsPaused);

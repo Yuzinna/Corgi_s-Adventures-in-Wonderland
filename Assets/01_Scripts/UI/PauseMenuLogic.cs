@@ -44,6 +44,7 @@ public class PauseMenuLogic : MonoBehaviour
 	private void Update()
 	{
 		if (!Input.GetKeyDown(KeyCode.Escape)) return;
+		if (DialogueBox.IsOpen) return;
 
 		if (_isPaused)
 		{

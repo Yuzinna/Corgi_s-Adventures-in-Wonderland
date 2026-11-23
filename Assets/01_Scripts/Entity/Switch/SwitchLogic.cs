@@ -57,6 +57,9 @@ public class SwitchLogic : MonoBehaviour, IInteractable
 	[Header("Floating Switch 해금 조건")]
 	[Tooltip("비워 두면 항상 누를 수 있습니다. 값이 있으면 이 진행 플래그(GameFlags)가 켜져 있어야 누를 수 있습니다. 예: companion_slime_joined (허브에서 슬라임이 합류한 뒤).")]
 	[SerializeField] private string requiredFlagId;
+	[Tooltip("해금 조건(requiredFlagId)이 안 맞을 때 E를 누르면 하단 대화창에 뜨는 문구입니다. 비워 두면 기본 문구가 뜹니다.")]
+	[TextArea(1, 3)]
+	[SerializeField] private string lockedDialogue;
 
 	[Header("Floating Switch 종료 카메라 연출")]
 	[Tooltip("시간이 끝나 심상의 경계가 다시 뚫릴 때, 마지막으로 활성화한 경계를 카메라로 보여줍니다.")]
@@ -283,6 +286,9 @@ public class SwitchLogic : MonoBehaviour, IInteractable
 		if (player != null && switchType == eSwitch.Floating && !HasRequiredFlag())
 		{
 			PlayErrorSfx();
+			DialogueBox.Show(
+				new[] { string.IsNullOrWhiteSpace(lockedDialogue) ? DefaultLockedDialogue : lockedDialogue },
+				null, player);
 			return;
 		}
 
@@ -305,6 +311,8 @@ public class SwitchLogic : MonoBehaviour, IInteractable
 			PlayErrorSfx();
 		}
 	}
+
+	private const string DefaultLockedDialogue = "아직 아무 일도 일어나지 않는다.";
 
 	private bool HasRequiredFlag()
 	{

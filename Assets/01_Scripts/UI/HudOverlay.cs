@@ -107,7 +107,8 @@ public class HudOverlay : MonoBehaviour
 		_toast.color = color;
 	}
 
-	private static TMP_FontAsset ResolveFont()
+	/// <summary>씬의 GameplayHUD가 쓰는 글꼴(한글 도트 폰트). 없으면 null. DialogueBox도 같은 글꼴을 쓴다.</summary>
+	internal static TMP_FontAsset ResolveFont()
 	{
 		GameplayHUD hud = FindFirstObjectByType<GameplayHUD>(FindObjectsInactive.Include);
 		if (hud != null)

@@ -35,6 +35,8 @@ public class RoomExit : MonoBehaviour, IInteractable
 	[Tooltip("닫혀 있을 때 화면에 보일 문구(예: 아직 열리지 않는다). 비워 두면 아무 문구도 보이지 않는다.")]
 	[SerializeField] private string lockedMessage;
 
+	private const string DefaultLockedMessage = "굳게 닫혀 있다.";
+
 	public string TargetScene => targetScene;
 	public string TargetEntranceId => targetEntranceId;
 	public string RequiredFlagId => requiredFlagId;
@@ -71,15 +73,21 @@ public class RoomExit : MonoBehaviour, IInteractable
 			return;
 		}
 
-		TryEnter();
+		TryEnter(player);
 	}
 
-	private void TryEnter()
+	/// <summary>player가 있으면(E로 문을 연 경우) 닫힌 문 안내를 하단 대화창으로, 없으면(가장자리 통로) 위쪽 토스트로 보인다.</summary>
+	private void TryEnter(PlayerLogic player = null)
 	{
 		if (!IsUnlocked)
 		{
 			Blocked?.Invoke();
-			if (!string.IsNullOrEmpty(lockedMessage))
+			if (player != null)
+			{
+				string message = string.IsNullOrWhiteSpace(lockedMessage) ? DefaultLockedMessage : lockedMessage;
+				DialogueBox.Show(new[] { message }, null, player);
+			}
+			else if (!string.IsNullOrEmpty(lockedMessage))
 			{
 				HudOverlay.Toast(lockedMessage, 2f);
 			}

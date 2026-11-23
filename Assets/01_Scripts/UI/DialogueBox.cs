@@ -1,0 +1,343 @@
+using System;
+using System.Collections;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+/// <summary>
+/// 쯔꾸르/동굴이야기식 하단 대화창. 조사할 수 있는 물건에 E를 누르면 게임이 잠시 멈추고(Time.timeScale = 0)
+/// 화면 아래 네모난 창에 문구가 한 글자씩 나온다. E로 다음 줄로 넘기고, 마지막 줄에서 E를 누르면 닫히고 게임이 다시 흐른다.
+/// 필요할 때 스스로 만들어지고 씬이 바뀌면 사라진다(HudOverlay와 같은 방식).
+/// 사용: DialogueBox.Show(new[] { "여기엔 아무것도 없다." }). 열려 있는 동안은 DialogueBox.IsOpen이 true다.
+/// 입력은 플레이어의 "강제 상호작용 대상"(PlayerLogic.SetForcedInteractable)으로 받으므로 새 키 바인딩이 필요 없다.
+/// 열려 있는 동안 막아야 하는 입력(Esc 일시정지, Q 능력, Y 재시작)은 각 입력 처리부가 IsOpen을 확인한다.
+/// </summary>
+public class DialogueBox : MonoBehaviour, IInteractable
+{
+	private const string BoxSpritePath = "UI/DialogueBox";
+	private const string ArrowSpritePath = "UI/DialogueArrow";
+
+	private const float CharactersPerSecond = 45f;
+
+	private static DialogueBox _instance;
+
+	private Image _box;
+	private TMP_Text _text;
+	private Image _arrow;
+	private RectTransform _arrowRect;
+	private float _arrowBaseY;
+
+	private string[] _lines;
+	private int _lineIndex;
+	private bool _isOpen;
+	private bool _isTyping;
+	private Coroutine _typing;
+	private float _previousTimeScale = 1f;
+	private PlayerLogic _player;
+	private Action _onClose;
+
+	/// <summary>대화창이 열려 있다. 열려 있는 동안 게임은 멈춰 있고, 일시정지/능력/재시작 입력은 무시돼야 한다.</summary>
+	public static bool IsOpen => _instance != null && _instance._isOpen;
+
+	[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+	private static void ResetStatics()
+	{
+		_instance = null;
+	}
+
+	/// <summary>
+	/// 대화창을 열고 게임을 멈춘다. 이미 열려 있으면 무시한다. 닫힐 때 onClose를 부른다.
+	/// player를 넘기지 않으면 씬에서 플레이어를 찾는다(플레이어가 없으면 화면 위 토스트로 대신 보인다).
+	/// </summary>
+	public static void Show(string[] lines, Action onClose = null, PlayerLogic player = null)
+	{
+		if (IsOpen)
+		{
+			return;
+		}
+
+		string[] cleaned = CleanLines(lines);
+		if (cleaned.Length == 0)
+		{
+			return;
+		}
+
+		if (player == null)
+		{
+			player = FindFirstObjectByType<PlayerLogic>();
+		}
+
+		if (player == null)
+		{
+			// 입력을 받을 플레이어가 없으면 멈추지 않고 알림으로만 보인다.
+			HudOverlay.Toast(string.Join(" ", cleaned), 2.5f);
+			onClose?.Invoke();
+			return;
+		}
+
+		Ensure().Open(cleaned, onClose, player);
+	}
+
+	private static string[] CleanLines(string[] lines)
+	{
+		if (lines == null)
+		{
+			return Array.Empty<string>();
+		}
+
+		int count = 0;
+		for (int i = 0; i < lines.Length; i++)
+		{
+			if (!string.IsNullOrWhiteSpace(lines[i]))
+			{
+				count++;
+			}
+		}
+
+		string[] result = new string[count];
+		int index = 0;
+		for (int i = 0; i < lines.Length; i++)
+		{
+			if (!string.IsNullOrWhiteSpace(lines[i]))
+			{
+				result[index++] = lines[i];
+			}
+		}
+
+		return result;
+	}
+
+	private static DialogueBox Ensure()
+	{
+		if (_instance == null)
+		{
+			GameObject go = new GameObject("DialogueBox");
+			_instance = go.AddComponent<DialogueBox>();
+		}
+
+		return _instance;
+	}
+
+	private void Awake()
+	{
+		Canvas canvas = gameObject.AddComponent<Canvas>();
+		canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+		canvas.sortingOrder = 450;
+
+		CanvasScaler scaler = gameObject.AddComponent<CanvasScaler>();
+		scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+		scaler.referenceResolution = new Vector2(1920f, 1080f);
+		scaler.matchWidthOrHeight = 0.5f;
+
+		BuildBox();
+		_box.gameObject.SetActive(false);
+	}
+
+	private void BuildBox()
+	{
+		// 화면 아래, 가로로 넓은 창. 왼쪽 아래 능력 안내 줄(HudOverlay)도 가려질 만큼 넓게 잡는다.
+		GameObject boxObject = new GameObject("Box");
+		boxObject.transform.SetParent(transform, false);
+		RectTransform boxRect = boxObject.AddComponent<RectTransform>();
+		boxRect.anchorMin = new Vector2(0f, 0f);
+		boxRect.anchorMax = new Vector2(1f, 0f);
+		boxRect.pivot = new Vector2(0.5f, 0f);
+		boxRect.offsetMin = new Vector2(40f, 40f);
+		boxRect.offsetMax = new Vector2(-40f, 340f);
+
+		_box = boxObject.AddComponent<Image>();
+		_box.sprite = Resources.Load<Sprite>(BoxSpritePath);
+		_box.type = Image.Type.Sliced;
+		_box.raycastTarget = false;
+		if (_box.sprite == null)
+		{
+			Debug.LogWarning($"[DialogueBox] Resources/{BoxSpritePath} 스프라이트를 찾지 못했습니다. 단색 상자로 보입니다.");
+			_box.color = new Color(0.95f, 0.92f, 0.95f, 1f);
+		}
+
+		GameObject textObject = new GameObject("Text");
+		textObject.transform.SetParent(boxObject.transform, false);
+		RectTransform textRect = textObject.AddComponent<RectTransform>();
+		textRect.anchorMin = Vector2.zero;
+		textRect.anchorMax = Vector2.one;
+		textRect.offsetMin = new Vector2(70f, 50f);
+		textRect.offsetMax = new Vector2(-110f, -45f);
+
+		TextMeshProUGUI text = textObject.AddComponent<TextMeshProUGUI>();
+		TMP_FontAsset font = HudOverlay.ResolveFont();
+		if (font != null)
+		{
+			text.font = font;
+		}
+
+		text.fontSize = 46f;
+		text.alignment = TextAlignmentOptions.TopLeft;
+		text.color = new Color(0.16f, 0.1f, 0.18f, 1f);
+		text.raycastTarget = false;
+		text.textWrappingMode = TextWrappingModes.Normal;
+		text.lineSpacing = 12f;
+		_text = text;
+
+		// "다음 줄이 있다/닫는다"를 알리는 깜박이는 화살표(오른쪽 아래).
+		GameObject arrowObject = new GameObject("Arrow");
+		arrowObject.transform.SetParent(boxObject.transform, false);
+		_arrowRect = arrowObject.AddComponent<RectTransform>();
+		_arrowRect.anchorMin = new Vector2(1f, 0f);
+		_arrowRect.anchorMax = new Vector2(1f, 0f);
+		_arrowRect.pivot = new Vector2(1f, 0f);
+		_arrowBaseY = 48f;
+		_arrowRect.anchoredPosition = new Vector2(-60f, _arrowBaseY);
+		_arrowRect.sizeDelta = new Vector2(52f, 52f);
+
+		_arrow = arrowObject.AddComponent<Image>();
+		_arrow.sprite = Resources.Load<Sprite>(ArrowSpritePath);
+		_arrow.raycastTarget = false;
+		_arrow.preserveAspect = true;
+		_arrow.gameObject.SetActive(false);
+	}
+
+	private void Open(string[] lines, Action onClose, PlayerLogic player)
+	{
+		_lines = lines;
+		_lineIndex = 0;
+		_onClose = onClose;
+		_player = player;
+		_isOpen = true;
+
+		_previousTimeScale = Time.timeScale;
+		Time.timeScale = 0f;
+
+		_player.SetMovementLocked(true);
+		_player.SetForcedInteractable(this);
+
+		_box.gameObject.SetActive(true);
+		ShowLine();
+	}
+
+	private void ShowLine()
+	{
+		if (_typing != null)
+		{
+			StopCoroutine(_typing);
+		}
+
+		_arrow.gameObject.SetActive(false);
+		_text.text = _lines[_lineIndex];
+		_text.maxVisibleCharacters = 0;
+		_typing = StartCoroutine(TypeRoutine());
+	}
+
+	// timeScale이 0이라 WaitForSeconds를 쓰지 않고 프레임마다 unscaledDeltaTime으로 센다.
+	private IEnumerator TypeRoutine()
+	{
+		_isTyping = true;
+		_text.ForceMeshUpdate();
+		int total = _text.textInfo.characterCount;
+		float shown = 0f;
+		while (shown < total)
+		{
+			yield return null;
+			shown += CharactersPerSecond * Time.unscaledDeltaTime;
+			_text.maxVisibleCharacters = Mathf.Min(total, Mathf.FloorToInt(shown));
+		}
+
+		FinishTyping();
+	}
+
+	private void FinishTyping()
+	{
+		if (_typing != null)
+		{
+			StopCoroutine(_typing);
+			_typing = null;
+		}
+
+		_isTyping = false;
+		_text.maxVisibleCharacters = int.MaxValue;
+		_arrow.gameObject.SetActive(true);
+	}
+
+	/// <summary>E 입력. 글자가 나오는 중이면 한 번에 다 보이고, 다 보인 뒤에는 다음 줄로 넘어가거나 닫는다.</summary>
+	public void Interact(PlayerLogic player)
+	{
+		if (!_isOpen)
+		{
+			return;
+		}
+
+		if (_isTyping)
+		{
+			FinishTyping();
+			return;
+		}
+
+		_lineIndex++;
+		if (_lineIndex >= _lines.Length)
+		{
+			Close();
+			return;
+		}
+
+		ShowLine();
+	}
+
+	private void Close()
+	{
+		if (!_isOpen)
+		{
+			return;
+		}
+
+		_isOpen = false;
+		_isTyping = false;
+		if (_typing != null)
+		{
+			StopCoroutine(_typing);
+			_typing = null;
+		}
+
+		_box.gameObject.SetActive(false);
+
+		Time.timeScale = Mathf.Approximately(_previousTimeScale, 0f) ? 1f : _previousTimeScale;
+		if (_player != null)
+		{
+			_player.SetForcedInteractable(null);
+			_player.SetMovementLocked(false);
+		}
+
+		Action onClose = _onClose;
+		_onClose = null;
+		_player = null;
+		onClose?.Invoke();
+	}
+
+	private void Update()
+	{
+		if (!_isOpen || !_arrow.gameObject.activeSelf)
+		{
+			return;
+		}
+
+		// 화살표가 위아래로 살짝 움직인다(멈춘 게임에서도 보이도록 unscaled 시간).
+		float bob = Mathf.Round(Mathf.Sin(Time.unscaledTime * 7f)) * 6f;
+		_arrowRect.anchoredPosition = new Vector2(-60f, _arrowBaseY + bob);
+	}
+
+	private void OnDestroy()
+	{
+		if (_instance == this)
+		{
+			_instance = null;
+		}
+
+		// 대화 중에 씬이 사라지면(방 이동, 재시작) 멈춘 시간을 풀어 준다.
+		if (_isOpen)
+		{
+			_isOpen = false;
+			if (Mathf.Approximately(Time.timeScale, 0f))
+			{
+				Time.timeScale = Mathf.Approximately(_previousTimeScale, 0f) ? 1f : _previousTimeScale;
+			}
+		}
+	}
+}

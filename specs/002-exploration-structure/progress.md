@@ -136,6 +136,16 @@
 5. 튜토리얼 2의 동굴 문은 `GatedDoor`의 Required Flag Id에 `area_meadow_restored`. 켜는 쪽(초원 마지막 방의 `FlagPickup` Grant Flag)은 아직 없다.
 6. 씬 이름을 바꾸면 `IntroCutscene.nextSceneName`(Synopsis)과 `GameProgressSave.FirstPlayableSceneName`을 같이 바꾼다. 능력 획득 오브젝트의 "먹음" 기록도 씬 이름이 키라서 이름을 확정한 뒤에 놓는다.
 
+## 3-9. 하단 대화창 (쯔꾸르식 조사 코멘트) (2026-11-24, 코드 작성과 컴파일 확인까지, 플레이 확인은 아직)
+
+못 여는 문, 아직 못 누르는 스위치, 조사 오브젝트에 E를 누르면 **게임이 멈추고** 화면 아래 네모난 창에 문구가 나온다.
+- `DialogueBox`(`Assets/01_Scripts/UI/`): `HudOverlay`처럼 스스로 만들어지는 오버레이(sorting 450). `DialogueBox.Show(string[] lines, onClose, player)`, 열려 있는 동안 `DialogueBox.IsOpen`. 글자는 한 글자씩(unscaled), **E로 즉시 완성 → 다음 줄 → 닫기**. 열리면 `Time.timeScale = 0`(슬라임 20초 타이머도 같이 멈춤), `SetMovementLocked(true)` + `SetForcedInteractable(this)`라서 새 키 바인딩이 없다. `GameManager.IsPaused`는 건드리지 않는다.
+- 그림은 Ninja Adventure 팩(CC0)의 `DialogueBoxSimple`/`Arrow`를 `Assets/Resources/UI/DialogueBox.png`, `DialogueArrow.png`로 복사해 쓴다(테두리 6px 9-slice, PPU 20). 글꼴은 HUD와 같은 Galmuri(`HudOverlay.ResolveFont`). 메뉴 `Corgi/Setup Dialogue Box`가 임포트 설정과 프리팹을 맞춘다.
+- `ExamineObject`(`Assets/01_Scripts/Interaction/`) + 프리팹 `World/ExamineSpot`: 트리거 콜라이더(레이어 Interactable)에 `lines`만 적으면 된다. 기본 문구 "여기엔 아무것도 없다."
+- 연결: `SwitchLogic`의 해금 조건(`requiredFlagId`) 미충족 시 `lockedDialogue`(비면 기본 문구), `RoomExit`의 **Door 타입**이 닫혀 있을 때 `lockedMessage`(비면 "굳게 닫혀 있다."). 화면 가장자리 통로(`EdgeTrigger`)는 멈추면 안 되므로 기존 토스트 그대로.
+- 대화 중 막는 입력: Esc(`GameManager.TogglePause`, `PauseMenuLogic.Update`, `PlayerInput.OnPause`), Q(`PlayerAbilities.OnInputAbility`), Y(`PlayerInput.OnRestart`). 이동, 점프, 드롭, 당기기는 `SetMovementLocked`가 막는다.
+- 아직 안 한 것: Unity 에디터에서의 플레이 확인, 이름표/얼굴/선택지, 저장 완료와 능력 획득 안내를 대화창으로 바꾸는 일.
+
 ## 4. 확정한 결정
 
 - 슬라임은 어깨 스프라이트가 아니라 **코기 하위 자식 오브젝트**로 둔다(코기 시트를 다시 그리지 않아도 되고, 구멍으로 떨어져 나가는 연출이 가능).

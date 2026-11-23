@@ -145,6 +145,11 @@ public class PlayerAbilities : MonoBehaviour
 	/// <summary>Q 입력. 지금은 능력이 하나뿐이라 거꾸로 발바닥을 쓴다.</summary>
 	public void OnInputAbility()
 	{
+		if (DialogueBox.IsOpen)
+		{
+			return;
+		}
+
 		// 능력을 가졌는데 방이 허용하지 않으면 이유를 알려 준다(연타해도 문구가 쌓이지 않게 간격을 둔다).
 		if (Has(AbilityIds.GravityFlip) && !RoomInfo.CurrentAllowsGravityFlip
 			&& Time.unscaledTime - _lastDeniedToast >= DeniedToastInterval)

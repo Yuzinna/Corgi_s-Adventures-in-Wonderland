@@ -157,7 +157,7 @@ public class PlayerInput : BaseInput, Platformer.IPlayerActions
 
 	public void OnRestart(InputAction.CallbackContext context)
 	{
-		if (context.started && GameManager.Instance != null)
+		if (context.started && GameManager.Instance != null && !DialogueBox.IsOpen)
 		{
 			GameManager.Instance.RestartCurrentStage();
 		}
@@ -165,7 +165,7 @@ public class PlayerInput : BaseInput, Platformer.IPlayerActions
 
 	public void OnPause(InputAction.CallbackContext context)
 	{
-		if (context.started && GameManager.Instance != null)
+		if (context.started && GameManager.Instance != null && !DialogueBox.IsOpen)
 		{
 			GameManager.Instance.TogglePause();
 		}
