@@ -12,11 +12,11 @@
 | M1 기반 시스템 (GameFlags, SaveSystem 등) | 구현과 커밋 완료. EditMode 테스트 실행 결과는 이 문서에 기록돼 있지 않다(5장) |
 | 슬라임 동료 (M3·M4의 일부를 앞당김) | 구현 완료, 테스트 씬에서 검증함 |
 | 튜토리얼 씬 2개 + 허브 씬 | 첫 번째 `Meadow_Start`만 있음. 두 번째와 허브는 사용자가 만들 예정 |
-| **M2 방 이동** | **진행 중.** 입구/출구/`LoadRoom`/입구 기반 생성과 부활 코드 작성, 컴파일 통과(워크트리, 미커밋). 아직 씬에서 플레이 검증 안 함. 남은 것: `RoomInfo`, `GravityManager` 구독 정리, `StageValidator`/빌드 설정 |
+| **M2 방 이동** | **진행 중.** 입구/출구/`LoadRoom`/입구 기반 생성과 부활 코드 작성, 컴파일 통과, 커밋 `c16c769`로 메인(`try-exploration`)에 병합함. 아직 씬에서 플레이 검증 안 함. 남은 것: `RoomInfo`, `GravityManager` 구독 정리, `StageValidator`/빌드 설정 |
 | M3 초원 수직 슬라이스, M4 능력, M5~M7 | 미착수 |
 
 **저장소 상태 (2026-11-23)**
-- 코드 수정은 워크트리 `.claude/worktrees/add-claude-md`의 브랜치 `exploration`에서 한다. HEAD `793e271`.
+- 코드 수정은 워크트리 `.claude/worktrees/add-claude-md`의 브랜치 `exploration`에서 한다. M2 방 이동 코드까지 커밋 `c16c769`로 메인에 병합했다.
 - Unity 에디터와 UnityMCP는 메인 체크아웃에 연결되어 있다. 브랜치 `try-exploration`(`exploration`과 같은 커밋). `main`은 `7786b26`로 그대로이고, 아무것도 push하지 않았다.
 - `exploration`은 `main`에서 곧바로 이어진 커밋들이다(fast-forward 가능). 이 문서를 넣은 커밋이 `793e271` 위에 하나 더 있다.
 
