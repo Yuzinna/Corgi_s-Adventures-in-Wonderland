@@ -136,7 +136,7 @@
 5. 튜토리얼 2의 동굴 문은 `GatedDoor`의 Required Flag Id에 `area_meadow_restored`. 켜는 쪽(초원 마지막 방의 `FlagPickup` Grant Flag)은 아직 없다.
 6. 씬 이름을 바꾸면 `IntroCutscene.nextSceneName`(Synopsis)과 `GameProgressSave.FirstPlayableSceneName`을 같이 바꾼다. 능력 획득 오브젝트의 "먹음" 기록도 씬 이름이 키라서 이름을 확정한 뒤에 놓는다.
 
-## 3-9. 하단 대화창 (쯔꾸르식 조사 코멘트) (2026-11-24, 코드 작성과 컴파일 확인까지, 플레이 확인은 아직)
+## 3-9. 하단 대화창 (쯔꾸르식 조사 코멘트) (2026-11-24, `Meadow_Start`에서 플레이 확인함: 조사 오브젝트, 잠긴 문, 못 누르는 구멍, 줄 넘김, Esc/Q/이동 차단, 닫은 뒤 복구)
 
 못 여는 문, 아직 못 누르는 스위치, 조사 오브젝트에 E를 누르면 **게임이 멈추고** 화면 아래 네모난 창에 문구가 나온다.
 - `DialogueBox`(`Assets/01_Scripts/UI/`): `HudOverlay`처럼 스스로 만들어지는 오버레이(sorting 450). `DialogueBox.Show(string[] lines, onClose, player)`, 열려 있는 동안 `DialogueBox.IsOpen`. 글자는 한 글자씩(unscaled), **E로 즉시 완성 → 다음 줄 → 닫기**. 열리면 `Time.timeScale = 0`(슬라임 20초 타이머도 같이 멈춤), `SetMovementLocked(true)` + `SetForcedInteractable(this)`라서 새 키 바인딩이 없다. `GameManager.IsPaused`는 건드리지 않는다.
@@ -144,7 +144,8 @@
 - `ExamineObject`(`Assets/01_Scripts/Interaction/`) + 프리팹 `World/ExamineSpot`: 트리거 콜라이더(레이어 Interactable)에 `lines`만 적으면 된다. 기본 문구 "여기엔 아무것도 없다."
 - 연결: `SwitchLogic`의 해금 조건(`requiredFlagId`) 미충족 시 `lockedDialogue`(비면 기본 문구), `RoomExit`의 **Door 타입**이 닫혀 있을 때 `lockedMessage`(비면 "굳게 닫혀 있다."). 화면 가장자리 통로(`EdgeTrigger`)는 멈추면 안 되므로 기존 토스트 그대로.
 - 대화 중 막는 입력: Esc(`GameManager.TogglePause`, `PauseMenuLogic.Update`, `PlayerInput.OnPause`), Q(`PlayerAbilities.OnInputAbility`), Y(`PlayerInput.OnRestart`). 이동, 점프, 드롭, 당기기는 `SetMovementLocked`가 막는다.
-- 아직 안 한 것: Unity 에디터에서의 플레이 확인, 이름표/얼굴/선택지, 저장 완료와 능력 획득 안내를 대화창으로 바꾸는 일.
+- 창 위치: 기본은 화면 아래. 코기가 화면 아래쪽(뷰포트 y < 0.42)에 있어 창에 가려질 것 같으면 **위쪽에 띄운다**(방 맨 아래에 서 있을 때 코기가 가려지는 것을 확인하고 추가). 위치 판정은 열릴 때 한 번.
+- 아직 안 한 것: 위쪽 배치의 플레이 확인, Y 재시작 차단 실제 키 확인, 이름표/얼굴/선택지, 저장 완료와 능력 획득 안내를 대화창으로 바꾸는 일.
 
 ## 4. 확정한 결정
 

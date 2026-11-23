@@ -21,7 +21,13 @@ public class DialogueBox : MonoBehaviour, IInteractable
 
 	private static DialogueBox _instance;
 
+	// 창 높이(캔버스 1080 기준). 플레이어가 이 영역 안에 있으면 창이 코기를 가리므로 위쪽에 띄운다.
+	private const float BoxHeight = 300f;
+	private const float BoxMargin = 40f;
+	private const float PlayerClearViewportY = 0.42f;
+
 	private Image _box;
+	private RectTransform _boxRect;
 	private TMP_Text _text;
 	private Image _arrow;
 	private RectTransform _arrowRect;
@@ -138,12 +144,8 @@ public class DialogueBox : MonoBehaviour, IInteractable
 		// 화면 아래, 가로로 넓은 창. 왼쪽 아래 능력 안내 줄(HudOverlay)도 가려질 만큼 넓게 잡는다.
 		GameObject boxObject = new GameObject("Box");
 		boxObject.transform.SetParent(transform, false);
-		RectTransform boxRect = boxObject.AddComponent<RectTransform>();
-		boxRect.anchorMin = new Vector2(0f, 0f);
-		boxRect.anchorMax = new Vector2(1f, 0f);
-		boxRect.pivot = new Vector2(0.5f, 0f);
-		boxRect.offsetMin = new Vector2(40f, 40f);
-		boxRect.offsetMax = new Vector2(-40f, 340f);
+		_boxRect = boxObject.AddComponent<RectTransform>();
+		PlaceBox(false);
 
 		_box = boxObject.AddComponent<Image>();
 		_box.sprite = Resources.Load<Sprite>(BoxSpritePath);
@@ -196,6 +198,38 @@ public class DialogueBox : MonoBehaviour, IInteractable
 		_arrow.gameObject.SetActive(false);
 	}
 
+	/// <summary>기본은 화면 아래. 플레이어가 화면 아래쪽에 있어 창에 가려질 것 같으면 위쪽에 띄운다.</summary>
+	private void PlaceBox(bool atTop)
+	{
+		if (atTop)
+		{
+			_boxRect.anchorMin = new Vector2(0f, 1f);
+			_boxRect.anchorMax = new Vector2(1f, 1f);
+			_boxRect.pivot = new Vector2(0.5f, 1f);
+			_boxRect.offsetMin = new Vector2(BoxMargin, -(BoxMargin + BoxHeight));
+			_boxRect.offsetMax = new Vector2(-BoxMargin, -BoxMargin);
+		}
+		else
+		{
+			_boxRect.anchorMin = new Vector2(0f, 0f);
+			_boxRect.anchorMax = new Vector2(1f, 0f);
+			_boxRect.pivot = new Vector2(0.5f, 0f);
+			_boxRect.offsetMin = new Vector2(BoxMargin, BoxMargin);
+			_boxRect.offsetMax = new Vector2(-BoxMargin, BoxMargin + BoxHeight);
+		}
+	}
+
+	private static bool IsPlayerInLowerScreen(PlayerLogic player)
+	{
+		Camera cam = Camera.main;
+		if (cam == null || player == null)
+		{
+			return false;
+		}
+
+		return cam.WorldToViewportPoint(player.transform.position).y < PlayerClearViewportY;
+	}
+
 	private void Open(string[] lines, Action onClose, PlayerLogic player)
 	{
 		_lines = lines;
@@ -210,6 +244,7 @@ public class DialogueBox : MonoBehaviour, IInteractable
 		_player.SetMovementLocked(true);
 		_player.SetForcedInteractable(this);
 
+		PlaceBox(IsPlayerInLowerScreen(player));
 		_box.gameObject.SetActive(true);
 		ShowLine();
 	}
