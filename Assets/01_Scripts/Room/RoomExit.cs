@@ -1,0 +1,99 @@
+using UnityEngine;
+
+public enum RoomExitType
+{
+	/// <summary>플레이어가 닿으면 바로 이동(화면 가장자리 통로).</summary>
+	EdgeTrigger,
+
+	/// <summary>플레이어가 가까이서 E를 누르면 이동(문). 오브젝트가 상호작용 레이어에 있어야 한다.</summary>
+	Door,
+}
+
+/// <summary>
+/// 다른 방으로 가는 출구. ClearDoor.nextSceneName의 일방통행을 대신한다.
+/// Collider2D(트리거)가 필요하다.
+/// </summary>
+[RequireComponent(typeof(Collider2D))]
+public class RoomExit : MonoBehaviour, IInteractable
+{
+	[Header("Destination")]
+	[Tooltip("이동할 방의 씬 이름. 빌드 설정에 등록돼 있어야 한다.")]
+	[SerializeField] private string targetScene;
+
+	[Tooltip("도착할 방에 있는 RoomEntrance의 ID.")]
+	[SerializeField] private string targetEntranceId;
+
+	[SerializeField] private RoomExitType type = RoomExitType.EdgeTrigger;
+
+	[Tooltip("가장자리 출구는 짧게(0.2~0.3), 문은 조금 길게.")]
+	[SerializeField] private float fadeDuration = 0.25f;
+
+	[Header("Condition")]
+	[Tooltip("비어 있지 않으면 이 플래그가 켜져 있어야 통과할 수 있다. (예: 능력 보유, 문 열림)")]
+	[SerializeField] private string requiredFlagId;
+
+	[SerializeField] private string lockedMessage;
+
+	public string TargetScene => targetScene;
+	public string TargetEntranceId => targetEntranceId;
+
+	private void Reset()
+	{
+		Collider2D col = GetComponent<Collider2D>();
+		if (col != null)
+		{
+			col.isTrigger = true;
+		}
+	}
+
+	private void OnTriggerEnter2D(Collider2D other)
+	{
+		if (type != RoomExitType.EdgeTrigger || !other.CompareTag("Player"))
+		{
+			return;
+		}
+
+		TryEnter();
+	}
+
+	public void Interact(PlayerLogic player)
+	{
+		if (type != RoomExitType.Door)
+		{
+			return;
+		}
+
+		TryEnter();
+	}
+
+	private void TryEnter()
+	{
+		if (!string.IsNullOrEmpty(requiredFlagId) && !GameFlags.Has(requiredFlagId))
+		{
+			if (!string.IsNullOrEmpty(lockedMessage))
+			{
+				Debug.Log($"[RoomExit] Locked: {lockedMessage}");
+			}
+
+			return;
+		}
+
+		if (SceneTransitionManager.Instance == null)
+		{
+			Debug.LogWarning("[RoomExit] SceneTransitionManager is missing.", this);
+			return;
+		}
+
+		SceneTransitionManager.Instance.LoadRoom(targetScene, targetEntranceId, fadeDuration);
+	}
+
+	private void OnDrawGizmos()
+	{
+		Gizmos.color = new Color(1f, 0.6f, 0.1f, 0.9f);
+		Collider2D col = GetComponent<Collider2D>();
+		if (col != null)
+		{
+			Gizmos.DrawWireCube(col.bounds.center, col.bounds.size);
+		}
+	}
+}

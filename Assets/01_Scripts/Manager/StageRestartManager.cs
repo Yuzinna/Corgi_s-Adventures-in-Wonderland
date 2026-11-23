@@ -190,6 +190,13 @@ public class StageRestartManager : MonoBehaviour
 
 	public Transform GetRestartSpawnPoint()
 	{
+		// 탐험형: 이 방에 마지막으로 들어온 입구가 부활 위치다. (Middle 씬/세이브 포인트 분기는 건너뛴다)
+		RoomEntrance entrance = RoomEntrance.ResolveSpawnEntrance(false);
+		if (entrance != null)
+		{
+			return entrance.transform;
+		}
+
 		string activeSceneName = SceneManager.GetActiveScene().name;
 		bool isSavedBaseScene = SavePointProgress.IsSavedBaseScene(activeSceneName);
 		bool isSavedMiddleScene = SavePointProgress.IsSavedMiddleScene(activeSceneName);

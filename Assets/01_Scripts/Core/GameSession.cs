@@ -29,6 +29,13 @@ public static class GameSession
 	/// <summary>다음 방에서 플레이어가 나타날 입구 ID. (M2에서 RoomExit이 설정, PlayerSpawner가 소비)</summary>
 	public static string PendingEntranceId;
 
+	/// <summary>
+	/// 현재 방에 마지막으로 들어온 입구. 죽으면 여기서 부활한다. (PlayerSpawner가 기록)
+	/// 씬 이름과 함께 저장해서, 다른 방으로 바뀐 뒤에는 쓰지 않는다.
+	/// </summary>
+	public static string LastEntranceId;
+	public static string LastEntranceScene;
+
 	/// <summary>true면 탐험형 경로, false면 기존 스테이지 선택 경로. 레거시를 M7까지 살려 두기 위한 분기 플래그.</summary>
 	public static bool IsExploration;
 
@@ -50,6 +57,8 @@ public static class GameSession
 		SceneName = null;
 		SavePointId = null;
 		PendingEntranceId = null;
+		LastEntranceId = null;
+		LastEntranceScene = null;
 		IsExploration = false;
 	}
 
@@ -133,6 +142,8 @@ public static class GameSession
 		SceneName = data.sceneName;
 		SavePointId = data.savePointId;
 		PendingEntranceId = null;
+		LastEntranceId = null;
+		LastEntranceScene = null;
 	}
 
 	/// <summary>세이브 포인트에서 현재 상태를 디스크에 쓴다.</summary>

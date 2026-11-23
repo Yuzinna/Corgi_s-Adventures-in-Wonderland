@@ -16,6 +16,7 @@ public class SceneTransitionManager : MonoBehaviour
 	private bool skipNextSceneFadeIn;
 	private bool isSceneTransitioning;
 	private string pendingTargetSceneName;
+	private float nextFadeInDuration = -1f;
 
 	public bool IsSceneTransitioning => isSceneTransitioning;
 
@@ -60,7 +61,66 @@ public class SceneTransitionManager : MonoBehaviour
 			return;
 		}
 
-		StartFade(1f, 0f);
+		float fadeInDuration = nextFadeInDuration;
+		nextFadeInDuration = -1f;
+		StartFade(1f, 0f, fadeInDuration);
+	}
+
+	/// <summary>
+	/// 탐험형 방 이동. 로딩 씬을 거치지 않고 짧게 페이드한 뒤 바로 씬을 불러온다.
+	/// 도착 씬의 PlayerSpawner가 entranceId와 일치하는 RoomEntrance에서 플레이어를 만든다.
+	/// </summary>
+	public void LoadRoom(string targetSceneName, string entranceId, float roomFadeDuration = 0.25f)
+	{
+		if (string.IsNullOrEmpty(targetSceneName))
+		{
+			Debug.LogWarning("[SceneTransitionManager] LoadRoom: target scene name is empty.");
+			return;
+		}
+
+		if (isSceneTransitioning)
+		{
+			return;
+		}
+
+		if (!Application.CanStreamedLevelBeLoaded(targetSceneName))
+		{
+			Debug.LogError($"[SceneTransitionManager] LoadRoom: scene '{targetSceneName}' is not in the build settings.");
+			return;
+		}
+
+		isSceneTransitioning = true;
+		pendingTargetSceneName = targetSceneName;
+		Time.timeScale = 1f;
+
+		if (GameManager.Instance != null)
+		{
+			GameManager.Instance.IsPaused = false;
+		}
+
+		GameSession.IsExploration = true;
+		GameSession.PendingEntranceId = entranceId;
+
+		if (transitionRoutine != null)
+		{
+			StopCoroutine(transitionRoutine);
+		}
+
+		if (fadeRoutine != null)
+		{
+			StopCoroutine(fadeRoutine);
+			fadeRoutine = null;
+		}
+
+		transitionRoutine = StartCoroutine(LoadRoomRoutine(targetSceneName, roomFadeDuration));
+	}
+
+	private IEnumerator LoadRoomRoutine(string targetSceneName, float roomFadeDuration)
+	{
+		yield return Fade(fadeCanvasGroup != null ? fadeCanvasGroup.alpha : 0f, 1f, roomFadeDuration);
+		transitionRoutine = null;
+		nextFadeInDuration = roomFadeDuration;
+		SceneManager.LoadScene(targetSceneName);
 	}
 
 	public void LoadScene(string targetSceneName)
@@ -207,31 +267,33 @@ public class SceneTransitionManager : MonoBehaviour
 		}
 	}
 
-	private void StartFade(float startAlpha, float endAlpha)
+	private void StartFade(float startAlpha, float endAlpha, float duration = -1f)
 	{
 		if (fadeRoutine != null)
 		{
 			StopCoroutine(fadeRoutine);
 		}
 
-		fadeRoutine = StartCoroutine(Fade(startAlpha, endAlpha));
+		fadeRoutine = StartCoroutine(Fade(startAlpha, endAlpha, duration));
 	}
 
-	private IEnumerator Fade(float startAlpha, float endAlpha)
+	// duration이 0 이하면 인스펙터의 fadeDuration을 쓴다.
+	private IEnumerator Fade(float startAlpha, float endAlpha, float duration = -1f)
 	{
 		if (fadeCanvasGroup == null)
 		{
 			yield break;
 		}
 
+		float length = duration > 0f ? duration : fadeDuration;
 		float elapsedTime = 0f;
 		fadeCanvasGroup.alpha = startAlpha;
 		fadeCanvasGroup.blocksRaycasts = true;
 
-		while (elapsedTime < fadeDuration)
+		while (elapsedTime < length)
 		{
 			elapsedTime += Time.unscaledDeltaTime;
-			fadeCanvasGroup.alpha = Mathf.Lerp(startAlpha, endAlpha, elapsedTime / fadeDuration);
+			fadeCanvasGroup.alpha = Mathf.Lerp(startAlpha, endAlpha, elapsedTime / length);
 			yield return null;
 		}
 

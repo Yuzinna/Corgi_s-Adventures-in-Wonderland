@@ -12,7 +12,7 @@
 | M1 기반 시스템 (GameFlags, SaveSystem 등) | 구현과 커밋 완료. EditMode 테스트 실행 결과는 이 문서에 기록돼 있지 않다(5장) |
 | 슬라임 동료 (M3·M4의 일부를 앞당김) | 구현 완료, 테스트 씬에서 검증함 |
 | 튜토리얼 씬 2개 + 허브 씬 | 첫 번째 `Meadow_Start`만 있음. 두 번째와 허브는 사용자가 만들 예정 |
-| **M2 방 이동** | **미착수. 다음 구현 대상** |
+| **M2 방 이동** | **진행 중.** 입구/출구/`LoadRoom`/입구 기반 생성과 부활 코드 작성, 컴파일 통과(워크트리, 미커밋). 아직 씬에서 플레이 검증 안 함. 남은 것: `RoomInfo`, `GravityManager` 구독 정리, `StageValidator`/빌드 설정 |
 | M3 초원 수직 슬라이스, M4 능력, M5~M7 | 미착수 |
 
 **저장소 상태 (2026-11-23)**
@@ -67,6 +67,8 @@
 - 새 씬은 모두 `Assets/00_Scenes/World/` 아래, 씬 이름은 프로젝트 전체에서 중복 금지.
 - 사용자에게는 한국어로 답한다(CLAUDE.md에 명시).
 
+- **스폰과 세이브 원칙 (2026-11-23):** 생성 위치는 방 이동 → 예약된 `RoomEntrance`, 방 안 사망 → 그 방에 마지막으로 들어온 입구(`GameSession.LastEntranceId`), 이어하기 → 세이브 포인트, 새 게임/단독 재생 → `PlayerStart`(폴백). 세이브에는 **방 상태(블록, 스위치)를 담지 않고 진행 플래그만** 담는다. 퍼즐 방은 입장 때마다 초기화되므로 "깼는지"는 `puzzle_{scene}_solved` 플래그로만 구분한다. 다른 방에 영향을 주는 보상(문, 아이템)은 반드시 플래그로 남긴다.
+
 ## 5. 알려진 문제와 주의
 
 - **스크립트로 칠한 타일맵은 콜라이더가 안 생길 수 있다.** 플레이 시작 때 바닥 콜라이더가 만들어지지 않아 플레이어가 떨어진다. 에디터에서 `Tilemap.RefreshAllTiles()` 후 `TilemapCollider2D`를 껐다 켜고 씬을 저장하면 해결된다(테스트 씬에 적용함). 타일 팔레트로 칠할 때는 보통 문제가 없었다.
@@ -91,9 +93,9 @@
 2. **M2 방 이동** (`design.md` 7.3과 마일스톤 표 참고):
    1. `RoomInfo`(area enum) 만들고 BGM, HUD, 일시정지 표시를 이름 파싱 대신 `RoomInfo`로. `map` 접두사는 폴백으로 유지
    2. `GravityManager`의 씬 로드 시 이벤트 구독자 일괄 `null` 초기화 제거, 구독자는 `OnDisable`에서 해제
-   3. `RoomEntrance`, `RoomExit`
-   4. `SceneTransitionManager.LoadRoom(scene, entranceId)`: 로딩 씬을 거치지 않고 페이드 시간을 인자로
-   5. `PlayerSpawner.GetSpawnPoint`에 입구 ID 최우선 분기, 사망 시 방에 마지막으로 들어온 입구에서 부활(탐험 모드에서는 `StageRestartManager`의 Middle 분기 건너뜀)
+   3. ~~`RoomEntrance`, `RoomExit`~~ (작성함, `Assets/01_Scripts/Room/`)
+   4. ~~`SceneTransitionManager.LoadRoom`~~ (작성함)
+   5. ~~`PlayerSpawner`/`StageRestartManager`의 입구 분기~~ (작성함, `RoomEntrance.ResolveSpawnEntrance`). **플레이 검증은 아직**: 씬 2개에 입구/출구를 배치하고 왕복, 사망 부활 확인
    6. `StageValidator`에 `RoomExit` 대상 검사, `EditorBuildSettings`에 새 씬 등록
 3. 튜토리얼 → 허브 연결과 허브에서 슬라임 합류 연출(M3). 합류 연출에서 `FlagIds.CompanionSlimeJoined`를 켠다.
 4. 이후 M3~M7은 `design.md` 마일스톤 표를 따른다. 레거시 삭제(M7)는 마지막에 한다.

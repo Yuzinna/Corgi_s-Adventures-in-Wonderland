@@ -90,7 +90,9 @@ public class PlayerSpawner : MonoBehaviour
 			return;
 		}
 
-		Transform startPoint = GetSpawnPoint();
+		// 탐험형: 방 이동으로 들어왔거나 이 방에서 죽었다면 입구에서 나타난다. 없으면 기존 방식(PlayerStart 등).
+		RoomEntrance entrance = RoomEntrance.ResolveSpawnEntrance(true);
+		Transform startPoint = entrance != null ? entrance.transform : GetSpawnPoint();
 		if (startPoint == null)
 		{
 			return;
@@ -112,6 +114,15 @@ public class PlayerSpawner : MonoBehaviour
 			if (rb != null)
 			{
 				rb.linearVelocity = Vector2.zero;
+			}
+		}
+
+		if (entrance != null && entrance.SpawnVelocity != Vector2.zero)
+		{
+			Rigidbody2D entranceRb = _playerInstance.GetComponent<Rigidbody2D>();
+			if (entranceRb != null)
+			{
+				entranceRb.linearVelocity = entrance.SpawnVelocity;
 			}
 		}
 
