@@ -14,7 +14,7 @@ public enum RoomExitType
 /// Collider2D(트리거)가 필요하다.
 /// </summary>
 [RequireComponent(typeof(Collider2D))]
-public class RoomExit : MonoBehaviour, IInteractable
+public class RoomExit : MonoBehaviour, IInteractable, IInteractionGate
 {
 	[Header("Destination")]
 	[Tooltip("이동할 방의 씬 이름. 빌드 설정에 등록돼 있어야 한다.")]
@@ -32,7 +32,7 @@ public class RoomExit : MonoBehaviour, IInteractable
 	[Tooltip("비어 있지 않으면 이 플래그가 켜져 있어야 통과할 수 있다. (예: 능력 보유, 문 열림)")]
 	[SerializeField] private string requiredFlagId;
 
-	[Tooltip("닫혀 있을 때 화면에 보일 문구(예: 아직 열리지 않는다). 비워 두면 아무 문구도 보이지 않는다.")]
+	[Tooltip("닫혀 있을 때 보일 문구(예: 아직 열리지 않는다). 문(Door)은 같은 오브젝트의 InteractionDialogue.blockedLines가 있으면 그것이 우선이고, 없으면 이 문구, 이것도 비면 기본 문구가 대화창에 뜬다. 가장자리 통로(EdgeTrigger)는 이 문구가 위쪽 토스트로 뜬다.")]
 	[SerializeField] private string lockedMessage;
 
 	private const string DefaultLockedMessage = "굳게 닫혀 있다.";
@@ -73,21 +73,32 @@ public class RoomExit : MonoBehaviour, IInteractable
 			return;
 		}
 
-		TryEnter(player);
+		// 닫힌 문이면 PlayerLogic가 IInteractionGate로 먼저 걸러 대화창을 띄우므로 여기까지 오지 않는다.
+		TryEnter();
 	}
 
-	/// <summary>player가 있으면(E로 문을 연 경우) 닫힌 문 안내를 하단 대화창으로, 없으면(가장자리 통로) 위쪽 토스트로 보인다.</summary>
-	private void TryEnter(PlayerLogic player = null)
+	#region IInteractionGate
+	/// <summary>문(Door)만 조건이 있다. 가장자리 통로는 E 상호작용 대상이 아니라서 항상 true(닿았을 때 TryEnter가 토스트로 알린다).</summary>
+	public bool CanInteract(PlayerLogic player)
+	{
+		return type != RoomExitType.Door || IsUnlocked;
+	}
+
+	public void OnInteractBlocked(PlayerLogic player)
+	{
+		Blocked?.Invoke();
+	}
+
+	public string BlockedFallbackLine => string.IsNullOrWhiteSpace(lockedMessage) ? DefaultLockedMessage : lockedMessage;
+	#endregion
+
+	/// <summary>가장자리 통로가 닫혀 있으면 위쪽 토스트로 알린다. 문(Door)의 닫힘 안내는 IInteractionGate 경로의 대화창이 맡는다.</summary>
+	private void TryEnter()
 	{
 		if (!IsUnlocked)
 		{
 			Blocked?.Invoke();
-			if (player != null)
-			{
-				string message = string.IsNullOrWhiteSpace(lockedMessage) ? DefaultLockedMessage : lockedMessage;
-				DialogueBox.Show(new[] { message }, null, player);
-			}
-			else if (!string.IsNullOrEmpty(lockedMessage))
+			if (!string.IsNullOrEmpty(lockedMessage))
 			{
 				HudOverlay.Toast(lockedMessage, 2f);
 			}

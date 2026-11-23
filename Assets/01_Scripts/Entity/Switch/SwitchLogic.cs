@@ -14,7 +14,7 @@ public enum eSwitchOrientation
 	Inverted
 }
 
-public class SwitchLogic : MonoBehaviour, IInteractable
+public class SwitchLogic : MonoBehaviour, IInteractable, IInteractionGate
 {
 	[Header("스위치 종류")]
 	[SerializeField] public eSwitch switchType;
@@ -57,9 +57,6 @@ public class SwitchLogic : MonoBehaviour, IInteractable
 	[Header("Floating Switch 해금 조건")]
 	[Tooltip("비워 두면 항상 누를 수 있습니다. 값이 있으면 이 진행 플래그(GameFlags)가 켜져 있어야 누를 수 있습니다. 예: companion_slime_joined (허브에서 슬라임이 합류한 뒤).")]
 	[SerializeField] private string requiredFlagId;
-	[Tooltip("해금 조건(requiredFlagId)이 안 맞을 때 E를 누르면 하단 대화창에 뜨는 문구입니다. 비워 두면 기본 문구가 뜹니다.")]
-	[TextArea(1, 3)]
-	[SerializeField] private string lockedDialogue;
 
 	[Header("Floating Switch 종료 카메라 연출")]
 	[Tooltip("시간이 끝나 심상의 경계가 다시 뚫릴 때, 마지막으로 활성화한 경계를 카메라로 보여줍니다.")]
@@ -283,12 +280,10 @@ public class SwitchLogic : MonoBehaviour, IInteractable
 	{
 		if (GravityManager.Instance == null) return;
 
-		if (player != null && switchType == eSwitch.Floating && !HasRequiredFlag())
+		// 플레이어의 E는 PlayerLogic가 IInteractionGate로 먼저 걸러 대화창을 띄운다. 다른 경로로 직접 불려도 안전하게 막는다.
+		if (player != null && !CanInteract(player))
 		{
-			PlayErrorSfx();
-			DialogueBox.Show(
-				new[] { string.IsNullOrWhiteSpace(lockedDialogue) ? DefaultLockedDialogue : lockedDialogue },
-				null, player);
+			OnInteractBlocked(player);
 			return;
 		}
 
@@ -312,7 +307,20 @@ public class SwitchLogic : MonoBehaviour, IInteractable
 		}
 	}
 
-	private const string DefaultLockedDialogue = "아직 아무 일도 일어나지 않는다.";
+	#region IInteractionGate
+	/// <summary>Floating Switch는 해금 조건(requiredFlagId)이 맞아야 누를 수 있다. 문구는 같은 오브젝트의 InteractionDialogue.blockedLines에 적는다.</summary>
+	public bool CanInteract(PlayerLogic player)
+	{
+		return switchType != eSwitch.Floating || HasRequiredFlag();
+	}
+
+	public void OnInteractBlocked(PlayerLogic player)
+	{
+		PlayErrorSfx();
+	}
+
+	public string BlockedFallbackLine => "아직 아무 일도 일어나지 않는다.";
+	#endregion
 
 	private bool HasRequiredFlag()
 	{

@@ -254,6 +254,15 @@ public class PlayerLogic : MonoBehaviour
 		// 3. 찾은 대상에게만 상호작용(말걸기, 스위치 누르기 등)을 실행합니다.
 		if (closestInteractable != null)
 		{
+			// 스스로 상호작용 가능 여부를 관리하는 대상(IInteractionGate)이 막혀 있으면 Interact 대신
+			// 대상 고유의 반응 + 하단 대화창(InteractionDialogue 또는 기본 문구)을 보인다.
+			if (closestInteractable is IInteractionGate gate && !gate.CanInteract(this))
+			{
+				gate.OnInteractBlocked(this);
+				InteractionDialogue.ShowBlocked(closestInteractable as Component, gate.BlockedFallbackLine, this);
+				return;
+			}
+
 			closestInteractable.Interact(this);
 		}
 	}

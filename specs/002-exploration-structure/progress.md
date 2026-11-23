@@ -141,8 +141,11 @@
 못 여는 문, 아직 못 누르는 스위치, 조사 오브젝트에 E를 누르면 **게임이 멈추고** 화면 아래 네모난 창에 문구가 나온다.
 - `DialogueBox`(`Assets/01_Scripts/UI/`): `HudOverlay`처럼 스스로 만들어지는 오버레이(sorting 450). `DialogueBox.Show(string[] lines, onClose, player)`, 열려 있는 동안 `DialogueBox.IsOpen`. 글자는 한 글자씩(unscaled), **E로 즉시 완성 → 다음 줄 → 닫기**. 열리면 `Time.timeScale = 0`(슬라임 20초 타이머도 같이 멈춤), `SetMovementLocked(true)` + `SetForcedInteractable(this)`라서 새 키 바인딩이 없다. `GameManager.IsPaused`는 건드리지 않는다.
 - 그림은 Ninja Adventure 팩(CC0)의 `DialogueBoxSimple`/`Arrow`를 `Assets/Resources/UI/DialogueBox.png`, `DialogueArrow.png`로 복사해 쓴다(테두리 6px 9-slice, PPU 20). 글꼴은 HUD와 같은 Galmuri(`HudOverlay.ResolveFont`). 메뉴 `Corgi/Setup Dialogue Box`가 임포트 설정과 프리팹을 맞춘다.
-- `ExamineObject`(`Assets/01_Scripts/Interaction/`) + 프리팹 `World/ExamineSpot`: 트리거 콜라이더(레이어 Interactable)에 `lines`만 적으면 된다. 기본 문구 "여기엔 아무것도 없다."
-- 연결: `SwitchLogic`의 해금 조건(`requiredFlagId`) 미충족 시 `lockedDialogue`(비면 기본 문구), `RoomExit`의 **Door 타입**이 닫혀 있을 때 `lockedMessage`(비면 "굳게 닫혀 있다."). 화면 가장자리 통로(`EdgeTrigger`)는 멈추면 안 되므로 기존 토스트 그대로.
+- **구조(문구는 한 컴포넌트, 막힘 판단은 인터페이스)** — 모두 `Assets/01_Scripts/Interaction/`
+  - `InteractionDialogue`: 대화창에 띄울 문구를 들고 있는 컴포넌트. **상호작용 오브젝트(프리팹)에 붙인다.** `lines`(조사 문구), `blockedLines`(막혔을 때 문구). `IInteractable`이 아니라서 스위치처럼 이미 `IInteractable`인 오브젝트에 붙여도 `GetComponent<IInteractable>()`이 모호해지지 않는다.
+  - `IInteractionGate`: 상호작용 가능 여부를 스스로 관리하는 대상이 `IInteractable`과 함께 구현한다. `CanInteract`, `OnInteractBlocked`(효과음, 문 흔들림 등 고유 반응), `BlockedFallbackLine`(InteractionDialogue가 없을 때 기본 문구). **`PlayerLogic.OnInputInteract` 한 곳**이 가장 가까운 대상이 `IInteractionGate`이고 막혀 있으면 `Interact` 대신 `OnInteractBlocked` + `InteractionDialogue.ShowBlocked`를 부른다. 그래서 대상 스크립트에는 대화창 호출 코드가 없다.
+  - `ExamineObject`: 조사 전용 오브젝트용의 얇은 `IInteractable`. `RequireComponent`로 `InteractionDialogue`가 함께 붙고 E에서 그 `lines`를 띄운다. 프리팹 `World/ExamineSpot`(트리거 콜라이더, 레이어 Interactable). 기본 문구 "여기엔 아무것도 없다."
+  - 새 상호작용 대상이 "막힐 수 있다"면 `IInteractionGate`만 구현하고 프리팹에 `InteractionDialogue`를 붙이면 된다. 지금 구현한 대상은 `SwitchLogic`(Floating의 `requiredFlagId` 미충족, 기본 "아직 아무 일도 일어나지 않는다."), `RoomExit`(Door 타입이 닫힘, 기본 `lockedMessage` → "굳게 닫혀 있다."). 가장자리 통로(`EdgeTrigger`)는 멈추면 안 되므로 기존 토스트 그대로.
 - 대화 중 막는 입력: Esc(`GameManager.TogglePause`, `PauseMenuLogic.Update`, `PlayerInput.OnPause`), Q(`PlayerAbilities.OnInputAbility`), Y(`PlayerInput.OnRestart`). 이동, 점프, 드롭, 당기기는 `SetMovementLocked`가 막는다.
 - 창 위치: 기본은 화면 아래. 코기가 화면 아래쪽(뷰포트 y < 0.42)에 있어 창에 가려질 것 같으면 **위쪽에 띄운다**(방 맨 아래에 서 있을 때 코기가 가려지는 것을 확인하고 추가). 위치 판정은 열릴 때 한 번.
 - 아직 안 한 것: 위쪽 배치의 플레이 확인, Y 재시작 차단 실제 키 확인, 이름표/얼굴/선택지, 저장 완료와 능력 획득 안내를 대화창으로 바꾸는 일.
