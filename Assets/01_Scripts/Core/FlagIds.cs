@@ -15,4 +15,13 @@ public static class FlagIds
 
 	/// <summary>분홍 산맥(챕터 3)을 끝냈다. 초원, 동굴과 함께 허브 꼭대기로 가는 봉인(FlagGate)을 여는 조건이다.</summary>
 	public const string AreaPinkMountainRestored = "area_pinkmountain_restored";
+
+	// 허브 주민(NpcDialogue)과의 대화 진행. 형식은 npc_{이름}_{상태}다.
+	// greeted = 돌아온 뒤 첫 인사를 들었다, hint_given = 힌트를 들었다. 둘 다 켜지면 반복 대사만 나온다.
+	public const string NpcBearGreeted = "npc_bear_greeted";
+	public const string NpcBearHintGiven = "npc_bear_hint_given";
+	public const string NpcFlashlightGreeted = "npc_flashlight_greeted";
+	public const string NpcFlashlightHintGiven = "npc_flashlight_hint_given";
+	public const string NpcBlanketGreeted = "npc_blanket_greeted";
+	public const string NpcBlanketHintGiven = "npc_blanket_hint_given";
 }

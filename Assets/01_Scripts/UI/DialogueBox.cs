@@ -33,6 +33,13 @@ public class DialogueBox : MonoBehaviour, IInteractable
 	private RectTransform _arrowRect;
 	private float _arrowBaseY;
 
+	// 말하는 사람 이름표. 창과 같은 그림을 쓰고, 창이 아래에 있으면 윗변 위에, 위에 있으면 아랫변 아래에 붙는다.
+	private const float NameTagHeight = 96f;
+	private const float NameTagSidePadding = 34f;
+	private Image _nameTag;
+	private RectTransform _nameTagRect;
+	private TMP_Text _nameText;
+
 	private string[] _lines;
 	private int _lineIndex;
 	private bool _isOpen;
@@ -55,7 +62,7 @@ public class DialogueBox : MonoBehaviour, IInteractable
 	/// 대화창을 열고 게임을 멈춘다. 이미 열려 있으면 무시한다. 닫힐 때 onClose를 부른다.
 	/// player를 넘기지 않으면 씬에서 플레이어를 찾는다(플레이어가 없으면 화면 위 토스트로 대신 보인다).
 	/// </summary>
-	public static void Show(string[] lines, Action onClose = null, PlayerLogic player = null)
+	public static void Show(string[] lines, Action onClose = null, PlayerLogic player = null, string speaker = null)
 	{
 		if (IsOpen)
 		{
@@ -76,12 +83,13 @@ public class DialogueBox : MonoBehaviour, IInteractable
 		if (player == null)
 		{
 			// 입력을 받을 플레이어가 없으면 멈추지 않고 알림으로만 보인다.
-			HudOverlay.Toast(string.Join(" ", cleaned), 2.5f);
+			string joined = string.Join(" ", cleaned);
+			HudOverlay.Toast(string.IsNullOrWhiteSpace(speaker) ? joined : speaker + ": " + joined, 2.5f);
 			onClose?.Invoke();
 			return;
 		}
 
-		Ensure().Open(cleaned, onClose, player);
+		Ensure().Open(cleaned, onClose, player, speaker);
 	}
 
 	private static string[] CleanLines(string[] lines)
@@ -196,6 +204,85 @@ public class DialogueBox : MonoBehaviour, IInteractable
 		_arrow.raycastTarget = false;
 		_arrow.preserveAspect = true;
 		_arrow.gameObject.SetActive(false);
+
+		BuildNameTag(boxObject.transform);
+	}
+
+	private void BuildNameTag(Transform parent)
+	{
+		GameObject tagObject = new GameObject("NameTag");
+		tagObject.transform.SetParent(parent, false);
+		_nameTagRect = tagObject.AddComponent<RectTransform>();
+		_nameTagRect.sizeDelta = new Vector2(300f, NameTagHeight);
+
+		_nameTag = tagObject.AddComponent<Image>();
+		_nameTag.sprite = Resources.Load<Sprite>(BoxSpritePath);
+		_nameTag.type = Image.Type.Sliced;
+		_nameTag.raycastTarget = false;
+		if (_nameTag.sprite == null)
+		{
+			_nameTag.color = new Color(0.95f, 0.92f, 0.95f, 1f);
+		}
+
+		GameObject nameTextObject = new GameObject("Text");
+		nameTextObject.transform.SetParent(tagObject.transform, false);
+		RectTransform nameTextRect = nameTextObject.AddComponent<RectTransform>();
+		nameTextRect.anchorMin = Vector2.zero;
+		nameTextRect.anchorMax = Vector2.one;
+		nameTextRect.offsetMin = Vector2.zero;
+		nameTextRect.offsetMax = Vector2.zero;
+
+		TextMeshProUGUI nameText = nameTextObject.AddComponent<TextMeshProUGUI>();
+		TMP_FontAsset font = HudOverlay.ResolveFont();
+		if (font != null)
+		{
+			nameText.font = font;
+		}
+
+		nameText.fontSize = 34f;
+		nameText.alignment = TextAlignmentOptions.Center;
+		nameText.color = new Color(0.16f, 0.1f, 0.18f, 1f);
+		nameText.raycastTarget = false;
+		nameText.textWrappingMode = TextWrappingModes.NoWrap;
+		_nameText = nameText;
+
+		tagObject.SetActive(false);
+	}
+
+	/// <summary>이름이 비어 있으면 이름표를 숨긴다. 창이 아래에 있으면 윗변에, 위에 있으면 아랫변에 붙인다.</summary>
+	private void ShowNameTag(string speaker, bool boxAtTop)
+	{
+		if (_nameTag == null)
+		{
+			return;
+		}
+
+		if (string.IsNullOrWhiteSpace(speaker))
+		{
+			_nameTag.gameObject.SetActive(false);
+			return;
+		}
+
+		_nameText.text = speaker;
+		_nameText.ForceMeshUpdate();
+		_nameTagRect.sizeDelta = new Vector2(_nameText.preferredWidth + NameTagSidePadding * 2f + 40f, NameTagHeight);
+
+		if (boxAtTop)
+		{
+			_nameTagRect.anchorMin = new Vector2(0f, 0f);
+			_nameTagRect.anchorMax = new Vector2(0f, 0f);
+			_nameTagRect.pivot = new Vector2(0f, 1f);
+			_nameTagRect.anchoredPosition = new Vector2(60f, 8f);
+		}
+		else
+		{
+			_nameTagRect.anchorMin = new Vector2(0f, 1f);
+			_nameTagRect.anchorMax = new Vector2(0f, 1f);
+			_nameTagRect.pivot = new Vector2(0f, 0f);
+			_nameTagRect.anchoredPosition = new Vector2(60f, -8f);
+		}
+
+		_nameTag.gameObject.SetActive(true);
 	}
 
 	/// <summary>기본은 화면 아래. 플레이어가 화면 아래쪽에 있어 창에 가려질 것 같으면 위쪽에 띄운다.</summary>
@@ -230,7 +317,7 @@ public class DialogueBox : MonoBehaviour, IInteractable
 		return cam.WorldToViewportPoint(player.transform.position).y < PlayerClearViewportY;
 	}
 
-	private void Open(string[] lines, Action onClose, PlayerLogic player)
+	private void Open(string[] lines, Action onClose, PlayerLogic player, string speaker)
 	{
 		_lines = lines;
 		_lineIndex = 0;
@@ -244,7 +331,9 @@ public class DialogueBox : MonoBehaviour, IInteractable
 		_player.SetMovementLocked(true);
 		_player.SetForcedInteractable(this);
 
-		PlaceBox(IsPlayerInLowerScreen(player));
+		bool boxAtTop = IsPlayerInLowerScreen(player);
+		PlaceBox(boxAtTop);
+		ShowNameTag(speaker, boxAtTop);
 		_box.gameObject.SetActive(true);
 		ShowLine();
 	}
