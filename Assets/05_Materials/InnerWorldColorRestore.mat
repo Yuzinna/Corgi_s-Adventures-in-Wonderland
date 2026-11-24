@@ -29,6 +29,9 @@ Material:
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
+    - _BloomRadius: 0
+    - _BloomRing: 0
+    - _BloomSoftness: 1
     - _GlobalColorRestore: 0
     - _GreyscaleBlend: 0.5
     - _RestoreRadius: 0
@@ -36,6 +39,8 @@ Material:
     - _SpotRadius: 0
     - _SpotSoftness: 0.0001
     m_Colors:
+    - _BloomCenter: {r: 0, g: 0, b: 0, a: 0}
+    - _BloomRingColor: {r: 1, g: 0.93, b: 0.7, a: 1}
     - _RestoreCenter: {r: 0, g: 0, b: 0, a: 0}
     - _SpotCenter: {r: 0, g: 0, b: 0, a: 0}
   m_BuildTextureStacks: []

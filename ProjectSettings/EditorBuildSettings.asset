@@ -223,6 +223,12 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/00_Scenes/World/_Test/Test_Abilities.unity
     guid: 26a91ec3cce794140a85a8afcf5c39d7
+  - enabled: 1
+    path: Assets/00_Scenes/World/_Test/Test_Dialogue.unity
+    guid: 23d4fa0afb887aa4298d8283bd02d380
+  - enabled: 1
+    path: Assets/00_Scenes/World/_Test/Test_ColorBloom.unity
+    guid: 78b577d681ea33944a905b525091372f
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
   m_UseUCBPForAssetBundles: 0
