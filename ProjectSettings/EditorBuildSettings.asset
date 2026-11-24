@@ -229,6 +229,9 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/00_Scenes/World/_Test/Test_ColorBloom.unity
     guid: 78b577d681ea33944a905b525091372f
+  - enabled: 1
+    path: Assets/00_Scenes/World/_Test/Test_ColorProps.unity
+    guid: 8119b84c90a355246aa0539fd4096b33
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
   m_UseUCBPForAssetBundles: 0
