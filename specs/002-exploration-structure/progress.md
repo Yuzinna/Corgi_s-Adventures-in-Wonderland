@@ -1,7 +1,7 @@
 # 탐험형 전환 — 진행 현황
 
 기준 설계는 `design.md`(무엇을 만들 것인가)이고, 이 문서는 **어디까지 왔는가**를 적는다.
-작업을 이어갈 때 이 문서를 먼저 읽는다. 마지막 갱신: 2026-11-25(`PlayerLogic` 분할, `PlayerInteractor`, 이동 잠금, 강제 상호작용 대상, 시간과 일시정지 소유권: 3-22장, 죽은 코드 삭제와 불꽃의 스위치: 3-23장, 방 검사 `StageValidator`: 3-24장, 구멍 부유 잠금 누수 수정: 3-25장, 코드 구조 개선 SOLID: 3-21장).
+작업을 이어갈 때 이 문서를 먼저 읽는다. 마지막 갱신: 2026-11-25(`PlayerLogic` 분할, `PlayerInteractor`, 이동 잠금, 강제 상호작용 대상, 시간과 일시정지 소유권: 3-22장, 죽은 코드 삭제와 불꽃의 스위치: 3-23장, 방 검사 `StageValidator`: 3-24장, 구멍 부유 잠금 누수 수정: 3-25장, `GravityManager` 구독 정리: 3-26장, 코드 구조 개선 SOLID: 3-21장).
 `CLAUDE.md`가 이 파일을 매 세션 가져오므로 **짧게 유지한다**(끝난 항목은 줄이고, 자세한 이력은 git 로그에 맡긴다).
 
 ## 1. 한눈에 보기
@@ -12,7 +12,7 @@
 | M1 기반 시스템 (GameFlags, SaveSystem 등) | 구현과 커밋 완료. EditMode 테스트 실행 결과는 이 문서에 기록돼 있지 않다(5장) |
 | 슬라임 동료 (M3·M4의 일부를 앞당김) | 구현 완료, 테스트 씬에서 검증함 |
 | 튜토리얼 씬 2개 + 허브 씬 | `Meadow_Start`, `Meadow_Start 2`, `Hub_Village` 구성과 플레이 확인 완료(3-12~3-14장). 허브 문이 가리키는 임시 방 4개도 있어 문 이동이 전부 이어진다(3-15장). 허브의 슬라임 합류 연출도 있다(3-16장). 허브 NPC(챕터 주민 3명 + 불의 지기)도 구현했다(3-17장). 초원 본 방은 긴 회랑 `Meadow_C01`(3-18장) → 중력 반전 획득 방 `Meadow_Ability`(3-19장) → 심상의 틈 방 `Meadow_Rift`(3-20장)까지 한 줄이 이어지고, 틈을 막으면 `area_meadow_restored`가 켜진다. 동굴, 분홍 산맥 등 나머지 챕터 본 방은 아직 |
-| **M2 방 이동** | **진행 중.** 입구/출구/`LoadRoom`/입구 기반 생성과 부활 코드 작성, 컴파일 통과, `RoomInfo`(부활 방식)/`RoomSavePoint` 포함해 메인(`try-exploration`)에 병합, 테스트 씬에서 플레이 검증 완료(입구 이동, 입구 부활, 세이브 포인트 부활). `RoomInfo`를 BGM/HUD/일시정지에 연결(코드 작성, 컴파일 통과, 씬 플레이 확인은 아직). 남은 것: `GravityManager` 구독 정리(`StageValidator`의 방 검사는 3-24장에서 했다) |
+| **M2 방 이동** | **진행 중.** 입구/출구/`LoadRoom`/입구 기반 생성과 부활 코드 작성, 컴파일 통과, `RoomInfo`(부활 방식)/`RoomSavePoint` 포함해 메인(`try-exploration`)에 병합, 테스트 씬에서 플레이 검증 완료(입구 이동, 입구 부활, 세이브 포인트 부활). `RoomInfo`를 BGM/HUD/일시정지에 연결(코드 작성, 컴파일 통과, 씬 플레이 확인은 아직). 코드로 남은 것은 없다(`StageValidator`의 방 검사는 3-24장, `GravityManager` 구독 정리는 3-26장). 남은 것은 `RoomInfo` 연결의 씬 플레이 확인 |
 | **M4 능력 (최소판)** | `PlayerAbilities`, 거꾸로 발바닥(중력 반전), 능력 획득 오브젝트, 봉인 구역, 조건부 문 구현과 플레이 확인(3-7장). **HUD 능력 아이콘(지금은 글자 한 줄), 능력 획득 연출, 효과음은 아직** |
 | **색 번짐 (슬라임의 기본 능력)** | 구멍 앞 전용 방식을 대체. 구현, 컴파일, EditMode 36개 통과(기존 24 + `BloomGauge` 12), 시험 씬 `Test_ColorBloom`에서 플레이 확인(3-10장). **밸런스(반경, 속도, 게이지)와 실제 초원 맵에서의 연출 확인, 챕터 최종 구멍 연출(2차)은 아직** |
 | M3 초원 수직 슬라이스, M5~M7 | 미착수 |
@@ -499,6 +499,19 @@
 
 **`floatingDuration: 40` (결정: 유지)**: `FloatingSwitch.prefab`(`Puzzle/Switch/`)만 40초이고 `Legacy/Inverted Floating Switch`는 20초다. 이 프리팹은 `Last/` 맵 20개 이상이 쓰고 씬에서 값을 덮어쓰지도 않아서, 40초를 전제로 설계된 맵이 있을 수 있다. 기존 맵의 동작을 바꾸지 않기로 했다. 새 탐험형 방은 구멍을 챕터 최종 목표(`RiftPlug`, 타이머 없음)로만 쓰므로 이 값과 무관하다. 구멍 프리팹의 시간을 바꿀 때는 `Last/` 맵에 미치는 영향을 먼저 확인한다(CLAUDE.md 2장에도 적었다).
 
+## 3-26. `GravityManager` 구독 정리 (2026-11-25, 플레이 프로브로 확인함)
+
+`GravityManager.ResetGravityState`는 씬이 로드될 때마다 `OnGravityDirectionChanged`, `OnFloatingStateChanged`를 `null`로 지워서 **모든 구독자를 한꺼번에 끊었다**. 이전 씬의 유령 구독자가 에러를 내지 않게 하려는 안전장치였다. 그런데 `sceneLoaded`는 새 씬의 `Awake`/`OnEnable` **뒤**, `Start` 앞에 불리므로, 그 전에 구독한 대상은 조용히 끊기고(구독했다고 믿는데 이벤트가 안 온다), 해제를 빠뜨린 구독자는 가려졌다.
+- 구독자 3곳(`SwitchLogic`, `SinglePlatformLogic`은 `Start`에서 구독하고 `OnDestroy`에서 해제, `PlayerAbilities`는 `OnEnable`/`OnDisable`)은 **이미 스스로 해제하고 있어서 코드를 바꾸지 않았다.** 옛 `PlatformLogic`도 구독자였지만 이 체크아웃에서는 파일이 지워진 상태라 보지 않았다(되살린다면 `OnDestroy`의 해제를 확인한다).
+- **바꾼 것(`GravityManager.cs`만)**: `null` 대입 두 줄을 없앴다. 대신 에디터에서만 도는 `WarnAboutLeakedSubscribers()`(`[Conditional("UNITY_EDITOR")]`)가 씬 로드 때 **이미 파괴된 오브젝트의 구독이 남아 있으면** `[GravityManager] ...: 이미 파괴된 오브젝트의 구독이 남아 있다 (클래스.메서드)` 경고를 낸다. 빌드에는 들어가지 않는다.
+- **바꾸지 않은 것**: 구독 시점과 해제 위치. `SwitchLogic`, `SinglePlatformLogic`을 `OnEnable`/`OnDisable`로 옮기지 않았다(꺼져 있는 동안 이벤트를 놓쳐 상태가 어긋나서 다시 맞추는 코드가 필요하고, `Last/` 맵의 동작이 바뀔 위험이 이득보다 크다). `SlimeRiftLink`의 폴링도 그대로다(3-21장).
+- **확인**(플레이 모드 프로브로 구독자 목록을 리플렉션으로 읽음): 컴파일 경고는 기존 1건뿐.
+  - `Meadow_Rift` → `Meadow_Ability` → `Meadow_Rift` 이동에서 방향 구독은 계속 1(`PlayerAbilities`)이고 중복이나 누락이 없다. 파괴된 구독자(ghost)는 0.
+  - 일부러 만든 유령 구독자(파괴된 `SinglePlatformLogic`의 핸들러 1개)는 **씬을 불러온 뒤에도 남고**(예전에는 지워졌다) 경고가 정확히 1번 떴다. 실제 씬 전환 4번(`Meadow_Rift` ↔ `Meadow_Ability`, `map1-4`, `map1-8`)에서는 경고 0건이다.
+  - 기존 맵: `map1-4`는 방향 구독 10(플레이어 1 + 단일 플랫폼 9), 부유 구독 3(구멍 3). `map1-8`은 방향 10(플레이어 1 + 플랫폼 7 + Inverse 스위치 2), 부유 2(구멍 2). 같은 씬을 다시 불러도 개수가 그대로다(중복 구독 없음).
+  - `map1-8` 동작: 방향을 Inverse로 → Inverse 스위치 둘이 켜지고 플랫폼 7개가 전부 뒤집힘. 부유를 켜면 Floating 스위치 둘이 켜짐. 씬을 다시 불러오면 모두 꺼진 원래 상태로 시작하고, 다시 Inverse로 하면 똑같이 반응한다.
+- 알아 둘 것: 경고는 에디터에서 씬이 로드되는 순간에만 검사한다. 파괴되지 않은 채 비활성이 되어 구독이 남는 경우는 잡지 못한다(그런 구독자는 파괴될 때 `OnDestroy`에서 풀린다).
+
 ## 4. 확정한 결정
 
 - 슬라임은 어깨 스프라이트가 아니라 **코기 하위 자식 오브젝트**로 둔다(코기 시트를 다시 그리지 않아도 되고, 구멍으로 떨어져 나가는 연출이 가능).
@@ -538,7 +551,7 @@
 1. 튜토리얼 1, 2, 허브 씬과 문 너머 임시 방 4개는 만들었다(3-12~3-15장). 새 게임 → 시놉시스 → 튜토리얼 1 → 튜토리얼 2 → 허브 전체 흐름을 이어서 플레이로 확인한다(아직 안 함). 초원은 `Meadow_C01` → `Meadow_Ability` → `Meadow_Rift`까지 진짜 방이다(3-18~3-20장). 이어서 동굴, 분홍 산맥의 방과 틈 방(`Cave_C01` 등 임시 방을 교체), 이어하기를 `World/` 씬에 연결, 능력 획득 연출(멈춤, 반짝임, 소리)과 HUD 아이콘.
 2. **M2 방 이동** (`design.md` 7.3과 마일스톤 표 참고):
    1. ~~`RoomInfo`로 BGM, HUD, 일시정지 표시~~ (작성함, `map` 접두사는 폴백으로 유지). **플레이 확인은 아직**: 방에 `RoomInfo`를 두고 BGM/HUD 라벨/일시정지 이름이 바뀌는지
-   2. `GravityManager`의 씬 로드 시 이벤트 구독자 일괄 `null` 초기화 제거, 구독자는 `OnDisable`에서 해제
+   2. ~~`GravityManager`의 씬 로드 시 이벤트 구독자 일괄 `null` 초기화 제거, 구독자는 `OnDisable`에서 해제~~ (3-26장. 구독자는 이미 직접 해제하고 있었다)
    3. ~~`RoomEntrance`, `RoomExit`~~ (작성함, `Assets/01_Scripts/Room/`)
    4. ~~`SceneTransitionManager.LoadRoom`~~ (작성함)
    5. ~~`PlayerSpawner`/`StageRestartManager`의 입구 분기~~ (작성함, `RoomEntrance.ResolveSpawnEntrance`). 플레이 검증 완료: 가장자리/문 이동, 입구 부활, 세이브 포인트 부활

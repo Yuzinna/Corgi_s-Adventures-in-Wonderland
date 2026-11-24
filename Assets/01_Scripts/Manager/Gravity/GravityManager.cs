@@ -78,10 +78,9 @@ public class GravityManager : MonoBehaviour
 
 	private void ResetGravityState(string sceneName)
 	{
-		// 🚨 [핵심 해결책] 이전 씬의 유령 스위치들이 이벤트를 듣고 에러를 뿜지 못하도록, 
-		// 씬이 재시작되면 매니저에 연결된 모든 이벤트(구독자)를 가차 없이 초기화(null) 해버립니다!
-		OnGravityDirectionChanged = null;
-		OnFloatingStateChanged = null;
+		// 이벤트 구독자는 지우지 않는다. 구독자가 자기 OnDestroy/OnDisable에서 직접 해제한다
+		// (SwitchLogic, SinglePlatformLogic, PlayerAbilities). 해제를 빠뜨린 구독자는 에디터에서 경고로 알려 준다.
+		WarnAboutLeakedSubscribers();
 
 		ResolveInitialState(sceneName, out eGravityDirection initialDirection, out bool initialFloating);
 		CurrentDirection = initialDirection;
@@ -94,6 +93,33 @@ public class GravityManager : MonoBehaviour
 
 		// 새 스위치들은 Start()에서 이 상태를 읽기 때문에 별도의 이벤트 호출은 필요 없습니다.
 		Debug.Log($"🔄 [{sceneName}] 중력 초기화 완료: 방향={CurrentDirection}, Floating={IsFloatingEnabled}");
+	}
+
+	/// <summary>
+	/// 이미 파괴된 오브젝트가 이벤트에 남아 있으면 경고한다(해제를 빠뜨린 구독자). 에디터에서만 돈다.
+	/// 씬 로드 때 모든 구독자를 지우던 안전장치를 없앤 대신, 새는 구독을 눈에 띄게 한다.
+	/// </summary>
+	[System.Diagnostics.Conditional("UNITY_EDITOR")]
+	private void WarnAboutLeakedSubscribers()
+	{
+		WarnAboutLeakedSubscribers(OnGravityDirectionChanged, nameof(OnGravityDirectionChanged));
+		WarnAboutLeakedSubscribers(OnFloatingStateChanged, nameof(OnFloatingStateChanged));
+	}
+
+	private static void WarnAboutLeakedSubscribers(Delegate handlers, string eventName)
+	{
+		if (handlers == null)
+		{
+			return;
+		}
+
+		foreach (Delegate handler in handlers.GetInvocationList())
+		{
+			if (handler.Target is UnityEngine.Object target && target == null)
+			{
+				Debug.LogWarning($"[GravityManager] {eventName}: 이미 파괴된 오브젝트의 구독이 남아 있다 ({handler.Method.DeclaringType?.Name}.{handler.Method.Name}). OnDestroy/OnDisable에서 해제해야 한다.");
+			}
+		}
 	}
 
 	private void ResolveInitialState(string sceneName, out eGravityDirection direction, out bool floatingEnabled)
