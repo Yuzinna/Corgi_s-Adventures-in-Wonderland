@@ -64,6 +64,9 @@ public class PlayerCompanionSlime : MonoBehaviour
 	/// <summary>지금 구멍에 보낼 수 있는 상태인지 여부(합류했고 코기가 살아 있음).</summary>
 	public bool IsAvailable => IsJoined && (_playerDeath == null || !_playerDeath.IsDead);
 
+	/// <summary>어깨 위의 월드 좌표. 슬라임을 만나는 장면(SlimeMeeting)이 이 자리로 날아와 합류한다.</summary>
+	public Vector3 ShoulderPosition => ShoulderWorldPosition();
+
 	/// <summary>어깨를 떠나 구멍으로 가는 중이거나 구멍에 있는 상태.</summary>
 	public bool IsAway => _isAway;
 
