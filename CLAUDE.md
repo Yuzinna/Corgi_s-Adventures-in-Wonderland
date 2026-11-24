@@ -27,6 +27,8 @@ Corgi's Adventures in Wonderland 작업 규칙. 세션 시작 때 자동으로 �
   구멍에 `SwitchLogic.requiredFlagId`를 쓸 때는 이 플래그를 넣어 합류 전에는 눌리지 않게 한다.
 - **색이 닿았는지는 위치로 판단한다**: `WorldColorStateManager.GetRestoreAmountAt(worldPos)`. 번짐 원과 화면 전체 복원(구멍, 엔딩) 중 큰 값이다.
   새 "색에 반응하는 사물"은 전역 값(`ColorRestoreAmount`) 대신 이 위치 조회를 쓴다.
+- **지역 영구 컬러**: 챕터 끝 틈(`RiftPlug`)을 막아 `area_*_restored`가 켜지면 그 지역의 방은 영구적으로 컬러로 보이고(`RoomInfo.GreyscaleFactorFor`), 허브는 되찾은 지역 수만큼 밝아진다.
+  보이는 색일 뿐이라 퍼즐 판정은 그대로 번짐과 `GetRestoreAmountAt` 기준이다.
 - 위험물은 전부 `PlayerDeath.Die()`로, 씬 리로드는 `StageRestartManager`로 모인다.
 - 월드 회색화는 URP RendererFeature(`InnerWorldColorRendererFeature`)와 `WorldColorStateManager`가 맡는다.
 

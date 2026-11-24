@@ -129,6 +129,43 @@ public class RoomInfo : MonoBehaviour
 		}
 	}
 
+	/// <summary>이 지역의 색을 되찾았을 때 켜지는 플래그(FlagIds). 허브, 최종 지역, 지역 없음은 null.</summary>
+	public static string RestoredFlagOf(RoomArea area)
+	{
+		switch (area)
+		{
+			case RoomArea.Meadow: return FlagIds.AreaMeadowRestored;
+			case RoomArea.Cave: return FlagIds.AreaCaveRestored;
+			case RoomArea.PinkMountain: return FlagIds.AreaPinkMountainRestored;
+			default: return null;
+		}
+	}
+
+	/// <summary>색을 되찾은 지역의 수(0~3).</summary>
+	public static int RestoredAreaCount()
+	{
+		int count = 0;
+		if (GameFlags.Has(FlagIds.AreaMeadowRestored)) count++;
+		if (GameFlags.Has(FlagIds.AreaCaveRestored)) count++;
+		if (GameFlags.Has(FlagIds.AreaPinkMountainRestored)) count++;
+		return count;
+	}
+
+	/// <summary>
+	/// 이 방의 기본 회색화에 곱하는 값(0 원색 ~ 1 그대로). 지역을 되찾았으면 그 지역의 방은 0(영구 컬러),
+	/// 허브는 되찾은 지역 수만큼 줄어든다(3개를 되찾으면 0). 그 밖의 방은 1.
+	/// </summary>
+	public static float GreyscaleFactorFor(RoomArea area)
+	{
+		if (area == RoomArea.Hub)
+		{
+			return 1f - RestoredAreaCount() / 3f;
+		}
+
+		string flag = RestoredFlagOf(area);
+		return !string.IsNullOrEmpty(flag) && GameFlags.Has(flag) ? 0f : 1f;
+	}
+
 	/// <summary>활성 씬의 RoomInfo. 없으면 null. 호출이 잦은 곳에서 쓰지 않는다(탐색 비용).</summary>
 	public static RoomInfo Current => FindFirstObjectByType<RoomInfo>(FindObjectsInactive.Exclude);
 

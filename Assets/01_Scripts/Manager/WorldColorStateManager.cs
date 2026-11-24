@@ -241,9 +241,9 @@ public class WorldColorStateManager : MonoBehaviour
 	{
 		bool isFullColorScene = IsFullColorScene(sceneName);
 
-		defaultWorldGreyscaleBlend = isFullColorScene
+		defaultWorldGreyscaleBlend = (isFullColorScene
 			? worldGreyscaleBlendInFullColorScene
-			: worldGreyscaleBlendInInnerWorld;
+			: worldGreyscaleBlendInInnerWorld) * AreaGreyscaleFactor();
 
 		_globalColorRestored = isFullColorScene;
 		_currentGlobalColorRestore = IsWorldFullyColorRestored ? 1f : 0f;
@@ -257,6 +257,28 @@ public class WorldColorStateManager : MonoBehaviour
 		_spotRadius = 0f;
 
 		ClearBloom();
+	}
+
+	/// <summary>
+	/// 지역을 되찾은 뒤 영구적으로 컬러가 되도록 방의 기본 회색화에 곱하는 값(RoomInfo.GreyscaleFactorFor).
+	/// RoomInfo가 없는 방(기존 Last/ 맵)은 1이라 기존과 같다. 퍼즐 판정(GetRestoreAmountAt)에는 영향이 없는 보이는 색일 뿐이다.
+	/// </summary>
+	private static float AreaGreyscaleFactor()
+	{
+		RoomInfo info = RoomInfo.Current;
+		return info == null ? 1f : RoomInfo.GreyscaleFactorFor(info.Area);
+	}
+
+	/// <summary>
+	/// 플래그가 바뀐 뒤(지역을 되찾은 직후 등) 현재 방의 기본 회색화를 다시 계산한다.
+	/// 화면 전체가 이미 색으로 덮인 순간(파동이 끝난 때)에 부르면 튀어 보이지 않는다.
+	/// </summary>
+	public void RefreshAreaColor()
+	{
+		bool isFullColorScene = IsFullColorScene(SceneManager.GetActiveScene().name);
+		defaultWorldGreyscaleBlend = (isFullColorScene
+			? worldGreyscaleBlendInFullColorScene
+			: worldGreyscaleBlendInInnerWorld) * AreaGreyscaleFactor();
 	}
 
 	private bool IsFullColorScene(string sceneName)
