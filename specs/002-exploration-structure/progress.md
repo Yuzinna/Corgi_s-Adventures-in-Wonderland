@@ -190,6 +190,7 @@
 - **세이브 지점**(`SavePoint_Start`, x=46.5): `RoomEntrance`(`save_meadow_start`) + `RoomSavePoint`. E를 누르면 저장 로그가 찍힌다. 이 씬을 위한 전용 프리팹은 아직 없고 레거시 `savePoint.png` 그림을 썼다.
 - **다음 방 문**(`Door_ToMeadowStart2`, x=50): 프리팹 `OpenDoor`, `RoomExit.targetScene = "Meadow_Start 2"`. 문 안의 `RoomEntrance` ID는 `from_Meadow_Start 2`(튜토리얼 2에서 돌아올 때 도착).
 - **플레이로 확인한 것**: 능력 없이 점프 → 통로에 닿지 않음(상승 1.29칸), 능력 있음 → Q로 통로를 지나 방 천장에 서고 Q로 방 바닥에 착지, 대사 오브젝트 5개 모두 E로 열림, 줄 넘김, 닫은 뒤 시간과 이동 복구, 세이브 저장, 문 E로 `Meadow_Start 2` 로드. 경고/오류 없음(아래 1건만 예상된 경고).
+- **점프 높이 보정**: 일반 점프의 최대 높이는 약 1.37칸이라 **1칸 단차까지만** 넘는다. 기존 지형에 넘지 못하는 곳이 있어서 타일 3개를 더했다: x=33(y=0)에 계단 1칸(평지→2칸 벽이 1칸씩 둘로 나뉨), 구덩이 양쪽 안쪽 x=17, x=21(y=-2)에 1칸 계단(발판 윗면에서 바닥까지 1.36칸이라 아슬아슬했음). 키 입력 봇으로 시작→문 방향과 문→시작 방향 전 구간을 통과했다. **지형을 새로 만들 때는 단차를 1칸 이하로** 맞춘다(건너는 틈의 최대 폭은 아직 재지 않았다).
 - **`Meadow_Start 2`에 필요한 것(사용자 작업)**: 지금 이 씬은 카메라, 조명, 이벤트 시스템만 있다(`Init` 없음). 문으로 넘어오면 `[RoomEntrance] Entrance 'from_Meadow_Start' not found ... Falling back to PlayerStart` 경고가 뜬다. 튜토리얼 2에 `Init`, `PlayerStart`, `RoomInfo`와 `from_Meadow_Start` 입구(`OpenDoor`의 `Entrance` 또는 `RoomEntrance`)를 만들면 된다. 튜토리얼 1로 돌아가는 문(`RoomExit.targetScene = "Meadow_Start"`, 도착 입구 ID는 `from_Meadow_Start 2`)도 필요하다.
 - **씬 이름에 공백**(`Meadow_Start 2`): 입구 ID가 `from_Meadow_Start 2`가 되어 불편하다. 나중에 공백 없는 이름으로 바꾸길 권한다(바꾸면 문의 `targetScene`, 입구 ID, 빌드 설정을 같이 바꾼다).
 - 아직 안 한 것: 비밀 방 보상, 위험물(전기벽, 톱날)을 튜토리얼 1에 넣을지(지금은 튜토리얼 2로 미룸), 비밀 방 안에서 나오는 길 안내 표지판, 이 씬 전용 세이브 지점 프리팹.
