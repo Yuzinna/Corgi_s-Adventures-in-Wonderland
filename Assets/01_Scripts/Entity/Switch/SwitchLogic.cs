@@ -96,6 +96,9 @@ public class SwitchLogic : MonoBehaviour, IInteractable, IInteractionGate, IFire
 	private Coroutine _laserPowerDebounceRoutine;
 	private Coroutine _floatingTimerRoutine;
 	private bool _isEndingTimedFloating;
+	// 이 스위치가 GravityManager의 부유 잠금을 쥐고 있는지. 스위치마다 최대 1개만 건다.
+	// (겹쳐 눌러도 두 번 걸리지 않고, 풀 때 다른 스위치의 잠금을 건드리지 않는다.)
+	private bool _holdsFloatingLock;
 	private float _floatingRemaining;
 	private Vector3 _durationFillOriginalScale = Vector3.one;
 	private int _visualFrameIndex;
@@ -438,6 +441,9 @@ public class SwitchLogic : MonoBehaviour, IInteractable, IInteractionGate, IFire
 
 	private void StartTimedFloating()
 	{
+		// 이 스위치의 잠금을 먼저 쥐고 나서 이전 타이머를 정리한다(그 사이 부유가 한 번 꺼졌다 켜지지 않도록).
+		AcquireFloatingLock();
+
 		if (_expiredCameraFocusOwner != null && _expiredCameraFocusOwner != this)
 		{
 			_expiredCameraFocusOwner.StopTimedFloatingVisual();
@@ -450,10 +456,10 @@ public class SwitchLogic : MonoBehaviour, IInteractable, IInteractionGate, IFire
 
 		if (_floatingTimerRoutine != null)
 		{
-			StopTimedFloatingVisual();
+			// 같은 스위치의 타이머를 새로 시작한다. 잠금은 그대로 이어 쓴다.
+			StopTimedFloatingVisual(false);
 		}
 
-		GravityManager.Instance.SetFloatingAndLock(true, true);
 		_timedFloatingOwner = this;
 		_globalFloatingDuration = Mathf.Max(0.01f, floatingDuration);
 		_floatingTimerRoutine = StartCoroutine(TimedFloatingRoutine());
@@ -468,7 +474,33 @@ public class SwitchLogic : MonoBehaviour, IInteractable, IInteractionGate, IFire
 		PlaySwitchSfx(true);
 	}
 
-	private void StopTimedFloatingVisual()
+	private void AcquireFloatingLock()
+	{
+		if (_holdsFloatingLock || GravityManager.Instance == null)
+		{
+			return;
+		}
+
+		_holdsFloatingLock = true;
+		GravityManager.Instance.SetFloatingAndLock(true, true);
+	}
+
+	private void ReleaseFloatingLock()
+	{
+		if (!_holdsFloatingLock)
+		{
+			return;
+		}
+
+		_holdsFloatingLock = false;
+		if (GravityManager.Instance != null)
+		{
+			GravityManager.Instance.SetFloatingAndLock(false, false);
+		}
+	}
+
+	/// <param name="releaseLock">true면 이 스위치가 쥔 부유 잠금도 푼다(타이머를 중간에 끊을 때 잠금이 남지 않도록).</param>
+	private void StopTimedFloatingVisual(bool releaseLock = true)
 	{
 		if (_floatingTimerRoutine != null)
 		{
@@ -485,6 +517,12 @@ public class SwitchLogic : MonoBehaviour, IInteractable, IInteractionGate, IFire
 			_globalFloatingRemaining = 0f;
 		}
 		UpdateDurationBarVisual();
+
+		// 타이머를 끊은 다음에 푼다(풀면서 오는 부유 해제 이벤트가 이 정리를 다시 부르지 않도록).
+		if (releaseLock)
+		{
+			ReleaseFloatingLock();
+		}
 	}
 
 	private IEnumerator TimedFloatingRoutine()
@@ -515,10 +553,7 @@ public class SwitchLogic : MonoBehaviour, IInteractable, IInteractionGate, IFire
 		_isEndingTimedFloating = true;
 		yield return FloatingExpiredCameraRoutine();
 
-		if (GravityManager.Instance != null)
-		{
-			GravityManager.Instance.SetFloatingAndLock(false, false);
-		}
+		ReleaseFloatingLock();
 
 		if (expiredViewHoldDuration > 0f && _expiredCameraFocusActive)
 		{
@@ -742,14 +777,16 @@ public class SwitchLogic : MonoBehaviour, IInteractable, IInteractionGate, IFire
 				}
 				else
 				{
-					GravityManager.Instance.SetFloatingAndLock(true, true);
+					AcquireFloatingLock();
 				}
 
 				return;
 			}
 
+			// 타이머가 돌고 있었다면 잠금도 함께 풀린다. 타이머 없이 레이저만 걸었던 잠금도 여기서 풀고,
+			// 이미 풀렸다면(타이머가 끝난 뒤 등) 아무 일도 없다. 다른 스위치의 잠금은 건드리지 않는다.
 			StopTimedFloatingVisual();
-			GravityManager.Instance.SetFloatingAndLock(false, false);
+			ReleaseFloatingLock();
 		}
 		else
 		{

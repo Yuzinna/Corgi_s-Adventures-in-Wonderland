@@ -12,7 +12,7 @@ Corgi's Adventures in Wonderland 작업 규칙. 세션 시작 때 자동으로 �
 
 ## 2. 핵심 개념 (코드를 읽기 전에 알아야 할 것)
 
-- **"Floating"은 저중력이 아니다.** 큐브를 밀 수 있게 하는 모드다. 스위치로 켜면 20초 타이머가 돈다.
+- **"Floating"은 저중력이 아니다.** 큐브를 밀 수 있게 하는 모드다. 스위치로 켜면 제한시간 타이머가 돈다(`SwitchLogic.floatingDuration`: `FloatingSwitch.prefab`은 40초, 다른 구멍 프리팹은 20초. 40초는 `Last/` 맵이 쓰는 값이라 바꾸기 전에 영향을 확인한다).
   OFF일 때 큐브는 X축이 고정된다. 켜져 있으면 월드 색 복원이 함께 일어나고, 색이 필요한 사물(`ColorRestoredObject`)이 깨어난다.
   점프력 ×1.3은 `RoomInfo`가 없는 기존 맵(`Last/`)에만 남아 있다. 탐험형 방은 `RoomInfo.restoredJumpBonus`(기본 꺼짐)로 정한다.
   위험물(전기벽, 쿵쿵이, 불꽃)은 색과 무관하게 항상 작동한다.
