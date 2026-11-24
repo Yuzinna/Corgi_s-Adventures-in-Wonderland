@@ -198,7 +198,7 @@ Assets/00_Scenes/World/
 
 | 새 방 | 원본 맵 |
 |---|---|
-| `World/01_Meadow/Meadow_Start` | 신규 (`template/Template.unity` 기반, 원본 맵 없음). 동굴이야기 오프닝식 첫 방. 문은 `ClearDoor`(`nextSceneName` 비움)로 자리만 잡았고, M2의 `RoomExit`로 교체한다. |
+| `World/01_Meadow/Meadow_Start` | 신규 (`template/Template.unity` 기반, 원본 맵 없음). 동굴이야기 오프닝식 첫 방(튜토리얼 1). 오른쪽 끝 `OpenDoor`가 `Meadow_Start 2`로 이어진다. 천장에 중력 반전 능력으로만 닿는 비밀 방이 있다(progress.md 3-12장). |
 | (작업하면서 채움) | |
 
 ### 6.4 방 설계 규칙

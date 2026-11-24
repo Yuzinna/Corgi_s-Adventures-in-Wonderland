@@ -181,6 +181,19 @@
 - 쓰는 법: 수정의 `Targets`에 문, 이동 발판, 전기벽, 톱날 등을 끌어다 놓는다. 문과 이동 발판은 `Start Powered`를 끄고(수정이 시작 신호를 보낸다), 전기벽처럼 "수정이 켜지면 꺼져야" 하는 대상은 수정의 `Invert Signal`을 켠다. 수정의 Latch는 방을 나갈 때까지 유지, Hold는 번짐이 닿아 있는 동안만 켜진다.
 - 아직 안 한 것: 점프대 튕김 높이(`bounceSpeed` 14)와 수정 시간(0.4초, 0.3초)을 실제 맵에서 손으로 맞추기, 효과음(수정, 문, 점프대), 번짐으로 자라나는 덩굴(Grow 표현), 번짐이 닿아야 보이는 숨은 수집 아이템, 긴 사물의 판정(지금은 중심 위치 하나로만 본다), 상자를 점프대나 이동 발판에 올리는 확인.
 
+## 3-12. 튜토리얼 1 `Meadow_Start` 구성 (2026-11-24, 플레이로 확인함)
+
+사용자가 만든 동굴 복도(타일맵, 표지판 3개, 횃불 4개)에 시스템을 채웠다. 새로 놓은 것은 모두 씬의 `TutorialRoom` 아래에 있다.
+- **`RoomInfo`**: Area 초원, 이름 "초원 입구", 중력 반전 허용(없었기 때문에 능력이 금지였다).
+- **대사 오브젝트(`ExamineSpot`, 전부 "별거 없다" 계열)**: 시작부 천장 구멍 아래(x=3, "천장에 구멍이 뚫려 있다. 너무 높아서 지금은 닿지 않는다."), 항아리(x=15.2), 돌무더기(x=23.5), 굳게 닫힌 문(x=28.5, 다크소울식 예고), 비밀 방 안(x=5.5, 임시 문구). 항아리, 돌무더기, 닫힌 문 그림은 `Tools/sprite_gen/make_tutorial_props.py`(출력 `Assets/02_Resources/Sprites/Props/TutorialProps/`)로 만들었다.
+- **비밀 방**: 시작부 천장(x 2~4, y 4~6)에 폭 2칸 통로를 뚫고 그 위에 8×3칸 방(x 0~8, y 6~9)을 만들었다(타일맵 직접 수정). 평소 점프는 1.29칸이라 닿지 못하고, 능력(`ability_gravity_flip`)이 있으면 통로 아래에서 Q → 방 천장에 선다 → 옆으로 이동해 Q → 방 바닥에 선다 → 통로로 내려온다. 잠금은 물리적(능력이 있어야만 닿음)이라 플래그 조건이 따로 없다. 방 안과 통로 입구에 `Light2D`가 있다. **방 안에 보상은 아직 없다**(수집 요소가 정해지면 `FlagPickup`을 놓는다).
+- **세이브 지점**(`SavePoint_Start`, x=46.5): `RoomEntrance`(`save_meadow_start`) + `RoomSavePoint`. E를 누르면 저장 로그가 찍힌다. 이 씬을 위한 전용 프리팹은 아직 없고 레거시 `savePoint.png` 그림을 썼다.
+- **다음 방 문**(`Door_ToMeadowStart2`, x=50): 프리팹 `OpenDoor`, `RoomExit.targetScene = "Meadow_Start 2"`. 문 안의 `RoomEntrance` ID는 `from_Meadow_Start 2`(튜토리얼 2에서 돌아올 때 도착).
+- **플레이로 확인한 것**: 능력 없이 점프 → 통로에 닿지 않음(상승 1.29칸), 능력 있음 → Q로 통로를 지나 방 천장에 서고 Q로 방 바닥에 착지, 대사 오브젝트 5개 모두 E로 열림, 줄 넘김, 닫은 뒤 시간과 이동 복구, 세이브 저장, 문 E로 `Meadow_Start 2` 로드. 경고/오류 없음(아래 1건만 예상된 경고).
+- **`Meadow_Start 2`에 필요한 것(사용자 작업)**: 지금 이 씬은 카메라, 조명, 이벤트 시스템만 있다(`Init` 없음). 문으로 넘어오면 `[RoomEntrance] Entrance 'from_Meadow_Start' not found ... Falling back to PlayerStart` 경고가 뜬다. 튜토리얼 2에 `Init`, `PlayerStart`, `RoomInfo`와 `from_Meadow_Start` 입구(`OpenDoor`의 `Entrance` 또는 `RoomEntrance`)를 만들면 된다. 튜토리얼 1로 돌아가는 문(`RoomExit.targetScene = "Meadow_Start"`, 도착 입구 ID는 `from_Meadow_Start 2`)도 필요하다.
+- **씬 이름에 공백**(`Meadow_Start 2`): 입구 ID가 `from_Meadow_Start 2`가 되어 불편하다. 나중에 공백 없는 이름으로 바꾸길 권한다(바꾸면 문의 `targetScene`, 입구 ID, 빌드 설정을 같이 바꾼다).
+- 아직 안 한 것: 비밀 방 보상, 위험물(전기벽, 톱날)을 튜토리얼 1에 넣을지(지금은 튜토리얼 2로 미룸), 비밀 방 안에서 나오는 길 안내 표지판, 이 씬 전용 세이브 지점 프리팹.
+
 ## 4. 확정한 결정
 
 - 슬라임은 어깨 스프라이트가 아니라 **코기 하위 자식 오브젝트**로 둔다(코기 시트를 다시 그리지 않아도 되고, 구멍으로 떨어져 나가는 연출이 가능).
