@@ -11,7 +11,7 @@
 | Phase 0 (CLAUDE.md, 설계서, 죽은 코드 정리) | 완료 |
 | M1 기반 시스템 (GameFlags, SaveSystem 등) | 구현과 커밋 완료. EditMode 테스트 실행 결과는 이 문서에 기록돼 있지 않다(5장) |
 | 슬라임 동료 (M3·M4의 일부를 앞당김) | 구현 완료, 테스트 씬에서 검증함 |
-| 튜토리얼 씬 2개 + 허브 씬 | `Meadow_Start`, `Meadow_Start 2`, `Hub_Village` 구성과 플레이 확인 완료(3-12~3-14장). 허브의 슬라임 합류 연출, NPC 구성, 챕터 쪽 첫 방(`Meadow_C01` 등)은 아직 |
+| 튜토리얼 씬 2개 + 허브 씬 | `Meadow_Start`, `Meadow_Start 2`, `Hub_Village` 구성과 플레이 확인 완료(3-12~3-14장). 허브 문이 가리키는 임시 방 4개도 있어 문 이동이 전부 이어진다(3-15장). 허브의 슬라임 합류 연출, NPC 구성, 챕터 본 방은 아직 |
 | **M2 방 이동** | **진행 중.** 입구/출구/`LoadRoom`/입구 기반 생성과 부활 코드 작성, 컴파일 통과, `RoomInfo`(부활 방식)/`RoomSavePoint` 포함해 메인(`try-exploration`)에 병합, 테스트 씬에서 플레이 검증 완료(입구 이동, 입구 부활, 세이브 포인트 부활). `RoomInfo`를 BGM/HUD/일시정지에 연결(코드 작성, 컴파일 통과, 씬 플레이 확인은 아직). 남은 것: `GravityManager` 구독 정리, `StageValidator` |
 | **M4 능력 (최소판)** | `PlayerAbilities`, 거꾸로 발바닥(중력 반전), 능력 획득 오브젝트, 봉인 구역, 조건부 문 구현과 플레이 확인(3-7장). **HUD 능력 아이콘(지금은 글자 한 줄), 능력 획득 연출, 효과음은 아직** |
 | **색 번짐 (슬라임의 기본 능력)** | 구멍 앞 전용 방식을 대체. 구현, 컴파일, EditMode 36개 통과(기존 24 + `BloomGauge` 12), 시험 씬 `Test_ColorBloom`에서 플레이 확인(3-10장). **밸런스(반경, 속도, 게이지)와 실제 초원 맵에서의 연출 확인, 챕터 최종 구멍 연출(2차)은 아직** |
@@ -204,7 +204,7 @@
   - `Door_ToMeadowStart`(x=-2, `OpenDoor`): `Meadow_Start`로 돌아간다. 이 문의 `Entrance`는 `from_Meadow_Start`(튜토리얼 1의 문이 도착하는 곳)이다. 튜토리얼 1의 문에서 이 방으로, 이 문에서 튜토리얼 1로 왕복해서 도착 위치를 확인함(튜토리얼 1 쪽 (50, 3.62), 튜토리얼 2 쪽 (-2, 0.62)).
   - `Door_ToHub`(x=50, `OpenDoor`): `Hub_Village`로 간다(도착 입구 `from_Hub_Village`).
   - `Door_ToCave_Locked`(x=40, `GatedDoor`): `FlagIds.AreaMeadowRestored`(초원 클리어)가 켜질 때까지 닫혀 있다. E를 누르면 대화창 "초원의 색이 돌아오기 전에는 열리지 않는다."가 뜬다. 플래그를 켜면 대화창 없이 이동을 시도한다. 대상 `Cave_C01`(도착 입구 `from_Cave_C01`).
-- **아직 없는 씬**: `Hub_Village`, `Cave_C01`은 만들지 않았다. 빌드 설정에도 없어서 문을 누르면 `[SceneTransitionManager] LoadRoom: scene '...' is not in the build settings.` 오류 로그만 남고 이동하지 않는다. 씬을 만들 때 이 이름(또는 문의 `targetScene`)과 도착 입구 ID(`from_Meadow_Start 2`)를 맞춘다. 허브 쪽에서 돌아올 입구도 필요하다.
+- **문 너머의 씬**: `Hub_Village`(3-14장)와 동굴 쪽 임시 방 `Cave_C01`(3-15장)이 생겨서 두 문 모두 이동한다. `Cave_C01`의 도착 입구는 `from_Meadow_Start 2`이고, 돌아오면 이 방의 `from_Cave_C01` 입구(동굴 문 앞)로 온다.
 - `RoomInfo`: 초원, "초원 통로", 중력 반전 허용. 템플릿에 있던 옛 `ClearDoor`, 구멍(`Inverted Floating Switch`), `platform3`는 지웠다(튜토리얼에는 구멍이 없다는 규칙).
 - **대사 오브젝트(`ExamineSpot`, 별거 없음) 4개**: 돌무더기(x=6.5), 나무 상자(x=14.5), 깨진 항아리(x=34.5, 터널 끝), 허브 문 옆 돌무더기(x=46.5, "문 너머에서 희미하게 사람 소리가 들린다."). 상자 그림(`crate.png`)은 `make_tutorial_props.py`에 추가했다. E로 열리고 닫히는 것과 화면 배치를 확인함.
 - **세이브 지점**(`SavePoint_Tunnel`, x=19, 전기벽 터널 앞): `RoomEntrance`(`save_meadow_start2`) + `RoomSavePoint`. E로 저장되는 로그를 확인함(`Saved at Meadow_Start 2/save_meadow_start2`).
@@ -223,8 +223,24 @@
 - **`RoomInfo`**: 허브, 이름 "원더랜드 마을", **중력 반전 금지**. 반전하면 위로 "떨어져" 꼭대기 바닥을 우회해 봉인을 건너뛸 수 있어서다. 색 번짐은 허용(기본).
 - **새 코드**: `FlagGate`(`Assets/01_Scripts/Room/`, 플래그 여러 개를 요구하는 봉인. 닫힘/열림 그림, 플래그별 표시등), `FlagIds.AreaCaveRestored`, `FlagIds.AreaPinkMountainRestored`. 프리팹 `World/SavePoint/RoomSavePoint`(세이브 포인트: 그림 + `RoomEntrance` + `RoomSavePoint`, Entrance Id만 채운다. 튜토리얼 1, 2의 세이브 지점은 손으로 조립한 것이라 아직 이 프리팹으로 바꾸지 않았다). 도트 `Assets/02_Resources/Sprites/Props/HubProps/`(줄기 타일, 오두막 2, 불의 지기, 석비, 보석 3. 생성기 `Tools/sprite_gen/make_hub_props.py`).
 - **플레이로 확인한 것(키 입력 봇)**: 마을 → 왼쪽 사다리 → 광장 왼쪽 날개 전 구간 통과, 오른쪽 사다리 → 광장 가운데 통과, 봉인 닫힘(가지 없음, 윤곽 보임, 석비 보석 없음, 광장에서 점프해도 첫 가지에 못 닿음), 플래그 2개만(보석 2개 켜짐, 계속 닫힘), 3개(가지 자람, 윤곽 사라짐, 보석 3개), 중앙 사다리 14칸을 따라 꼭대기 도착, 꼭대기 바닥의 구멍을 가로질러 오른쪽 바닥까지. 초원 문, 분홍 산맥 문(잠김 대사창 → 플래그 후 이동 시도), 꼭대기 문은 E로 이동을 시도하고(대상 씬이 없어서 `not in the build settings` 오류만 남음), 세이브 포인트 3곳 저장 로그, 석비 대사창, 튜토리얼 2 ↔ 허브 왕복(도착 위치 허브 (0, 0.62), 튜토리얼 2 (50, 3.62)).
-- **알아 둘 것**: ① `Meadow_C01`, `PinkMountain_C01`, `Final_C01` 씬이 아직 없다(문은 오류 로그만 남기고 이동하지 않는다). 씬을 만들 때 도착 입구 `from_Hub_Village`를 둔다. ② 챕터 3 문의 조건(`area_cave_restored`)은 내가 정한 값이다(동굴 클리어 뒤에 분홍 산맥). 바꾸려면 `Door_ToChapter3`의 `RoomExit.requiredFlagId`. ③ 동굴(챕터 2)은 허브가 아니라 튜토리얼 2의 문(`Cave_C01`)으로 간다. 이 때문에 설계서 6.1의 "허브 동쪽 동굴 / 서쪽 분홍 산맥" 배치와 다르다. ④ NPC 대사는 전부 임시 문구다(허브 NPC 구성은 6장의 열린 결정). ⑤ 사다리를 한 번 오르는 데 광장까지 약 9초, 꼭대기까지 약 14초 더 걸려서 **챕터를 다녀올 때마다 반복하면 번거롭다**. 설계서의 텔레포터(허브 ↔ 지역 입구)를 넣으면 해소된다.
+- **알아 둘 것**: ① `Meadow_C01`, `PinkMountain_C01`, `Final_C01`은 지금 **임시 방**이다(3-15장). 진짜 방을 만들 때 도착 입구 `from_Hub_Village`와 돌아가는 문(허브 입구 `from_Meadow_C01` 등)을 그대로 둔다. ② 챕터 3 문의 조건(`area_cave_restored`)은 내가 정한 값이다(동굴 클리어 뒤에 분홍 산맥). 바꾸려면 `Door_ToChapter3`의 `RoomExit.requiredFlagId`. ③ 동굴(챕터 2)은 허브가 아니라 튜토리얼 2의 문(`Cave_C01`)으로 간다. 이 때문에 설계서 6.1의 "허브 동쪽 동굴 / 서쪽 분홍 산맥" 배치와 다르다. ④ NPC 대사는 전부 임시 문구다(허브 NPC 구성은 6장의 열린 결정). ⑤ 사다리를 한 번 오르는 데 광장까지 약 9초, 꼭대기까지 약 14초 더 걸려서 **챕터를 다녀올 때마다 반복하면 번거롭다**. 설계서의 텔레포터(허브 ↔ 지역 입구)를 넣으면 해소된다.
 - 아직 안 한 것: 슬라임 합류 연출과 허브 NPC(M3), 꼭대기의 하늘 연출과 봉인이 풀리는 순간의 연출(지금은 다음에 허브에 들어올 때 이미 열려 있는 상태로 보임, 열리는 순간 가지가 한 번 부푼다), 허브용 BGM, 텔레포터.
+
+## 3-15. 문 너머의 임시 방 4개 (2026-11-24, 플레이로 왕복 확인함)
+
+허브와 튜토리얼 2의 문이 가리키는 씬이 없어서 문이 오류 로그만 남기던 것을, 진짜 방을 만들기 전까지 **임시 방**으로 메웠다. 방마다 `Template` 복제, 가로 28 x 세로 14칸의 빈 방, 돌아가는 문(`OpenDoor`) 하나, 표지판("(임시 방) 아직 만들어지지 않았다"), 횃불 둘, `RoomInfo`가 있다. 배경은 지역별 기존 프리팹이다(초원 `RetroForestBackground`, 동굴 `CaveBackground`, 분홍 산맥 `RetroMountainsBackground`, 최종 `RetroCloudsBackground`).
+
+| 씬 | 폴더 | 들어오는 문 | 도착 입구 ID | 돌아가는 문의 대상 |
+|---|---|---|---|---|
+| `Meadow_C01` | `01_Meadow` | 허브 중턱 왼쪽 `Door_ToChapter1` | `from_Hub_Village` | `Hub_Village`(허브 `from_Meadow_C01`) |
+| `Cave_C01` | `02_Cave` | 튜토리얼 2의 `Door_ToCave_Locked` | `from_Meadow_Start 2` | `Meadow_Start 2`(`from_Cave_C01`) |
+| `PinkMountain_C01` | `03_PinkMountain` | 허브 중턱 오른쪽 `Door_ToChapter3` | `from_Hub_Village` | `Hub_Village`(허브 `from_PinkMountain_C01`) |
+| `Final_C01` | `04_Final` | 허브 꼭대기 `Door_ToFinal` | `from_Hub_Village` | `Hub_Village`(허브 `from_Final_C01`) |
+
+- 방은 문 하나가 도착 입구(`Entrance`)와 돌아가는 출구를 겸한다. 도착 위치는 (−10, 0.6). 모두 빌드 설정에 등록했다.
+- **플레이로 확인한 것**: 허브 ↔ `Meadow_C01`, `PinkMountain_C01`(동굴 플래그를 켠 뒤), `Final_C01` 왕복, 튜토리얼 2 ↔ `Cave_C01` 왕복(초원 플래그가 꺼져 있을 때는 잠김 대사창, 켜면 이동). 도착 위치와 `RoomInfo` 방 이름이 맞다.
+- **알려진 경고**: 숲, 산맥 배경 프리팹에 프로젝트에 없는 스크롤 스크립트가 깨진 채 붙어 있어서(3-14장), 이 배경을 쓰는 씬(허브, `Meadow_C01`, `PinkMountain_C01`, 시놉시스)을 불러올 때마다 "The referenced script on this Behaviour is missing!" 경고가 뜬다. 인스턴스에서 컴포넌트를 지워도 프리팹 원본을 읽을 때 경고가 나서 안 없어진다. 없애려면 프리팹 원본에서 깨진 컴포넌트를 지운다(시놉시스도 같은 프리팹을 쓴다).
+- 이 방들은 **임시**다. 챕터 클리어 플래그(`area_*_restored`)를 켜는 장치가 없어서, 지금은 허브 봉인과 챕터 3 문, 동굴 문을 플레이로 열려면 플래그를 직접 켜야 한다(디버그 도구 F3은 초원 플래그만). 진짜 방으로 바꿀 때 지운다.
 
 ## 4. 확정한 결정
 
@@ -262,7 +278,7 @@
 ## 7. 다음 할 일 (순서)
 
 0. **색 번짐:** 시험 씬 확인은 끝났다(3-10장). 남은 것: 실제 키보드로 F를 눌러 보며 반경과 게이지를 맞추고(키 확정 포함), 컬러가 있는 초원 맵에서 연출 확인. 이어서 챕터 최종 구멍 연출(2차).
-1. 사용자: 튜토리얼 1, 2와 허브 씬 제작(3-8장 체크리스트). 만든 뒤 새 게임 → 시놉시스 → 튜토리얼 1 전체 흐름을 플레이로 확인한다(아직 안 함). 이어서 이어하기를 `World/` 씬에 연결, 능력 획득 연출(멈춤, 반짝임, 소리)과 HUD 아이콘.
+1. 튜토리얼 1, 2, 허브 씬과 문 너머 임시 방 4개는 만들었다(3-12~3-15장). 새 게임 → 시놉시스 → 튜토리얼 1 → 튜토리얼 2 → 허브 전체 흐름을 이어서 플레이로 확인한다(아직 안 함). 이어서 임시 방을 진짜 방으로 바꾸고(초원 먼저), 슬라임 합류 연출, 이어하기를 `World/` 씬에 연결, 능력 획득 연출(멈춤, 반짝임, 소리)과 HUD 아이콘.
 2. **M2 방 이동** (`design.md` 7.3과 마일스톤 표 참고):
    1. ~~`RoomInfo`로 BGM, HUD, 일시정지 표시~~ (작성함, `map` 접두사는 폴백으로 유지). **플레이 확인은 아직**: 방에 `RoomInfo`를 두고 BGM/HUD 라벨/일시정지 이름이 바뀌는지
    2. `GravityManager`의 씬 로드 시 이벤트 구독자 일괄 `null` 초기화 제거, 구독자는 `OnDisable`에서 해제
