@@ -1,11 +1,10 @@
 ﻿using UnityEngine;
-using System.Collections.Generic;
 using Unity.Cinemachine;
 
 [RequireComponent(typeof(Rigidbody2D))]
 [RequireComponent(typeof(Collider2D))]
 [RequireComponent(typeof(CinemachineImpulseSource))]
-public class PlayerLogic : MonoBehaviour
+public class PlayerLogic : MonoBehaviour, IPlayerFeedbackSettings
 {
 	#region [1. Variables / Settings]
 	[Header("Movement & Jump")]
@@ -98,8 +97,6 @@ public class PlayerLogic : MonoBehaviour
 	private Collider2D _col;
 	private PlayerDeath _playerDeath;
 
-	private CinemachineImpulseSource _impulseSource;
-
 	[SerializeField] private bool _isGrounded;
 	[SerializeField] private bool _isPushing;
 
@@ -110,27 +107,16 @@ public class PlayerLogic : MonoBehaviour
 	private readonly ConveyorContact _conveyor = new ConveyorContact();
 	private float _gravityChangeJumpLockTimer;
 
-	// 착지 연출 계산용
-	private float _particleCooldownTimer;
-	private float _peakY; // 공중에서 도달한 가장 높은(또는 가장 낮은) Y 지점
-	private const float HardLandCooldown = 0.2f;
+	// 협력 객체: 이 컴포넌트가 상태와 판단을 맡고, 감지와 겉모습, 피드백은 아래 객체들이 맡는다(Awake에서 만든다).
+	private PlayerFeedback _feedback;
+	private PlayerVisuals _visuals;
 
 	// 물리 쿼리 결과를 담는 재사용 버퍼. 매 프레임 배열을 새로 만들지 않기 위한 것이다.
 	private const int QueryBufferSize = 32;
 	private readonly Collider2D[] _overlapBuffer = new Collider2D[QueryBufferSize];
-	private readonly RaycastHit2D[] _castBuffer = new RaycastHit2D[QueryBufferSize];
-	private readonly PushableStepCorrection[] _frontPushables = new PushableStepCorrection[8];
+	private PlayerPushSensor _pushSensor;
+	private PlayerGroundSensor _groundSensor;
 
-	private static readonly int AnimHashSpeed = Animator.StringToHash("Speed");
-	private static readonly int AnimHashIsGrounded = Animator.StringToHash("IsGrounded");
-	private static readonly int AnimHashIsPushing = Animator.StringToHash("IsPushing");
-	private static readonly int AnimHashYSpeed = Animator.StringToHash("YSpeed");
-	private static readonly int AnimHashAlive = Animator.StringToHash("Alive");
-	private const float PushableStandingSurfaceTolerance = 0.08f;
-	private const float PushableStandingHorizontalOverlap = 0.05f;
-	private const float FrontPushableCheckOffset = 0.06f;
-	private const float FrontPushableCheckWidth = 0.12f;
-	private const float FrontPushableCheckHeightScale = 0.72f;
 	#endregion
 
 	#region [2. Unity Lifecycle]
@@ -139,27 +125,29 @@ public class PlayerLogic : MonoBehaviour
 		_rb = GetComponent<Rigidbody2D>();
 		_col = GetComponent<Collider2D>();
 		_playerDeath = GetComponent<PlayerDeath>();
-		_impulseSource = GetComponent<CinemachineImpulseSource>();
+		_pushSensor = new PlayerPushSensor(transform, _col);
+		_groundSensor = new PlayerGroundSensor(transform, _col, _rb, _pushSensor);
 
 		if (_animator == null) _animator = GetComponent<Animator>();
 		if (_spriteRenderer == null) _spriteRenderer = GetComponent<SpriteRenderer>();
 
-		if (audioSourceSFX != null) audioSourceSFX.volume = 0.6f;
+		_visuals = new PlayerVisuals(_animator, _spriteRenderer);
+		_feedback = new PlayerFeedback(this, _col, GetComponent<CinemachineImpulseSource>());
 	}
 
 	private void Start()
 	{
-		if (_animator != null) _animator.SetBool(AnimHashAlive, true);
+		_visuals.MarkAlive();
 		if (GravityManager.Instance != null)
 		{
 			ApplyGravityDirection(GravityManager.Instance.CurrentDirection);
 		}
-		_peakY = transform.position.y;
+		_feedback.ResetFallTracking(transform.position.y);
 	}
 
 	private void Update()
 	{
-		UpdateLoopSfxVolume();
+		_feedback.UpdateLoopVolume();
 		if (IsGamePaused) return;
 		UpdateDirectionVisuals();
 		bool hasMoveInput = !_isMovementLocked && Mathf.Abs(MoveX) > 0.01f;
@@ -173,13 +161,13 @@ public class PlayerLogic : MonoBehaviour
 		if (_playerDeath != null && _playerDeath.IsDead) return;
 		if (_rb == null) return;
 
-		if (_particleCooldownTimer > 0f) _particleCooldownTimer -= Time.fixedDeltaTime;
+		_feedback.Tick(Time.fixedDeltaTime);
 		if (_gravityChangeJumpLockTimer > 0f) _gravityChangeJumpLockTimer -= Time.fixedDeltaTime;
 		_conveyor.Tick(Time.fixedDeltaTime);
 
 		bool previousGrounded = _isGrounded;
 		_isGrounded = GroundCheck();
-		UpdateFallTracking(previousGrounded);
+		_feedback.TrackFall(_isGrounded, previousGrounded, transform.position.y, GravityDirection);
 
 		bool hasMoveInput = !_isMovementLocked && Mathf.Abs(MoveX) > 0.01f;
 		HandleMovementPhysics(hasMoveInput);
@@ -224,7 +212,7 @@ public class PlayerLogic : MonoBehaviour
 		}
 
 		// 1. 플레이어 중심에서 반경 안의 모든 '상호작용 물체'를 스캔합니다.
-		int hitCount = Physics2D.OverlapCircle(transform.position, interactRadius, CreateFilter(interactLayer), _overlapBuffer);
+		int hitCount = Physics2D.OverlapCircle(transform.position, interactRadius, PlayerPhysics.CreateFilter(interactLayer), _overlapBuffer);
 		if (hitCount == 0) return; // 주변에 아무것도 없으면 취소
 
 		IInteractable closestInteractable = null;
@@ -285,82 +273,6 @@ public class PlayerLogic : MonoBehaviour
 	#endregion
 
 	#region [4. Physics Logic]
-	/// <summary>
-	/// 모든 물리 쿼리에 쓰는 필터. NoFilter로 시작해 트리거 포함 여부를 기존 기본 동작(포함)과 같게 유지하고,
-	/// 트리거 제외는 각 호출부의 isTrigger 검사가 맡는다.
-	/// </summary>
-	private static ContactFilter2D CreateFilter(LayerMask mask)
-	{
-		ContactFilter2D filter = ContactFilter2D.noFilter;
-		filter.SetLayerMask(mask);
-		return filter;
-	}
-
-	private void PlaySfx(AudioClip clip, float volume = 1f)
-	{
-		if (clip == null) return;
-
-		// SfxManager가 있으면 우선 사용하고, 없으면 플레이어의 AudioSource로 재생한다.
-		if (SfxManager.Instance != null)
-		{
-			SfxManager.Instance.PlaySfx(clip, volume);
-		}
-		else if (audioSourceSFX != null)
-		{
-			audioSourceSFX.PlayOneShot(clip);
-		}
-	}
-
-	/// <summary>공중에서 가장 높이(또는 낮게) 간 지점을 갱신하고, 착지하는 순간 추락 거리에 따라 연출을 재생한다.</summary>
-	private void UpdateFallTracking(bool previousGrounded)
-	{
-		if (!_isGrounded)
-		{
-			// 중력 방향에 따라 가장 높은(뒤집힌 중력이면 가장 낮은) 지점을 갱신
-			if (GravityDirection == 1f)
-			{
-				_peakY = Mathf.Max(_peakY, transform.position.y);
-			}
-			else
-			{
-				_peakY = Mathf.Min(_peakY, transform.position.y);
-			}
-			return;
-		}
-
-		// 착지하는 순간
-		if (!previousGrounded)
-		{
-			float fallDistance = Mathf.Abs(transform.position.y - _peakY);
-			if (fallDistance >= minFallDistanceForImpulse && _particleCooldownTimer <= 0f)
-			{
-				PlayHardLanding();
-				_particleCooldownTimer = HardLandCooldown;
-			}
-		}
-
-		// 땅에 서 있는 동안은 현재 위치를 피크 지점으로 초기화
-		_peakY = transform.position.y;
-	}
-
-	private void PlayHardLanding()
-	{
-		if (landDustParticle != null)
-		{
-			landDustParticle.transform.position = _col.bounds.center;
-			float rotZ = (GravityDirection == -1f) ? 180f : 0f;
-			landDustParticle.transform.rotation = Quaternion.Euler(0, 0, rotZ);
-			landDustParticle.Play();
-		}
-
-		if (_impulseSource != null)
-		{
-			_impulseSource.GenerateImpulse();
-		}
-
-		PlaySfx(hardLandSound);
-	}
-
 	private void HandleMovementPhysics(bool isMoving)
 	{
 		Vector2 v = _rb.linearVelocity;
@@ -370,32 +282,14 @@ public class PlayerLogic : MonoBehaviour
 		if (_isMovementLocked)
 		{
 			_jumpInputReceived = false;
-			if (audioSourceLoop != null && audioSourceLoop.isPlaying)
-			{
-				audioSourceLoop.Stop();
-			}
+			_feedback.StopWalkLoop();
 			return;
 		}
 
 		RequestPushToFrontPushable(isMoving);
 		TryApplyStepCorrection(isMoving);
 
-		if (audioSourceLoop != null)
-		{
-			if (_isGrounded && isMoving)
-			{
-				if (!audioSourceLoop.isPlaying)
-				{
-					audioSourceLoop.clip = walkSound;
-					audioSourceLoop.loop = true;
-					audioSourceLoop.Play();
-				}
-			}
-			else if (audioSourceLoop.isPlaying)
-			{
-				audioSourceLoop.Stop();
-			}
-		}
+		_feedback.UpdateWalkLoop(_isGrounded && isMoving);
 	}
 
 	private void RequestPushToFrontPushable(bool isMoving)
@@ -405,18 +299,7 @@ public class PlayerLogic : MonoBehaviour
 			return;
 		}
 
-		float moveDirection = Mathf.Sign(MoveX);
-		int count = CollectFrontPushables(moveDirection);
-		for (int i = 0; i < count; i++)
-		{
-			PushableStepCorrection pushable = _frontPushables[i];
-			if (!pushable.CanBePushed)
-			{
-				continue;
-			}
-
-			pushable.RequestPushFromPlayer(moveDirection, Mathf.Abs(MoveX * moveSpeed));
-		}
+		_pushSensor.RequestPushToFront(MoveX, moveSpeed, GravityDirection, pushableLayers);
 	}
 
 	private bool ShouldShowPushingAnimation(bool hasMoveInput)
@@ -429,80 +312,7 @@ public class PlayerLogic : MonoBehaviour
 		// 실제 이동 가능 여부와 애니메이션은 별개입니다. FloatingSwitch가 OFF라
 		// 상자가 고정되어 있어도, 플레이어가 상자를 향해 힘을 주고 있으면
 		// 걷기 대신 밀기 애니메이션을 보여줍니다.
-		return CollectFrontPushables(Mathf.Sign(MoveX)) > 0;
-	}
-
-	/// <summary>
-	/// 이동 방향 바로 앞에 있는 밀 수 있는 물체를 _frontPushables에 모으고 개수를 돌려준다.
-	/// 밀기 요청과 밀기 애니메이션 판정이 같은 검사를 쓰도록 한 곳에 모았다.
-	/// </summary>
-	private int CollectFrontPushables(float moveDirection)
-	{
-		if (_col == null || Mathf.Approximately(moveDirection, 0f))
-		{
-			return 0;
-		}
-
-		Bounds bounds = _col.bounds;
-		float frontX = moveDirection > 0f ? bounds.max.x : bounds.min.x;
-		Vector2 center = new Vector2(frontX + moveDirection * FrontPushableCheckOffset, bounds.center.y);
-		Vector2 size = new Vector2(FrontPushableCheckWidth, bounds.size.y * FrontPushableCheckHeightScale);
-
-		int hitCount = Physics2D.OverlapBox(center, size, 0f, CreateFilter(pushableLayers), _overlapBuffer);
-		int found = 0;
-		for (int i = 0; i < hitCount && found < _frontPushables.Length; i++)
-		{
-			Collider2D hit = _overlapBuffer[i];
-			if (hit == null || hit.isTrigger || hit == _col || hit.transform.IsChildOf(transform))
-			{
-				continue;
-			}
-
-			if (IsStandingOnPushable(hit))
-			{
-				continue;
-			}
-
-			if (!IsMovingTowardPushable(hit, moveDirection))
-			{
-				continue;
-			}
-
-			PushableStepCorrection pushable = hit.GetComponentInParent<PushableStepCorrection>();
-			if (pushable == null)
-			{
-				continue;
-			}
-
-			_frontPushables[found++] = pushable;
-		}
-
-		return found;
-	}
-
-	private bool IsStandingOnPushable(Collider2D pushableCollider)
-	{
-		if (pushableCollider == null || _col == null)
-		{
-			return false;
-		}
-
-		Bounds playerBounds = _col.bounds;
-		Bounds pushableBounds = pushableCollider.bounds;
-
-		float playerGravitySide = GravityDirection >= 0f ? playerBounds.min.y : playerBounds.max.y;
-		float pushableStandingSurface = GravityDirection >= 0f ? pushableBounds.max.y : pushableBounds.min.y;
-		bool isNearStandingSurface = GravityDirection >= 0f
-			? playerGravitySide >= pushableStandingSurface - PushableStandingSurfaceTolerance
-			: playerGravitySide <= pushableStandingSurface + PushableStandingSurfaceTolerance;
-
-		if (!isNearStandingSurface)
-		{
-			return false;
-		}
-
-		float horizontalOverlap = Mathf.Min(playerBounds.max.x, pushableBounds.max.x) - Mathf.Max(playerBounds.min.x, pushableBounds.min.x);
-		return horizontalOverlap > PushableStandingHorizontalOverlap;
+		return _pushSensor.HasPushableAhead(Mathf.Sign(MoveX), GravityDirection, pushableLayers);
 	}
 
 	private void HandleJumpPhysics()
@@ -519,224 +329,45 @@ public class PlayerLogic : MonoBehaviour
 			_rb.AddForce(Vector2.up * GravityDirection * CurrentJumpForce, ForceMode2D.Impulse);
 
 			bool isFloating = GravityManager.Instance != null && GravityManager.Instance.IsFloatingEnabled;
-			PlaySfx(isFloating ? floatingJumpSound : normalJumpSound, jumpSfxVolume);
+			_feedback.PlayJump(isFloating);
 		}
 		_jumpInputReceived = false;
 	}
 
-	private void UpdateLoopSfxVolume()
-	{
-		if (audioSourceLoop == null)
-		{
-			return;
-		}
-
-		audioSourceLoop.volume = SfxManager.Instance != null
-			? SfxManager.Instance.MasterVolume
-			: 1f;
-	}
-
+	/// <summary>발밑에 서 있을 수 있는 바닥이 있는지. 판정은 PlayerGroundSensor가 하고, 설정 값은 이 컴포넌트의 인스펙터 필드를 그대로 넘긴다.</summary>
 	private bool GroundCheck()
 	{
-		Vector2 rayStart = transform.TransformPoint(groundCheckOffset);
-
-		float boxWidth = _col.bounds.size.x * 0.8f;
-		Vector2 size = new Vector2(boxWidth, 0.1f);
-
-		int hitCount = Physics2D.BoxCast(rayStart, size, 0f, Vector2.down * GravityDirection, CreateFilter(standableLayers), _castBuffer, groundCheckDistance);
-		Vector2 groundNormal = Vector2.up * GravityDirection;
-
-		for (int i = 0; i < hitCount; i++)
-		{
-			RaycastHit2D hit = _castBuffer[i];
-			if (hit.collider == null || hit.collider == _col || hit.collider.isTrigger || hit.collider.transform.IsChildOf(transform))
-			{
-				continue;
-			}
-
-			if (Vector2.Dot(hit.normal, groundNormal) >= minimumGroundNormal)
-			{
-				return true;
-			}
-		}
-
-		return false;
+		return _groundSensor.IsGrounded(
+			new GroundProbeSettings(groundCheckOffset, groundCheckDistance, minimumGroundNormal, standableLayers),
+			GravityDirection);
 	}
 
 	private void TryApplyStepCorrection(bool isMoving)
 	{
-		if (!enableStepCorrection || !isMoving || !_isGrounded || _col == null || _rb == null)
+		if (!isMoving || !_isGrounded)
 		{
 			return;
 		}
 
-		float moveDirection = Mathf.Sign(MoveX);
-		if (Mathf.Approximately(moveDirection, 0f))
-		{
-			return;
-		}
-
-		Bounds bounds = _col.bounds;
-		Vector2 horizontalDirection = Vector2.right * moveDirection;
-		Vector2 stepUpDirection = Vector2.up * GravityDirection;
-
-		float frontX = moveDirection > 0f ? bounds.max.x : bounds.min.x;
-		float gravitySideY = GravityDirection > 0f ? bounds.min.y : bounds.max.y;
-		float bottomInset = Mathf.Max(0.001f, stepCorrectionBottomInset);
-		float maxStepHeight = Mathf.Max(0.001f, maxStepCorrectionHeight);
-		float checkDistance = Mathf.Max(0.001f, stepCorrectionCheckDistance);
-
-		Vector2 lowerCheckOrigin = new Vector2(frontX, gravitySideY + bottomInset * GravityDirection);
-		Vector2 upperCheckOrigin = new Vector2(frontX, gravitySideY + maxStepHeight * GravityDirection);
-
-		RaycastHit2D lowerHit = FindFirstStepCorrectionHit(lowerCheckOrigin, horizontalDirection, checkDistance);
-		if (lowerHit.collider == null)
-		{
-			return;
-		}
-
-		RaycastHit2D upperHit = FindFirstStepCorrectionHit(upperCheckOrigin, horizontalDirection, checkDistance);
-		if (upperHit.collider != null)
-		{
-			return;
-		}
-
-		if (HasBlockingStepCorrectionCastHit(stepUpDirection, maxStepHeight))
-		{
-			return;
-		}
-
-		int searchSteps = Mathf.Max(1, stepCorrectionSearchSteps);
-		for (int i = 1; i <= searchSteps; i++)
-		{
-			float correctionHeight = maxStepHeight * i / searchSteps;
-			Vector2 correction = stepUpDirection * correctionHeight;
-
-			if (CanFitAfterStepCorrection(correction))
-			{
-				_rb.position += correction;
-				return;
-			}
-		}
-	}
-
-	private ContactFilter2D CreateStepCorrectionFilter()
-	{
-		ContactFilter2D filter = new ContactFilter2D();
-		filter.SetLayerMask(standableLayers);
-		filter.useLayerMask = true;
-		filter.useTriggers = false;
-		return filter;
-	}
-
-	private bool CanFitAfterStepCorrection(Vector2 correction)
-	{
-		Bounds bounds = _col.bounds;
-		Vector2 center = (Vector2)bounds.center + correction;
-		Vector2 size = new Vector2(
-			Mathf.Max(0.01f, bounds.size.x * 0.92f),
-			Mathf.Max(0.01f, bounds.size.y * 0.92f)
-		);
-
-		int hitCount = Physics2D.OverlapBox(center, size, 0f, CreateFilter(standableLayers), _overlapBuffer);
-		for (int i = 0; i < hitCount; i++)
-		{
-			if (ShouldIgnoreStepCorrectionHit(_overlapBuffer[i]))
-			{
-				continue;
-			}
-
-			return false;
-		}
-
-		return true;
-	}
-
-	private bool HasBlockingStepCorrectionCastHit(Vector2 direction, float distance)
-	{
-		int hitCount = _col.Cast(direction, CreateStepCorrectionFilter(), _castBuffer, distance);
-		for (int i = 0; i < hitCount; i++)
-		{
-			Collider2D hitCollider = _castBuffer[i].collider;
-			if (ShouldIgnoreStepCorrectionHit(hitCollider))
-			{
-				continue;
-			}
-
-			if (!IsBlockingHeadroomHit(_castBuffer[i], direction))
-			{
-				continue;
-			}
-
-			return true;
-		}
-
-		return false;
-	}
-
-	private bool IsBlockingHeadroomHit(RaycastHit2D hit, Vector2 stepUpDirection)
-	{
-		if (hit.collider == null)
-		{
-			return false;
-		}
-
-		Vector2 expectedCeilingNormal = -stepUpDirection.normalized;
-		return Vector2.Dot(hit.normal, expectedCeilingNormal) > 0.45f;
-	}
-
-	/// <summary>레이를 쏴서 무시 대상이 아닌 가장 가까운 충돌을 돌려준다. 없으면 collider가 null인 기본값.</summary>
-	private RaycastHit2D FindFirstStepCorrectionHit(Vector2 origin, Vector2 direction, float distance)
-	{
-		int hitCount = Physics2D.Raycast(origin, direction, CreateFilter(standableLayers), _castBuffer, distance);
-		RaycastHit2D closest = default;
-		float closestDistance = float.MaxValue;
-		for (int i = 0; i < hitCount; i++)
-		{
-			if (ShouldIgnoreStepCorrectionHit(_castBuffer[i].collider))
-			{
-				continue;
-			}
-
-			if (_castBuffer[i].distance < closestDistance)
-			{
-				closestDistance = _castBuffer[i].distance;
-				closest = _castBuffer[i];
-			}
-		}
-
-		return closest;
-	}
-
-	private bool ShouldIgnoreStepCorrectionHit(Collider2D hit)
-	{
-		if (hit == null || hit == _col || hit.isTrigger || hit.transform.IsChildOf(transform))
-		{
-			return true;
-		}
-
-		return IsCurrentStandingPushableSupport(hit);
-	}
-
-	private bool IsCurrentStandingPushableSupport(Collider2D hit)
-	{
-		PushableStepCorrection pushable = hit.GetComponentInParent<PushableStepCorrection>();
-		if (pushable == null)
-		{
-			return false;
-		}
-
-		Collider2D pushableRootCollider = pushable.GetComponent<Collider2D>();
-		if (pushableRootCollider != null && IsStandingOnPushable(pushableRootCollider))
-		{
-			return true;
-		}
-
-		return IsStandingOnPushable(hit);
+		_groundSensor.TryCorrectStep(
+			new StepCorrectionSettings(enableStepCorrection, maxStepCorrectionHeight, stepCorrectionCheckDistance, stepCorrectionBottomInset, stepCorrectionSearchSteps, standableLayers),
+			Mathf.Sign(MoveX),
+			GravityDirection);
 	}
 	#endregion
 
 	#region [5. Visuals & Gravity & Collision]
+	// 피드백 설정: 인스펙터 필드를 PlayerFeedback이 읽는 인터페이스로 노출한다(필드 이름과 프리팹 값은 그대로).
+	AudioSource IPlayerFeedbackSettings.SfxSource => audioSourceSFX;
+	AudioSource IPlayerFeedbackSettings.LoopSource => audioSourceLoop;
+	AudioClip IPlayerFeedbackSettings.WalkSound => walkSound;
+	AudioClip IPlayerFeedbackSettings.NormalJumpSound => normalJumpSound;
+	AudioClip IPlayerFeedbackSettings.FloatingJumpSound => floatingJumpSound;
+	AudioClip IPlayerFeedbackSettings.HardLandSound => hardLandSound;
+	float IPlayerFeedbackSettings.JumpSfxVolume => jumpSfxVolume;
+	ParticleSystem IPlayerFeedbackSettings.LandDustParticle => landDustParticle;
+	float IPlayerFeedbackSettings.MinFallDistanceForImpulse => minFallDistanceForImpulse;
+
 	/// <summary>GravityManager가 중력 방향이 바뀔 때 호출한다. 중력 스케일과 스프라이트 상하 반전을 맞춘다.</summary>
 	public void ApplyGravityDirection(eGravityDirection direction)
 	{
@@ -753,14 +384,7 @@ public class PlayerLogic : MonoBehaviour
 		GravityDirection = nextGravityDirection;
 		_rb.gravityScale = nextGravityDirection * GravityManager.Instance.normalGravityScale;
 
-		if (_spriteRenderer != null)
-		{
-			Vector3 currentScale = _spriteRenderer.transform.localScale;
-			_spriteRenderer.transform.localScale = new Vector3(
-				Mathf.Abs(currentScale.x),
-				nextGravityDirection * Mathf.Abs(currentScale.y),
-				Mathf.Abs(currentScale.z));
-		}
+		_visuals.ApplyGravityFlip(nextGravityDirection);
 	}
 
 	private void UpdateDirectionVisuals()
@@ -774,23 +398,12 @@ public class PlayerLogic : MonoBehaviour
 			_facingDir = -1;
 		}
 
-		if (_spriteRenderer != null)
-		{
-			_spriteRenderer.flipX = (_facingDir == -1);
-		}
+		_visuals.SetFacing(_facingDir);
 	}
 
 	private void UpdateAnimation()
 	{
-		if (_animator == null) return;
-
-		float speedX = Mathf.Abs(MoveX * moveSpeed);
-		float speedY = _rb.linearVelocity.y * GravityDirection;
-
-		_animator.SetFloat(AnimHashSpeed, speedX);
-		_animator.SetBool(AnimHashIsGrounded, _isGrounded);
-		_animator.SetBool(AnimHashIsPushing, _isPushing);
-		_animator.SetFloat(AnimHashYSpeed, speedY);
+		_visuals.UpdateAnimation(MoveX, moveSpeed, _rb.linearVelocity.y, GravityDirection, _isGrounded, _isPushing);
 	}
 
 	private void OnCollisionStay2D(Collision2D other)
@@ -802,59 +415,7 @@ public class PlayerLogic : MonoBehaviour
 			return;
 		}
 
-		int layerMask = 1 << other.gameObject.layer;
-		if ((layerMask & pushableLayers) == 0)
-		{
-			return;
-		}
-
-		if (Mathf.Abs(MoveX) <= 0.01f || !HasSideContact(other))
-		{
-			return;
-		}
-
-		float moveDirection = Mathf.Sign(MoveX);
-		if (IsStandingOnPushable(other.collider) || !IsMovingTowardPushable(other.collider, moveDirection))
-		{
-			return;
-		}
-
-		PushableStepCorrection pushable = other.gameObject.GetComponentInParent<PushableStepCorrection>();
-		if (pushable != null)
-		{
-			pushable.RequestPushFromPlayer(moveDirection, Mathf.Abs(MoveX * moveSpeed));
-		}
-	}
-
-	/// <summary>접촉면 중에 옆면(수평에 가까운 노멀)이 하나라도 있는지 확인한다.</summary>
-	private static bool HasSideContact(Collision2D collision)
-	{
-		for (int i = 0; i < collision.contactCount; i++)
-		{
-			Vector2 normal = collision.GetContact(i).normal;
-			if (Mathf.Abs(normal.x) > 0.5f && Mathf.Abs(normal.y) < 0.5f)
-			{
-				return true;
-			}
-		}
-
-		return false;
-	}
-
-	private bool IsMovingTowardPushable(Collider2D pushableCollider, float moveDirection)
-	{
-		if (pushableCollider == null || _col == null || Mathf.Abs(moveDirection) < 0.01f)
-		{
-			return false;
-		}
-
-		float playerCenterX = _col.bounds.center.x;
-		float pushableCenterX = pushableCollider.bounds.center.x;
-		const float centerTolerance = 0.01f;
-
-		return moveDirection > 0f
-			? playerCenterX < pushableCenterX - centerTolerance
-			: playerCenterX > pushableCenterX + centerTolerance;
+		_pushSensor.HandleCollisionStay(other, MoveX, moveSpeed, GravityDirection, pushableLayers);
 	}
 
 	public void SetMovementLocked(bool locked)
@@ -869,10 +430,7 @@ public class PlayerLogic : MonoBehaviour
 			{
 				_rb.linearVelocity = new Vector2(0f, _rb.linearVelocity.y);
 			}
-			if (audioSourceLoop != null && audioSourceLoop.isPlaying)
-			{
-				audioSourceLoop.Stop();
-			}
+			_feedback?.StopWalkLoop();
 		}
 	}
 
