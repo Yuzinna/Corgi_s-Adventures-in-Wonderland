@@ -1,7 +1,7 @@
 # 탐험형 전환 — 진행 현황
 
 기준 설계는 `design.md`(무엇을 만들 것인가)이고, 이 문서는 **어디까지 왔는가**를 적는다.
-작업을 이어갈 때 이 문서를 먼저 읽는다. 마지막 갱신: 2026-11-25(`PlayerLogic` 분할, `PlayerInteractor`, 이동 잠금, 강제 상호작용 대상, 시간과 일시정지 소유권: 3-22장, 죽은 코드 삭제와 불꽃의 스위치: 3-23장, 코드 구조 개선 SOLID: 3-21장).
+작업을 이어갈 때 이 문서를 먼저 읽는다. 마지막 갱신: 2026-11-25(`PlayerLogic` 분할, `PlayerInteractor`, 이동 잠금, 강제 상호작용 대상, 시간과 일시정지 소유권: 3-22장, 죽은 코드 삭제와 불꽃의 스위치: 3-23장, 방 검사 `StageValidator`: 3-24장, 코드 구조 개선 SOLID: 3-21장).
 `CLAUDE.md`가 이 파일을 매 세션 가져오므로 **짧게 유지한다**(끝난 항목은 줄이고, 자세한 이력은 git 로그에 맡긴다).
 
 ## 1. 한눈에 보기
@@ -12,7 +12,7 @@
 | M1 기반 시스템 (GameFlags, SaveSystem 등) | 구현과 커밋 완료. EditMode 테스트 실행 결과는 이 문서에 기록돼 있지 않다(5장) |
 | 슬라임 동료 (M3·M4의 일부를 앞당김) | 구현 완료, 테스트 씬에서 검증함 |
 | 튜토리얼 씬 2개 + 허브 씬 | `Meadow_Start`, `Meadow_Start 2`, `Hub_Village` 구성과 플레이 확인 완료(3-12~3-14장). 허브 문이 가리키는 임시 방 4개도 있어 문 이동이 전부 이어진다(3-15장). 허브의 슬라임 합류 연출도 있다(3-16장). 허브 NPC(챕터 주민 3명 + 불의 지기)도 구현했다(3-17장). 초원 본 방은 긴 회랑 `Meadow_C01`(3-18장) → 중력 반전 획득 방 `Meadow_Ability`(3-19장) → 심상의 틈 방 `Meadow_Rift`(3-20장)까지 한 줄이 이어지고, 틈을 막으면 `area_meadow_restored`가 켜진다. 동굴, 분홍 산맥 등 나머지 챕터 본 방은 아직 |
-| **M2 방 이동** | **진행 중.** 입구/출구/`LoadRoom`/입구 기반 생성과 부활 코드 작성, 컴파일 통과, `RoomInfo`(부활 방식)/`RoomSavePoint` 포함해 메인(`try-exploration`)에 병합, 테스트 씬에서 플레이 검증 완료(입구 이동, 입구 부활, 세이브 포인트 부활). `RoomInfo`를 BGM/HUD/일시정지에 연결(코드 작성, 컴파일 통과, 씬 플레이 확인은 아직). 남은 것: `GravityManager` 구독 정리, `StageValidator` |
+| **M2 방 이동** | **진행 중.** 입구/출구/`LoadRoom`/입구 기반 생성과 부활 코드 작성, 컴파일 통과, `RoomInfo`(부활 방식)/`RoomSavePoint` 포함해 메인(`try-exploration`)에 병합, 테스트 씬에서 플레이 검증 완료(입구 이동, 입구 부활, 세이브 포인트 부활). `RoomInfo`를 BGM/HUD/일시정지에 연결(코드 작성, 컴파일 통과, 씬 플레이 확인은 아직). 남은 것: `GravityManager` 구독 정리(`StageValidator`의 방 검사는 3-24장에서 했다) |
 | **M4 능력 (최소판)** | `PlayerAbilities`, 거꾸로 발바닥(중력 반전), 능력 획득 오브젝트, 봉인 구역, 조건부 문 구현과 플레이 확인(3-7장). **HUD 능력 아이콘(지금은 글자 한 줄), 능력 획득 연출, 효과음은 아직** |
 | **색 번짐 (슬라임의 기본 능력)** | 구멍 앞 전용 방식을 대체. 구현, 컴파일, EditMode 36개 통과(기존 24 + `BloomGauge` 12), 시험 씬 `Test_ColorBloom`에서 플레이 확인(3-10장). **밸런스(반경, 속도, 게이지)와 실제 초원 맵에서의 연출 확인, 챕터 최종 구멍 연출(2차)은 아직** |
 | M3 초원 수직 슬라이스, M5~M7 | 미착수 |
@@ -444,6 +444,34 @@
 - 확인: 컴파일 오류 없음(기존 경고 1건), EditMode 64개 통과. `Meadow_Rift`(`Init.prefab` 사용)에서 실제 입력(Input System)으로 이동(0.6초에 3.00칸), 점프(상승 1.29칸), Esc 일시정지와 해제가 `PlayerInput` 변경 뒤에도 같다. 콘솔에는 3-15장에 적은 `RetroForestBackground` 깨진 스크립트 경고만 있다.
 - 아직 안 한 것: 쓰이지 않는 프리팹 전반(참조가 없어도 디자이너가 놓을 라이브러리 프리팹일 수 있어 건드리지 않았다), 에디터 도구와 테스트 쪽 죽은 멤버 검사.
 
+## 3-24. 방 검사: `StageValidator` (2026-11-25, 실제 씬과 임시 씬으로 확인함)
+
+문을 만들고 대상 씬이나 입구를 잘못 적으면 플레이해서 문을 열어 봐야 알 수 있었다(허브 문이 가리키는 씬이 없어서 "not in the build settings" 오류만 남던 일). 에디터에서 미리 잡는 검사를 `StageValidator`(`Assets/01_Scripts/Editor/`)에 넣었다. 기존 `Validate Current Stage`(`ClearDoor`, `SwitchLogic`이 있는지 보는 검사)는 `Last/` 맵용이라 그대로 두었다.
+
+- **메뉴**: `Tools/Corgi/Validate Current Room`(열려 있는 활성 씬 하나, 저장하지 않은 변경도 반영), `Tools/Corgi/Validate All Rooms`(`Assets/00_Scenes/World` 아래 전부). 결과는 콘솔에 오류(빨강), 경고(노랑)로 남고 클릭하면 그 씬 에셋이 선택된다. 플레이 중에는 실행하지 않는다. 코드에서는 `StageValidator.CollectRoomIssues(bool allWorldScenes, out int sceneCount)`가 문제 목록(`RoomIssue`)을 돌려준다.
+- **검사 항목**
+
+| 대상 | 검사 | 등급 |
+|---|---|---|
+| `RoomExit` | Target Scene이 비어 있음 | 오류 |
+| | 그 이름의 씬이 프로젝트에 없음(오타, 아직 안 만든 방) | 오류 |
+| | 씬은 있지만 빌드 설정에 없거나 꺼져 있음 | 오류 |
+| | 대상 씬에 도착 입구가 없음(직접 적은 ID, 비워 두면 `from_{이 방 이름}`), 있어도 꺼진 오브젝트 아래(런타임 `RoomEntrance.Find`가 꺼진 것은 못 찾는다) | 오류 |
+| | 콜라이더가 트리거가 아님, 문(Door)인데 레이어가 `Interactable`이 아님 | 경고 |
+| `RoomEntrance` | 같은 방에 ID가 중복됨 | 오류 |
+| | Entrance Id가 비어 있음(출구 전용 문에 딸린 입구면 무시해도 됨) | 경고 |
+| 씬 | `RoomEntrance`도 `PlayerStart` 태그도 없어 플레이어가 나타날 자리가 없음 | 오류 |
+| | 같은 이름의 씬이 프로젝트에 둘 이상(`LoadRoom`이 이름으로 찾는다) | 오류 |
+| | World 씬인데 빌드 설정에 없음, `RoomInfo`가 없음 | 경고 |
+
+- **동작 방식**: 씬 하나에서 입구(ID, 꺼짐 여부), 출구, `RoomInfo`, `PlayerStart` 유무만 값으로 뽑는다. 문이 가리키는 씬은 확인하려고 잠깐 추가로 열었다가 바로 닫는다(저장하지 않는다. 이미 열려 있는 씬은 열린 상태를 그대로 쓴다). 추가로 열 때 URP가 `More than one global light` 로그를 남기는데 정상이다(씬마다 전역 조명이 있어서). 로그 마지막 줄에 같은 안내가 붙는다.
+- **확인**
+  - World 씬 20개 전체 검사: 초원 `Meadow_Start`~`Meadow_Rift`, 허브, 임시 방 3개를 포함한 실제 방은 문제 없음. 열려 있던 `Meadow_Rift`만 검사해도 통과.
+  - 시험 씬에서 진짜 문제를 찾았다(오류 4, 경고 9): `Test_Abilities`, `Test_Dialogue`의 잠긴 문 4개가 `Test_RoomA/B`로 가지만 `from_Test_Abilities`, `from_Test_Dialogue` 입구가 없어 `PlayerStart`로 대체된다. `Test_SlimeCompanion`은 빌드 설정에 없다. `Test_ElectricBarrier`, `Test_RoomA`, `Test_RoomB`, `Test_SlimeCompanion`은 `RoomInfo`가 없다. 문에 딸린 빈 Entrance Id 4건은 경고. 시험 씬은 커밋하지 않는 파일이고 시험용이라 **고치지 않았다**.
+  - 일부러 틀리게 만든 임시 씬(저장 안 함)으로 각 검사가 잡는지 확인: 빈 대상, 없는 씬, 빌드 미등록, 없는 입구, 직접 적은 입구(맞는 값은 통과, 틀린 값은 오류), 비트리거(`RoomExit.Reset()`이 트리거로 바꾸므로 컴포넌트를 붙인 뒤에 꺼야 재현된다), 문 레이어, 중복 입구, 빈 입구 ID, 꺼진 입구(실제 허브 씬을 메모리에서만 수정), 시작점 없음.
+  - 검사 전후로 씬 파일의 수정 시각이 그대로이고, 열린 씬은 활성 씬 하나로 돌아오며 저장하지 않은 변경이 생기지 않는다.
+- 아직 안 한 것: `requiredFlagId`와 `requiredFlagId`를 켜는 쪽(`FlagIds` 상수, `FlagPickup`, `restoredFlagId`)의 오타 비교, 도착 입구가 타일 안에 묻혔는지 검사, 명령줄/CI에서 돌리기.
+
 ## 4. 확정한 결정
 
 - 슬라임은 어깨 스프라이트가 아니라 **코기 하위 자식 오브젝트**로 둔다(코기 시트를 다시 그리지 않아도 되고, 구멍으로 떨어져 나가는 연출이 가능).
@@ -487,7 +515,7 @@
    3. ~~`RoomEntrance`, `RoomExit`~~ (작성함, `Assets/01_Scripts/Room/`)
    4. ~~`SceneTransitionManager.LoadRoom`~~ (작성함)
    5. ~~`PlayerSpawner`/`StageRestartManager`의 입구 분기~~ (작성함, `RoomEntrance.ResolveSpawnEntrance`). 플레이 검증 완료: 가장자리/문 이동, 입구 부활, 세이브 포인트 부활
-   6. `StageValidator`에 `RoomExit` 대상 검사(빌드 설정 등록은 함)
+   6. ~~`StageValidator`에 `RoomExit` 대상 검사~~ (3-24장)
 3. ~~튜토리얼 → 허브 연결과 허브에서 슬라임 합류 연출(M3)~~ (3-14, 3-16장). 허브 NPC도 구현함(3-17장). 남은 것: 합류 장면의 효과음과 동작 다듬기, 주민 대사 문구 확정.
 4. 이후 M3~M7은 `design.md` 마일스톤 표를 따른다. 레거시 삭제(M7)는 마지막에 한다.
 

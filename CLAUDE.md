@@ -84,6 +84,7 @@ M7에서 삭제할 것들이다. **새로 늘리지 않는다.**
   커밋 메시지는 기존처럼 영어를 쓴다.
 - 스크립트를 만들거나 고친 뒤에는 컴파일 에러를 확인한다(UnityMCP `read_console`). 확인 전에는 새 컴포넌트를 쓰지 않는다.
   단 워크트리의 변경은 main을 열어 둔 Unity 에디터가 컴파일하지 않는다. 워크트리를 에디터로 열거나 병합한 뒤 확인한다.
+- 방이나 문을 만들고 고친 뒤에는 메뉴 `Tools/Corgi/Validate Current Room`(World 씬 전체는 `Validate All Rooms`)으로 `RoomExit`가 가리키는 씬과 입구, 입구 ID 중복, 빌드 설정 등록을 확인한다(`progress.md` 3-24장).
 - 일부 `.cs`가 CP949라 한글 주석이 깨져 보인다. 수정할 때 인코딩을 확인하고, 새 파일은 UTF-8로 쓴다.
 - 입력은 InputAction 기준이다. 레거시 `Input.GetKeyDown`과 `Keyboard.current` 직접 폴링은 새로 늘리지 않는다.
 - 각 마일스톤(M1~M7)은 **플레이해서 확인 가능한 상태**로 끝낸다.
