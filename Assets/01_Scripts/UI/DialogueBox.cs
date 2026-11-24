@@ -9,7 +9,7 @@ using UnityEngine.UI;
 /// 화면 아래 네모난 창에 문구가 한 글자씩 나온다. E로 다음 줄로 넘기고, 마지막 줄에서 E를 누르면 닫히고 게임이 다시 흐른다.
 /// 필요할 때 스스로 만들어지고 씬이 바뀌면 사라진다(HudOverlay와 같은 방식).
 /// 사용: DialogueBox.Show(new[] { "여기엔 아무것도 없다." }). 열려 있는 동안은 DialogueBox.IsOpen이 true다.
-/// 입력은 플레이어의 "강제 상호작용 대상"(PlayerLogic.SetForcedInteractable)으로 받으므로 새 키 바인딩이 필요 없다.
+/// 입력은 플레이어의 "강제 상호작용 대상"(PlayerLogic.AddForcedInteractable)으로 받으므로 새 키 바인딩이 필요 없다.
 /// 열려 있는 동안 막아야 하는 입력(Esc 일시정지, Q 능력, R 재시작)은 각 입력 처리부가 IsOpen을 확인한다.
 /// </summary>
 public class DialogueBox : MonoBehaviour, IInteractable
@@ -329,7 +329,7 @@ public class DialogueBox : MonoBehaviour, IInteractable
 		Time.timeScale = 0f;
 
 		_player.LockMovement(this);
-		_player.SetForcedInteractable(this);
+		_player.AddForcedInteractable(this);
 
 		bool boxAtTop = IsPlayerInLowerScreen(player);
 		PlaceBox(boxAtTop);
@@ -425,7 +425,7 @@ public class DialogueBox : MonoBehaviour, IInteractable
 		Time.timeScale = Mathf.Approximately(_previousTimeScale, 0f) ? 1f : _previousTimeScale;
 		if (_player != null)
 		{
-			_player.SetForcedInteractable(null);
+			_player.RemoveForcedInteractable(this);
 			_player.UnlockMovement(this);
 		}
 

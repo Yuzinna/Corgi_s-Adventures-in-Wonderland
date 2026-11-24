@@ -1,7 +1,7 @@
 # 탐험형 전환 — 진행 현황
 
 기준 설계는 `design.md`(무엇을 만들 것인가)이고, 이 문서는 **어디까지 왔는가**를 적는다.
-작업을 이어갈 때 이 문서를 먼저 읽는다. 마지막 갱신: 2026-11-25(`PlayerLogic` 분할, `PlayerInteractor`, 이동 잠금 소유자 카운트: 3-22장, 코드 구조 개선 SOLID: 3-21장).
+작업을 이어갈 때 이 문서를 먼저 읽는다. 마지막 갱신: 2026-11-25(`PlayerLogic` 분할, `PlayerInteractor`, 이동 잠금 소유자 카운트와 강제 상호작용 대상 스택: 3-22장, 코드 구조 개선 SOLID: 3-21장).
 `CLAUDE.md`가 이 파일을 매 세션 가져오므로 **짧게 유지한다**(끝난 항목은 줄이고, 자세한 이력은 git 로그에 맡긴다).
 
 ## 1. 한눈에 보기
@@ -140,7 +140,7 @@
 ## 3-9. 하단 대화창 (쯔꾸르식 조사 코멘트) (2026-11-24, `Meadow_Start`에서 플레이 확인함: 조사 오브젝트, 잠긴 문, 못 누르는 구멍, 줄 넘김, Esc/Q/이동 차단, 닫은 뒤 복구)
 
 못 여는 문, 아직 못 누르는 스위치, 조사 오브젝트에 E를 누르면 **게임이 멈추고** 화면 아래 네모난 창에 문구가 나온다.
-- `DialogueBox`(`Assets/01_Scripts/UI/`): `HudOverlay`처럼 스스로 만들어지는 오버레이(sorting 450). `DialogueBox.Show(string[] lines, onClose, player)`, 열려 있는 동안 `DialogueBox.IsOpen`. 글자는 한 글자씩(unscaled), **E로 즉시 완성 → 다음 줄 → 닫기**. 열리면 `Time.timeScale = 0`(슬라임 20초 타이머도 같이 멈춤), `LockMovement(this)` + `SetForcedInteractable(this)`라서 새 키 바인딩이 없다. `GameManager.IsPaused`는 건드리지 않는다.
+- `DialogueBox`(`Assets/01_Scripts/UI/`): `HudOverlay`처럼 스스로 만들어지는 오버레이(sorting 450). `DialogueBox.Show(string[] lines, onClose, player)`, 열려 있는 동안 `DialogueBox.IsOpen`. 글자는 한 글자씩(unscaled), **E로 즉시 완성 → 다음 줄 → 닫기**. 열리면 `Time.timeScale = 0`(슬라임 20초 타이머도 같이 멈춤), `LockMovement(this)` + `AddForcedInteractable(this)`라서 새 키 바인딩이 없다. `GameManager.IsPaused`는 건드리지 않는다.
 - 그림은 Ninja Adventure 팩(CC0)의 `DialogueBoxSimple`/`Arrow`를 `Assets/Resources/UI/DialogueBox.png`, `DialogueArrow.png`로 복사해 쓴다(테두리 6px 9-slice, PPU 20). 글꼴은 HUD와 같은 Galmuri(`HudOverlay.ResolveFont`). 메뉴 `Corgi/Setup Dialogue Box`가 임포트 설정과 프리팹을 맞춘다.
 - **구조(문구는 한 컴포넌트, 막힘 판단은 인터페이스)** — 모두 `Assets/01_Scripts/Interaction/`
   - `InteractionDialogue`: 대화창에 띄울 문구를 들고 있는 컴포넌트. **상호작용 오브젝트(프리팹)에 붙인다.** `lines`(조사 문구), `blockedLines`(막혔을 때 문구). `IInteractable`이 아니라서 스위치처럼 이미 `IInteractable`인 오브젝트에 붙여도 `GetComponent<IInteractable>()`이 모호해지지 않는다.
@@ -381,7 +381,7 @@
 
 ## 3-22. `PlayerLogic` 분할 (2026-11-24, `PlayerInteractor`와 이동 잠금은 2026-11-25, 단계마다 기준 프로브와 비교해 확인함)
 
-`PlayerLogic`는 894줄 → **426줄**이 됐다(이동 잠금 API 추가분 포함). 인스펙터 필드(프리팹 `PlayerOrigin`에 저장된 값)는 모두 `PlayerLogic`에 그대로 두고, 판단과 상태(입력, 이동/점프 판단, 중력 적용, 잠금, 상호작용)만 남겼다. 뺀 부분은 **순수 C# 협력 객체**라서 프리팹과 씬을 건드리지 않았고, 설정 값은 호출할 때마다 `PlayerLogic`의 현재 필드에서 읽어(구조체 또는 인터페이스) 플레이 중 인스펙터 수정이 그대로 반영된다.
+`PlayerLogic`는 894줄 → **436줄**이 됐다(이동 잠금과 강제 상호작용 API 추가분 포함). 인스펙터 필드(프리팹 `PlayerOrigin`에 저장된 값)는 모두 `PlayerLogic`에 그대로 두고, 판단과 상태(입력, 이동/점프 판단, 중력 적용, 잠금, 상호작용)만 남겼다. 뺀 부분은 **순수 C# 협력 객체**라서 프리팹과 씬을 건드리지 않았고, 설정 값은 호출할 때마다 `PlayerLogic`의 현재 필드에서 읽어(구조체 또는 인터페이스) 플레이 중 인스펙터 수정이 그대로 반영된다.
 
 | 새 클래스 | 맡은 일 |
 |---|---|
@@ -391,13 +391,19 @@
 | `PlayerVisuals` | 애니메이터 파라미터, 좌우 반전, 중력에 따른 상하 반전 |
 | `PlayerPhysics` | 공용 `ContactFilter2D` 생성 |
 | `OwnerLock` (`Corgi.Core`) | 호출자별 잠금(엔진 비의존, 테스트 9개). 이동 잠금이 쓴다. 아래 "이동 잠금" 참고 |
-| `PlayerInteractor` | E 상호작용: 강제 대상(대화창, 엔딩 연출)이 있으면 그 대상에게만 보내고, 없으면 반경 안에서 가장 가까운 `IInteractable` 하나를 골라 실행한다. 대상이 `IInteractionGate`로 막혀 있으면 `Interact` 대신 `OnInteractBlocked`와 막힘 대화창. 설정은 `InteractionScanSettings`(반경, 레이어) 구조체로 넘기고, 일시정지 검사와 이동 잠금은 `PlayerLogic`에 남는다 |
+| `TargetStack<T>` (`Corgi.Core`) | "가장 나중에 올린 것이 먼저" 받는 대상 목록(엔진 비의존, 테스트 10개). 강제 상호작용 대상이 쓴다. 아래 "강제 상호작용 대상" 참고 |
+| `PlayerInteractor` | E 상호작용: 강제 대상(대화창, 엔딩 연출)이 있으면(여러 개면 가장 나중에 올린 쪽) 그 대상에게만 보내고, 없으면 반경 안에서 가장 가까운 `IInteractable` 하나를 골라 실행한다. 대상이 `IInteractionGate`로 막혀 있으면 `Interact` 대신 `OnInteractBlocked`와 막힘 대화창. 설정은 `InteractionScanSettings`(반경, 레이어) 구조체로 넘기고, 일시정지 검사와 이동 잠금은 `PlayerLogic`에 남는다 |
 
 **이동 잠금(소유자 카운트)**: 예전 `SetMovementLocked(bool)`은 겹치는 호출자끼리 서로의 잠금을 풀 수 있었다(대화창이 닫히면서 연출이 건 잠금까지 풀려서, 연출이 대화창 콜백에서 "다시 잠그는" 우회를 하고 있었다). 이제 `PlayerLogic.LockMovement(owner)` / `UnlockMovement(owner)`를 쓴다.
 - 호출자(보통 `this`)마다 잠금을 따로 기억하고, **하나라도 남아 있으면 잠겨 있다**(`PlayerLogic.IsMovementLocked`). 같은 호출자가 여러 번 잠가도 한 번으로 치고, 잠그지 않은 호출자가 풀어도 아무 일도 없다.
 - 파괴된 호출자(`UnityEngine.Object`가 `null`)의 잠금은 없는 것으로 본다. 연출 오브젝트가 풀지 못한 채 사라져도 코기가 영영 잠기지 않는다.
 - 잠그는 순간 걷던 것을 멈추는 효과(입력, 당기기, 점프 예약, 가로 속도, 걷기음)는 예전과 같다. 풀 때는 플래그만 바뀐다.
 - 호출처 5곳을 바꿨다: `DialogueBox`, `RiftPlug`, `SlimeMeeting`, `EndingStopTrigger`, `PlayerDeath`. 사망 잠금은 풀지 않는다(씬을 다시 불러온다). **새 코드는 `bool` 대신 이 API를 쓴다**(CLAUDE.md 3장). 연출이 대화창과 겹쳐도 대화창 몫만 풀리므로, 대화창 콜백에서 다시 잠그는 우회는 필요 없다(지금 코드의 그 줄은 "이 오브젝트 몫의 잠금을 거는" 일반 호출이다).
+
+**강제 상호작용 대상(스택)**: 예전 `SetForcedInteractable(IInteractable)`은 슬롯이 하나라서, 겹치면 나중에 빠지는 쪽이 `null`로 덮어써 앞선 대상의 입력 가로채기까지 지웠다(강제 대상을 올려 둔 채 대화창이 열렸다 닫히면 그 대상이 사라졌다). 이제 `PlayerLogic.AddForcedInteractable(target)` / `RemoveForcedInteractable(target)`을 쓴다.
+- 올린 순서를 기억하고 **가장 나중에 올린 대상이 E를 받는다.** 그 대상이 빠지면 이전 대상이 다시 받는다. 이미 올라온 대상을 다시 올리면 맨 위로 옮긴다. 올리지 않은 대상을 빼면 아무 일도 없다(다른 대상은 그대로).
+- 빼지 못한 채 파괴된 대상은 건너뛴다(예전에는 파괴된 대상에게 E를 보냈다).
+- 호출처 2곳을 바꿨다: `DialogueBox`(열 때 올리고 닫을 때 뺌), `EndingStopTrigger`(연출 시작 때 올리고 끝날 때 뺌). **새 코드도 `null`로 덮어쓰지 말고 `Add`/`Remove`를 짝으로 쓴다.**
 
 **확인 방법**: 리팩터링 **전** 코드로 `Test_ColorBloom`에서 기준을 재고, 단계마다 같은 프로브를 다시 돌려 비교했다. 프로브는 임시 시험물(0.1칸과 0.3칸 턱, 더미 걷기음)을 얹어 쓰고 저장하지 않았다.
 - 밀기: 상자 이동 3.20칸, 플레이어 x 23.50, 밀기 애니메이션 켜짐, 애니 `Speed` 5.00
@@ -410,8 +416,9 @@
 - 컴파일 경고는 기존 1건뿐, EditMode 44개는 그대로 통과(`Corgi.Core`만 건드리지 않았다)
 - **이동 잠금(소유자 카운트)**: EditMode 53개 통과(기존 44 + `OwnerLock` 9). 연출 두 개의 잠금 타임라인을 분할 전 코드와 같은 프로브(매 프레임 `잠김/대화창/timeScale`을 샘플링해 연속 구간으로 압축)로 비교해 **완전히 같았다**: `Meadow_Rift`(`RiftPlug`) `Ld0×48 → L-1×231 → Ld0×37 → F-1×150`, `Hub_Village`(`SlimeMeeting`) `Ld0×96 → L-1×64 → Ld0×37 → F-1×150`(L 잠김/F 자유, d 대화창 열림/- 닫힘, 0/1 timeScale). 대화창 12개 시나리오도 그대로(대화 중 잠김과 `timeScale` 0, 닫으면 풀림과 1, 닫는 데 필요한 E 횟수는 줄 수와 같음). 새로 보장되는 것을 직접 확인: 두 호출자가 잠그면 한 쪽이 풀어도 잠김, 걸지 않은 호출자가 풀어도 잠김 유지, **다른 호출자가 잠근 상태에서 대화창이 열렸다 닫혀도 계속 잠김**(예전에는 여기서 풀렸다), 파괴된 호출자의 잠금은 자동으로 사라짐, `null` 호출자는 `ArgumentNullException`, 사망 시 잠김(`MoveX` 0).
 - **`PlayerInteractor`(`Test_Dialogue`, 12개 시나리오)**: 분할 전과 뒤에 같은 프로브를 돌려 모두 같았다. 조사 오브젝트(여러 줄, 기본 문구, 높은 발판), 막힌 문 둘(문구 있음, `lockedMessage`만)과 막힌 구멍 둘(문구 있음, 기본 문구), 임시 복제 오브젝트로 만든 **가장 가까운 대상 선택**(복제가 더 가까우면 복제, 원본이 더 가까우면 원본, 복제와 막힌 문이 함께 있으면 복제), 범위 밖(대화창 안 뜸), **강제 상호작용**(대화창이 열린 채 다른 대상 곁으로 옮겨도 E는 그 대화만 넘김). 대화 중 이동 입력 0, `timeScale` 0, 닫으면 1과 이동 복구. 대화를 닫는 데 필요한 E 횟수(한 줄 2회, 두 줄 4회)도 같았다. 처음 한 번은 누르는 간격을 시간으로 재서 한 시나리오가 3회로 나왔고(글자가 다 찍히는 타이밍 차이), 프레임 기준으로 고정하니 같아졌다.
+- **강제 상호작용 대상(스택)**: EditMode 63개 통과(기존 53 + `TargetStack` 10). 같은 프로브를 바꾸기 전 코드와 새 코드로 돌렸다. **버그 재현(바꾸기 전)**: 강제 대상 S1을 올리고 E → 대화창이 열렸다 닫힌 뒤 E를 다시 눌러도 열리지 않음(대화창이 슬롯을 지워 S1의 강제 상호작용이 사라짐). **새 코드**: 닫은 뒤 E를 다시 누르면 S1의 대화가 다시 열림, S1을 빼면 열리지 않음, "S1 올림 → S2 올림 → S1 뺌" 뒤 E는 S2의 문구, 파괴된 강제 대상은 예외 없이 건너뜀. 엔딩 연출(`Ending1`, `EndingStopTrigger`)은 바꾸기 전과 후의 타임라인이 **완전히 같았다**: `Ls-×61 → Lsr×584 → Fsr×20`(L 잠김/F 자유, s 연출 시작, r 대사 준비), 대사를 넘기는 E 35번(글자가 다 찍힌 뒤에 누름), 끝나고 슬라임 비활성화. `Test_Dialogue` 12개 시나리오도 그대로.
 
-**알아 둘 것**: ① 걷기음은 프리팹의 `walkSound`가 비어 있어 실제 게임에서는 소리가 나지 않는다(분할 전부터). ② 협력 객체들은 직렬화되지 않는다. (프로브가 "대화창을 닫는 데 필요한 E 횟수"를 재면 글자가 다 찍히는 타이밍 때문에 줄 수보다 1 적게 나올 때가 있다. 글자가 다 찍힌 뒤에 누르게 하면 줄 수와 같아진다.) `PlayerPushSensor`, `PlayerGroundSensor`, `PlayerFeedback`, `PlayerVisuals`는 `PlayerLogic.Awake`에서, `PlayerInteractor`는 다른 컴포넌트의 `Awake`가 먼저 `SetForcedInteractable`을 불러도 안전하도록 처음 쓸 때 만든다. ③ 일시정지 검사는 `IsGamePaused` 하나다(3-21장). ④ 강제 상호작용 대상은 C# 참조라서 대상이 파괴돼도 저절로 풀리지 않는다(분할 전과 같다). 대화창과 엔딩 연출은 닫을 때 `SetForcedInteractable(null)`로 직접 푼다.
+**알아 둘 것**: ① 걷기음은 프리팹의 `walkSound`가 비어 있어 실제 게임에서는 소리가 나지 않는다(분할 전부터). ② 협력 객체들은 직렬화되지 않는다. (프로브가 "대화창을 닫는 데 필요한 E 횟수"를 재면 글자가 다 찍히는 타이밍 때문에 줄 수보다 1 적게 나올 때가 있다. 글자가 다 찍힌 뒤에 누르게 하면 줄 수와 같아진다.) `PlayerPushSensor`, `PlayerGroundSensor`, `PlayerFeedback`, `PlayerVisuals`는 `PlayerLogic.Awake`에서, `PlayerInteractor`는 다른 컴포넌트의 `Awake`가 먼저 `AddForcedInteractable`을 불러도 안전하도록 처음 쓸 때 만든다. ③ 일시정지 검사는 `IsGamePaused` 하나다(3-21장). ④ 강제 상호작용 대상 목록에는 `IInteractable`을 올리므로, 파괴 검사는 `UnityEngine.Object`인 대상에만 적용된다(C# 객체인 대상은 항상 살아 있다고 본다). 대화창과 엔딩 연출은 닫을 때 `RemoveForcedInteractable(this)`로 직접 뺀다.
 
 ## 4. 확정한 결정
 

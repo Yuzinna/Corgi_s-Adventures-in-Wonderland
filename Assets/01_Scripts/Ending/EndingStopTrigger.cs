@@ -78,7 +78,7 @@ public class EndingStopTrigger : MonoBehaviour, IInteractable
 		{
 			_player.LockMovement(this);
 		}
-		_player.SetForcedInteractable(this);
+		_player.AddForcedInteractable(this);
 
 		if (slimeNpc == null)
 		{
@@ -173,7 +173,7 @@ public class EndingStopTrigger : MonoBehaviour, IInteractable
 	{
 		if (_player != null)
 		{
-			_player.SetForcedInteractable(null);
+			_player.RemoveForcedInteractable(this);
 			if (lockPlayerMovement)
 			{
 				_player.UnlockMovement(this);

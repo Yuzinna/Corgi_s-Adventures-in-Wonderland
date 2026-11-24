@@ -116,7 +116,7 @@ public class PlayerLogic : MonoBehaviour, IPlayerFeedbackSettings
 	private PlayerGroundSensor _groundSensor;
 	private PlayerInteractor _interactor;
 
-	/// <summary>다른 컴포넌트의 Awake가 먼저 SetForcedInteractable을 불러도 안전하도록 처음 쓸 때 만든다.</summary>
+	/// <summary>다른 컴포넌트의 Awake가 먼저 AddForcedInteractable을 불러도 안전하도록 처음 쓸 때 만든다.</summary>
 	private PlayerInteractor Interactor => _interactor ??= new PlayerInteractor(this);
 
 	#endregion
@@ -408,9 +408,19 @@ public class PlayerLogic : MonoBehaviour, IPlayerFeedbackSettings
 		return !(owner is UnityEngine.Object unityObject) || unityObject != null;
 	}
 
-	public void SetForcedInteractable(IInteractable interactable)
+	/// <summary>
+	/// E 입력을 이 대상이 가로채게 한다(대화창, 엔딩 연출). 여러 대상이 겹치면 가장 나중에 올린 대상이 받고,
+	/// 그 대상이 RemoveForcedInteractable로 빠지면 이전 대상이 다시 받는다.
+	/// </summary>
+	public void AddForcedInteractable(IInteractable interactable)
 	{
-		Interactor.SetForcedTarget(interactable);
+		Interactor.AddForcedTarget(interactable);
+	}
+
+	/// <summary>올려 둔 강제 상호작용을 뺀다. 올린 적 없으면 아무 일도 없고, 다른 대상이 올린 것은 그대로 남는다.</summary>
+	public void RemoveForcedInteractable(IInteractable interactable)
+	{
+		Interactor.RemoveForcedTarget(interactable);
 	}
 
 	private void OnCollisionEnter2D(Collision2D other)

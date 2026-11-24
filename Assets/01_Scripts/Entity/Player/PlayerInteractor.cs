@@ -15,10 +15,11 @@ public readonly struct InteractionScanSettings
 
 /// <summary>
 /// 플레이어의 "E 키 상호작용": 누구에게 말을 걸지 고르고 실행한다. PlayerLogic에서 상호작용 책임만 떼어 냈다.
-/// - 강제 대상(대화창, 엔딩 연출처럼 E를 가로채는 쪽)이 있으면 스캔 없이 그 대상에게만 보낸다.
+/// - 강제 대상(대화창, 엔딩 연출처럼 E를 가로채는 쪽)이 있으면 스캔 없이 그 대상에게만 보낸다. 여러 대상이 겹치면 가장 나중에 올린 대상이
+///   받고, 그 대상이 빠지면 이전 대상이 다시 받는다(TargetStack).
 /// - 없으면 반경 안의 IInteractable 중 가장 가까운 하나를 골라 실행한다.
 /// - 대상이 스스로 "지금은 안 된다"고 하는 경우(IInteractionGate)에는 Interact 대신 대상 고유의 반응과 막힘 대화창을 보인다.
-/// 일시정지 검사와 이동 잠금은 PlayerLogic의 몫이라 여기서 다루지 않는다. 상태는 강제 대상과 재사용 버퍼뿐이다.
+/// 일시정지 검사와 이동 잠금은 PlayerLogic의 몫이라 여기서 다루지 않는다. 상태는 강제 대상 목록과 재사용 버퍼뿐이다.
 /// </summary>
 public sealed class PlayerInteractor
 {
@@ -27,7 +28,7 @@ public sealed class PlayerInteractor
 	private readonly PlayerLogic _player;
 	private readonly Transform _transform;
 	private readonly Collider2D[] _overlapBuffer = new Collider2D[BufferSize];
-	private IInteractable _forcedTarget;
+	private readonly TargetStack<IInteractable> _forcedTargets = new TargetStack<IInteractable>(IsAlive);
 
 	public PlayerInteractor(PlayerLogic player)
 	{
@@ -35,18 +36,28 @@ public sealed class PlayerInteractor
 		_transform = player.transform;
 	}
 
-	/// <summary>E를 이 대상에게만 보내게 한다(null이면 해제). 대화창이 열려 있는 동안 다음 줄로 넘기는 용도다.</summary>
-	public void SetForcedTarget(IInteractable target)
+	/// <summary>
+	/// E를 이 대상에게만 보내게 한다(대화창이 열려 있는 동안 다음 줄로 넘기는 용도). 이미 다른 강제 대상이 있으면 이 대상이 먼저 받고,
+	/// RemoveForcedTarget으로 빠지면 이전 대상이 다시 받는다.
+	/// </summary>
+	public void AddForcedTarget(IInteractable target)
 	{
-		_forcedTarget = target;
+		_forcedTargets.Push(target);
+	}
+
+	/// <summary>올려 둔 강제 대상을 뺀다. 올린 적 없으면 아무 일도 없고, 다른 강제 대상은 그대로 남는다.</summary>
+	public void RemoveForcedTarget(IInteractable target)
+	{
+		_forcedTargets.Remove(target);
 	}
 
 	/// <summary>E를 눌렀을 때 한 번 호출한다.</summary>
 	public void Interact(in InteractionScanSettings settings)
 	{
-		if (_forcedTarget != null)
+		IInteractable forced = _forcedTargets.Top;
+		if (forced != null)
 		{
-			_forcedTarget.Interact(_player);
+			forced.Interact(_player);
 			return;
 		}
 
@@ -66,6 +77,12 @@ public sealed class PlayerInteractor
 		}
 
 		closest.Interact(_player);
+	}
+
+	/// <summary>빼지 못한 채 파괴된 강제 대상은 없는 것으로 본다(파괴된 대상에게 E를 보내지 않는다).</summary>
+	private static bool IsAlive(IInteractable target)
+	{
+		return !(target is UnityEngine.Object unityObject) || unityObject != null;
 	}
 
 	/// <summary>플레이어 중심에서 반경 안의 상호작용 물체 중 가장 가까운 하나. 없으면 null.</summary>
