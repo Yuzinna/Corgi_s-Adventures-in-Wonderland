@@ -6,6 +6,7 @@ public class PlayerInput : BaseInput, Platformer.IPlayerActions
 {
 	private PlayerLogic plLogic;
 	private PlayerAbilities plAbilities;
+	private PlayerColorBloom plBloom;
 	private bool _isCallbackRegistered = false;
 
 	private void Awake()
@@ -16,6 +17,13 @@ public class PlayerInput : BaseInput, Platformer.IPlayerActions
 		if (plAbilities == null)
 		{
 			plAbilities = gameObject.AddComponent<PlayerAbilities>();
+		}
+
+		// 색 번짐도 같은 방식으로 붙인다. 슬라임 동료가 합류하기 전, 또는 방이 허용하지 않으면 아무 일도 하지 않는다.
+		plBloom = GetComponent<PlayerColorBloom>();
+		if (plBloom == null)
+		{
+			plBloom = gameObject.AddComponent<PlayerColorBloom>();
 		}
 
 		if (plLogic == null)
@@ -152,6 +160,15 @@ public class PlayerInput : BaseInput, Platformer.IPlayerActions
 		if (context.started && plAbilities != null)
 		{
 			plAbilities.OnInputAbility();
+		}
+	}
+
+	/// <summary>색 번짐은 토글이다. 누를 때마다 켜거나 끈다(게이지가 다하면 저절로 꺼진다).</summary>
+	public void OnColorBloom(InputAction.CallbackContext context)
+	{
+		if (context.started && plBloom != null)
+		{
+			plBloom.OnInputBloomToggle();
 		}
 	}
 

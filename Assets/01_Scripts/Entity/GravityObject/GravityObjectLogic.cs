@@ -85,7 +85,7 @@ public class GravityObjectLogic : MonoBehaviour
 	private void SyncGravityState()
 	{
 		eGravityDirection targetDir = GravityManager.Instance.CurrentDirection;
-		bool targetPushable = GravityManager.Instance.IsFloatingEnabled;
+		bool targetPushable = GravityManager.Instance.IsFloatingEnabled || IsInsideColorBloom();
 
 		if (ignoreInverseGravity) targetDir = eGravityDirection.Normal;
 
@@ -93,6 +93,21 @@ public class GravityObjectLogic : MonoBehaviour
 		{
 			ApplyGravityState(targetDir, targetPushable);
 		}
+	}
+
+	/// <summary>
+	/// 코기의 색 번짐 반경 안에 있는지. 색이 닿은 상자는 Floating 때처럼 밀 수 있다.
+	/// 탐험형 방(RoomInfo가 있는 씬)에서만 적용한다. 기존 Last/ 맵은 번짐이 없으므로 언제나 false.
+	/// </summary>
+	private bool IsInsideColorBloom()
+	{
+		if (!RoomInfo.HasActiveRoom)
+		{
+			return false;
+		}
+
+		WorldColorStateManager colorManager = WorldColorStateManager.Instance;
+		return colorManager != null && colorManager.GetBloomAmountAt(transform.position) > 0.5f;
 	}
 
 	public void ApplyGravityState(eGravityDirection direction, bool isLowGravity)

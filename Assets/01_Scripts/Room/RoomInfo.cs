@@ -41,6 +41,9 @@ public class RoomInfo : MonoBehaviour
 	[Tooltip("거꾸로 발바닥(중력 반전 능력)을 이 방에서 쓸 수 있는지. 퍼즐 방은 끈다. RoomInfo가 없는 기존 맵(Last/)에서는 항상 쓸 수 없다.")]
 	[SerializeField] private bool allowGravityFlip = true;
 
+	[Tooltip("색 번짐(슬라임 동료가 코기 주변에 색을 퍼뜨리는 능력)을 이 방에서 쓸 수 있는지. RoomInfo가 없는 기존 맵(Last/)에서는 항상 쓸 수 없다(구멍으로 색을 되찾는 기존 방식 그대로).")]
+	[SerializeField] private bool allowColorBloom = true;
+
 	[Tooltip("카메라 경계(CameraBoundary)에서 멀리 벗어나 오래 머물면 입구에서 부활시킨다(능력으로 맵 밖에 나가 갇히는 것을 막는 안전장치). 경계를 쓰지 않는 방이면 아무 일도 하지 않는다.")]
 	[SerializeField] private bool guardRoomBounds = true;
 
@@ -50,6 +53,7 @@ public class RoomInfo : MonoBehaviour
 	public RespawnMode RespawnMode => respawnMode;
 	public bool RestoredJumpBonus => restoredJumpBonus;
 	public bool AllowGravityFlip => allowGravityFlip;
+	public bool AllowColorBloom => allowColorBloom;
 	public bool GuardRoomBounds => guardRoomBounds;
 
 	private void Awake()
@@ -83,6 +87,29 @@ public class RoomInfo : MonoBehaviour
 		{
 			Active.RemoveAll(info => info == null);
 			return Active.Count > 0 && Active[Active.Count - 1].allowGravityFlip;
+		}
+	}
+
+	/// <summary>
+	/// 지금 방에서 색 번짐을 쓸 수 있는지. RoomInfo가 없는 방(기존 Last/ 맵)은 false.
+	/// 매 프레임 불러도 되도록 탐색하지 않고 켜진 RoomInfo 목록을 쓴다.
+	/// </summary>
+	public static bool CurrentAllowsColorBloom
+	{
+		get
+		{
+			Active.RemoveAll(info => info == null);
+			return Active.Count > 0 && Active[Active.Count - 1].allowColorBloom;
+		}
+	}
+
+	/// <summary>탐험형 방(RoomInfo가 있는 씬)인지. 기존 Last/ 맵은 false. 매 프레임 불러도 된다.</summary>
+	public static bool HasActiveRoom
+	{
+		get
+		{
+			Active.RemoveAll(info => info == null);
+			return Active.Count > 0;
 		}
 	}
 

@@ -53,6 +53,11 @@ public class PlayerCompanionSlime : MonoBehaviour
 	private float _frameTimer;
 	private int _frameIndex;
 
+	/// <summary>
+	/// 색 유지 반경에 곱하는 배율(0~1). 색 번짐 게이지가 줄면 PlayerColorBloom이 이 값을 낮춰 남은 양을 슬라임 빛의 크기로 보여 준다.
+	/// </summary>
+	public float GlowScale { get; set; } = 1f;
+
 	/// <summary>허브에서 슬라임을 만나 합류했는지 여부.</summary>
 	public bool IsJoined => GameFlags.Has(FlagIds.CompanionSlimeJoined);
 
@@ -267,9 +272,10 @@ public class PlayerCompanionSlime : MonoBehaviour
 			return;
 		}
 
-		if (visible && colorSpotRadius > 0f)
+		float radius = colorSpotRadius * Mathf.Clamp01(GlowScale);
+		if (visible && radius > 0f)
 		{
-			colorManager.SetColorSpot(transform, colorSpotRadius, colorSpotSoftness);
+			colorManager.SetColorSpot(transform, radius, colorSpotSoftness);
 		}
 		else
 		{

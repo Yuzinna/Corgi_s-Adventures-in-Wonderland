@@ -19,9 +19,14 @@ Corgi's Adventures in Wonderland 작업 규칙. 세션 시작 때 자동으로 �
 - 중력은 **방향(Normal/Inverse)과 Floating의 독립된 두 축**이다.
   레이저 입력은 `GravityManager`의 락 카운트(방향용, 부유용 각각)로 관리한다.
   락이 걸려 있으면 수동 스위치가 거부된다. 능력도 같은 규칙을 따라야 한다.
-- **슬라임 동료**: 허브에서 합류하면(`FlagIds.CompanionSlimeJoined`) 코기 어깨 위(`PlayerCompanionSlime`)에 붙어 다닌다.
-  구멍(Floating Switch) 앞에서 E를 누르면 슬라임이 구멍으로 날아가 막고(20초), 끝나면 돌아온다. 튜토리얼에는 슬라임도 구멍도 없다.
-  새 맵의 구멍은 `SwitchLogic.requiredFlagId`에 이 플래그를 넣어 합류 전에는 눌리지 않게 한다.
+- **슬라임 동료**: 허브에서 합류하면(`FlagIds.CompanionSlimeJoined`) 코기 어깨 위(`PlayerCompanionSlime`)에 붙어 다닌다. 튜토리얼에는 슬라임도 구멍도 없다.
+  합류하면 **색 번짐**(`AbilityIds.ColorBloom`, `PlayerColorBloom`)을 쓴다: 한 번 누르면 켜져서(토글) 코기 주변 반경에 색이 번지고 그 안의 사물이 깨어난다.
+  게이지 소모형(`BloomGauge`)이라 게이지가 다하면 저절로 꺼진다(다시 누르면 일찍 끔). 어디서나 쓰는 기본 능력이다(구멍 앞에서만 쓰는 게 아니다).
+  `RoomInfo`가 없는 기존 맵(`Last/`)에서는 번짐이 금지이고, 구멍(Floating Switch) 20초 복원과 슬라임이 구멍을 막는 연출이 그대로 동작한다.
+  **새 맵의 구멍은 챕터 최종 목표(색이 빠져나가는 틈)로만 쓴다.** 구멍을 능력 발동 조건으로 쓰지 않는다.
+  구멍에 `SwitchLogic.requiredFlagId`를 쓸 때는 이 플래그를 넣어 합류 전에는 눌리지 않게 한다.
+- **색이 닿았는지는 위치로 판단한다**: `WorldColorStateManager.GetRestoreAmountAt(worldPos)`. 번짐 원과 화면 전체 복원(구멍, 엔딩) 중 큰 값이다.
+  새 "색에 반응하는 사물"은 전역 값(`ColorRestoreAmount`) 대신 이 위치 조회를 쓴다.
 - 위험물은 전부 `PlayerDeath.Die()`로, 씬 리로드는 `StageRestartManager`로 모인다.
 - 월드 회색화는 URP RendererFeature(`InnerWorldColorRendererFeature`)와 `WorldColorStateManager`가 맡는다.
 

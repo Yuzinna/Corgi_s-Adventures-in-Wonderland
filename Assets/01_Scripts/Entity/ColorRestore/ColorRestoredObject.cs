@@ -2,18 +2,34 @@ using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
-/// 색이 돌아오면 깨어나는 사물. 세계가 회색일 때는 흐릿한 윤곽뿐이고 충돌하지 않으며(지나갈 수 있다),
-/// 슬라임이 틈을 막아 색이 돌아오면 또렷해지고 단단해진다(밟을 수 있다). 색이 사라지면 다시 흐려진다.
+/// 색이 돌아오면 깨어나는 사물(<see cref="ColorMode.ColorOnly"/>). 세계가 회색일 때는 흐릿한 윤곽뿐이고 충돌하지 않으며(지나갈 수 있다),
+/// 코기의 색 번짐이 닿거나 구멍으로 색이 돌아오면 또렷해지고 단단해진다(밟을 수 있다). 색이 사라지면 다시 흐려진다.
+/// <see cref="ColorMode.GrayOnly"/>는 반대로 회색 세계에서만 단단하고, 색이 닿으면 흐려지며 지나갈 수 있게 된다(회색 벽).
 ///
 /// 색 복원을 "코기가 강해진다"가 아니라 "세계의 도움이 되는 것들이 깨어난다"로 쓰기 위한 컴포넌트다.
 /// 위험물(전기벽, 쿵쿵이, 불꽃)에는 쓰지 않는다. 위험물은 색과 무관하게 항상 작동한다.
 ///
-/// 단단해지는 시점은 색이 화면에 돌아오는 정도(WorldColorStateManager.ColorRestoreAmount)가 기준이다.
-/// 색이 돌아오는 동안은 지나갈 수 있고, 색이 빠지기 시작하면 잠깐 더 밟을 수 있다(점프 타이밍 여유).
-/// 켜지는 순간 코기나 상자가 겹쳐 있으면 겹침이 풀릴 때까지 단단해지지 않는다(끼임 방지).
+/// 상태는 이 사물이 있는 위치의 색 복원 정도(WorldColorStateManager.GetRestoreAmountAt)가 기준이다.
+/// 번짐은 반경이 퍼져 나가므로 파동이 닿은 뒤에야 깨어난다. 그 정도(0~1)를 "깨어남"이라 하고,
+/// ColorOnly는 색 복원 정도 그대로, GrayOnly는 1에서 뺀 값이다.
+/// 깨어남이 임계값을 넘으면 단단해지고, 빠질 때도 임계값을 지나야 사라진다(점프 타이밍 여유).
+/// 단단해지는 순간 코기나 상자가 겹쳐 있으면 겹침이 풀릴 때까지 단단해지지 않는다(끼임 방지).
 /// </summary>
 public class ColorRestoredObject : MonoBehaviour
 {
+	public enum ColorMode
+	{
+		/// <summary>색이 닿았을 때만 단단하다(기본). 회색일 땐 윤곽뿐.</summary>
+		ColorOnly,
+
+		/// <summary>회색일 때만 단단하다. 색이 닿으면 흐려지고 지나갈 수 있다.</summary>
+		GrayOnly,
+	}
+
+	[Header("모드")]
+	[Tooltip("ColorOnly: 색이 닿아야 단단해진다(발판, 다리). GrayOnly: 색이 닿으면 사라진다(회색 벽).")]
+	[SerializeField] private ColorMode mode = ColorMode.ColorOnly;
+
 	[Header("충돌")]
 	[Tooltip("색이 돌아왔을 때만 켜질 콜라이더. 비워 두면 이 오브젝트와 자식의 트리거가 아닌 콜라이더를 모두 쓴다.")]
 	[SerializeField] private List<Collider2D> colliders = new List<Collider2D>();
@@ -29,7 +45,7 @@ public class ColorRestoredObject : MonoBehaviour
 	[SerializeField] private Color dormantTint = Color.white;
 
 	[Header("전환")]
-	[Tooltip("색 복원 정도(0~1)가 이 값을 넘으면 단단해진다. 0.5면 전환 시간의 절반이 지난 뒤에 단단해지고, 색이 빠질 때도 절반이 지나면 사라진다.")]
+	[Tooltip("깨어남(0~1)이 이 값을 넘으면 단단해진다. 0.5면 전환의 절반이 지난 뒤에 단단해지고, 빠질 때도 절반이 지나면 사라진다.")]
 	[SerializeField, Range(0.05f, 1f)] private float solidThreshold = 0.5f;
 
 	private readonly List<Color> _baseColors = new List<Color>();
@@ -76,9 +92,10 @@ public class ColorRestoredObject : MonoBehaviour
 			_baseColors.Add(renderers[i] != null ? renderers[i].color : Color.white);
 		}
 
+		// 처음엔 둘 다 단단하지 않은 상태로 시작하고, 첫 Update가 현재 색에 맞는 상태로 만든다(겹침 검사 포함).
 		SetColliders(false);
 		_solid = false;
-		ApplyVisual(0f);
+		ApplyVisual(mode == ColorMode.GrayOnly ? 1f : 0f);
 	}
 
 	private void OnEnable()
@@ -89,7 +106,8 @@ public class ColorRestoredObject : MonoBehaviour
 	private void Update()
 	{
 		WorldColorStateManager manager = WorldColorStateManager.Instance;
-		float amount = manager != null ? manager.ColorRestoreAmount : 0f;
+		float colorAmount = manager != null ? manager.GetRestoreAmountAt(transform.position) : 0f;
+		float amount = mode == ColorMode.GrayOnly ? 1f - colorAmount : colorAmount;
 
 		ApplyVisual(amount);
 

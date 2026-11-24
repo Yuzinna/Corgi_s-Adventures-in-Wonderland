@@ -40,11 +40,21 @@ public class WorldColorStateManager : MonoBehaviour
 	private static readonly int SpotCenterId = Shader.PropertyToID("_SpotCenter");
 	private static readonly int SpotRadiusId = Shader.PropertyToID("_SpotRadius");
 	private static readonly int SpotSoftnessId = Shader.PropertyToID("_SpotSoftness");
+	private static readonly int BloomCenterId = Shader.PropertyToID("_BloomCenter");
+	private static readonly int BloomRadiusId = Shader.PropertyToID("_BloomRadius");
+	private static readonly int BloomSoftnessId = Shader.PropertyToID("_BloomSoftness");
+	private static readonly int BloomRingId = Shader.PropertyToID("_BloomRing");
 
 	// 회색 세계에서도 원래 색을 유지하는 작은 원형 영역(어깨 위 슬라임 동료). 한 번에 하나만 둔다.
 	private Transform _spotTarget;
 	private float _spotRadius;
 	private float _spotSoftness = 0.0001f;
+
+	// 색 번짐: 코기가 퍼뜨리는 색의 원(월드 좌표). 이 안의 사물이 깨어난다. 반경이 0이면 꺼진 상태다.
+	private Vector3 _bloomCenter;
+	private float _bloomRadius;
+	private float _bloomSoftness = 0.0001f;
+	private float _bloomRing;
 
 	private bool _globalColorRestored;
 	private float _currentGlobalColorRestore;
@@ -143,9 +153,60 @@ public class WorldColorStateManager : MonoBehaviour
 		_spotRadius = 0f;
 	}
 
+	/// <summary>
+	/// 색 번짐 원을 정한다(월드 좌표, 반경과 가장자리 부드러움은 월드 유닛). 번짐을 쓰는 쪽이 켜져 있는 동안 매 프레임 부른다.
+	/// ringStrength(0~1)는 파동 가장자리의 밝은 띠 세기로, 퍼져 나가는 순간에만 크게 준다.
+	/// 씬이 로드되면 초기화된다.
+	/// </summary>
+	public void SetBloom(Vector3 worldCenter, float radius, float softness, float ringStrength = 0f)
+	{
+		_bloomCenter = worldCenter;
+		_bloomRadius = Mathf.Max(0f, radius);
+		_bloomSoftness = Mathf.Max(0.0001f, softness);
+		_bloomRing = Mathf.Clamp01(ringStrength);
+	}
+
+	public void ClearBloom()
+	{
+		_bloomRadius = 0f;
+		_bloomRing = 0f;
+	}
+
+	/// <summary>색 번짐 원이 켜져 있는지(반경이 있는지).</summary>
+	public bool IsBloomActive => _bloomRadius > 0.001f;
+
+	/// <summary>
+	/// 월드 좌표 한 점에서 색이 돌아온 정도(0 회색 ~ 1 원색). 화면 전체 복원(구멍, 엔딩)과 번짐 원 중 큰 쪽이다.
+	/// 번짐 원은 화면 셰이더의 마스크와 같은 식(반경 안 1, 가장자리에서 부드럽게 0)이라 화면에 보이는 색과 사물이 깨어나는 것이 일치한다.
+	/// 슬라임 동료의 작은 원과 클리어 도어의 원은 시각 효과라서 여기에 포함하지 않는다.
+	/// </summary>
+	public float GetRestoreAmountAt(Vector3 worldPosition)
+	{
+		return Mathf.Max(_currentGlobalColorRestore, GetBloomAmountAt(worldPosition));
+	}
+
+	/// <summary>번짐 원만 본 값(0~1). 번짐이 꺼져 있으면 0.</summary>
+	public float GetBloomAmountAt(Vector3 worldPosition)
+	{
+		if (!IsBloomActive)
+		{
+			return 0f;
+		}
+
+		float distance = Vector2.Distance(worldPosition, _bloomCenter);
+		float t = Mathf.Clamp01((distance - _bloomRadius) / _bloomSoftness);
+		float smooth = t * t * (3f - 2f * t);
+		return 1f - smooth;
+	}
+
 	public bool IsPlayerColorRestored(Vector3 worldPosition)
 	{
 		if (IsWorldFullyColorRestored)
+		{
+			return true;
+		}
+
+		if (GetBloomAmountAt(worldPosition) > 0.5f)
 		{
 			return true;
 		}
@@ -194,6 +255,8 @@ public class WorldColorStateManager : MonoBehaviour
 
 		_spotTarget = null;
 		_spotRadius = 0f;
+
+		ClearBloom();
 	}
 
 	private bool IsFullColorScene(string sceneName)
@@ -259,6 +322,42 @@ public class WorldColorStateManager : MonoBehaviour
 		}
 
 		ApplyColorSpotState(mainCamera);
+		ApplyBloomState(mainCamera);
+	}
+
+	private void ApplyBloomState(Camera mainCamera)
+	{
+		Vector3 center = Vector3.zero;
+		float viewportRadius = 0f;
+		float viewportSoftness = 0.0001f;
+		float ring = 0f;
+
+		if (mainCamera != null && IsBloomActive)
+		{
+			center = mainCamera.WorldToViewportPoint(_bloomCenter);
+			Vector3 radiusPoint = mainCamera.WorldToViewportPoint(_bloomCenter + Vector3.up * _bloomRadius);
+			Vector3 softnessPoint = mainCamera.WorldToViewportPoint(_bloomCenter + Vector3.up * _bloomSoftness);
+			viewportRadius = Mathf.Abs(radiusPoint.y - center.y);
+			viewportSoftness = Mathf.Max(0.0001f, Mathf.Abs(softnessPoint.y - center.y));
+			ring = _bloomRing;
+		}
+
+		if (worldColorMaterial.HasProperty(BloomCenterId))
+		{
+			worldColorMaterial.SetVector(BloomCenterId, center);
+		}
+		if (worldColorMaterial.HasProperty(BloomRadiusId))
+		{
+			worldColorMaterial.SetFloat(BloomRadiusId, viewportRadius);
+		}
+		if (worldColorMaterial.HasProperty(BloomSoftnessId))
+		{
+			worldColorMaterial.SetFloat(BloomSoftnessId, viewportSoftness);
+		}
+		if (worldColorMaterial.HasProperty(BloomRingId))
+		{
+			worldColorMaterial.SetFloat(BloomRingId, ring);
+		}
 	}
 
 	private void ApplyColorSpotState(Camera mainCamera)

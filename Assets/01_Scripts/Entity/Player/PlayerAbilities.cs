@@ -10,6 +10,9 @@ using UnityEngine;
 /// 스위치가 방향을 잠그고 있으면 거부된다. 뒤집은 뒤 착지해야 다시 쓸 수 있다.
 /// 방(<see cref="RoomInfo.AllowGravityFlip"/>)이 허용하지 않으면 쓸 수 없다. RoomInfo가 없는 기존 맵은 항상 쓸 수 없다.
 /// 능력 봉인 구역(<see cref="AbilityBlockZone"/>) 안에서는 쓸 수 없다. 능력으로 뒤집힌 채 봉인 구역에 들어가면 중력을 원래대로 돌린다(갇힘 방지).
+///
+/// 색 번짐(<see cref="AbilityIds.ColorBloom"/>, F 임시): 슬라임 동료가 합류하면 쓸 수 있다. 사용 자체는 <see cref="PlayerColorBloom"/>이 맡고,
+/// 이 컴포넌트는 "쓸 수 있는가"(<see cref="CanUse"/>)와 능력 줄 표시만 맡는다.
 /// </summary>
 [DisallowMultipleComponent]
 public class PlayerAbilities : MonoBehaviour
@@ -23,6 +26,7 @@ public class PlayerAbilities : MonoBehaviour
 	private readonly HashSet<AbilityBlockZone> _zones = new HashSet<AbilityBlockZone>();
 	private PlayerLogic _player;
 	private PlayerDeath _death;
+	private PlayerColorBloom _bloom;
 	private GravityManager _subscribedTo;
 	private bool _flipSpent;          // 뒤집은 뒤 아직 착지하지 않았다
 	private float _flipTime = -10f;
@@ -34,7 +38,18 @@ public class PlayerAbilities : MonoBehaviour
 
 	public static bool Has(string abilityId)
 	{
-		return !string.IsNullOrEmpty(abilityId) && GameSession.Abilities.Contains(abilityId);
+		if (string.IsNullOrEmpty(abilityId))
+		{
+			return false;
+		}
+
+		// 색 번짐은 획득 오브젝트 없이 슬라임 동료가 합류하면 쓸 수 있다.
+		if (abilityId == AbilityIds.ColorBloom && GameFlags.Has(FlagIds.CompanionSlimeJoined))
+		{
+			return true;
+		}
+
+		return GameSession.Abilities.Contains(abilityId);
 	}
 
 	/// <summary>능력을 준다. 같은 ID의 플래그도 함께 켠다(플래그 조건으로 문을 열 수 있게). 처음 얻을 때만 true.</summary>
@@ -72,6 +87,7 @@ public class PlayerAbilities : MonoBehaviour
 		switch (abilityId)
 		{
 			case AbilityIds.GravityFlip: return "거꾸로 발바닥";
+			case AbilityIds.ColorBloom: return "색 번짐";
 			default: return abilityId;
 		}
 	}
@@ -108,6 +124,12 @@ public class PlayerAbilities : MonoBehaviour
 
 			GravityManager gravity = GravityManager.Instance;
 			return gravity != null && !gravity.IsDirectionLocked && !_flipSpent;
+		}
+
+		if (abilityId == AbilityIds.ColorBloom)
+		{
+			// 방이 허용하지 않으면(RoomInfo가 없는 기존 Last/ 맵 포함) 쓸 수 없다.
+			return RoomInfo.CurrentAllowsColorBloom;
 		}
 
 		return true;
@@ -247,8 +269,26 @@ public class PlayerAbilities : MonoBehaviour
 			Subscribe();
 		}
 
-		string line = Has(AbilityIds.GravityFlip) ? "[Q] " + DisplayName(AbilityIds.GravityFlip) : string.Empty;
-		bool usable = CanUse(AbilityIds.GravityFlip);
+		string line = string.Empty;
+		bool usable = false;
+
+		if (Has(AbilityIds.GravityFlip))
+		{
+			line = "[Q] " + DisplayName(AbilityIds.GravityFlip);
+			usable = CanUse(AbilityIds.GravityFlip);
+		}
+
+		if (Has(AbilityIds.ColorBloom))
+		{
+			if (_bloom == null)
+			{
+				_bloom = GetComponent<PlayerColorBloom>();
+			}
+
+			line += (line.Length > 0 ? "    " : string.Empty) + "[F] " + DisplayName(AbilityIds.ColorBloom) + BloomGaugeText();
+			usable |= CanUse(AbilityIds.ColorBloom);
+		}
+
 		if (line == _lastLine && usable == _lastUsable)
 		{
 			return;
@@ -257,5 +297,18 @@ public class PlayerAbilities : MonoBehaviour
 		_lastLine = line;
 		_lastUsable = usable;
 		HudOverlay.SetAbilityLine(line, usable);
+	}
+
+	/// <summary>능력 줄에 붙이는 색 번짐 게이지(임시 표시. 글꼴에 없는 문자를 피해 ASCII만 쓴다).</summary>
+	private string BloomGaugeText()
+	{
+		if (_bloom == null)
+		{
+			return string.Empty;
+		}
+
+		const int cells = 8;
+		int filled = Mathf.Clamp(Mathf.RoundToInt(_bloom.Gauge01 * cells), 0, cells);
+		return " [" + new string('|', filled) + new string('.', cells - filled) + "]";
 	}
 }
