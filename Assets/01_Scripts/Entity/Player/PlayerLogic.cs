@@ -102,20 +102,19 @@ public class PlayerLogic : MonoBehaviour, IPlayerFeedbackSettings
 
 	private bool _jumpInputReceived = false;
 	private bool _isMovementLocked;
-	private IInteractable _forcedInteractable;
 	private int _facingDir = 1;
 	private readonly ConveyorContact _conveyor = new ConveyorContact();
 	private float _gravityChangeJumpLockTimer;
 
-	// 협력 객체: 이 컴포넌트가 상태와 판단을 맡고, 감지와 겉모습, 피드백은 아래 객체들이 맡는다(Awake에서 만든다).
+	// 협력 객체: 이 컴포넌트가 상태와 판단을 맡고, 감지와 겉모습, 피드백, 상호작용은 아래 객체들이 맡는다(Awake에서 만든다).
 	private PlayerFeedback _feedback;
 	private PlayerVisuals _visuals;
-
-	// 물리 쿼리 결과를 담는 재사용 버퍼. 매 프레임 배열을 새로 만들지 않기 위한 것이다.
-	private const int QueryBufferSize = 32;
-	private readonly Collider2D[] _overlapBuffer = new Collider2D[QueryBufferSize];
 	private PlayerPushSensor _pushSensor;
 	private PlayerGroundSensor _groundSensor;
+	private PlayerInteractor _interactor;
+
+	/// <summary>다른 컴포넌트의 Awake가 먼저 SetForcedInteractable을 불러도 안전하도록 처음 쓸 때 만든다.</summary>
+	private PlayerInteractor Interactor => _interactor ??= new PlayerInteractor(this);
 
 	#endregion
 
@@ -201,55 +200,12 @@ public class PlayerLogic : MonoBehaviour, IPlayerFeedbackSettings
 		}
 	}
 
+	/// <summary>E 키. 누구에게 말을 걸지 고르고 실행하는 일은 PlayerInteractor가 하고, 반경과 레이어는 이 컴포넌트의 인스펙터 값을 그대로 넘긴다.</summary>
 	public void OnInputInteract()
 	{
 		if (IsGamePaused) return;
 
-		if (_forcedInteractable != null)
-		{
-			_forcedInteractable.Interact(this);
-			return;
-		}
-
-		// 1. 플레이어 중심에서 반경 안의 모든 '상호작용 물체'를 스캔합니다.
-		int hitCount = Physics2D.OverlapCircle(transform.position, interactRadius, PlayerPhysics.CreateFilter(interactLayer), _overlapBuffer);
-		if (hitCount == 0) return; // 주변에 아무것도 없으면 취소
-
-		IInteractable closestInteractable = null;
-		float minDistance = float.MaxValue;
-
-		// 2. 스캔된 물체 중 가장 가까운 대상 하나를 찾습니다.
-		for (int i = 0; i < hitCount; i++)
-		{
-			Collider2D hit = _overlapBuffer[i];
-			if (hit == null) continue;
-
-			IInteractable interactable = hit.GetComponent<IInteractable>();
-			if (interactable != null)
-			{
-				float distance = Vector2.Distance(transform.position, hit.transform.position);
-				if (distance < minDistance)
-				{
-					minDistance = distance;
-					closestInteractable = interactable;
-				}
-			}
-		}
-
-		// 3. 찾은 대상에게만 상호작용(말걸기, 스위치 누르기 등)을 실행합니다.
-		if (closestInteractable != null)
-		{
-			// 스스로 상호작용 가능 여부를 관리하는 대상(IInteractionGate)이 막혀 있으면 Interact 대신
-			// 대상 고유의 반응 + 하단 대화창(InteractionDialogue 또는 기본 문구)을 보인다.
-			if (closestInteractable is IInteractionGate gate && !gate.CanInteract(this))
-			{
-				gate.OnInteractBlocked(this);
-				InteractionDialogue.ShowBlocked(closestInteractable as Component, gate.BlockedFallbackLine, this);
-				return;
-			}
-
-			closestInteractable.Interact(this);
-		}
+		Interactor.Interact(new InteractionScanSettings(interactRadius, interactLayer));
 	}
 
 	public void OnInputDropThrough()
@@ -436,7 +392,7 @@ public class PlayerLogic : MonoBehaviour, IPlayerFeedbackSettings
 
 	public void SetForcedInteractable(IInteractable interactable)
 	{
-		_forcedInteractable = interactable;
+		Interactor.SetForcedTarget(interactable);
 	}
 
 	private void OnCollisionEnter2D(Collision2D other)

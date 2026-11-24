@@ -1,7 +1,7 @@
 # 탐험형 전환 — 진행 현황
 
 기준 설계는 `design.md`(무엇을 만들 것인가)이고, 이 문서는 **어디까지 왔는가**를 적는다.
-작업을 이어갈 때 이 문서를 먼저 읽는다. 마지막 갱신: 2026-11-24(`PlayerLogic` 분할: 3-22장, 코드 구조 개선 SOLID: 3-21장).
+작업을 이어갈 때 이 문서를 먼저 읽는다. 마지막 갱신: 2026-11-25(`PlayerLogic` 분할과 `PlayerInteractor`: 3-22장, 코드 구조 개선 SOLID: 3-21장).
 `CLAUDE.md`가 이 파일을 매 세션 가져오므로 **짧게 유지한다**(끝난 항목은 줄이고, 자세한 이력은 git 로그에 맡긴다).
 
 ## 1. 한눈에 보기
@@ -368,7 +368,7 @@
 **확인한 것**: 컴파일 경고는 기존 1건(`disableConfinerDuringRestartCameraMove`)만, EditMode 44개 통과(기존 36 + `AbilityCatalog` 4 + `GameSession` 4). `Meadow_Rift` 전 구간 봇을 리팩터링 뒤에 다시 돌려 이전과 같은 수치로 통과(수정 점등 → 문 열림, 사망 헬퍼, 영구 컬러, 허브 밝기). 임시 컨베이어 위에서 플레이어와 큐브가 같은 속도로 실려 가고 벗어나면 속도가 0으로 돌아옴. `PlayerKill`은 첫 호출 true, 죽은 동안 두 번째 false, 부활 정상. 레거시 `map1-4`(`RoomInfo` 없음)에서 `ElectricWall`: 큐브가 빔 중간을 막으면 7조각 중 4개만 켜지고 치우면 7개 복구, 빔 안에 서면 사망.
 
 **일부러 하지 않은 것 (보류, 이유와 함께)**
-- `PlayerLogic` 분할은 **진행 중**이다(아래 3-22장). 남은 것은 `PlayerInteractor`(E 상호작용 스캔과 강제 상호작용)와 이동 잠금의 소유자 카운트화.
+- `PlayerLogic` 분할은 3-22장에서 끝냈다(감지, 피드백, 겉모습, 상호작용). 남은 것은 이동 잠금의 소유자 카운트화(아래 줄).
 - `PushableStepCorrection`(670줄, 이름과 달리 4가지 책임)과 플레이어/상자 단차 보정의 병합: 둘이 같지 않고(머리 위 법선 검사, 올라선 상자 무시 등) 상자 밀기 체감이 달라질 수 있어 **고위험**.
 - `SwitchLogic`(901줄, `switchType` 13분기, 정적 상태): 두 컴포넌트로 쪼개면 `Last/` 씬과 프리팹의 직렬화, 외부 호출(`Laser`, `SurfaceCrawler`, `SlimeRiftLink`)이 깨진다. 쪼개지 말고 내부 협력자(카메라 포커스)만 뺀다. **`SlimeRiftLink`의 폴링을 `GravityManager` 이벤트로 바꾸지 말 것**: `StartTimedFloating`이 소유자를 정하기 전에 락을 걸어 이벤트가 먼저 오면 슬라임이 모든 틈으로 간다.
 - `ClearDoor`와 `SwitchLogic`의 카메라 연출 공용화: 타이밍 위험이 크고 `ClearDoor`는 M7 삭제 대상.
@@ -379,9 +379,9 @@
 - 죽은 코드(`BaseInput`, `InputManager.SwitchToGameplay/UI`, `GameManager.GameState`, `GravityManager.SetDirection/SetFloatingMode` 등): 공개 멤버와 컴포넌트는 씬과 프리팹의 GUID 참조를 먼저 검색한 뒤 지운다.
 - **인코딩 주의**: `DoorKey.cs`, `ElectricBeamTrigger.cs`, `MirrorLogic.cs`, `IInteractable.cs`, `BaseInput.cs`, `MovingBlock.cs`, `SinglePlatformDectect.cs`는 UTF-8이 아니고, `SinglePlatformLogic.cs`는 섞여 있다. 다시 저장하지 말고 바이트를 보존하는 방식으로 고친다.
 
-## 3-22. `PlayerLogic` 분할 (2026-11-24, 단계마다 기준 프로브와 비교해 확인함)
+## 3-22. `PlayerLogic` 분할 (2026-11-24, `PlayerInteractor`는 2026-11-25, 단계마다 기준 프로브와 비교해 확인함)
 
-`PlayerLogic`는 894줄 → **453줄**이 됐다. 인스펙터 필드(프리팹 `PlayerOrigin`에 저장된 값)는 모두 `PlayerLogic`에 그대로 두고, 판단과 상태(입력, 이동/점프 판단, 중력 적용, 잠금, 상호작용)만 남겼다. 뺀 부분은 **순수 C# 협력 객체**라서 프리팹과 씬을 건드리지 않았고, 설정 값은 호출할 때마다 `PlayerLogic`의 현재 필드에서 읽어(구조체 또는 인터페이스) 플레이 중 인스펙터 수정이 그대로 반영된다.
+`PlayerLogic`는 894줄 → **408줄**이 됐다. 인스펙터 필드(프리팹 `PlayerOrigin`에 저장된 값)는 모두 `PlayerLogic`에 그대로 두고, 판단과 상태(입력, 이동/점프 판단, 중력 적용, 잠금, 상호작용)만 남겼다. 뺀 부분은 **순수 C# 협력 객체**라서 프리팹과 씬을 건드리지 않았고, 설정 값은 호출할 때마다 `PlayerLogic`의 현재 필드에서 읽어(구조체 또는 인터페이스) 플레이 중 인스펙터 수정이 그대로 반영된다.
 
 | 새 클래스 | 맡은 일 |
 |---|---|
@@ -390,6 +390,7 @@
 | `PlayerFeedback` | 걷기 반복음, 점프음, 하드 랜딩(추락 거리 추적, 먼지 파티클, 카메라 진동, 소리). 설정은 `IPlayerFeedbackSettings`(`PlayerLogic`가 명시적으로 구현) |
 | `PlayerVisuals` | 애니메이터 파라미터, 좌우 반전, 중력에 따른 상하 반전 |
 | `PlayerPhysics` | 공용 `ContactFilter2D` 생성 |
+| `PlayerInteractor` | E 상호작용: 강제 대상(대화창, 엔딩 연출)이 있으면 그 대상에게만 보내고, 없으면 반경 안에서 가장 가까운 `IInteractable` 하나를 골라 실행한다. 대상이 `IInteractionGate`로 막혀 있으면 `Interact` 대신 `OnInteractBlocked`와 막힘 대화창. 설정은 `InteractionScanSettings`(반경, 레이어) 구조체로 넘기고, 일시정지 검사와 이동 잠금은 `PlayerLogic`에 남는다 |
 
 **확인 방법**: 리팩터링 **전** 코드로 `Test_ColorBloom`에서 기준을 재고, 단계마다 같은 프로브를 다시 돌려 비교했다. 프로브는 임시 시험물(0.1칸과 0.3칸 턱, 더미 걷기음)을 얹어 쓰고 저장하지 않았다.
 - 밀기: 상자 이동 3.20칸, 플레이어 x 23.50, 밀기 애니메이션 켜짐, 애니 `Speed` 5.00
@@ -400,8 +401,9 @@
 - 상자 위에서 걷기: 상자는 밀리지 않고(`cubeDx=0.00`) 높이 유지(`y=1.61`)
 - 스프라이트 상하 반전: 0.80 ↔ −0.80, `Meadow_Rift` 전 구간 봇(천장 걷기, 수정, 틈 봉인, 대화 잠금)이 분할 전과 같은 수치로 통과, 천장에서 스프라이트가 뒤집혔다 복귀
 - 컴파일 경고는 기존 1건뿐, EditMode 44개는 그대로 통과(`Corgi.Core`만 건드리지 않았다)
+- **`PlayerInteractor`(`Test_Dialogue`, 12개 시나리오)**: 분할 전과 뒤에 같은 프로브를 돌려 모두 같았다. 조사 오브젝트(여러 줄, 기본 문구, 높은 발판), 막힌 문 둘(문구 있음, `lockedMessage`만)과 막힌 구멍 둘(문구 있음, 기본 문구), 임시 복제 오브젝트로 만든 **가장 가까운 대상 선택**(복제가 더 가까우면 복제, 원본이 더 가까우면 원본, 복제와 막힌 문이 함께 있으면 복제), 범위 밖(대화창 안 뜸), **강제 상호작용**(대화창이 열린 채 다른 대상 곁으로 옮겨도 E는 그 대화만 넘김). 대화 중 이동 입력 0, `timeScale` 0, 닫으면 1과 이동 복구. 대화를 닫는 데 필요한 E 횟수(한 줄 2회, 두 줄 4회)도 같았다. 처음 한 번은 누르는 간격을 시간으로 재서 한 시나리오가 3회로 나왔고(글자가 다 찍히는 타이밍 차이), 프레임 기준으로 고정하니 같아졌다.
 
-**알아 둘 것**: ① 걷기음은 프리팹의 `walkSound`가 비어 있어 실제 게임에서는 소리가 나지 않는다(분할 전부터). ② 새 협력 객체들은 `PlayerLogic.Awake`에서 만들어지고 직렬화되지 않는다. ③ 일시정지 검사는 `IsGamePaused` 하나다(3-21장).
+**알아 둘 것**: ① 걷기음은 프리팹의 `walkSound`가 비어 있어 실제 게임에서는 소리가 나지 않는다(분할 전부터). ② 협력 객체들은 직렬화되지 않는다. `PlayerPushSensor`, `PlayerGroundSensor`, `PlayerFeedback`, `PlayerVisuals`는 `PlayerLogic.Awake`에서, `PlayerInteractor`는 다른 컴포넌트의 `Awake`가 먼저 `SetForcedInteractable`을 불러도 안전하도록 처음 쓸 때 만든다. ③ 일시정지 검사는 `IsGamePaused` 하나다(3-21장). ④ 강제 상호작용 대상은 C# 참조라서 대상이 파괴돼도 저절로 풀리지 않는다(분할 전과 같다). 대화창과 엔딩 연출은 닫을 때 `SetForcedInteractable(null)`로 직접 푼다.
 
 ## 4. 확정한 결정
 
