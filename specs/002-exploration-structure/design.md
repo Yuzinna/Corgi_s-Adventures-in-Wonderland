@@ -201,7 +201,8 @@ Assets/00_Scenes/World/
 | `World/01_Meadow/Meadow_Start` | 신규 (`template/Template.unity` 기반, 원본 맵 없음). 동굴이야기 오프닝식 첫 방(튜토리얼 1). 오른쪽 끝 `OpenDoor`가 `Meadow_Start 2`로 이어진다. 천장에 중력 반전 능력으로만 닿는 비밀 방이 있다(progress.md 3-12장). |
 | `World/01_Meadow/Meadow_Start 2` | 신규 (`template/Template.unity` 기반). 튜토리얼 2: 전기벽 터널, 튜토리얼 1로 돌아가는 문, 허브 문, 초원 클리어 전까지 잠긴 동굴 문(progress.md 3-13장). |
 | `World/00_Hub/Hub_Village` | 신규 (`template/Template.unity` 기반). 허브: 가운데 큰 나무를 가지 발판으로 오르는 세로로 긴 방. 중턱 광장 왼쪽에 초원, 오른쪽에 분홍 산맥 문, 세 지역을 모두 깨면 자라는 가지를 타고 꼭대기(최종 지역 문)로 간다. 동굴은 튜토리얼 2의 문으로 간다(progress.md 3-14장). |
-| `World/01_Meadow/Meadow_C01`, `World/02_Cave/Cave_C01`, `World/03_PinkMountain/PinkMountain_C01`, `World/04_Final/Final_C01` | 신규 (`template/Template.unity` 기반). 허브와 튜토리얼 2의 문이 가리키는 **임시 방**(빈 방 + 돌아가는 문). 진짜 방이 생기면 교체한다(progress.md 3-15장). |
+| `World/02_Cave/Cave_C01`, `World/03_PinkMountain/PinkMountain_C01`, `World/04_Final/Final_C01`, `World/01_Meadow/Meadow_C02` | 신규 (`template/Template.unity` 기반). 허브, 튜토리얼 2, 초원 긴 방의 문이 가리키는 **임시 방**(빈 방 + 돌아가는 문). 진짜 방이 생기면 교체한다(progress.md 3-15장). |
+| `World/01_Meadow/Meadow_C01` | 신규 (`template/Template.unity` 기반). **초원 본 방(알의 방 모티브)**: 약 226칸 가로로 긴 회랑. 아래 길은 건널 수 없는 톱날 지대, 위 길은 색 번짐 퍼즐 7구간(progress.md 3-18장). 처음에는 임시 방이었던 것을 교체했다. |
 | (작업하면서 채움) | |
 
 ### 6.4 방 설계 규칙
