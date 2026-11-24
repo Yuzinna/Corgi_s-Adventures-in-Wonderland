@@ -6,6 +6,7 @@ Pure Python (no Pillow), re-uses the Canvas / PNG writer of make_color_props.py.
 Output (transparent PNGs) in <output_dir>:
   jar.png            16x16  old clay jar (empty)
   rubble.png         16x16  small pile of rocks
+  crate.png          16x16  old wooden crate
   sealed_door.png    16x32  stone slab door with no handle and no keyhole (1 x 2 units)
 
 Usage:  python make_tutorial_props.py <output_dir> [preview_png]
@@ -67,6 +68,34 @@ def make_rubble():
     return c
 
 
+WOOD_LIGHT = (0xC8, 0x95, 0x5E, 255)
+WOOD_MID = (0x9A, 0x6A, 0x42, 255)
+WOOD_DARK = (0x6B, 0x45, 0x2C, 255)
+
+
+def make_crate():
+    c = Canvas(16, 16)
+    # body and top light edge
+    c.rect(1, 2, 14, 15, WOOD_MID)
+    c.rect(1, 2, 14, 3, WOOD_LIGHT)
+    c.rect(13, 4, 14, 15, WOOD_DARK)
+    # frame planks
+    c.rect(1, 2, 2, 15, WOOD_DARK)
+    c.rect(1, 14, 14, 15, WOOD_DARK)
+    # diagonal brace
+    for i in range(10):
+        c.set(3 + i, 4 + i, WOOD_DARK)
+        c.set(3 + i, 5 + i, WOOD_DARK)
+    # nail heads
+    for (x, y) in ((3, 4), (12, 4), (3, 13), (12, 13)):
+        c.set(x, y, WOOD_LIGHT)
+    # a chipped corner so it reads as old
+    for (x, y) in ((14, 2), (14, 3), (13, 2)):
+        c.set(x, y, (0, 0, 0, 0))
+    c.outline()
+    return c
+
+
 def make_sealed_door():
     c = Canvas(16, 32)
     # frame
@@ -98,6 +127,7 @@ def main():
     sprites = [
         ("jar", make_jar()),
         ("rubble", make_rubble()),
+        ("crate", make_crate()),
         ("sealed_door", make_sealed_door()),
     ]
     for name, canvas in sprites:

@@ -206,7 +206,8 @@
   - `Door_ToCave_Locked`(x=40, `GatedDoor`): `FlagIds.AreaMeadowRestored`(초원 클리어)가 켜질 때까지 닫혀 있다. E를 누르면 대화창 "초원의 색이 돌아오기 전에는 열리지 않는다."가 뜬다. 플래그를 켜면 대화창 없이 이동을 시도한다. 대상 `Cave_C01`(도착 입구 `from_Cave_C01`).
 - **아직 없는 씬**: `Hub_Village`, `Cave_C01`은 만들지 않았다. 빌드 설정에도 없어서 문을 누르면 `[SceneTransitionManager] LoadRoom: scene '...' is not in the build settings.` 오류 로그만 남고 이동하지 않는다. 씬을 만들 때 이 이름(또는 문의 `targetScene`)과 도착 입구 ID(`from_Meadow_Start 2`)를 맞춘다. 허브 쪽에서 돌아올 입구도 필요하다.
 - `RoomInfo`: 초원, "초원 통로", 중력 반전 허용. 템플릿에 있던 옛 `ClearDoor`, 구멍(`Inverted Floating Switch`), `platform3`는 지웠다(튜토리얼에는 구멍이 없다는 규칙).
-- 아직 안 한 것: 대사 오브젝트(별거 없음), 세이브 지점, 이 방 전용 그림, 허브 연결 연출.
+- **대사 오브젝트(`ExamineSpot`, 별거 없음) 4개**: 돌무더기(x=6.5), 나무 상자(x=14.5), 깨진 항아리(x=34.5, 터널 끝), 허브 문 옆 돌무더기(x=46.5, "문 너머에서 희미하게 사람 소리가 들린다."). 상자 그림(`crate.png`)은 `make_tutorial_props.py`에 추가했다. E로 열리고 닫히는 것과 화면 배치를 확인함.
+- 아직 안 한 것: 세이브 지점, 이 방 전용 그림(지형은 튜토리얼 1과 같은 타일), 허브 연결 연출.
 
 ## 4. 확정한 결정
 
