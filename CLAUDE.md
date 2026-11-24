@@ -43,6 +43,7 @@ Corgi's Adventures in Wonderland 작업 규칙. 세션 시작 때 자동으로 �
 - 저장은 **세이브 포인트에서만** 한다(JSON). 플레이 중 상태는 메모리(`GameSession`)에만 두고, 세이브 포인트에서 디스크에 쓴다.
 - 방 이동은 `RoomExit` / `RoomEntrance`와 `SceneTransitionManager.LoadRoom(scene, entranceId)`로 한다.
   죽으면 그 방에 마지막으로 들어온 입구에서 부활하고 방 상태는 초기화된다.
+  기존 퍼즐 맵을 복제한 방은 보상 문(`ClearDoor`)에 `PuzzleRoomLink`를 붙이고(`nextSceneName` 대신), 해결은 영구 플래그 `FlagIds.PuzzleSolved(씬 이름)`로 남긴다(progress.md 3-28장).
 - 능력은 `PlayerAbilities`로 처리한다. 기존 퍼즐 방은 `AbilityBlockZone`(봉인 구역)으로 보호해서 퍼즐이 깨지지 않게 한다.
 - **공통 코드를 먼저 쓴다(복사하지 않는다):** 플레이어를 죽이는 위험물은 `PlayerKill.TryKill`, `IPowerable` 대상 목록은 `PowerTargets`,
   능력 이름과 안내는 `AbilityCatalog`(`Corgi.Core`), "마지막 입구" 기록은 `GameSession.SetLastEntrance` 계열, 상호작용 오브젝트의 `Reset()`은 `InteractableDefaults.Apply`,

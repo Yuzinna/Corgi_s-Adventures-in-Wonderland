@@ -205,6 +205,8 @@ Assets/00_Scenes/World/
 | `World/01_Meadow/Meadow_Ability` | 신규 (`template/Template.unity` 기반). **초원 끝 방(중력 반전 획득 방)**: 번짐 종합 시험(색 계단, 승강 발판, 톱날 터널)을 지나 `거꾸로 발바닥`을 얻고, 천장에 매달린 출구로 나가려면 그 능력을 써야 한다(progress.md 3-19장). |
 | `World/01_Meadow/Meadow_Rift` | 신규 (`template/Template.unity` 기반). **초원 끝 틈 방(챕터 최종 목표)**: 천장 걷기(중력 반전)와 번짐을 함께 쓰는 구간 3개를 지나 틈 `RiftPlug` 앞에서 E로 슬라임이 틈을 막으면 `area_meadow_restored`가 켜지고 초원 모든 방이 영구 컬러가 된다(progress.md 3-20장). 임시 방에서 교체. |
 | `World/01_Meadow/Meadow_C01` | 신규 (`template/Template.unity` 기반). **초원 본 방(알의 방 모티브)**: 약 226칸 가로로 긴 회랑. 아래 길은 건널 수 없는 톱날 지대, 위 길은 색 번짐 퍼즐 7구간(progress.md 3-18장). 처음에는 임시 방이었던 것을 교체했다. |
+| `World/01_Meadow/Meadow_C00` | 신규 (`template/Template.unity` 기반). **초원 갈림길(허브 쪽 입구 방)**: 왼쪽 문은 허브, 오른쪽 문은 긴 회랑 `Meadow_C01`, 높은 발판 위의 문은 퍼즐 방 `Meadow_P01`. 아래 길(바닥)은 회랑으로 곧장 이어지고 퍼즐 방은 발판을 올라가야 있는 가지다. 퍼즐 방이 늘면 문을 더 단다(progress.md 3-28장). |
+| `World/01_Meadow/Meadow_P01` | 기존 `Last/.../map1-2` **복제**. 상자 밀기와 구멍 2개, 열쇠 3개. 안내 슬라임 NPC만 지우고 퍼즐은 그대로 둔다. `RoomInfo`는 점프력 보너스 켬, 중력 반전 금지, 번짐 금지(기존 구멍 퍼즐 전제). 보상 문(`ClearDoor`)에 `PuzzleRoomLink`를 붙여 풀면 `puzzle_Meadow_P01_solved`를 켜고 갈림길로 돌아간다. 처음 구상의 map1-1은 기존 튜토리얼(이동, 점프, E 안내판)이라 튜토리얼 1, 2와 겹쳐 map1-2부터 쓴다(progress.md 3-28장). |
 | (작업하면서 채움) | |
 
 ### 6.4 방 설계 규칙

@@ -24,4 +24,13 @@ public static class FlagIds
 	public const string NpcFlashlightHintGiven = "npc_flashlight_hint_given";
 	public const string NpcBlanketGreeted = "npc_blanket_greeted";
 	public const string NpcBlanketHintGiven = "npc_blanket_hint_given";
+
+	/// <summary>
+	/// 퍼즐 방을 한 번 풀었다(영구). 형식은 puzzle_{씬 이름}_solved다. 풀린 방은 다시 들어와도 보상 문이 처음부터 열려 있다.
+	/// 퍼즐 오브젝트(상자, 스위치, 열쇠)는 방에 들어올 때마다 초기화되고 이 플래그만 남는다.
+	/// </summary>
+	public static string PuzzleSolved(string sceneName)
+	{
+		return "puzzle_" + sceneName + "_solved";
+	}
 }

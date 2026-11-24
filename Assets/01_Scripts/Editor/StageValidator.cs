@@ -243,7 +243,7 @@ public static class StageValidator
 
 	private static void ValidateExit(RoomScan scan, ExitData exit, RoomCatalog catalog, Action<RoomIssueSeverity, string> add)
 	{
-		string who = $"RoomExit '{exit.Hierarchy}'";
+		string who = $"{exit.Kind} '{exit.Hierarchy}'";
 
 		if (string.IsNullOrWhiteSpace(exit.TargetScene))
 		{
@@ -337,6 +337,8 @@ public static class StageValidator
 
 	private struct ExitData
 	{
+		/// <summary>"RoomExit"(문, 가장자리 통로) 또는 "PuzzleRoomLink"(퍼즐 방의 보상 문). 메시지에 쓴다.</summary>
+		public string Kind;
 		public string Hierarchy;
 		public string TargetScene;
 		public string TargetEntranceId;
@@ -474,6 +476,11 @@ public static class StageValidator
 					scan.Exits.Add(ReadExit(exit));
 				}
 
+				foreach (PuzzleRoomLink link in root.GetComponentsInChildren<PuzzleRoomLink>(true))
+				{
+					scan.Exits.Add(ReadPuzzleLink(link));
+				}
+
 				if (_hasPlayerStartTag && !scan.HasPlayerStart)
 				{
 					foreach (Transform t in root.GetComponentsInChildren<Transform>(true))
@@ -508,12 +515,31 @@ public static class StageValidator
 			Collider2D col = exit.GetComponent<Collider2D>();
 			return new ExitData
 			{
+				Kind = "RoomExit",
 				Hierarchy = HierarchyPath(exit.transform),
 				TargetScene = exit.TargetScene,
 				TargetEntranceId = exit.TargetEntranceId,
 				Type = type,
 				IsTrigger = col != null && col.isTrigger,
 				OnInteractableLayer = _layerInteractable >= 0 && exit.gameObject.layer == _layerInteractable,
+			};
+		}
+
+		/// <summary>퍼즐 방의 보상 문은 열린 문에 닿으면 지정한 방으로 돌아가므로 출구로 검사한다.</summary>
+		private ExitData ReadPuzzleLink(PuzzleRoomLink link)
+		{
+			var serialized = new SerializedObject(link);
+			SerializedProperty entrance = serialized.FindProperty("returnEntranceId");
+			Collider2D col = link.GetComponent<Collider2D>();
+			return new ExitData
+			{
+				Kind = "PuzzleRoomLink",
+				Hierarchy = HierarchyPath(link.transform),
+				TargetScene = link.ReturnScene,
+				TargetEntranceId = entrance != null ? entrance.stringValue : string.Empty,
+				Type = RoomExitType.EdgeTrigger, // 닿으면 이동한다(E 상호작용이 아니라서 레이어 검사 대상이 아니다)
+				IsTrigger = col != null && col.isTrigger,
+				OnInteractableLayer = true,
 			};
 		}
 

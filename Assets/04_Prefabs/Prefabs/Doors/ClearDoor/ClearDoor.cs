@@ -297,6 +297,14 @@ public class ClearDoor : MonoBehaviour
 			SfxManager.Instance.PlaySfx(clearSfx);
 		}
 
+		// 탐험형 퍼즐 방: 일방통행(nextSceneName) 대신 "해결됨" 플래그를 켜고 지정한 방으로 돌아간다.
+		PuzzleRoomLink roomLink = GetComponent<PuzzleRoomLink>();
+		if (roomLink != null)
+		{
+			roomLink.OnCleared();
+			return;
+		}
+
 		if (GameProgressSave.IsStageSelectSession)
 		{
 			GameProgressSave.RequestStageSelectReturnToMenu();
