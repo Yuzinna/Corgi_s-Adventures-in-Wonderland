@@ -36,7 +36,6 @@ public class GravityManager : MonoBehaviour
 	public eGravityDirection CurrentDirection { get; private set; } = eGravityDirection.Normal;
 	public bool IsFloatingEnabled { get; private set; } = false;
 	public float normalGravityScale { get; set; } = 3.0f;
-	public float floatingGravityScale { get; set; } = 0.1f;
 
 	public event Action<eGravityDirection> OnGravityDirectionChanged;
 	public event Action<bool> OnFloatingStateChanged;
@@ -196,22 +195,8 @@ public class GravityManager : MonoBehaviour
 	}
 
 	// ==========================================
-	// 기존 함수 및 일괄 적용 함수
+	// 일괄 적용
 	// ==========================================
-	public void SetDirection(eGravityDirection direction)
-	{
-		CurrentDirection = direction;
-		ApplyToAllGravityObjects();
-		OnGravityDirectionChanged?.Invoke(CurrentDirection);
-	}
-
-	public void SetFloatingMode(bool isFloating)
-	{
-		IsFloatingEnabled = isFloating;
-		ApplyToAllGravityObjects();
-		OnFloatingStateChanged?.Invoke(IsFloatingEnabled);
-	}
-
 	private void ApplyToAllGravityObjects()
 	{
 		var objects = FindObjectsByType<GravityObjectLogic>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);

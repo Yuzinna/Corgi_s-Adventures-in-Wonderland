@@ -14,7 +14,6 @@ public static class GameProgressSave
 	private static bool _openStageSelectPanelOnMainMenu;
 	private static int _stageSelectReturnChapterIndex = -1;
 
-	public static string FirstPlayableScene => FirstPlayableSceneName;
 	public static bool IsStageSelectSession => _isStageSelectSession;
 
 	public static bool HasSavedScene()

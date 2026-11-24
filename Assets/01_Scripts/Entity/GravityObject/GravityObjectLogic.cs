@@ -147,20 +147,6 @@ public class GravityObjectLogic : MonoBehaviour
 		return false;
 	}
 
-	// 2. 플레이어가 나를 직접 터치(밀고) 있는지 확인
-	private bool IsTouchedByPlayer()
-	{
-		Vector2 origin = _col.bounds.center;
-		Vector2 size = new Vector2(_col.bounds.size.x + 0.1f, _col.bounds.size.y * 0.8f);
-
-		Collider2D[] hits = Physics2D.OverlapBoxAll(origin, size, 0f);
-		foreach (var h in hits)
-		{
-			if (h.CompareTag("Player")) return true;
-		}
-		return false;
-	}
-
 	private void HandlePhysicsAndConstraints()
 	{
 		RigidbodyConstraints2D constraints = RigidbodyConstraints2D.FreezeRotation;

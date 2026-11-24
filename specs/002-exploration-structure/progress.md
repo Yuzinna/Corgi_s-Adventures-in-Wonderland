@@ -1,7 +1,7 @@
 # 탐험형 전환 — 진행 현황
 
 기준 설계는 `design.md`(무엇을 만들 것인가)이고, 이 문서는 **어디까지 왔는가**를 적는다.
-작업을 이어갈 때 이 문서를 먼저 읽는다. 마지막 갱신: 2026-11-25(`PlayerLogic` 분할, `PlayerInteractor`, 이동 잠금, 강제 상호작용 대상, 시간과 일시정지 소유권: 3-22장, 코드 구조 개선 SOLID: 3-21장).
+작업을 이어갈 때 이 문서를 먼저 읽는다. 마지막 갱신: 2026-11-25(`PlayerLogic` 분할, `PlayerInteractor`, 이동 잠금, 강제 상호작용 대상, 시간과 일시정지 소유권: 3-22장, 죽은 코드 삭제와 불꽃의 스위치: 3-23장, 코드 구조 개선 SOLID: 3-21장).
 `CLAUDE.md`가 이 파일을 매 세션 가져오므로 **짧게 유지한다**(끝난 항목은 줄이고, 자세한 이력은 git 로그에 맡긴다).
 
 ## 1. 한눈에 보기
@@ -64,7 +64,7 @@
 
 기존 `ElectricWall`(칸 단위 조각을 상자 중심 기준으로 가려서 막았는지 애매함, 파티클 단조로움)을 대체하는 신형. **기존 프리팹과 스크립트는 그대로 두었다**(`Last/` 맵이 계속 쓴다). 새 방에서만 신형을 쓴다.
 - `ElectricBarrier`(프리팹 `Assets/04_Prefabs/Prefabs/Hazards/ElectricWall/ElectricBarrier.prefab`): 빔이 연속 타일 스프라이트라 길이가 자유롭고, 상자의 **가까운 가장자리**에서 정확히 끊긴다. 그려진 구간과 죽는 구간이 항상 같다. 길이는 인스펙터 `length`(기둥 중심 간 거리). 세로 벽은 90도 회전. 프레임, 뒤집기, 간격을 무작위로 바꿔 단조롭지 않게 했고 상자 접촉점에 도트 불꽃(파티클)과 섬광이 나온다.
-- `PowerSwitch`(프리팹 `PowerSwitch.prefab`): E로 켜고 끄는 레버. `targets`에 `IPowerable`(지금은 `ElectricBarrier`만)을 끌어다 놓는다. 켜짐 = 전원 공급, `invertSignal`로 뒤집을 수 있다. 방 상태는 입장 때마다 초기화된다. 불꽃(`SurfaceCrawler`)은 아직 이 스위치를 누르지 못한다(`SwitchLogic`만 찾음).
+- `PowerSwitch`(프리팹 `PowerSwitch.prefab`): E로 켜고 끄는 레버. `targets`에 `IPowerable`(지금은 `ElectricBarrier`만)을 끌어다 놓는다. 켜짐 = 전원 공급, `invertSignal`로 뒤집을 수 있다. 방 상태는 입장 때마다 초기화된다. 불꽃(`SurfaceCrawler`)이 닿으면 눌린다(`IFireActivatable`, 3-23장).
 - 코드는 `Assets/01_Scripts/Entity/Power/`, 스프라이트는 `Assets/02_Resources/Sprites/Props/ElectricBarrier/`(생성기 `Tools/sprite_gen/make_electric_barrier.py`), 프리팹 생성은 메뉴 `Corgi/Setup Electric Barrier`(다시 실행하면 프리팹을 새로 만든다).
 - 확인용 씬 `World/_Test/Test_ElectricBarrier`: 상자로 막은 벽, 스위치 연동 벽. 플레이로 확인함(상자 뒤 안전, 앞 사망, 전원 꺼짐 안전, 안에 서 있을 때 전원 켜면 사망, 사망 후 방 초기화).
 - 위험물(전기벽, 쿵쿵이 `GravityCrusher`, 불꽃)은 **색 복원과 무관하게 항상 작동**한다(확정). 색의 역할은 3-4장.
@@ -93,7 +93,7 @@
 - 프리팹 `Assets/04_Prefabs/Prefabs/Hazards/RailSaw/`: `RailSaw_Meadow`(풀색, 노란 가시), `RailSaw_Cave`(푸른 결정), `RailSaw_Mountain`(붉은 불씨). 동작은 모두 같은 스크립트. 메뉴 `Corgi/Setup Rail Saw`(다시 실행하면 프리팹을 새로 만든다).
 - 그림: 톱날 24x24(지름 1.5칸) 4프레임, 레일 타일, 끝 막이. 생성기 `Tools/sprite_gen/make_rail_saw.py`, 출력 `Assets/02_Resources/Sprites/Props/RailSaw/`. 톱날 반지름이 0.75라서 바닥에 올리려면 중심을 바닥에서 0.75 위에 둔다.
 - 확인용 씬 `World/_Test/Test_RailSaw`(빌드 설정 등록). 플레이로 확인함: 왕복과 끝 정지, 상자에 걸림(간격 0.755)과 해제 후 재개, 스위치로 끄면 안전과 켜면 사망, 세로 레일, 사망 후 방 초기화.
-- 아직 없는 것: 톱날 전용 회전 소리(지금은 걸렸을 때 전기벽과 같은 소리), 불꽃(`SurfaceCrawler`)이 스위치를 누르는 기능.
+- 아직 없는 것: 톱날 전용 회전 소리(지금은 걸렸을 때 전기벽과 같은 소리).
 
 ## 3-6. 경로형 톱날과 전기벽: ㄱ자, ㅁ자 (2026-11-23)
 
@@ -375,9 +375,9 @@
 - `RailSaw`(840줄): 순수 경로(`PolylinePath`)와 화면 구성(`RailSawVisuals`) 분리, `ElectricBarrier`와 공통 `JamFx`. 중간 위험(`ExecuteAlways`, `hideFlags`). 필요해지면 `Test_RailSaw`, `Test_PathHazards`로 회귀 확인.
 - (`Time.timeScale` 쓰기와 일시정지 소유권 일원화, Esc 이중 처리는 3-22장에서 끝냈다.)
 - `StageRestartManager`(682줄) 분할(`RestartCameraDirector`, `PlayerVanishEffect`, `RespawnPointResolver`)과 이어하기, 새 게임, 삭제를 한 번에 맡는 `ProgressService` 퍼사드(`PlayerPrefs`와 `SaveSystem` 양쪽 호출). 레거시 삭제(M7)와 같이 한다.
-- `SurfaceCrawler`가 `PowerSwitch`를 못 누르는 문제(`IFireActivatable` 추가), `DoorKey`의 `FindAnyObjectByType<ClearDoor>`, `TutorialSign` 페이지 분할 알고리즘(Core로 빼면 테스트 가능), `NPCGuideLogic` 중복 블록, `Tags.Player` 같은 문자열 상수화.
-- 죽은 코드(`BaseInput`, `InputManager.SwitchToGameplay/UI`, `GameManager.GameState`, `GravityManager.SetDirection/SetFloatingMode` 등): 공개 멤버와 컴포넌트는 씬과 프리팹의 GUID 참조를 먼저 검색한 뒤 지운다.
-- **인코딩 주의**: `DoorKey.cs`, `ElectricBeamTrigger.cs`, `MirrorLogic.cs`, `IInteractable.cs`, `BaseInput.cs`, `MovingBlock.cs`, `SinglePlatformDectect.cs`는 UTF-8이 아니고, `SinglePlatformLogic.cs`는 섞여 있다. 다시 저장하지 말고 바이트를 보존하는 방식으로 고친다.
+- `DoorKey`의 `FindAnyObjectByType<ClearDoor>`, `TutorialSign` 페이지 분할 알고리즘(Core로 빼면 테스트 가능), `NPCGuideLogic` 중복 블록, `Tags.Player` 같은 문자열 상수화.
+- (죽은 코드 삭제와 `SurfaceCrawler`의 `PowerSwitch` 누르기는 3-23장에서 했다.)
+- **인코딩 주의**: `DoorKey.cs`, `ElectricBeamTrigger.cs`, `MirrorLogic.cs`, `IInteractable.cs`, `MovingBlock.cs`, `SinglePlatformDectect.cs`는 UTF-8이 아니고, `SinglePlatformLogic.cs`는 섞여 있다. 다시 저장하지 말고 바이트를 보존하는 방식으로 고친다.
 
 ## 3-22. `PlayerLogic` 분할과 겹침 정리 (2026-11-24, `PlayerInteractor`, 이동 잠금, 강제 대상, 시간과 일시정지는 2026-11-25, 단계마다 기준 프로브와 비교해 확인함)
 
@@ -429,6 +429,20 @@
 - **강제 상호작용 대상(스택)**: EditMode 63개 통과(기존 53 + `TargetStack` 10). 같은 프로브를 바꾸기 전 코드와 새 코드로 돌렸다. **버그 재현(바꾸기 전)**: 강제 대상 S1을 올리고 E → 대화창이 열렸다 닫힌 뒤 E를 다시 눌러도 열리지 않음(대화창이 슬롯을 지워 S1의 강제 상호작용이 사라짐). **새 코드**: 닫은 뒤 E를 다시 누르면 S1의 대화가 다시 열림, S1을 빼면 열리지 않음, "S1 올림 → S2 올림 → S1 뺌" 뒤 E는 S2의 문구, 파괴된 강제 대상은 예외 없이 건너뜀. 엔딩 연출(`Ending1`, `EndingStopTrigger`)은 바꾸기 전과 후의 타임라인이 **완전히 같았다**: `Ls-×61 → Lsr×584 → Fsr×20`(L 잠김/F 자유, s 연출 시작, r 대사 준비), 대사를 넘기는 E 35번(글자가 다 찍힌 뒤에 누름), 끝나고 슬라임 비활성화. `Test_Dialogue` 12개 시나리오도 그대로.
 
 **알아 둘 것**: ① 걷기음은 프리팹의 `walkSound`가 비어 있어 실제 게임에서는 소리가 나지 않는다(분할 전부터). ② 협력 객체들은 직렬화되지 않는다. (프로브가 "대화창을 닫는 데 필요한 E 횟수"를 재면 글자가 다 찍히는 타이밍 때문에 줄 수보다 1 적게 나올 때가 있다. 글자가 다 찍힌 뒤에 누르게 하면 줄 수와 같아진다.) `PlayerPushSensor`, `PlayerGroundSensor`, `PlayerFeedback`, `PlayerVisuals`는 `PlayerLogic.Awake`에서, `PlayerInteractor`는 다른 컴포넌트의 `Awake`가 먼저 `AddForcedInteractable`을 불러도 안전하도록 처음 쓸 때 만든다. ③ 일시정지 검사는 `IsGamePaused` 하나다(3-21장). ④ 강제 상호작용 대상 목록에는 `IInteractable`을 올리므로, 파괴 검사는 `UnityEngine.Object`인 대상에만 적용된다(C# 객체인 대상은 항상 살아 있다고 본다). 대화창과 엔딩 연출은 닫을 때 `RemoveForcedInteractable(this)`로 직접 뺀다.
+
+## 3-23. 죽은 코드 삭제와 불꽃의 스위치 (2026-11-25, 프로브와 컴파일로 확인함)
+
+**불꽃(`SurfaceCrawler`)이 `PowerSwitch`도 누른다.** `SurfaceCrawler`가 `SwitchLogic`만 찾아서, `PowerSwitch` 문서에는 "불꽃이 눌러도 동작한다"고 적혀 있었지만 실제로는 안 눌렸다.
+- 새 인터페이스 `IFireActivatable`(`Interaction/`): `CanBeActivatedByFire`와 `ActivateByFire()`. 불꽃은 닿은 대상의 종류를 알 필요 없이 이것만 본다. `SwitchLogic`(Floating 구멍은 제외)과 `PowerSwitch`가 구현한다. 기존 규칙(처음 닿을 때 한 번 토글, 벗어났다가 다시 닿으면 또 토글)은 그대로다.
+- 확인: `VolcanoFlame` 프리팹을 `InverseSwitch`, `FloatingSwitch`, `PowerSwitch` 위에 겹쳐 놓고 바꾸기 전후를 비교했다. Inverse는 닿을 때마다 토글(같음), Floating은 안 눌림(같음), **`PowerSwitch`는 바꾸기 전에는 안 눌렸고 지금은 토글**된다(`True → False`, 0.4초 뒤 다시 닿으면 `False → True`, 안에 머무는 동안은 재작동 없음). `PowerSwitch`에는 연타 방지 쿨다운(0.15초, 실시간)이 있어서 불꽃이 그 안에 다시 닿으면 무시된다.
+
+**죽은 코드 삭제.** 이름 참조(코드, 씬, 프리팹, `UnityEvent`)를 전부 스캔했다. 타입 단위로는 완전히 죽은 것이 없었고(남은 건 에디터 도구, 테스트, 자동 생성 `Platformer.cs`뿐), 멤버 단위 후보 50개를 코드로 읽어 분류해서 아래만 지웠다.
+- 클래스, 파일: `BaseInput`(`PlayerInput`의 기반이었지만 쓰는 건 아무도 읽지 않는 `MoveDir` 설정뿐이라 상속을 빼고 지움, `PlayerInput`은 이제 `MonoBehaviour`), `VFXManager`(`Instance`를 쓰는 곳이 없음, `Init.prefab`의 오브젝트도 함께 제거), `GameManager.GameState` enum, 프리팹 `PausePanel`과 `PauseUICanvas`(참조 0건, 후자는 없는 `PauseUI` 스크립트를 가리킴).
+- 메서드, 프로퍼티: `InputManager.SwitchToGameplay/SwitchToUI`(와 안 쓰는 `using` 둘), `GravityManager.SetDirection/SetFloatingMode/floatingGravityScale`, `GravityObjectLogic.IsTouchedByPlayer`, `SceneTransitionManager.RestartCurrentScene/FadeFromBlack`, `MainMenuController.ClickBackToMenu/OpenStageSelectPanel/ClickSelectStageButton`, `GameProgressSave.FirstPlayableScene`.
+- **일부러 남긴 것**: 읽기 전용 상태 접근자(`IsLit`, `IsSealed`, `IsOn` 등. 프로브와 디버깅이 쓴다), 인터페이스 구현(`OnPointerExit` 등), `[ContextMenu]`나 `[RuntimeInitializeOnLoadMethod]` 메서드, `BGMManager.StopBgm`, `PauseMenuLogic.PauseGame`(짝이 되는 공개 메서드), `ElectricWall.SetupWall`(에디터 도우미).
+- CLAUDE.md 5장의 "바로 지워도 되는 죽은 코드" 목록은 이미 지운 것들이라 정리했다.
+- 확인: 컴파일 오류 없음(기존 경고 1건), EditMode 64개 통과. `Meadow_Rift`(`Init.prefab` 사용)에서 실제 입력(Input System)으로 이동(0.6초에 3.00칸), 점프(상승 1.29칸), Esc 일시정지와 해제가 `PlayerInput` 변경 뒤에도 같다. 콘솔에는 3-15장에 적은 `RetroForestBackground` 깨진 스크립트 경고만 있다.
+- 아직 안 한 것: 쓰이지 않는 프리팹 전반(참조가 없어도 디자이너가 놓을 라이브러리 프리팹일 수 있어 건드리지 않았다), 에디터 도구와 테스트 쪽 죽은 멤버 검사.
 
 ## 4. 확정한 결정
 

@@ -2,15 +2,6 @@ using System;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-public enum GameState
-{
-	MainMenu,
-	Playing,
-	Paused,
-	StageClear,
-	GameOver
-}
-
 public class GameManager : MonoBehaviour
 {
 	public static GameManager Instance { get; private set; }

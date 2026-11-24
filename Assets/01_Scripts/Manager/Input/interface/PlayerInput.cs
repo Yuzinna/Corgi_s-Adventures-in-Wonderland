@@ -2,7 +2,7 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-public class PlayerInput : BaseInput, Platformer.IPlayerActions
+public class PlayerInput : MonoBehaviour, Platformer.IPlayerActions
 {
 	private PlayerLogic plLogic;
 	private PlayerAbilities plAbilities;
@@ -116,7 +116,6 @@ public class PlayerInput : BaseInput, Platformer.IPlayerActions
 
 	private void ApplyMove(float x)
 	{
-		SetMove(new Vector2(x, 0f));
 		if (plLogic != null)
 		{
 			plLogic.SetMoveInput(x);

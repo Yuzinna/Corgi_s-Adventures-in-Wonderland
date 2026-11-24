@@ -75,9 +75,8 @@ M7에서 삭제할 것들이다. **새로 늘리지 않는다.**
 - 삭제 예정: `StageSelectController`, `SavePointProgress`, `GameProgressSave`의 스테이지 선택 세션 코드, `Middle` 씬 18개.
 - 확장 금지: `ClearDoor.nextSceneName`(일방통행 이동), `GameplayHUD`의 `map\d+-\d+` 정규식, `PlayerPrefs` 저장.
   새 기능은 `GameFlags` / `SaveSystem` 위에 만든다.
-- 바로 지워도 되는 죽은 코드(별도 커밋으로 정리):
-  `GravityManager.cs` 1~164줄(구버전 주석), `GameRoot`, `SceneManagerWithCine`, `MainMenuUI`, `GameSceneSaver`,
-  `SimplexWall`(빈 클래스), `LaserEmitter`(`Laser`와 중복, `using NUnit.Framework` 포함), `Laser.cs`의 매 프레임 `Debug.Log`.
+- 죽은 코드 정리는 끝냈다(`progress.md` 3-21, 3-23장). 새로 죽은 공개 멤버나 컴포넌트를 지울 때는 코드 참조뿐 아니라
+  씬, 프리팹의 GUID와 `UnityEvent`의 메서드 이름(`m_MethodName`)도 먼저 검색한다.
 
 ## 6. 작업 습관
 

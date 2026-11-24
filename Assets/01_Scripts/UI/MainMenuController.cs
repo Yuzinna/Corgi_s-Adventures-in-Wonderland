@@ -410,11 +410,6 @@ public class MainMenuController : MonoBehaviour
 		}
 	}
 
-	public void ClickBackToMenu()
-	{
-		ShowGameModeSelect();
-	}
-
 	public void OpenMainMenuPanel()
 	{
 		ShowMainMenu();
@@ -423,24 +418,6 @@ public class MainMenuController : MonoBehaviour
 	public void OpenGameModeSelectPanel()
 	{
 		ShowGameModeSelect();
-	}
-
-	public void OpenStageSelectPanel()
-	{
-		ShowStageSelect();
-	}
-
-	// 💡 앞서 분리한 StageSelectController가 이 기능을 가져갔으므로 
-	// 메인메뉴 스크립트에서는 이 함수를 지우거나 주석 처리하셔도 됩니다.
-	public void ClickSelectStageButton(int stageNumber)
-	{
-		GameTime.ResetToNormal();
-		string sceneName = "map1-" + stageNumber;
-		GameProgressSave.BeginStageSelectSession(sceneName);
-		if (SceneTransitionManager.Instance != null)
-		{
-			SceneTransitionManager.Instance.LoadScene(sceneName);
-		}
 	}
 
 	// [게임 종료]

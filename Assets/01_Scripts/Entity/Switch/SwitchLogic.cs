@@ -14,7 +14,7 @@ public enum eSwitchOrientation
 	Inverted
 }
 
-public class SwitchLogic : MonoBehaviour, IInteractable, IInteractionGate
+public class SwitchLogic : MonoBehaviour, IInteractable, IInteractionGate, IFireActivatable
 {
 	[Header("스위치 종류")]
 	[SerializeField] public eSwitch switchType;
@@ -320,6 +320,16 @@ public class SwitchLogic : MonoBehaviour, IInteractable, IInteractionGate
 	}
 
 	public string BlockedFallbackLine => "아직 아무 일도 일어나지 않는다.";
+	#endregion
+
+	#region IFireActivatable
+	/// <summary>불꽃(SurfaceCrawler)이 닿으면 눌린다. Floating(구멍)은 불꽃으로 누를 수 없다.</summary>
+	public bool CanBeActivatedByFire => switchType != eSwitch.Floating;
+
+	public void ActivateByFire()
+	{
+		Interact(null);
+	}
 	#endregion
 
 	private bool HasRequiredFlag()

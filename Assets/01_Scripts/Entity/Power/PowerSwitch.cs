@@ -4,10 +4,10 @@ using UnityEngine;
 /// <summary>
 /// 전원 스위치(레버). E로 켜고 끈다. 연결된 IPowerable(전기벽 등)에 신호를 보낸다.
 /// 상호작용 레이어(Interactable)에 두고 트리거 콜라이더를 붙인다. 방 상태는 입장할 때마다 초기화되므로 저장하지 않는다.
-/// 불꽃(SurfaceCrawler) 등이 Interact(null)로 눌러도 동작한다.
+/// 불꽃(SurfaceCrawler)이 닿아도 눌린다(IFireActivatable).
 /// </summary>
 [RequireComponent(typeof(Collider2D))]
-public class PowerSwitch : MonoBehaviour, IInteractable
+public class PowerSwitch : MonoBehaviour, IInteractable, IFireActivatable
 {
 	[Header("연결")]
 	[Tooltip("신호를 받을 장치. IPowerable을 구현한 컴포넌트(예: ElectricBarrier)를 끌어다 놓는다.")]
@@ -65,6 +65,14 @@ public class PowerSwitch : MonoBehaviour, IInteractable
 
 		_nextAllowedTime = Time.unscaledTime + cooldown;
 		SetOn(!_isOn, true);
+	}
+
+	/// <summary>불꽃이 닿으면 눌린다(켜져 있으면 끄고, 꺼져 있으면 켠다).</summary>
+	public bool CanBeActivatedByFire => true;
+
+	public void ActivateByFire()
+	{
+		Interact(null);
 	}
 
 	public void SetOn(bool on, bool playSfx = false)

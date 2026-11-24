@@ -32,7 +32,7 @@ public class SurfaceCrawler : MonoBehaviour
 	private Quaternion _targetRotation;
 
 	// 💡 쿨다운 대신 "현재 불꽃이 밟고 있는 스위치들"을 기억하는 플래그 리스트!
-	private List<SwitchLogic> _activeSwitches = new List<SwitchLogic>();
+	private List<IFireActivatable> _activeSwitches = new List<IFireActivatable>();
 
 	public AudioClip killSfx;
 	private void Awake()
@@ -165,22 +165,17 @@ public class SurfaceCrawler : MonoBehaviour
 			return;
 		}
 
-		// 2. 스위치에 처음 진입(Enter)했을 때!
-		SwitchLogic switchLogic = collision.GetComponent<SwitchLogic>();
-		if (switchLogic != null)
+		// 2. 불꽃으로 누를 수 있는 장치(SwitchLogic, PowerSwitch 등)에 처음 진입(Enter)했을 때!
+		IFireActivatable activatable = collision.GetComponent<IFireActivatable>();
+		if (activatable != null && activatable.CanBeActivatedByFire)
 		{
-			if (switchLogic.switchType == eSwitch.Floating)
-			{
-				return;
-			}
-
 			// 플래그 확인: 아직 밟고 있는 리스트에 없는 스위치라면?
-			if (!_activeSwitches.Contains(switchLogic))
+			if (!_activeSwitches.Contains(activatable))
 			{
-				_activeSwitches.Add(switchLogic); // 플래그 ON (리스트에 추가)
+				_activeSwitches.Add(activatable); // 플래그 ON (리스트에 추가)
 
-				switchLogic.Interact(null); // 스위치 작동!
-				Debug.Log($"🔥 불꽃이 스위치({switchLogic.switchType})를 작동시켰습니다!");
+				activatable.ActivateByFire(); // 스위치 작동!
+				Debug.Log($"🔥 불꽃이 스위치({collision.name})를 작동시켰습니다!");
 			}
 		}
 	}
@@ -191,13 +186,13 @@ public class SurfaceCrawler : MonoBehaviour
 	private void OnTriggerExit2D(Collider2D collision)
 	{
 		// 불꽃이 스위치에서 완전히 빠져나갔을 때!
-		SwitchLogic switchLogic = collision.GetComponent<SwitchLogic>();
-		if (switchLogic != null)
+		IFireActivatable activatable = collision.GetComponent<IFireActivatable>();
+		if (activatable != null)
 		{
 			// 플래그 확인: 밟고 있던 스위치였다면?
-			if (_activeSwitches.Contains(switchLogic))
+			if (_activeSwitches.Contains(activatable))
 			{
-				_activeSwitches.Remove(switchLogic); // 플래그 OFF (리스트에서 제거)
+				_activeSwitches.Remove(activatable); // 플래그 OFF (리스트에서 제거)
 
 				// (참고: 불꽃이 지나가면서 "눌렀다가 떼는(압력 발판)" 방식이 아니라
 				// 기획자님의 Interact처럼 "토글(스위치형)" 방식이므로 여기서 Interact를 다시 부르지는 않습니다!)

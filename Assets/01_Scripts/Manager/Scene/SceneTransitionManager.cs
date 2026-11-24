@@ -150,33 +150,6 @@ public class SceneTransitionManager : MonoBehaviour
 		transitionRoutine = StartCoroutine(LoadSceneRoutine(targetSceneName));
 	}
 
-	public void RestartCurrentScene()
-	{
-		isSceneTransitioning = false;
-		pendingTargetSceneName = string.Empty;
-		GameTime.ResetToNormal();
-
-		if (transitionRoutine != null)
-		{
-			StopCoroutine(transitionRoutine);
-			transitionRoutine = null;
-		}
-
-		if (fadeRoutine != null)
-		{
-			StopCoroutine(fadeRoutine);
-			fadeRoutine = null;
-		}
-
-		if (fadeCanvasGroup != null)
-		{
-			fadeCanvasGroup.alpha = 0f;
-			fadeCanvasGroup.blocksRaycasts = false;
-		}
-
-		SceneManager.LoadScene(SceneManager.GetActiveScene().path);
-	}
-
 	public void LoadMainMenu()
 	{
 		LoadScene("MainMenu");
@@ -201,17 +174,6 @@ public class SceneTransitionManager : MonoBehaviour
 		}
 
 		yield return Fade(fadeCanvasGroup != null ? fadeCanvasGroup.alpha : 0f, 1f);
-	}
-
-	public IEnumerator FadeFromBlack()
-	{
-		if (fadeRoutine != null)
-		{
-			StopCoroutine(fadeRoutine);
-			fadeRoutine = null;
-		}
-
-		yield return Fade(fadeCanvasGroup != null ? fadeCanvasGroup.alpha : 1f, 0f);
 	}
 
 	private IEnumerator LoadSceneRoutine(string targetSceneName)
