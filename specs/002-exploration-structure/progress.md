@@ -169,6 +169,15 @@
 - 알려진 한계: 사물의 중심 위치로만 판정(긴 다리는 여러 개로), 파동 반경은 선형으로 커짐(감속 곡선 없음).
 - 알려진 기존 문제(이번 범위 밖): `FloatingSwitch.prefab`의 `floatingDuration: 40`이 20초 규칙과 어긋남, `SwitchLogic.StartTimedFloating`의 락 카운트 누수 가능성(레이저가 이미 Floating일 때 락이 2가 됨).
 
+## 3-11. 색 번짐에 반응하는 사물 (2026-11-24, 코드와 그림과 설정 도구까지 작성. 메인 에디터에서 프리팹 생성과 플레이 확인은 아직)
+
+설계서 5.1의 "색 번짐에 반응하는 사물" 표가 목록이다. 이번에 추가한 것:
+- 코드: `ColorWorld`(공용 위치 조회), `ColorCrystal`(색 수정, 번짐이 닿으면 `IPowerable`에 신호, Latch/Hold/신호 뒤집기, 차오르는 표시), `PoweredGate`(전원 문), `PoweredMover`(전원 이동 발판, 위에 탄 코기·상자를 함께 옮김), `ColorBouncePad`(꽃 점프대), `ColorLight`(색 조명). 컴파일 통과. 기존 `MovingBlock`, `Belt`는 `Last/` 맵이 쓰므로 건드리지 않았다.
+- 그림: `Tools/sprite_gen/make_color_props.py`가 `Assets/02_Resources/Sprites/Props/ColorProps/`에 PNG 10장을 만든다(수정 켜짐/꺼짐, 문, 이동 발판, 점프대 2프레임, 등 켜짐/꺼짐, 발판, 회색 벽). 문의 홈과 발판의 룬이 수정과 같은 청록색이라 서로 연결된 것이 보인다.
+- 설정 도구: 메뉴 `Corgi/Setup Color Props`가 임포트 설정과 프리팹 7개(`ColorPlatform`, `GrayWall`, `ColorCrystal`, `PoweredGate`, `PoweredMover`, `ColorBouncePad`, `ColorLamp`)를 `Assets/04_Prefabs/Prefabs/Puzzle/ColorProps/`에 만든다. 에디터 전용이라 컴파일 검사 스크립트가 보지 않으므로 메인 에디터에서 한 번 실행해 확인해야 한다.
+- 쓰는 법: 수정의 `Targets`에 문, 이동 발판, 전기벽, 톱날 등을 끌어다 놓는다. 문과 이동 발판은 `Start Powered`를 끄고(수정이 시작 신호를 보낸다), 전기벽처럼 "수정이 켜지면 꺼져야" 하는 대상은 수정의 `Invert Signal`을 켠다. 수정의 Latch는 방을 나갈 때까지 유지, Hold는 번짐이 닿아 있는 동안만 켜진다.
+- 아직 안 한 것: 플레이 확인(점프대 튕김 높이 `bounceSpeed` 14는 임시), 시험 씬 `Test_ColorProps`, 번짐으로 자라나는 덩굴(규모가 커지는 Grow 표현), 번짐이 닿아야 보이는 숨은 수집 아이템.
+
 ## 4. 확정한 결정
 
 - 슬라임은 어깨 스프라이트가 아니라 **코기 하위 자식 오브젝트**로 둔다(코기 시트를 다시 그리지 않아도 되고, 구멍으로 떨어져 나가는 연출이 가능).

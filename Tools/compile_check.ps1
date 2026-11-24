@@ -49,7 +49,7 @@ if ($LASTEXITCODE -ne 0) { exit 1 }
 # --- 2) everything else (Assembly-CSharp equivalent) ---------------------------------------------
 $refs = $engineRefs + @($coreOut)
 $packages = 'Assembly-CSharp', 'Unity.InputSystem', 'Unity.Cinemachine', 'Unity.TextMeshPro', 'UnityEngine.UI',
-            'Unity.RenderPipelines.Universal.Runtime', 'Unity.RenderPipelines.Core.Runtime', 'Unity.Mathematics',
+            'Unity.RenderPipelines.Universal.Runtime', 'Unity.RenderPipelines.Universal.2D.Runtime', 'Unity.RenderPipelines.Core.Runtime', 'Unity.Mathematics',
             'Unity.Collections', 'Unity.2D.Common.Runtime', 'Unity.2D.Animation.Runtime', 'Unity.2D.Tilemap.Extras', 'Unity.Timeline'
 foreach ($n in $packages) { $refs += (Join-Path $sa "$n.dll") }
 
