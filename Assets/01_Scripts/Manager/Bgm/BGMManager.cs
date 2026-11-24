@@ -193,7 +193,8 @@ public class BgmManager : MonoBehaviour
 	{
 		if (clip == null || bgmSource == null) return;
 
-		if (bgmSource.clip == clip && bgmSource.isPlaying)
+		// 크로스페이드 도중에는 bgmSource가 페이드 아웃 중인 옛 곡일 수 있다. 같은 곡이어도 CrossFadeTo가 판단하게 한다.
+		if (_fadeRoutine == null && bgmSource.clip == clip && bgmSource.isPlaying)
 		{
 			bgmSource.volume = volume * _volume;
 			return;
@@ -217,7 +218,7 @@ public class BgmManager : MonoBehaviour
 			return;
 		}
 
-		if (bgmSource.clip == clip && bgmSource.isPlaying)
+		if (_fadeRoutine == null && bgmSource.clip == clip && bgmSource.isPlaying)
 		{
 			bgmSource.volume = volume * _volume;
 			return;
@@ -229,7 +230,13 @@ public class BgmManager : MonoBehaviour
 			return;
 		}
 
-		StopFadeRoutine();
+		CancelCrossFade();
+		if (bgmSource.clip == clip && bgmSource.isPlaying)
+		{
+			bgmSource.volume = volume * _volume;
+			return;
+		}
+
 		bgmSource.clip = clip;
 		bgmSource.loop = true;
 		bgmSource.volume = volume * _volume;
@@ -251,58 +258,75 @@ public class BgmManager : MonoBehaviour
 			return;
 		}
 
-		if (bgmSource.clip == clip && bgmSource.isPlaying)
-		{
-			bgmSource.volume = volume * _volume;
-			return;
-		}
-
-		StopFadeRoutine();
-		_fadeRoutine = StartCoroutine(CrossFadeRoutine(clip, volume, Mathf.Max(0f, fadeDuration)));
-	}
-
-	private IEnumerator CrossFadeRoutine(AudioClip nextClip, float nextVolume, float fadeDuration)
-	{
 		if (_fadeSource == null)
 		{
 			_fadeSource = CreateFadeSource();
 		}
 
-		AudioSource oldSource = bgmSource;
-		AudioSource newSource = _fadeSource;
+		fadeDuration = Mathf.Max(0f, fadeDuration);
+		bool fading = _fadeRoutine != null;
 
-		newSource.clip = nextClip;
-		newSource.loop = true;
-		newSource.volume = 0f;
-		newSource.Play();
-
-		float oldStartVolume = oldSource.isPlaying ? oldSource.volume : 0f;
-		float targetVolume = nextVolume * _volume;
-
-		if (fadeDuration <= 0f)
+		if (!fading && bgmSource.clip == clip && bgmSource.isPlaying)
 		{
-			oldSource.Stop();
-			oldSource.clip = null;
-			newSource.volume = targetVolume;
-			SwapBgmSources();
-			_fadeRoutine = null;
-			yield break;
+			bgmSource.volume = volume * _volume;
+			return;
 		}
+
+		if (fading && _fadeSource.clip == clip && _fadeSource.isPlaying)
+		{
+			// 이미 이 곡으로 넘어가는 중이다. 다시 시작하면 곡이 처음부터 재생된다.
+			return;
+		}
+
+		StopFadeRoutine();
+
+		if (fading && bgmSource.clip == clip && bgmSource.isPlaying)
+		{
+			// 다른 곡으로 넘어가는 도중에 원래 곡으로 되돌아왔다.
+			// bgmSource는 페이드 아웃 중인 원래 곡이므로 다시 틀지 않고 지금 음량에서 되살리고, 넘어오던 곡을 내린다.
+			_fadeRoutine = StartCoroutine(CrossFadeRoutine(_fadeSource, bgmSource, null, volume, fadeDuration));
+			return;
+		}
+
+		_fadeRoutine = StartCoroutine(CrossFadeRoutine(bgmSource, _fadeSource, clip, volume, fadeDuration));
+	}
+
+	/// <summary>
+	/// from을 내리고 to를 올린다. startClip이 있으면 to에 그 곡을 처음부터 튼다(없으면 to는 이미 재생 중이고 지금 음량에서 올라간다).
+	/// 끝나면 to가 bgmSource가 된다.
+	/// </summary>
+	private IEnumerator CrossFadeRoutine(AudioSource from, AudioSource to, AudioClip startClip, float toVolume, float fadeDuration)
+	{
+		if (startClip != null)
+		{
+			to.clip = startClip;
+			to.loop = true;
+			to.volume = 0f;
+			to.Play();
+		}
+
+		float fromStartVolume = from.isPlaying ? from.volume : 0f;
+		float toStartVolume = to.volume;
+		float targetVolume = toVolume * _volume;
 
 		float timer = 0f;
 		while (timer < fadeDuration)
 		{
 			timer += Time.unscaledDeltaTime;
 			float t = Mathf.Clamp01(timer / fadeDuration);
-			oldSource.volume = Mathf.Lerp(oldStartVolume, 0f, t);
-			newSource.volume = Mathf.Lerp(0f, targetVolume, t);
+			from.volume = Mathf.Lerp(fromStartVolume, 0f, t);
+			to.volume = Mathf.Lerp(toStartVolume, targetVolume, t);
 			yield return null;
 		}
 
-		oldSource.Stop();
-		oldSource.clip = null;
-		newSource.volume = targetVolume;
-		SwapBgmSources();
+		from.Stop();
+		from.clip = null;
+		to.volume = targetVolume;
+		if (to != bgmSource)
+		{
+			SwapBgmSources();
+		}
+
 		_fadeRoutine = null;
 	}
 
@@ -349,6 +373,17 @@ public class BgmManager : MonoBehaviour
 		{
 			StopCoroutine(_fadeRoutine);
 			_fadeRoutine = null;
+		}
+	}
+
+	/// <summary>진행 중인 크로스페이드를 멈추고, 넘어오던 곡(_fadeSource)도 끈다. bgmSource는 그대로 둔다.</summary>
+	private void CancelCrossFade()
+	{
+		StopFadeRoutine();
+		if (_fadeSource != null)
+		{
+			_fadeSource.Stop();
+			_fadeSource.clip = null;
 		}
 	}
 
