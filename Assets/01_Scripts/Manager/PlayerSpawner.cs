@@ -137,7 +137,7 @@ public class PlayerSpawner : MonoBehaviour
 			CinemachineConfiner2D confiner = virtualCam.GetComponent<CinemachineConfiner2D>();
 			// Keep the normal gameplay lens inside the boundary as well.  Otherwise
 			// restoring the old lens after a restart can expose map exterior again.
-			SetCameraOrthographicSize(virtualCam, confiner, ClampOrthographicSizeToConfiner(virtualCam.Lens.OrthographicSize, confiner));
+			CameraConfinerUtility.SetOrthographicSize(virtualCam, confiner, CameraConfinerUtility.ClampOrthographicSize(virtualCam.Lens.OrthographicSize, confiner));
 			virtualCam.Follow = playerTransform;
 			virtualCam.LookAt = playerTransform;
 			RestoreCameraZoomAfterRestartIfNeeded(virtualCam, playerTransform);
@@ -161,7 +161,7 @@ public class PlayerSpawner : MonoBehaviour
 		}
 
 		CinemachineConfiner2D confiner = virtualCam.GetComponent<CinemachineConfiner2D>();
-		float originalOrthographicSize = ClampOrthographicSizeToConfiner(virtualCam.Lens.OrthographicSize, confiner);
+		float originalOrthographicSize = CameraConfinerUtility.ClampOrthographicSize(virtualCam.Lens.OrthographicSize, confiner);
 		float startOrthographicSize = Mathf.Min(originalOrthographicSize, zoomedOrthographicSize);
 
 		if (_cameraZoomRoutine != null)
@@ -170,7 +170,7 @@ public class PlayerSpawner : MonoBehaviour
 			_cameraZoomRoutine = null;
 		}
 
-		SetCameraOrthographicSize(virtualCam, confiner, startOrthographicSize);
+		CameraConfinerUtility.SetOrthographicSize(virtualCam, confiner, startOrthographicSize);
 		_cameraZoomRoutine = StartCoroutine(ZoomCameraRoutine(virtualCam, playerTransform, startOrthographicSize, originalOrthographicSize, zoomOutDuration));
 	}
 
@@ -183,14 +183,14 @@ public class PlayerSpawner : MonoBehaviour
 		}
 
 		CinemachineConfiner2D confiner = virtualCam.GetComponent<CinemachineConfiner2D>();
-		fromSize = ClampOrthographicSizeToConfiner(fromSize, confiner);
-		toSize = ClampOrthographicSizeToConfiner(toSize, confiner);
-		SetCameraOrthographicSize(virtualCam, confiner, fromSize);
+		fromSize = CameraConfinerUtility.ClampOrthographicSize(fromSize, confiner);
+		toSize = CameraConfinerUtility.ClampOrthographicSize(toSize, confiner);
+		CameraConfinerUtility.SetOrthographicSize(virtualCam, confiner, fromSize);
 		virtualCam.CancelDamping(true);
 
 		if (duration <= 0f)
 		{
-			SetCameraOrthographicSize(virtualCam, confiner, toSize);
+			CameraConfinerUtility.SetOrthographicSize(virtualCam, confiner, toSize);
 			virtualCam.CancelDamping(true);
 			_cameraZoomRoutine = null;
 			yield break;
@@ -209,50 +209,18 @@ public class PlayerSpawner : MonoBehaviour
 			float t = Mathf.Clamp01(elapsedTime / duration);
 			float easedT = Mathf.SmoothStep(0f, 1f, t);
 			float currentSize = Mathf.Lerp(fromSize, toSize, easedT);
-			SetCameraOrthographicSize(virtualCam, confiner, currentSize);
+			CameraConfinerUtility.SetOrthographicSize(virtualCam, confiner, currentSize);
 			virtualCam.CancelDamping(true);
 			yield return null;
 		}
 
 		if (virtualCam != null)
 		{
-			SetCameraOrthographicSize(virtualCam, confiner, toSize);
+			CameraConfinerUtility.SetOrthographicSize(virtualCam, confiner, toSize);
 			virtualCam.CancelDamping(true);
 		}
 
 		_cameraZoomRoutine = null;
-	}
-
-	private float ClampOrthographicSizeToConfiner(float requestedSize, CinemachineConfiner2D confiner)
-	{
-		if (confiner == null || confiner.BoundingShape2D == null || requestedSize <= 0f)
-		{
-			return requestedSize;
-		}
-
-		Bounds bounds = confiner.BoundingShape2D.bounds;
-		float aspect = Camera.main != null ? Camera.main.aspect : 16f / 9f;
-		const float boundaryPadding = 0.02f;
-		float maxFromHeight = Mathf.Max(0.5f, bounds.extents.y - boundaryPadding);
-		float maxFromWidth = Mathf.Max(0.5f, (bounds.extents.x - boundaryPadding) / aspect);
-		return Mathf.Min(requestedSize, maxFromHeight, maxFromWidth);
-	}
-
-	private void SetCameraOrthographicSize(CinemachineCamera virtualCam, CinemachineConfiner2D confiner, float orthographicSize)
-	{
-		if (virtualCam == null)
-		{
-			return;
-		}
-
-		if (!Mathf.Approximately(virtualCam.Lens.OrthographicSize, orthographicSize))
-		{
-			virtualCam.Lens.OrthographicSize = orthographicSize;
-		}
-
-		// Confiner2D keeps a lens-dependent cache, so it must be refreshed for
-		// every step of the restart zoom rather than only at the start/end.
-		confiner?.InvalidateLensCache();
 	}
 
 	private Transform GetSpawnPoint()

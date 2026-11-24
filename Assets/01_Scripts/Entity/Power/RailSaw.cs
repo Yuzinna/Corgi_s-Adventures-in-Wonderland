@@ -1,6 +1,5 @@
 ﻿using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 
 /// <summary>
 /// 레일 톱날. 레일 위를 왕복하는 회전 톱날이다. 닿으면 죽는다. 어느 챕터에나 놓을 수 있도록 모양만 팔레트로 나눈다
@@ -462,23 +461,7 @@ public class RailSaw : MonoBehaviour, IPowerable
 
 	private void Kill(Collider2D other)
 	{
-		PlayerDeath death = other.GetComponent<PlayerDeath>();
-		if (death == null)
-		{
-			death = other.GetComponentInParent<PlayerDeath>();
-		}
-
-		if (death != null)
-		{
-			if (!death.IsDead)
-			{
-				death.Die();
-			}
-		}
-		else
-		{
-			SceneManager.LoadScene(SceneManager.GetActiveScene().name);
-		}
+		PlayerKill.TryKill(other.gameObject);
 	}
 
 	/// <summary>걸려 있는 동안만 접촉점에 불꽃과 소리를 낸다.</summary>

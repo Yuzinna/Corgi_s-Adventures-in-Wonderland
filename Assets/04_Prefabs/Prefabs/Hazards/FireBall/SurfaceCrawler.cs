@@ -1,6 +1,5 @@
 ﻿using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 
 [RequireComponent(typeof(Collider2D))]
 public class SurfaceCrawler : MonoBehaviour
@@ -207,10 +206,6 @@ public class SurfaceCrawler : MonoBehaviour
 	}
 	private void KillAndRespawnPlayer(GameObject player)
 	{
-		if (killSfx != null && SfxManager.Instance != null) SfxManager.Instance.PlaySfx(killSfx);
-
-		PlayerDeath playerDeath = player.GetComponent<PlayerDeath>();
-		if (playerDeath != null) playerDeath.Die();
-		else SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+		PlayerKill.TryKill(player, killSfx);
 	}
 }

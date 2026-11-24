@@ -1,7 +1,7 @@
 # 탐험형 전환 — 진행 현황
 
 기준 설계는 `design.md`(무엇을 만들 것인가)이고, 이 문서는 **어디까지 왔는가**를 적는다.
-작업을 이어갈 때 이 문서를 먼저 읽는다. 마지막 갱신: 2026-11-24(초원 끝 심상의 틈 방 `Meadow_Rift`와 지역 영구 컬러: 3-20장).
+작업을 이어갈 때 이 문서를 먼저 읽는다. 마지막 갱신: 2026-11-24(코드 구조 개선 SOLID: 3-21장, 초원 끝 심상의 틈 방 `Meadow_Rift`: 3-20장).
 `CLAUDE.md`가 이 파일을 매 세션 가져오므로 **짧게 유지한다**(끝난 항목은 줄이고, 자세한 이력은 git 로그에 맡긴다).
 
 ## 1. 한눈에 보기
@@ -333,6 +333,51 @@
 - **플레이로 확인한 것**: 전 구간 봇(`GameFlags`에 슬라임 합류, 능력 지급): R1 천장 걷기(15.5→29), R2 천장 걷기와 번짐으로 벽 열기(F 후 0.45초, 벽 콜라이더 꺼짐, 게이지 0.05까지 사용: 번짐을 끈 채 가면 더 여유), R3 통로 수정 점등과 문 열림, 터널 통과, 틈 E → 대사 → 슬라임 이동 → 깃발 켜짐(회색화 0.5 → 0) → 슬라임 복귀 → 끝 대사창. 파동 중간(반경 10)을 멈춘 화면으로 확인. 깃발 켜진 뒤 지름길 문 → 허브(도착 (−15, 10.6), 허브 회색화 0.333), 허브의 초원 문 → `Meadow_C01`(회색화 0.000, 사물은 여전히 흐릿한 윤곽). 능력 없이 R1을 점프로 건너려 하면 구덩이에 빠져 사망, 체크포인트에 닿은 뒤 사망하면 그 자리에서 부활. 닫힌 상태에서 벽과 문의 콜라이더가 켜져 있음. `Meadow_Rift` ↔ `Meadow_Ability` 문 왕복(도착 위치 (4, 0.62)와 (94, 12.62)). 콘솔에는 기존 배경 스크립트 경고만.
 - **알아 둘 것**: ① 번짐 게이지는 R2에서 많이 쓴다(벽을 지나면 번짐을 끄는 습관이 필요). R3의 수정은 게이지 25% 이상이면 켠다. ② R3 통로 구멍은 폭 4칸이라 아래에서 Q를 누를 때 구멍 안에 서 있어야 한다. 천장을 걷다가 구멍에 들어가도 통로 꼭대기로 "떨어진다"(허용). ③ 초원 지역 방은 모두 영구 컬러가 된다(튜토리얼 `Meadow_Start`, `Meadow_Start 2`도 `RoomInfo`의 지역이 초원이라 포함. 튜토리얼을 회색으로 다시 보여 주려면 지역을 `None`으로 바꾼다). ④ 틈의 열린 그림(검은 틈 + 보라 테두리)과 막힌 그림(파란 슬라임 + 새싹)은 초안이다. ⑤ 허브에 `from_Meadow_Rift` 입구를 따로 만들지 않고 지름길 문이 `from_Meadow_C01`로 가게 했다(허브 중턱 초원 문 앞에 도착).
 - 아직 안 한 것: 틈과 파동의 효과음, 파동 가장자리 연출 다듬기(시험 씬과 같은 셰이더 띠), 틈 방 전용 BGM, 대사 문구 확정, 구간 난이도 조정(손으로 해 보기), 동굴, 분홍 산맥의 틈 방.
+
+## 3-21. 코드 구조 개선: SOLID / 객체지향 (2026-11-24, 컴파일, EditMode 44개, 플레이 회귀로 확인함)
+
+`01_Scripts`와 `04_Prefabs`의 스크립트를 영역별로 분석(읽기 전용 4개 병렬)한 뒤, **동작을 바꾸지 않거나 버그만 고치는 저위험 항목**을 직접 코드로 확인하고 고쳤다. 큰 분할은 아래 보류 목록으로 남겼다.
+
+**공통 규칙으로 모은 것 (새 코드는 이것을 쓴다)**
+| 새 요소 | 한 일 |
+|---|---|
+| `PlayerKill.TryKill(go, sfx)` (`Entity/Player`) | 전기벽, 불꽃, 쿵쿵이, 바위, 킬 타일맵, 전기 방벽, 톱날이 복사해 쓰던 "효과음 → `PlayerDeath.Die()` → 없으면 씬 재시작" 7벌을 하나로. 이미 죽었으면 효과음 없이 무시(예전 5곳은 가드가 없어 효과음이 겹칠 수 있었다) |
+| `PowerTargets.Send/Validate` (`Entity/Power`) | `PowerSwitch`와 `ColorCrystal`의 `IPowerable` 대상 전송, `OnValidate` 검증 중복(직렬화 필드는 그대로) |
+| `ConveyorContact` (`Entity/Belt`) | `PlayerLogic`과 `GravityObjectLogic`에 글자까지 같게 복사돼 있던 컨베이어 접촉 상태(유예 0.05초 포함) |
+| `AbilityCatalog` (`Core`, 테스트 있음) | 능력 표시 이름과 안내를 표로. `AbilityPickup`이 모든 능력에 "[Q]로 중력을 뒤집는다"를 붙이던 문제와 `PlayerAbilities.DisplayName`의 `switch`를 대체 |
+| `CameraConfinerUtility` (`Manager`) | `PlayerSpawner`와 `StageRestartManager`에 같게 복사돼 있던 줌 클램프와 컨파이너 캐시 갱신 |
+| `InteractableDefaults.Apply` (`Interaction`) | `ExamineObject`, `NpcDialogue`, `SlimeMeeting`, `RiftPlug`의 `Reset()` 중복(트리거 콜라이더 + Interactable 레이어) |
+| `GameSession.SetLastEntrance/IsLastEntrance/TryGetLastEntrance/MarkVisited` (테스트 있음) | 흩어져 있던 "마지막 입구" 직접 대입 3곳을 메서드로. `RoomEntrance`, `RoomCheckpoint`가 사용 |
+| `CameraFocusSequenceLock` | `SwitchLogic.cs` 맨 아래에 숨어 `ClearDoor`와 공용으로 쓰이던 클래스를 자기 파일로(동작 변화 없음) |
+
+**고친 버그**
+- `DoorGate`: 반짝임(`Pulse`)이 열린 문 그림의 크기를 `(1,1,1)`로 덮어썼고, 흔들림(`Shake`)이 도중에 다시 시작되면 어긋난 위치를 기준으로 잡아 위치가 누적해서 밀렸고, 연출 도중 비활성화되면 복원되지 않았다. 기준값을 한 번만 저장하고 `OnDisable`에서 복원한다.
+- `RiftPlug`, `SlimeMeeting`: 연출 도중 오브젝트가 꺼지거나 방을 떠나면 `SetMovementLocked(true)`가 풀리지 않을 수 있었다. 잠근 플레이어를 기억하고 `OnDisable`에서 푼다.
+- `PlayerLogic`: 점프만 "`GameManager`가 없으면 막힘" 형태였고 드롭(아래로 내려가기)은 일시정지 검사가 없었다. `IsGamePaused` 하나로 모든 입력 진입점을 통일.
+- `GameSession.Apply`(이어하기): `IsExploration`이 꺼진 채라 첫 사망에서 세이브 포인트 부활이 조용히 빠지는 함정이 있었다. 불러온 세션은 탐험형으로 표시.
+- `GravityCrusher`: `GravityManager.Instance`를 가드 없이 써서 매니저가 없는 씬에서 예외. 다른 위험물처럼 가드.
+
+**성능과 정리**
+- `ElectricWall`: 매 프레임 `GetComponentsInChildren` 할당 제거(자식 수가 바뀔 때만 다시 모음), 쓰이지 않는 `_isElectricOn` 삭제.
+- `LaserSwitch`: 매 프레임 새로 만들던 `List` 재사용. `Laser`: 매 FixedUpdate의 `LayerMask.GetMask` 캐시, 연결/끊김 로그는 에디터에서만(`[Conditional("UNITY_EDITOR")]`).
+- `RoomInfo.Current`: 매번 `FindFirstObjectByType` 하던 것을 켜진 목록 우선으로(목록이 비었을 때만 탐색 폴백). 같은 클래스의 복사된 프로퍼티 3개와 지역 수 `/3f`는 표(`RestorableAreas`)로 정리.
+- `WorldColorStateManager`: 뷰포트 원 변환 3벌과 `HasProperty` 분기를 `ViewportCircle`과 도우미 두 개로, 기본 회색화 계산 중복은 `ComputeDefaultGreyscaleBlend`로.
+- `StageRestartManager`: 수동 재시작과 사망 재시작의 같은 꼬리를 `FinishRestartAndLoad`로.
+- `ColorRestoredObject`가 `ColorWorld.AmountAt`을 쓰도록(직접 매니저를 조회하던 복사본 제거).
+
+**확인한 것**: 컴파일 경고는 기존 1건(`disableConfinerDuringRestartCameraMove`)만, EditMode 44개 통과(기존 36 + `AbilityCatalog` 4 + `GameSession` 4). `Meadow_Rift` 전 구간 봇을 리팩터링 뒤에 다시 돌려 이전과 같은 수치로 통과(수정 점등 → 문 열림, 사망 헬퍼, 영구 컬러, 허브 밝기). 임시 컨베이어 위에서 플레이어와 큐브가 같은 속도로 실려 가고 벗어나면 속도가 0으로 돌아옴. `PlayerKill`은 첫 호출 true, 죽은 동안 두 번째 false, 부활 정상. 레거시 `map1-4`(`RoomInfo` 없음)에서 `ElectricWall`: 큐브가 빔 중간을 막으면 7조각 중 4개만 켜지고 치우면 7개 복구, 빔 안에 서면 사망.
+
+**일부러 하지 않은 것 (보류, 이유와 함께)**
+- `PlayerLogic`(929줄) 분할: `ConveyorContact`만 먼저 뺐다. 다음 후보는 `PlayerFeedback`(SFX, VFX, 애니메이션), `PlayerInteractor`, 밀기 센서, 바닥 센서 순이다(상태가 없는 것부터).
+- `PushableStepCorrection`(670줄, 이름과 달리 4가지 책임)과 플레이어/상자 단차 보정의 병합: 둘이 같지 않고(머리 위 법선 검사, 올라선 상자 무시 등) 상자 밀기 체감이 달라질 수 있어 **고위험**.
+- `SwitchLogic`(901줄, `switchType` 13분기, 정적 상태): 두 컴포넌트로 쪼개면 `Last/` 씬과 프리팹의 직렬화, 외부 호출(`Laser`, `SurfaceCrawler`, `SlimeRiftLink`)이 깨진다. 쪼개지 말고 내부 협력자(카메라 포커스)만 뺀다. **`SlimeRiftLink`의 폴링을 `GravityManager` 이벤트로 바꾸지 말 것**: `StartTimedFloating`이 소유자를 정하기 전에 락을 걸어 이벤트가 먼저 오면 슬라임이 모든 틈으로 간다.
+- `ClearDoor`와 `SwitchLogic`의 카메라 연출 공용화: 타이밍 위험이 크고 `ClearDoor`는 M7 삭제 대상.
+- `RailSaw`(840줄): 순수 경로(`PolylinePath`)와 화면 구성(`RailSawVisuals`) 분리, `ElectricBarrier`와 공통 `JamFx`. 중간 위험(`ExecuteAlways`, `hideFlags`). 필요해지면 `Test_RailSaw`, `Test_PathHazards`로 회귀 확인.
+- 이동 잠금을 소유자 카운트로(`SetMovementLocked(bool)`은 겹치는 호출자끼리 서로 풀 수 있다), `Time.timeScale` 쓰기와 일시정지 소유권 일원화, Esc 이중 처리(`PauseMenuLogic`의 레거시 `Input.GetKeyDown` + `Platformer` Pause 액션): 중간 위험, 일시정지, 대화창, 사망 재시작, 로딩을 함께 확인해야 한다.
+- `StageRestartManager`(682줄) 분할(`RestartCameraDirector`, `PlayerVanishEffect`, `RespawnPointResolver`)과 이어하기, 새 게임, 삭제를 한 번에 맡는 `ProgressService` 퍼사드(`PlayerPrefs`와 `SaveSystem` 양쪽 호출). 레거시 삭제(M7)와 같이 한다.
+- `SurfaceCrawler`가 `PowerSwitch`를 못 누르는 문제(`IFireActivatable` 추가), `DoorKey`의 `FindAnyObjectByType<ClearDoor>`, `TutorialSign` 페이지 분할 알고리즘(Core로 빼면 테스트 가능), `NPCGuideLogic` 중복 블록, `Tags.Player` 같은 문자열 상수화.
+- 죽은 코드(`BaseInput`, `InputManager.SwitchToGameplay/UI`, `GameManager.GameState`, `GravityManager.SetDirection/SetFloatingMode` 등): 공개 멤버와 컴포넌트는 씬과 프리팹의 GUID 참조를 먼저 검색한 뒤 지운다.
+- **인코딩 주의**: `DoorKey.cs`, `ElectricBeamTrigger.cs`, `MirrorLogic.cs`, `IInteractable.cs`, `BaseInput.cs`, `MovingBlock.cs`, `SinglePlatformDectect.cs`는 UTF-8이 아니고, `SinglePlatformLogic.cs`는 섞여 있다. 다시 저장하지 말고 바이트를 보존하는 방식으로 고친다.
 
 ## 4. 확정한 결정
 

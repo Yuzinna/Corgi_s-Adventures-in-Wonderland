@@ -105,8 +105,7 @@ public class ColorRestoredObject : MonoBehaviour
 
 	private void Update()
 	{
-		WorldColorStateManager manager = WorldColorStateManager.Instance;
-		float colorAmount = manager != null ? manager.GetRestoreAmountAt(transform.position) : 0f;
+		float colorAmount = ColorWorld.AmountAt(transform.position);
 		float amount = mode == ColorMode.GrayOnly ? 1f - colorAmount : colorAmount;
 
 		ApplyVisual(amount);

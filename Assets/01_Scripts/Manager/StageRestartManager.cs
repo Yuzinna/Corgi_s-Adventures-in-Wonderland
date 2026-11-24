@@ -240,6 +240,23 @@ public class StageRestartManager : MonoBehaviour
 		return startObj != null ? startObj.transform : null;
 	}
 
+	/// <summary>
+	/// 재시작 연출(카메라 이동 등)이 끝난 뒤의 공통 마무리: 시간 복구, 재시작 상태 기록, 페이드인 생략 요청, 씬 로드.
+	/// 수동 재시작과 사망 재시작이 같은 꼬리를 쓴다.
+	/// </summary>
+	private void FinishRestartAndLoad(string restartScene)
+	{
+		Time.timeScale = 1f;
+		restartRoutine = null;
+		skipNextStageEntrySequence = true;
+		restoreRestartCameraZoomAfterSpawn = zoomInDuringRestartCameraMove;
+		if (SceneTransitionManager.Instance != null)
+		{
+			SceneTransitionManager.Instance.SkipNextSceneFadeIn();
+		}
+		SceneManager.LoadScene(restartScene);
+	}
+
 	private IEnumerator RestartCurrentStageRoutine()
 	{
 		Time.timeScale = 0f;
@@ -265,15 +282,7 @@ public class StageRestartManager : MonoBehaviour
 			yield return MoveCameraToPlayerStart(startPoint.position + cameraTargetOffset);
 		}
 
-		Time.timeScale = 1f;
-		restartRoutine = null;
-		skipNextStageEntrySequence = true;
-		restoreRestartCameraZoomAfterSpawn = zoomInDuringRestartCameraMove;
-		if (SceneTransitionManager.Instance != null)
-		{
-			SceneTransitionManager.Instance.SkipNextSceneFadeIn();
-		}
-		SceneManager.LoadScene(restartScene);
+		FinishRestartAndLoad(restartScene);
 	}
 
 	private IEnumerator RestartCurrentStageAfterDeathRoutine()
@@ -313,15 +322,7 @@ public class StageRestartManager : MonoBehaviour
 			ClearFrozenDeathCamera();
 		}
 
-		Time.timeScale = 1f;
-		restartRoutine = null;
-		skipNextStageEntrySequence = true;
-		restoreRestartCameraZoomAfterSpawn = zoomInDuringRestartCameraMove;
-		if (SceneTransitionManager.Instance != null)
-		{
-			SceneTransitionManager.Instance.SkipNextSceneFadeIn();
-		}
-		SceneManager.LoadScene(restartScene);
+		FinishRestartAndLoad(restartScene);
 	}
 
 	/// <summary>
@@ -546,11 +547,11 @@ public class StageRestartManager : MonoBehaviour
 			confiner.enabled = true;
 		}
 
-		float startOrthographicSize = ClampOrthographicSizeToConfiner(virtualCam.Lens.OrthographicSize, confiner);
+		float startOrthographicSize = CameraConfinerUtility.ClampOrthographicSize(virtualCam.Lens.OrthographicSize, confiner);
 		float targetOrthographicSize = zoomInDuringRestartCameraMove
 			? Mathf.Min(startOrthographicSize, restartMoveOrthographicSize)
 			: startOrthographicSize;
-		SetCameraOrthographicSize(virtualCam, confiner, startOrthographicSize);
+		CameraConfinerUtility.SetOrthographicSize(virtualCam, confiner, startOrthographicSize);
 		virtualCam.CancelDamping(true);
 
 		float elapsedTime = 0f;
@@ -561,12 +562,12 @@ public class StageRestartManager : MonoBehaviour
 			float easedT = Mathf.SmoothStep(0f, 1f, t);
 			float currentOrthographicSize = Mathf.Lerp(startOrthographicSize, targetOrthographicSize, easedT);
 			restartCameraTargetObject.transform.position = Vector3.Lerp(startPosition, targetPosition, easedT);
-			SetCameraOrthographicSize(virtualCam, confiner, currentOrthographicSize);
+			CameraConfinerUtility.SetOrthographicSize(virtualCam, confiner, currentOrthographicSize);
 			virtualCam.CancelDamping(true);
 			yield return null;
 		}
 
-		SetCameraOrthographicSize(virtualCam, confiner, targetOrthographicSize);
+		CameraConfinerUtility.SetOrthographicSize(virtualCam, confiner, targetOrthographicSize);
 		restartCameraTargetObject.transform.position = targetPosition;
 		virtualCam.CancelDamping(true);
 		// This coroutine is always followed immediately by a scene reload.  Do
@@ -646,37 +647,5 @@ public class StageRestartManager : MonoBehaviour
 		}
 
 		return position;
-	}
-
-	private float ClampOrthographicSizeToConfiner(float requestedSize, CinemachineConfiner2D confiner)
-	{
-		if (confiner == null || confiner.BoundingShape2D == null || requestedSize <= 0f)
-		{
-			return requestedSize;
-		}
-
-		Bounds bounds = confiner.BoundingShape2D.bounds;
-		float aspect = Camera.main != null ? Camera.main.aspect : 16f / 9f;
-		const float boundaryPadding = 0.02f;
-		float maxFromHeight = Mathf.Max(0.5f, bounds.extents.y - boundaryPadding);
-		float maxFromWidth = Mathf.Max(0.5f, (bounds.extents.x - boundaryPadding) / aspect);
-		return Mathf.Min(requestedSize, maxFromHeight, maxFromWidth);
-	}
-
-	private void SetCameraOrthographicSize(CinemachineCamera virtualCam, CinemachineConfiner2D confiner, float orthographicSize)
-	{
-		if (virtualCam == null)
-		{
-			return;
-		}
-
-		if (!Mathf.Approximately(virtualCam.Lens.OrthographicSize, orthographicSize))
-		{
-			virtualCam.Lens.OrthographicSize = orthographicSize;
-		}
-
-		// Confiner2D deliberately does not rebuild this cache automatically when
-		// the lens changes. Without this call it keeps constraining the old zoom.
-		confiner?.InvalidateLensCache();
 	}
 }

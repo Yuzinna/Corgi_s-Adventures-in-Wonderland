@@ -59,20 +59,11 @@ public class SlimeMeeting : MonoBehaviour, IInteractable
 	private int _frameIndex;
 	private bool _busy;
 	private bool _joinStarted;
+	private PlayerLogic _lockedPlayer;
 
 	private void Reset()
 	{
-		Collider2D col = GetComponent<Collider2D>();
-		if (col != null)
-		{
-			col.isTrigger = true;
-		}
-
-		int interactableLayer = LayerMask.NameToLayer("Interactable");
-		if (interactableLayer >= 0)
-		{
-			gameObject.layer = interactableLayer;
-		}
+		InteractableDefaults.Apply(this);
 	}
 
 	private void Awake()
@@ -151,6 +142,7 @@ public class SlimeMeeting : MonoBehaviour, IInteractable
 	{
 		// 대화창은 닫히면서 이동 잠금을 풀기 때문에 날아가는 동안 다시 잠근다.
 		player.SetMovementLocked(true);
+		_lockedPlayer = player;
 
 		PlayerCompanionSlime companion = player.GetComponentInChildren<PlayerCompanionSlime>(true);
 		Vector3 start = spriteRenderer != null ? spriteRenderer.transform.position : transform.position;
@@ -194,16 +186,33 @@ public class SlimeMeeting : MonoBehaviour, IInteractable
 
 		DialogueBox.Show(joinedLines, () =>
 		{
-			player.SetMovementLocked(false);
+			ReleasePlayer();
 			gameObject.SetActive(false);
 		}, player);
 
 		// 대화창이 열리지 못한 경우에도 코기가 갇히지 않게 한다.
 		if (!DialogueBox.IsOpen)
 		{
-			player.SetMovementLocked(false);
+			ReleasePlayer();
 			gameObject.SetActive(false);
 		}
+	}
+
+	private void ReleasePlayer()
+	{
+		if (_lockedPlayer != null)
+		{
+			_lockedPlayer.SetMovementLocked(false);
+		}
+
+		_lockedPlayer = null;
+	}
+
+	private void OnDisable()
+	{
+		// 합류 연출 도중에 방을 떠나거나 오브젝트가 꺼져도 플레이어가 잠긴 채로 남지 않게 한다. 정상 종료 때는 이미 풀려 있어 아무 일도 하지 않는다.
+		ReleasePlayer();
+		_busy = false;
 	}
 
 	private void AnimateFrames(Sprite[] frames, float rate)

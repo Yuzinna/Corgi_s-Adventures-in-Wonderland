@@ -1,5 +1,4 @@
 using UnityEngine;
-using UnityEngine.SceneManagement;
 
 [RequireComponent(typeof(Rigidbody2D))]
 [RequireComponent(typeof(CircleCollider2D))]
@@ -70,11 +69,7 @@ public class RollingBoulder : MonoBehaviour
 		// 1. 코기와 부딪혔을 때 (즉사)
 		if (collision.gameObject.CompareTag("Player"))
 		{
-			if (killSfx != null && SfxManager.Instance != null) SfxManager.Instance.PlaySfx(killSfx);
-
-			PlayerDeath playerDeath = collision.gameObject.GetComponent<PlayerDeath>();
-			if (playerDeath != null) playerDeath.Die();
-			else SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+			PlayerKill.TryKill(collision.gameObject, killSfx);
 
 			BreakBoulder();
 			return;

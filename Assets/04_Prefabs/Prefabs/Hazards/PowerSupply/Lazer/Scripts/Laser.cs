@@ -25,6 +25,8 @@ public class Laser : MonoBehaviour
 
 	// 레이저가 부딪힐 레이어 설정
 	private LayerMask hitLayers;
+	// 큐브(Pushable) 레이어 마스크. FixedUpdate마다 문자열로 찾지 않도록 한 번만 구해 둔다.
+	private int pushableMask;
 	private float maxDist = 100f;
 
 	// [추가] 레이저 꺼짐 시퀀스 확인 변수
@@ -35,6 +37,20 @@ public class Laser : MonoBehaviour
 	private void Awake()
 	{
 		GetReferences();
+	}
+
+	// 스위치 연결/끊김 로그. 에디터에서만 남기고, 빌드에서는 호출과 문자열 조립이 통째로 사라진다.
+	[System.Diagnostics.Conditional("UNITY_EDITOR")]
+	private static void LogLink(bool connected, string switchName, string culprit)
+	{
+		if (connected)
+		{
+			Debug.Log($"✅ 레이저 연결됨! 스위치({switchName}) ON!");
+		}
+		else
+		{
+			Debug.LogWarning($"🚨 레이저 끊어짐! 스위치({switchName}) OFF! 범인: {culprit}");
+		}
 	}
 
 	private void GetReferences()
@@ -48,6 +64,7 @@ public class Laser : MonoBehaviour
 		// InnerSuface(Ground)는 턱 보정용으로 더 작기 때문에, 레이저는
 		// 반드시 Pushable도 함께 검사해 큐브 외형에 맞춰 차단되게 합니다.
 		hitLayers = LayerMask.GetMask("Ground", "Mirror", "Interactable", "Portal", "Pushable");
+		pushableMask = LayerMask.GetMask("Pushable");
 		// [수정 1순위 추가!] 내 몸(자식 오브젝트)에 매달려 있는 파티클 시스템을 자동으로 찾아서 할당!
 		hitSpark = GetComponentInChildren<ParticleSystem>();
 	}
@@ -67,7 +84,7 @@ public class Laser : MonoBehaviour
 			transform.position,
 			castSize,
 			transform.eulerAngles.z,
-			LayerMask.GetMask("Pushable"));
+			pushableMask);
 
 		// 포대와 큐브가 겹쳐 시작점이 큐브 안에 있는 경우도 즉시 차단합니다.
 		bool isBlockedAtSource = sourceOverlappingCube != null;
@@ -183,7 +200,7 @@ public class Laser : MonoBehaviour
 			{
 				// 도대체 누가 레이저를 막았는지(또는 허공인지) 이름을 알아냅니다.
 				string culprit = hitCollider != null ? hitCollider.gameObject.name : "허공(아무것도 없음)";
-				Debug.LogWarning($"🚨 레이저 끊어짐! 스위치({currentSwitch.name}) OFF! 범인: {culprit}");
+				LogLink(false, currentSwitch.name, culprit);
 
 				currentSwitch.SetLaserPower(false);
 			}
@@ -193,7 +210,7 @@ public class Laser : MonoBehaviour
 			// 2. 레이저가 스위치에 닿아서 켜질 때!
 			if (currentSwitch != null)
 			{
-				Debug.Log($"✅ 레이저 연결됨! 스위치({currentSwitch.name}) ON!");
+				LogLink(true, currentSwitch.name, null);
 				currentSwitch.SetLaserPower(true);
 			}
 		}

@@ -30,13 +30,12 @@ public class RoomCheckpoint : MonoBehaviour
 		}
 
 		string sceneName = gameObject.scene.name;
-		if (GameSession.LastEntranceId == _entrance.EntranceId && GameSession.LastEntranceScene == sceneName)
+		if (GameSession.IsLastEntrance(sceneName, _entrance.EntranceId))
 		{
 			return;
 		}
 
-		GameSession.LastEntranceId = _entrance.EntranceId;
-		GameSession.LastEntranceScene = sceneName;
+		GameSession.SetLastEntrance(sceneName, _entrance.EntranceId);
 		HudOverlay.Toast("체크포인트", 1.2f);
 	}
 }

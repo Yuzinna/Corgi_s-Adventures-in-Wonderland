@@ -14,17 +14,7 @@ public class ExamineObject : MonoBehaviour, IInteractable
 
 	private void Reset()
 	{
-		Collider2D col = GetComponent<Collider2D>();
-		if (col != null)
-		{
-			col.isTrigger = true;
-		}
-
-		int interactableLayer = LayerMask.NameToLayer("Interactable");
-		if (interactableLayer >= 0)
-		{
-			gameObject.layer = interactableLayer;
-		}
+		InteractableDefaults.Apply(this);
 	}
 
 	public void Interact(PlayerLogic player)

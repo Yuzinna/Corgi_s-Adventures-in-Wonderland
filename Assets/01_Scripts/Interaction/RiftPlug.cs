@@ -79,6 +79,7 @@ public class RiftPlug : MonoBehaviour, IInteractable, IInteractionGate
 	private bool _sealed;
 	private bool _busy;
 	private bool _routineStarted;
+	private PlayerLogic _lockedPlayer;
 	private float _frameTimer;
 	private int _frameIndex;
 
@@ -87,17 +88,14 @@ public class RiftPlug : MonoBehaviour, IInteractable, IInteractionGate
 
 	private void Reset()
 	{
-		Collider2D col = GetComponent<Collider2D>();
-		if (col != null)
-		{
-			col.isTrigger = true;
-		}
+		InteractableDefaults.Apply(this);
+	}
 
-		int interactableLayer = LayerMask.NameToLayer("Interactable");
-		if (interactableLayer >= 0)
-		{
-			gameObject.layer = interactableLayer;
-		}
+	private void OnDisable()
+	{
+		// 장면 도중에 이 오브젝트가 꺼지거나 사라져도(방 이동 등) 플레이어가 잠긴 채로 남지 않게 한다.
+		ReleasePlayer();
+		_busy = false;
 	}
 
 	private void Awake()
@@ -189,7 +187,7 @@ public class RiftPlug : MonoBehaviour, IInteractable, IInteractionGate
 	private IEnumerator SealRoutine(PlayerLogic player)
 	{
 		// 대화창이 닫히면서 이동 잠금을 풀기 때문에 장면 동안 다시 잠근다.
-		player.SetMovementLocked(true);
+		LockPlayer(player);
 
 		PlayerCompanionSlime companion = player.GetComponentInChildren<PlayerCompanionSlime>(true);
 		Vector3 target = plugPoint != null ? plugPoint.position : transform.position;
@@ -254,15 +252,31 @@ public class RiftPlug : MonoBehaviour, IInteractable, IInteractionGate
 
 		DialogueBox.Show(sealedLines, () =>
 		{
-			player.SetMovementLocked(false);
+			ReleasePlayer();
 			_busy = false;
 		}, player);
 
 		if (!DialogueBox.IsOpen)
 		{
-			player.SetMovementLocked(false);
+			ReleasePlayer();
 			_busy = false;
 		}
+	}
+
+	private void LockPlayer(PlayerLogic player)
+	{
+		player.SetMovementLocked(true);
+		_lockedPlayer = player;
+	}
+
+	private void ReleasePlayer()
+	{
+		if (_lockedPlayer != null)
+		{
+			_lockedPlayer.SetMovementLocked(false);
+		}
+
+		_lockedPlayer = null;
 	}
 
 	private void ApplySealedVisual()

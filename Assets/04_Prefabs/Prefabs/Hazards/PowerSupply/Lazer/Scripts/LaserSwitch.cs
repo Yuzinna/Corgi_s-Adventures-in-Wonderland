@@ -25,6 +25,8 @@ public class LaserSwitch : MonoBehaviour, IInteractable
 
 	// 💡 [핵심] 그냥 목록이 아니라, "콜라이더가 진짜 나갔는지" 검사하기 위한 딕셔너리로 변경!
 	private Dictionary<Collider2D, float> _pressingObjects = new Dictionary<Collider2D, float>();
+	// Update에서 정리할 대상을 모으는 임시 목록. 매 프레임 새로 만들지 않고 재사용한다.
+	private readonly List<Collider2D> _toRemove = new List<Collider2D>();
 
 	public Laser firstLaser;
 	private Coroutine _offTimer;
@@ -126,7 +128,8 @@ public class LaserSwitch : MonoBehaviour, IInteractable
 	private void Update()
 	{
 		bool needCheck = false;
-		List<Collider2D> toRemove = new List<Collider2D>();
+		List<Collider2D> toRemove = _toRemove;
+		toRemove.Clear();
 
 		foreach (var kvp in _pressingObjects)
 		{

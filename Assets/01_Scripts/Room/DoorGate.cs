@@ -26,9 +26,15 @@ public class DoorGate : MonoBehaviour
 	private Coroutine _shake;
 	private Coroutine _pulse;
 
+	// 연출 전의 원래 위치와 크기. 흔들림이나 반짝임이 도중에 다시 시작되어도 기준이 어긋나지 않게 처음에 한 번만 저장한다.
+	private Vector3 _lockedBasePosition;
+	private Vector3 _openBaseScale = Vector3.one;
+
 	private void Awake()
 	{
 		_exit = GetComponent<RoomExit>();
+		if (lockedVisual != null) _lockedBasePosition = lockedVisual.transform.localPosition;
+		if (openVisual != null) _openBaseScale = openVisual.transform.localScale;
 	}
 
 	private void OnEnable()
@@ -42,6 +48,10 @@ public class DoorGate : MonoBehaviour
 		_exit.Blocked -= OnBlocked;
 		_shake = null;
 		_pulse = null;
+
+		// 코루틴이 연출 도중에 멈추므로 위치와 크기를 원래대로 돌려 둔다.
+		if (lockedVisual != null) lockedVisual.transform.localPosition = _lockedBasePosition;
+		if (openVisual != null) openVisual.transform.localScale = _openBaseScale;
 	}
 
 	private void Update()
@@ -65,7 +75,7 @@ public class DoorGate : MonoBehaviour
 		if (animate && opening && openVisual != null)
 		{
 			if (_pulse != null) StopCoroutine(_pulse);
-			_pulse = StartCoroutine(Pulse(openVisual.transform));
+			_pulse = StartCoroutine(Pulse(openVisual.transform, _openBaseScale));
 		}
 	}
 
@@ -81,12 +91,11 @@ public class DoorGate : MonoBehaviour
 			StopCoroutine(_shake);
 		}
 
-		_shake = StartCoroutine(Shake(lockedVisual.transform));
+		_shake = StartCoroutine(Shake(lockedVisual.transform, _lockedBasePosition));
 	}
 
-	private IEnumerator Shake(Transform target)
+	private IEnumerator Shake(Transform target, Vector3 origin)
 	{
-		Vector3 origin = target.localPosition;
 		float elapsed = 0f;
 		while (elapsed < shakeDuration)
 		{
@@ -100,7 +109,7 @@ public class DoorGate : MonoBehaviour
 		_shake = null;
 	}
 
-	private IEnumerator Pulse(Transform target)
+	private IEnumerator Pulse(Transform target, Vector3 baseScale)
 	{
 		float duration = 0.3f;
 		float elapsed = 0f;
@@ -108,11 +117,11 @@ public class DoorGate : MonoBehaviour
 		{
 			elapsed += Time.unscaledDeltaTime;
 			float scale = 1f + Mathf.Sin(Mathf.Clamp01(elapsed / duration) * Mathf.PI) * 0.08f;
-			target.localScale = new Vector3(scale, scale, 1f);
+			target.localScale = new Vector3(baseScale.x * scale, baseScale.y * scale, baseScale.z);
 			yield return null;
 		}
 
-		target.localScale = Vector3.one;
+		target.localScale = baseScale;
 		_pulse = null;
 	}
 }

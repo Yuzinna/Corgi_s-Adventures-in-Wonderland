@@ -1,5 +1,4 @@
 ﻿using UnityEngine;
-using UnityEngine.SceneManagement;
 
 public class KillTilemap : MonoBehaviour
 {
@@ -26,22 +25,8 @@ public class KillTilemap : MonoBehaviour
 		{
 			Debug.Log($"💀 코기가 [{gameObject.name}] 함정에 닿아서 죽었습니다!");
 
-			// 1. 사운드 재생
-			if (killSfx != null && SfxManager.Instance != null)
-			{
-				SfxManager.Instance.PlaySfx(killSfx);
-			}
-
-			// 2. 플레이어 사망 처리 또는 씬 강제 재시작
-			PlayerDeath playerDeath = target.GetComponent<PlayerDeath>();
-			if (playerDeath != null)
-			{
-				playerDeath.Die();
-			}
-			else
-			{
-				SceneManager.LoadScene(SceneManager.GetActiveScene().name);
-			}
+			// 사운드, 사망 처리, PlayerDeath가 없을 때의 씬 재시작은 PlayerKill이 맡는다.
+			PlayerKill.TryKill(target, killSfx);
 		}
 	}
 }

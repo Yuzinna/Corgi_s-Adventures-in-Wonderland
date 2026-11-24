@@ -84,12 +84,7 @@ public class PlayerAbilities : MonoBehaviour
 
 	public static string DisplayName(string abilityId)
 	{
-		switch (abilityId)
-		{
-			case AbilityIds.GravityFlip: return "거꾸로 발바닥";
-			case AbilityIds.ColorBloom: return "색 번짐";
-			default: return abilityId;
-		}
+		return AbilityCatalog.DisplayName(abilityId);
 	}
 
 	/// <summary>봉인 구역 안에 있는지.</summary>

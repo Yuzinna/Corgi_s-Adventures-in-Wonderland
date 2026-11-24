@@ -63,9 +63,8 @@ public class RoomEntrance : MonoBehaviour
 				GameSession.PendingEntranceId = null;
 				if (pending != null)
 				{
-					GameSession.LastEntranceId = pendingId;
-					GameSession.LastEntranceScene = sceneName;
-					GameSession.VisitedRooms.Add(sceneName);
+					GameSession.SetLastEntrance(sceneName, pendingId);
+					GameSession.MarkVisited(sceneName);
 				}
 				else
 				{
@@ -79,9 +78,9 @@ public class RoomEntrance : MonoBehaviour
 			}
 		}
 
-		if (!string.IsNullOrEmpty(GameSession.LastEntranceId) && GameSession.LastEntranceScene == sceneName)
+		if (GameSession.TryGetLastEntrance(sceneName, out string lastEntranceId))
 		{
-			return Find(GameSession.LastEntranceId);
+			return Find(lastEntranceId);
 		}
 
 		return null;

@@ -870,32 +870,3 @@ public class SwitchLogic : MonoBehaviour, IInteractable, IInteractionGate
 		return floatingDuration;
 	}
 }
-
-public static class CameraFocusSequenceLock
-{
-	private static object _owner;
-
-	public static bool TryAcquire(object owner)
-	{
-		if (owner == null)
-		{
-			return false;
-		}
-
-		if (_owner == null || _owner == owner)
-		{
-			_owner = owner;
-			return true;
-		}
-
-		return false;
-	}
-
-	public static void Release(object owner)
-	{
-		if (_owner == owner)
-		{
-			_owner = null;
-		}
-	}
-}

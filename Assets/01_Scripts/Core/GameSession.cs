@@ -36,6 +36,35 @@ public static class GameSession
 	public static string LastEntranceId;
 	public static string LastEntranceScene;
 
+	/// <summary>sceneName 방의 "마지막으로 들어온 입구"를 기록한다. 죽으면 여기서 부활한다.</summary>
+	public static void SetLastEntrance(string sceneName, string entranceId)
+	{
+		LastEntranceScene = sceneName;
+		LastEntranceId = entranceId;
+	}
+
+	/// <summary>(sceneName, entranceId)가 이미 마지막 입구로 기록돼 있는지.</summary>
+	public static bool IsLastEntrance(string sceneName, string entranceId)
+	{
+		return LastEntranceId == entranceId && LastEntranceScene == sceneName;
+	}
+
+	/// <summary>sceneName 방에 기록된 마지막 입구가 있으면 true. 다른 방의 기록이거나 비어 있으면 false(부활에 쓰지 않는다).</summary>
+	public static bool TryGetLastEntrance(string sceneName, out string entranceId)
+	{
+		entranceId = LastEntranceId;
+		return !string.IsNullOrEmpty(LastEntranceId) && LastEntranceScene == sceneName;
+	}
+
+	/// <summary>방문한 방으로 기록한다(지도 UI용). 빈 이름은 무시한다.</summary>
+	public static void MarkVisited(string sceneName)
+	{
+		if (!string.IsNullOrEmpty(sceneName))
+		{
+			VisitedRooms.Add(sceneName);
+		}
+	}
+
 	/// <summary>true면 탐험형 경로, false면 기존 스테이지 선택 경로. 레거시를 M7까지 살려 두기 위한 분기 플래그.</summary>
 	public static bool IsExploration;
 
@@ -144,6 +173,10 @@ public static class GameSession
 		PendingEntranceId = null;
 		LastEntranceId = null;
 		LastEntranceScene = null;
+
+		// 디스크 세이브는 탐험형 세이브 포인트에서만 쓰이므로, 불러온 세션은 탐험형 경로다.
+		// (이 값이 꺼져 있으면 이어한 뒤 첫 사망에서 세이브 포인트 부활이 조용히 빠진다.)
+		IsExploration = true;
 	}
 
 	/// <summary>세이브 포인트에서 현재 상태를 디스크에 쓴다.</summary>
@@ -152,10 +185,7 @@ public static class GameSession
 		SceneName = sceneName;
 		SavePointId = savePointId;
 
-		if (!string.IsNullOrEmpty(sceneName))
-		{
-			VisitedRooms.Add(sceneName);
-		}
+		MarkVisited(sceneName);
 
 		bool saved = SaveSystem.Save(CreateSaveData(sceneName, savePointId), slot);
 		if (saved)

@@ -16,13 +16,7 @@ public class GravityObjectLogic : MonoBehaviour
 
 	private bool _isPushable;
 	private eGravityDirection _currentDirection;
-	private float _conveyorSpeed = 0f;
-	// Adjacent belt segments can exchange collision callbacks in different orders.
-	// Keep the previous speed briefly so a leaving segment cannot freeze the cube
-	// before the next segment reports its continuing contact.
-	private readonly HashSet<SurfaceEffector2D> _activeConveyorEffectors = new();
-	private const float ConveyorContactGraceTime = 0.05f;
-	private float _conveyorContactGraceTimer;
+	private readonly ConveyorContact _conveyor = new ConveyorContact();
 	private bool _isTouchingMovingBlock = false;
 	private float _externalPushAssistTimer = 0f;
 	public bool IsPushable => _isPushable;
@@ -58,7 +52,7 @@ public class GravityObjectLogic : MonoBehaviour
 		if (GravityManager.Instance == null) return;
 
 		SyncGravityState();
-		UpdateConveyorContactState();
+		_conveyor.Tick(Time.fixedDeltaTime);
 		HandlePhysicsAndConstraints();
 
 		if (_externalPushAssistTimer > 0f)
@@ -178,7 +172,7 @@ public class GravityObjectLogic : MonoBehaviour
 			// 플레이어가 OFF 상태의 상자를 직접 미는 요청은 PushableStepCorrection에서
 			// 차단합니다. 이미 허용된 아랫상자가 전달한 쌓임/연쇄 운반은 받아야
 			// 윗상자가 마찰로 함께 이동하므로 외부 밀기 보조 동안에는 고정을 풉니다.
-			if (_conveyorSpeed == 0f && !_isTouchingMovingBlock && !isExternallyPushed)
+			if (_conveyor.Speed == 0f && !_isTouchingMovingBlock && !isExternallyPushed)
 			{
 				shouldFreezeX = true;
 			}
@@ -192,7 +186,7 @@ public class GravityObjectLogic : MonoBehaviour
 			// 내가 맨 아래 깔려있는 큐브(바닥)인데, 플레이어가 실제로 미는 중이 아니라면 -> 엑스칼리버처럼 바닥에 X축 고정!
 			if (isRestingOnFloor && !isExternallyPushed)
 			{
-				if (_conveyorSpeed == 0f && !_isTouchingMovingBlock)
+				if (_conveyor.Speed == 0f && !_isTouchingMovingBlock)
 				{
 					shouldFreezeX = true;
 				}
@@ -208,9 +202,9 @@ public class GravityObjectLogic : MonoBehaviour
 
 		_rb.constraints = constraints;
 
-		if (_conveyorSpeed != 0f)
+		if (_conveyor.Speed != 0f)
 		{
-			_rb.linearVelocity = new Vector2(_conveyorSpeed, _rb.linearVelocity.y);
+			_rb.linearVelocity = new Vector2(_conveyor.Speed, _rb.linearVelocity.y);
 		}
 	}
 
@@ -229,7 +223,7 @@ public class GravityObjectLogic : MonoBehaviour
 	// ==========================================
 	private void OnCollisionEnter2D(Collision2D other)
 	{
-		UpdateConveyorSpeed(other);
+		_conveyor.OnContact(other);
 		if (other.gameObject.GetComponent<MovingBlock>() != null) _isTouchingMovingBlock = true;
 		CheckLandingEffect(other);
 	}
@@ -287,48 +281,15 @@ public class GravityObjectLogic : MonoBehaviour
 
 	private void OnCollisionStay2D(Collision2D other)
 	{
-		UpdateConveyorSpeed(other);
+		_conveyor.OnContact(other);
 		if (other.gameObject.GetComponent<MovingBlock>() != null) _isTouchingMovingBlock = true;
 	}
 
 	private void OnCollisionExit2D(Collision2D other)
 	{
-		SurfaceEffector2D effector = other.gameObject.GetComponent<SurfaceEffector2D>();
-		if (effector != null)
-		{
-			_activeConveyorEffectors.Remove(effector);
-			_conveyorContactGraceTimer = ConveyorContactGraceTime;
-		}
+		_conveyor.OnExit(other);
 
 		if (other.gameObject.GetComponent<MovingBlock>() != null) _isTouchingMovingBlock = false;
-	}
-
-	private void UpdateConveyorSpeed(Collision2D collision)
-	{
-		SurfaceEffector2D effector = collision.gameObject.GetComponent<SurfaceEffector2D>();
-		if (effector != null)
-		{
-			_activeConveyorEffectors.Add(effector);
-			_conveyorSpeed = effector.speed;
-			_conveyorContactGraceTimer = ConveyorContactGraceTime;
-		}
-	}
-
-	private void UpdateConveyorContactState()
-	{
-		_activeConveyorEffectors.RemoveWhere(effector => effector == null || !effector.isActiveAndEnabled);
-		if (_activeConveyorEffectors.Count > 0)
-		{
-			return;
-		}
-
-		if (_conveyorContactGraceTimer > 0f)
-		{
-			_conveyorContactGraceTimer -= Time.fixedDeltaTime;
-			return;
-		}
-
-		_conveyorSpeed = 0f;
 	}
 
 	public void TeleportTo(Vector2 newPosition)

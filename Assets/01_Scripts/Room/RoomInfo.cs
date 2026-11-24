@@ -85,8 +85,8 @@ public class RoomInfo : MonoBehaviour
 	{
 		get
 		{
-			Active.RemoveAll(info => info == null);
-			return Active.Count > 0 && Active[Active.Count - 1].allowGravityFlip;
+			RoomInfo top = Top;
+			return top != null && top.allowGravityFlip;
 		}
 	}
 
@@ -98,18 +98,21 @@ public class RoomInfo : MonoBehaviour
 	{
 		get
 		{
-			Active.RemoveAll(info => info == null);
-			return Active.Count > 0 && Active[Active.Count - 1].allowColorBloom;
+			RoomInfo top = Top;
+			return top != null && top.allowColorBloom;
 		}
 	}
 
 	/// <summary>탐험형 방(RoomInfo가 있는 씬)인지. 기존 Last/ 맵은 false. 매 프레임 불러도 된다.</summary>
-	public static bool HasActiveRoom
+	public static bool HasActiveRoom => Top != null;
+
+	/// <summary>켜져 있는 RoomInfo 중 가장 나중에 켜진 것. 없으면 null. 탐색하지 않으므로 매 프레임 불러도 된다.</summary>
+	private static RoomInfo Top
 	{
 		get
 		{
 			Active.RemoveAll(info => info == null);
-			return Active.Count > 0;
+			return Active.Count > 0 ? Active[Active.Count - 1] : null;
 		}
 	}
 
@@ -141,13 +144,22 @@ public class RoomInfo : MonoBehaviour
 		}
 	}
 
-	/// <summary>색을 되찾은 지역의 수(0~3).</summary>
+	/// <summary>되찾을 수 있는(색이 빠져나가는 틈이 있는) 지역. 새 지역을 늘릴 때는 여기와 RestoredFlagOf만 고친다.</summary>
+	private static readonly RoomArea[] RestorableAreas = { RoomArea.Meadow, RoomArea.Cave, RoomArea.PinkMountain };
+
+	/// <summary>색을 되찾은 지역의 수(0~RestorableAreas 수).</summary>
 	public static int RestoredAreaCount()
 	{
 		int count = 0;
-		if (GameFlags.Has(FlagIds.AreaMeadowRestored)) count++;
-		if (GameFlags.Has(FlagIds.AreaCaveRestored)) count++;
-		if (GameFlags.Has(FlagIds.AreaPinkMountainRestored)) count++;
+		for (int i = 0; i < RestorableAreas.Length; i++)
+		{
+			string flag = RestoredFlagOf(RestorableAreas[i]);
+			if (!string.IsNullOrEmpty(flag) && GameFlags.Has(flag))
+			{
+				count++;
+			}
+		}
+
 		return count;
 	}
 
@@ -159,15 +171,25 @@ public class RoomInfo : MonoBehaviour
 	{
 		if (area == RoomArea.Hub)
 		{
-			return 1f - RestoredAreaCount() / 3f;
+			return 1f - RestoredAreaCount() / (float)RestorableAreas.Length;
 		}
 
 		string flag = RestoredFlagOf(area);
 		return !string.IsNullOrEmpty(flag) && GameFlags.Has(flag) ? 0f : 1f;
 	}
 
-	/// <summary>활성 씬의 RoomInfo. 없으면 null. 호출이 잦은 곳에서 쓰지 않는다(탐색 비용).</summary>
-	public static RoomInfo Current => FindFirstObjectByType<RoomInfo>(FindObjectsInactive.Exclude);
+	/// <summary>
+	/// 활성 씬의 RoomInfo. 없으면 null. 켜진 목록을 먼저 보고, 목록이 비어 있을 때만(씬을 막 열어 아직 OnEnable 전인 시점 등) 씬을 탐색한다.
+	/// 그래서 목록이 채워진 뒤에는 매 프레임 불러도 된다.
+	/// </summary>
+	public static RoomInfo Current
+	{
+		get
+		{
+			RoomInfo top = Top;
+			return top != null ? top : FindFirstObjectByType<RoomInfo>(FindObjectsInactive.Exclude);
+		}
+	}
 
 	/// <summary>색 복원 중 점프 보너스를 줄지. RoomInfo가 없는 기존 맵(Last/)은 기존대로 true.</summary>
 	public static bool CurrentRestoredJumpBonus

@@ -1,5 +1,4 @@
 ﻿using UnityEngine;
-using UnityEngine.SceneManagement;
 
 /// <summary>
 /// 새 전기벽. 기존 ElectricWall(Assets/04_Prefabs/Prefabs/Hazards/ElectricWall/ElectricWall.cs)을 대체한다.
@@ -404,25 +403,7 @@ public class ElectricBarrier : MonoBehaviour, IPowerable
 			return;
 		}
 
-		PlayerDeath death = other.GetComponent<PlayerDeath>();
-		if (death != null)
-		{
-			if (death.IsDead)
-			{
-				return;
-			}
-
-			if (zapSfx != null && SfxManager.Instance != null)
-			{
-				SfxManager.Instance.PlaySfx(zapSfx);
-			}
-
-			death.Die();
-		}
-		else
-		{
-			SceneManager.LoadScene(SceneManager.GetActiveScene().name);
-		}
+		PlayerKill.TryKill(other.gameObject, zapSfx);
 	}
 
 	/// <summary>기둥과 빔, 판정을 length에 맞춘다. 플레이 중이 아니면 보기용으로 빔을 전체 길이로 그린다.</summary>

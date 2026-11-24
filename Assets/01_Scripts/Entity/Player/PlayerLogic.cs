@@ -107,13 +107,7 @@ public class PlayerLogic : MonoBehaviour
 	private bool _isMovementLocked;
 	private IInteractable _forcedInteractable;
 	private int _facingDir = 1;
-	private float _conveyorSpeed = 0f;
-	// Keep the previous belt speed very briefly while adjacent belt contacts are exchanged.
-	// Without this, OnCollisionExit from the previous belt can clear the speed before
-	// OnCollisionStay from the next belt is received.
-	private readonly HashSet<SurfaceEffector2D> _activeConveyorEffectors = new();
-	private const float ConveyorContactGraceTime = 0.05f;
-	private float _conveyorContactGraceTimer;
+	private readonly ConveyorContact _conveyor = new ConveyorContact();
 	private float _gravityChangeJumpLockTimer;
 
 	// 착지 연출 계산용
@@ -166,7 +160,7 @@ public class PlayerLogic : MonoBehaviour
 	private void Update()
 	{
 		UpdateLoopSfxVolume();
-		if (GameManager.Instance != null && GameManager.Instance.IsPaused) return;
+		if (IsGamePaused) return;
 		UpdateDirectionVisuals();
 		bool hasMoveInput = !_isMovementLocked && Mathf.Abs(MoveX) > 0.01f;
 		_isPushing = ShouldShowPushingAnimation(hasMoveInput);
@@ -175,13 +169,13 @@ public class PlayerLogic : MonoBehaviour
 
 	private void FixedUpdate()
 	{
-		if (GameManager.Instance != null && GameManager.Instance.IsPaused) return;
+		if (IsGamePaused) return;
 		if (_playerDeath != null && _playerDeath.IsDead) return;
 		if (_rb == null) return;
 
 		if (_particleCooldownTimer > 0f) _particleCooldownTimer -= Time.fixedDeltaTime;
 		if (_gravityChangeJumpLockTimer > 0f) _gravityChangeJumpLockTimer -= Time.fixedDeltaTime;
-		UpdateConveyorContactState();
+		_conveyor.Tick(Time.fixedDeltaTime);
 
 		bool previousGrounded = _isGrounded;
 		_isGrounded = GroundCheck();
@@ -194,6 +188,9 @@ public class PlayerLogic : MonoBehaviour
 	#endregion
 
 	#region [3. Input Methods]
+	/// <summary>일시정지 중인지. GameManager가 없는 씬(단독 테스트 등)은 일시정지가 없는 것으로 본다. 모든 입력 진입점이 같은 기준을 쓴다.</summary>
+	private static bool IsGamePaused => GameManager.Instance != null && GameManager.Instance.IsPaused;
+
 	/// <summary>PlayerInput이 좌우 입력을 넘겨줄 때 호출합니다. 이동이 잠겨 있으면 0으로 처리합니다.</summary>
 	public void SetMoveInput(float x)
 	{
@@ -210,7 +207,7 @@ public class PlayerLogic : MonoBehaviour
 		if (_isMovementLocked) return;
 		if (_gravityChangeJumpLockTimer > 0f) return;
 
-		if (GameManager.Instance != null && !GameManager.Instance.IsPaused)
+		if (!IsGamePaused)
 		{
 			_jumpInputReceived = true;
 		}
@@ -218,7 +215,7 @@ public class PlayerLogic : MonoBehaviour
 
 	public void OnInputInteract()
 	{
-		if (GameManager.Instance != null && GameManager.Instance.IsPaused) return;
+		if (IsGamePaused) return;
 
 		if (_forcedInteractable != null)
 		{
@@ -269,6 +266,7 @@ public class PlayerLogic : MonoBehaviour
 
 	public void OnInputDropThrough()
 	{
+		if (IsGamePaused) return;
 		if (_isMovementLocked) return;
 		if (!_isGrounded) return;
 
@@ -366,7 +364,7 @@ public class PlayerLogic : MonoBehaviour
 	private void HandleMovementPhysics(bool isMoving)
 	{
 		Vector2 v = _rb.linearVelocity;
-		v.x = (_isMovementLocked ? 0f : MoveX * moveSpeed) + _conveyorSpeed;
+		v.x = (_isMovementLocked ? 0f : MoveX * moveSpeed) + _conveyor.Speed;
 		_rb.linearVelocity = v;
 
 		if (_isMovementLocked)
@@ -797,7 +795,7 @@ public class PlayerLogic : MonoBehaviour
 
 	private void OnCollisionStay2D(Collision2D other)
 	{
-		UpdateConveyorSpeed(other);
+		_conveyor.OnContact(other);
 
 		if (_isMovementLocked)
 		{
@@ -885,45 +883,12 @@ public class PlayerLogic : MonoBehaviour
 
 	private void OnCollisionEnter2D(Collision2D other)
 	{
-		UpdateConveyorSpeed(other);
+		_conveyor.OnContact(other);
 	}
 
 	private void OnCollisionExit2D(Collision2D other)
 	{
-		SurfaceEffector2D effector = other.gameObject.GetComponent<SurfaceEffector2D>();
-		if (effector != null)
-		{
-			_activeConveyorEffectors.Remove(effector);
-			_conveyorContactGraceTimer = ConveyorContactGraceTime;
-		}
-	}
-
-	private void UpdateConveyorSpeed(Collision2D collision)
-	{
-		SurfaceEffector2D effector = collision.gameObject.GetComponent<SurfaceEffector2D>();
-		if (effector != null)
-		{
-			_activeConveyorEffectors.Add(effector);
-			_conveyorSpeed = effector.speed;
-			_conveyorContactGraceTimer = ConveyorContactGraceTime;
-		}
-	}
-
-	private void UpdateConveyorContactState()
-	{
-		_activeConveyorEffectors.RemoveWhere(effector => effector == null || !effector.isActiveAndEnabled);
-		if (_activeConveyorEffectors.Count > 0)
-		{
-			return;
-		}
-
-		if (_conveyorContactGraceTimer > 0f)
-		{
-			_conveyorContactGraceTimer -= Time.fixedDeltaTime;
-			return;
-		}
-
-		_conveyorSpeed = 0f;
+		_conveyor.OnExit(other);
 	}
 	#endregion
 }

@@ -44,6 +44,9 @@ Corgi's Adventures in Wonderland 작업 규칙. 세션 시작 때 자동으로 �
 - 방 이동은 `RoomExit` / `RoomEntrance`와 `SceneTransitionManager.LoadRoom(scene, entranceId)`로 한다.
   죽으면 그 방에 마지막으로 들어온 입구에서 부활하고 방 상태는 초기화된다.
 - 능력은 `PlayerAbilities`로 처리한다. 기존 퍼즐 방은 `AbilityBlockZone`(봉인 구역)으로 보호해서 퍼즐이 깨지지 않게 한다.
+- **공통 코드를 먼저 쓴다(복사하지 않는다):** 플레이어를 죽이는 위험물은 `PlayerKill.TryKill`, `IPowerable` 대상 목록은 `PowerTargets`,
+  능력 이름과 안내는 `AbilityCatalog`(`Corgi.Core`), "마지막 입구" 기록은 `GameSession.SetLastEntrance` 계열, 상호작용 오브젝트의 `Reset()`은 `InteractableDefaults.Apply`,
+  컨베이어 접촉은 `ConveyorContact`, 시네머신 줌 클램프는 `CameraConfinerUtility`를 쓴다. 보류한 큰 분할과 이유는 `progress.md` 3-21장.
 
 ## 4. 씬과 폴더 규칙
 

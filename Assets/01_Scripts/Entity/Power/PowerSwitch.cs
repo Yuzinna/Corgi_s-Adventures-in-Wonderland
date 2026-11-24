@@ -86,15 +86,7 @@ public class PowerSwitch : MonoBehaviour, IInteractable
 
 	private void SendSignal()
 	{
-		bool powered = _isOn != invertSignal;
-		for (int i = 0; i < targets.Count; i++)
-		{
-			IPowerable target = targets[i] as IPowerable;
-			if (target != null)
-			{
-				target.SetPowered(powered);
-			}
-		}
+		PowerTargets.Send(targets, _isOn != invertSignal);
 	}
 
 	private void ApplyVisual()
@@ -113,14 +105,7 @@ public class PowerSwitch : MonoBehaviour, IInteractable
 
 	private void OnValidate()
 	{
-		for (int i = 0; i < targets.Count; i++)
-		{
-			if (targets[i] != null && !(targets[i] is IPowerable))
-			{
-				Debug.LogWarning($"[PowerSwitch] '{targets[i].name}'의 {targets[i].GetType().Name}은 IPowerable이 아니라 연결할 수 없습니다.", this);
-				targets[i] = null;
-			}
-		}
+		PowerTargets.Validate(targets, this);
 
 		if (!Application.isPlaying)
 		{

@@ -241,9 +241,7 @@ public class WorldColorStateManager : MonoBehaviour
 	{
 		bool isFullColorScene = IsFullColorScene(sceneName);
 
-		defaultWorldGreyscaleBlend = (isFullColorScene
-			? worldGreyscaleBlendInFullColorScene
-			: worldGreyscaleBlendInInnerWorld) * AreaGreyscaleFactor();
+		defaultWorldGreyscaleBlend = ComputeDefaultGreyscaleBlend(isFullColorScene);
 
 		_globalColorRestored = isFullColorScene;
 		_currentGlobalColorRestore = IsWorldFullyColorRestored ? 1f : 0f;
@@ -276,9 +274,14 @@ public class WorldColorStateManager : MonoBehaviour
 	public void RefreshAreaColor()
 	{
 		bool isFullColorScene = IsFullColorScene(SceneManager.GetActiveScene().name);
-		defaultWorldGreyscaleBlend = (isFullColorScene
-			? worldGreyscaleBlendInFullColorScene
-			: worldGreyscaleBlendInInnerWorld) * AreaGreyscaleFactor();
+		defaultWorldGreyscaleBlend = ComputeDefaultGreyscaleBlend(isFullColorScene);
+	}
+
+	/// <summary>방의 기본 회색화 정도. 씬 종류(완전 컬러 씬인지)에 지역 복원 여부(AreaGreyscaleFactor)를 곱한다.</summary>
+	private float ComputeDefaultGreyscaleBlend(bool isFullColorScene)
+	{
+		float sceneBlend = isFullColorScene ? worldGreyscaleBlendInFullColorScene : worldGreyscaleBlendInInnerWorld;
+		return sceneBlend * AreaGreyscaleFactor();
 	}
 
 	private bool IsFullColorScene(string sceneName)
@@ -306,42 +309,18 @@ public class WorldColorStateManager : MonoBehaviour
 			return;
 		}
 
-		if (worldColorMaterial.HasProperty(GreyscaleBlendId))
-		{
-			worldColorMaterial.SetFloat(GreyscaleBlendId, defaultWorldGreyscaleBlend);
-		}
-
-		if (worldColorMaterial.HasProperty(GlobalColorRestoreId))
-		{
-			worldColorMaterial.SetFloat(GlobalColorRestoreId, _currentGlobalColorRestore);
-		}
-
-		Vector3 center = Vector3.zero;
-		float viewportRadius = 0f;
-		float viewportSoftness = 0.0001f;
+		SetMaterialFloat(GreyscaleBlendId, defaultWorldGreyscaleBlend);
+		SetMaterialFloat(GlobalColorRestoreId, _currentGlobalColorRestore);
 
 		Camera mainCamera = Camera.main;
+
+		ViewportCircle restoreCircle = ViewportCircle.None;
 		if (mainCamera != null && restoreCenter != null)
 		{
-			center = mainCamera.WorldToViewportPoint(restoreCenter.position);
-			Vector3 radiusPoint = mainCamera.WorldToViewportPoint(restoreCenter.position + Vector3.up * restoreRadius);
-			Vector3 softnessPoint = mainCamera.WorldToViewportPoint(restoreCenter.position + Vector3.up * restoreSoftness);
-			viewportRadius = Mathf.Abs(radiusPoint.y - center.y);
-			viewportSoftness = Mathf.Max(0.0001f, Mathf.Abs(softnessPoint.y - center.y));
+			restoreCircle = ViewportCircle.FromWorld(mainCamera, restoreCenter.position, restoreRadius, restoreSoftness);
 		}
 
-		if (worldColorMaterial.HasProperty(RestoreCenterId))
-		{
-			worldColorMaterial.SetVector(RestoreCenterId, center);
-		}
-		if (worldColorMaterial.HasProperty(RestoreRadiusId))
-		{
-			worldColorMaterial.SetFloat(RestoreRadiusId, viewportRadius);
-		}
-		if (worldColorMaterial.HasProperty(RestoreSoftnessId))
-		{
-			worldColorMaterial.SetFloat(RestoreSoftnessId, viewportSoftness);
-		}
+		ApplyCircle(RestoreCenterId, RestoreRadiusId, RestoreSoftnessId, restoreCircle);
 
 		ApplyColorSpotState(mainCamera);
 		ApplyBloomState(mainCamera);
@@ -349,66 +328,80 @@ public class WorldColorStateManager : MonoBehaviour
 
 	private void ApplyBloomState(Camera mainCamera)
 	{
-		Vector3 center = Vector3.zero;
-		float viewportRadius = 0f;
-		float viewportSoftness = 0.0001f;
+		ViewportCircle circle = ViewportCircle.None;
 		float ring = 0f;
 
 		if (mainCamera != null && IsBloomActive)
 		{
-			center = mainCamera.WorldToViewportPoint(_bloomCenter);
-			Vector3 radiusPoint = mainCamera.WorldToViewportPoint(_bloomCenter + Vector3.up * _bloomRadius);
-			Vector3 softnessPoint = mainCamera.WorldToViewportPoint(_bloomCenter + Vector3.up * _bloomSoftness);
-			viewportRadius = Mathf.Abs(radiusPoint.y - center.y);
-			viewportSoftness = Mathf.Max(0.0001f, Mathf.Abs(softnessPoint.y - center.y));
+			circle = ViewportCircle.FromWorld(mainCamera, _bloomCenter, _bloomRadius, _bloomSoftness);
 			ring = _bloomRing;
 		}
 
-		if (worldColorMaterial.HasProperty(BloomCenterId))
-		{
-			worldColorMaterial.SetVector(BloomCenterId, center);
-		}
-		if (worldColorMaterial.HasProperty(BloomRadiusId))
-		{
-			worldColorMaterial.SetFloat(BloomRadiusId, viewportRadius);
-		}
-		if (worldColorMaterial.HasProperty(BloomSoftnessId))
-		{
-			worldColorMaterial.SetFloat(BloomSoftnessId, viewportSoftness);
-		}
-		if (worldColorMaterial.HasProperty(BloomRingId))
-		{
-			worldColorMaterial.SetFloat(BloomRingId, ring);
-		}
+		ApplyCircle(BloomCenterId, BloomRadiusId, BloomSoftnessId, circle);
+		SetMaterialFloat(BloomRingId, ring);
 	}
 
 	private void ApplyColorSpotState(Camera mainCamera)
 	{
-		Vector3 spotCenter = Vector3.zero;
-		float spotViewportRadius = 0f;
-		float spotViewportSoftness = 0.0001f;
+		ViewportCircle circle = ViewportCircle.None;
 
 		if (mainCamera != null && _spotTarget != null && _spotRadius > 0f)
 		{
-			Vector3 worldPosition = _spotTarget.position;
-			spotCenter = mainCamera.WorldToViewportPoint(worldPosition);
-			Vector3 radiusPoint = mainCamera.WorldToViewportPoint(worldPosition + Vector3.up * _spotRadius);
-			Vector3 softnessPoint = mainCamera.WorldToViewportPoint(worldPosition + Vector3.up * _spotSoftness);
-			spotViewportRadius = Mathf.Abs(radiusPoint.y - spotCenter.y);
-			spotViewportSoftness = Mathf.Max(0.0001f, Mathf.Abs(softnessPoint.y - spotCenter.y));
+			circle = ViewportCircle.FromWorld(mainCamera, _spotTarget.position, _spotRadius, _spotSoftness);
 		}
 
-		if (worldColorMaterial.HasProperty(SpotCenterId))
+		ApplyCircle(SpotCenterId, SpotRadiusId, SpotSoftnessId, circle);
+	}
+
+	/// <summary>셰이더의 원 하나(중심, 반경, 가장자리 부드러움)를 머티리얼에 쓴다. 머티리얼에 없는 속성은 건너뛴다.</summary>
+	private void ApplyCircle(int centerId, int radiusId, int softnessId, ViewportCircle circle)
+	{
+		if (worldColorMaterial.HasProperty(centerId))
 		{
-			worldColorMaterial.SetVector(SpotCenterId, spotCenter);
+			worldColorMaterial.SetVector(centerId, circle.Center);
 		}
-		if (worldColorMaterial.HasProperty(SpotRadiusId))
+
+		SetMaterialFloat(radiusId, circle.Radius);
+		SetMaterialFloat(softnessId, circle.Softness);
+	}
+
+	private void SetMaterialFloat(int propertyId, float value)
+	{
+		if (worldColorMaterial.HasProperty(propertyId))
 		{
-			worldColorMaterial.SetFloat(SpotRadiusId, spotViewportRadius);
+			worldColorMaterial.SetFloat(propertyId, value);
 		}
-		if (worldColorMaterial.HasProperty(SpotSoftnessId))
+	}
+
+	/// <summary>
+	/// 월드의 원(중심, 반경, 가장자리 부드러움: 월드 유닛)을 화면 셰이더가 쓰는 뷰포트 좌표의 원으로 바꾼 값.
+	/// 반경과 부드러움은 위쪽으로 잰 뷰포트 높이다(카메라 크기에 따라 같은 월드 반경이 다른 비율이 된다).
+	/// </summary>
+	private readonly struct ViewportCircle
+	{
+		public readonly Vector3 Center;
+		public readonly float Radius;
+		public readonly float Softness;
+
+		private ViewportCircle(Vector3 center, float radius, float softness)
 		{
-			worldColorMaterial.SetFloat(SpotSoftnessId, spotViewportSoftness);
+			Center = center;
+			Radius = radius;
+			Softness = softness;
+		}
+
+		/// <summary>원이 없을 때의 값(반경 0).</summary>
+		public static ViewportCircle None => new ViewportCircle(Vector3.zero, 0f, 0.0001f);
+
+		public static ViewportCircle FromWorld(Camera camera, Vector3 worldCenter, float worldRadius, float worldSoftness)
+		{
+			Vector3 center = camera.WorldToViewportPoint(worldCenter);
+			Vector3 radiusPoint = camera.WorldToViewportPoint(worldCenter + Vector3.up * worldRadius);
+			Vector3 softnessPoint = camera.WorldToViewportPoint(worldCenter + Vector3.up * worldSoftness);
+			return new ViewportCircle(
+				center,
+				Mathf.Abs(radiusPoint.y - center.y),
+				Mathf.Max(0.0001f, Mathf.Abs(softnessPoint.y - center.y)));
 		}
 	}
 }

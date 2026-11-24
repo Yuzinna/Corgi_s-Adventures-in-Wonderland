@@ -1,5 +1,4 @@
 ﻿using UnityEngine;
-using UnityEngine.SceneManagement;
 using Unity.Cinemachine;
 
 [RequireComponent(typeof(Rigidbody2D))]
@@ -50,9 +49,19 @@ public class GravityCrusher : MonoBehaviour
 		_startPos = transform.position;
 	}
 
+	/// <summary>내리찍는 방향. 중력이 정상이면 아래, 반전이면 위. GravityManager가 없는 씬에서는 정상 중력으로 본다.</summary>
+	private static Vector2 SmashDirection
+	{
+		get
+		{
+			bool inverse = GravityManager.Instance != null && GravityManager.Instance.CurrentDirection == eGravityDirection.Inverse;
+			return inverse ? Vector2.up : Vector2.down;
+		}
+	}
+
 	private void Update()
 	{
-		Vector2 smashDirection = (GravityManager.Instance.CurrentDirection == eGravityDirection.Normal) ? Vector2.down : Vector2.up;
+		Vector2 smashDirection = SmashDirection;
 
 		if (!_isSmashing && !_isReturning)
 		{
@@ -93,7 +102,7 @@ public class GravityCrusher : MonoBehaviour
 		// ... (FixedUpdate 로직은 이전과 100% 동일하므로 건드리지 않으셔도 됩니다!)
 		if (_isSmashing)
 		{
-			Vector2 smashDirection = (GravityManager.Instance.CurrentDirection == eGravityDirection.Normal) ? Vector2.down : Vector2.up;
+			Vector2 smashDirection = SmashDirection;
 			float moveDistance = smashSpeed * Time.fixedDeltaTime;
 
 			Vector2 boxSize = new Vector2(_col.bounds.size.x * 0.85f, 0.05f);
@@ -130,7 +139,7 @@ public class GravityCrusher : MonoBehaviour
 
 				if (smashDustParticle != null)
 				{
-					float rotZ = (GravityManager.Instance.CurrentDirection == eGravityDirection.Inverse) ? 180f : 0f;
+					float rotZ = SmashDirection == Vector2.up ? 180f : 0f;
 					smashDustParticle.transform.rotation = Quaternion.Euler(0, 0, rotZ);
 					smashDustParticle.Play();
 				}
@@ -145,9 +154,6 @@ public class GravityCrusher : MonoBehaviour
 
 	private void KillPlayer(GameObject playerObj)
 	{
-		if (killSfx != null && SfxManager.Instance != null) SfxManager.Instance.PlaySfx(killSfx);
-		PlayerDeath playerDeath = playerObj.GetComponent<PlayerDeath>();
-		if (playerDeath != null) playerDeath.Die();
-		else SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+		PlayerKill.TryKill(playerObj, killSfx);
 	}
 }

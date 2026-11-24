@@ -147,4 +147,52 @@ public class GameSessionTests
 			GameFlags.OnChanged -= handler;
 		}
 	}
+
+	[Test]
+	public void LastEntrance_IsOnlyUsedInTheSameRoom()
+	{
+		GameSession.SetLastEntrance("Meadow_C01", "save_a");
+
+		Assert.IsTrue(GameSession.IsLastEntrance("Meadow_C01", "save_a"));
+		Assert.IsFalse(GameSession.IsLastEntrance("Meadow_C01", "save_b"));
+		Assert.IsFalse(GameSession.IsLastEntrance("Cave_C01", "save_a"));
+
+		Assert.IsTrue(GameSession.TryGetLastEntrance("Meadow_C01", out string id));
+		Assert.AreEqual("save_a", id);
+		Assert.IsFalse(GameSession.TryGetLastEntrance("Cave_C01", out _));
+	}
+
+	[Test]
+	public void TryGetLastEntrance_ReturnsFalse_WhenNothingRecorded()
+	{
+		Assert.IsFalse(GameSession.TryGetLastEntrance("Meadow_C01", out _));
+	}
+
+	[Test]
+	public void MarkVisited_IgnoresEmptyNames()
+	{
+		GameSession.MarkVisited("Meadow_C01");
+		GameSession.MarkVisited(null);
+		GameSession.MarkVisited("");
+
+		Assert.AreEqual(1, GameSession.VisitedRooms.Count);
+		Assert.IsTrue(GameSession.VisitedRooms.Contains("Meadow_C01"));
+	}
+
+	[Test]
+	public void LoadFromDisk_MarksTheSessionAsExploration_AndClearsEntranceState()
+	{
+		GameSession.SetLastEntrance("Meadow_C01", "save_a");
+		GameSession.PendingEntranceId = "west";
+		Assert.IsTrue(GameSession.SaveAtSavePoint("Meadow_C01", "sp1"));
+
+		GameSession.Reset();
+		Assert.IsFalse(GameSession.IsExploration);
+
+		Assert.IsTrue(GameSession.LoadFromDisk());
+
+		Assert.IsTrue(GameSession.IsExploration, "이어한 세션은 탐험형 경로여야 첫 사망에서 세이브 포인트 부활이 동작한다");
+		Assert.IsNull(GameSession.PendingEntranceId);
+		Assert.IsFalse(GameSession.TryGetLastEntrance("Meadow_C01", out _));
+	}
 }

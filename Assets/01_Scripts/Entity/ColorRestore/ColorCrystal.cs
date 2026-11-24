@@ -120,15 +120,7 @@ public class ColorCrystal : MonoBehaviour
 
 	private void SendSignal()
 	{
-		bool powered = _lit != invertSignal;
-		for (int i = 0; i < targets.Count; i++)
-		{
-			IPowerable target = targets[i] as IPowerable;
-			if (target != null)
-			{
-				target.SetPowered(powered);
-			}
-		}
+		PowerTargets.Send(targets, _lit != invertSignal);
 	}
 
 	private void ApplyVisual()
@@ -154,14 +146,7 @@ public class ColorCrystal : MonoBehaviour
 
 	private void OnValidate()
 	{
-		for (int i = 0; i < targets.Count; i++)
-		{
-			if (targets[i] != null && !(targets[i] is IPowerable))
-			{
-				Debug.LogWarning($"[ColorCrystal] '{targets[i].name}'의 {targets[i].GetType().Name}은 IPowerable이 아니라 연결할 수 없습니다.", this);
-				targets[i] = null;
-			}
-		}
+		PowerTargets.Validate(targets, this);
 	}
 
 	private void OnDrawGizmos()

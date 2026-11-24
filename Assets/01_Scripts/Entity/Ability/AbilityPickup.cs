@@ -62,7 +62,7 @@ public class AbilityPickup : MonoBehaviour
 
 		string text = !string.IsNullOrEmpty(message)
 			? message
-			: $"새로운 능력: {PlayerAbilities.DisplayName(abilityId)}\n[Q]로 중력을 뒤집는다";
+			: $"새로운 능력: {AbilityCatalog.DisplayName(abilityId)}\n{AbilityCatalog.Hint(abilityId)}";
 		HudOverlay.Toast(text, 4f);
 
 		gameObject.SetActive(false);

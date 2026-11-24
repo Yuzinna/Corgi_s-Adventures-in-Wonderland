@@ -1,5 +1,4 @@
 ﻿using UnityEngine;
-using UnityEngine.SceneManagement;
 using System.Collections.Generic; // List 사용을 위해 추가
 
 public class ElectricWall : MonoBehaviour
@@ -38,10 +37,13 @@ public class ElectricWall : MonoBehaviour
 
 	// 💡 [수정] 현재 전기장 안에 들어와 있는 모든 큐브를 추적합니다.
 	private List<Collider2D> _cubesInRange = new List<Collider2D>();
-	private bool _isElectricOn = true;
 	private float _currentBlockingX = float.MaxValue;
 	private bool _wasBlockedByCube;
 	private ParticleSystem _blockedSparkParticleInstance;
+
+	// 빔 조각 SpriteRenderer 캐시. 조각은 에디터의 SetupWall이 만들고 플레이 중에는 늘지 않아서, 자식 수가 바뀔 때만 다시 모은다.
+	private SpriteRenderer[] _beamRenderers;
+	private int _beamRendererChildCount = -1;
 
 	private void Awake()
 	{
@@ -146,6 +148,18 @@ public class ElectricWall : MonoBehaviour
 		}
 	}
 
+	private SpriteRenderer[] GetBeamRenderers()
+	{
+		int childCount = electricBeamsGroup.transform.childCount;
+		if (_beamRenderers == null || childCount != _beamRendererChildCount)
+		{
+			_beamRenderers = electricBeamsGroup.GetComponentsInChildren<SpriteRenderer>(true);
+			_beamRendererChildCount = childCount;
+		}
+
+		return _beamRenderers;
+	}
+
 	private void UpdateElectricState()
 	{
 		// 1. 가장 가까운 큐브 찾기
@@ -168,7 +182,7 @@ public class ElectricWall : MonoBehaviour
 		// electricBeamsGroup의 localPosition (0.5)을 고려해야 합니다.
 		float groupOffsetX = electricBeamsGroup.transform.localPosition.x;
 
-		SpriteRenderer[] renderers = electricBeamsGroup.GetComponentsInChildren<SpriteRenderer>(true);
+		SpriteRenderer[] renderers = GetBeamRenderers();
 		foreach (var sr in renderers)
 		{
 			// 각 조각의 부모(ElectricWall) 기준 실제 X 좌표 계산
@@ -317,10 +331,6 @@ public class ElectricWall : MonoBehaviour
 
 	private void KillAndRespawnPlayer(GameObject player)
 	{
-		if (zapSfx != null && SfxManager.Instance != null) SfxManager.Instance.PlaySfx(zapSfx);
-
-		PlayerDeath playerDeath = player.GetComponent<PlayerDeath>();
-		if (playerDeath != null) playerDeath.Die();
-		else SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+		PlayerKill.TryKill(player, zapSfx);
 	}
 }
