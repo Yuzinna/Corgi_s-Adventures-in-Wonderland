@@ -246,7 +246,7 @@ public class StageRestartManager : MonoBehaviour
 	/// </summary>
 	private void FinishRestartAndLoad(string restartScene)
 	{
-		Time.timeScale = 1f;
+		GameTime.ResetToNormal();
 		restartRoutine = null;
 		skipNextStageEntrySequence = true;
 		restoreRestartCameraZoomAfterSpawn = zoomInDuringRestartCameraMove;
@@ -259,12 +259,12 @@ public class StageRestartManager : MonoBehaviour
 
 	private IEnumerator RestartCurrentStageRoutine()
 	{
-		Time.timeScale = 0f;
+		GameTime.Freeze(this);
 		PlayRestartSfx();
 
 		if (GameManager.Instance != null)
 		{
-			GameManager.Instance.IsPaused = false;
+			GameManager.Instance.SetPaused(false);
 		}
 
 		string restartScene = GetRestartSceneIdentifier();
@@ -287,11 +287,11 @@ public class StageRestartManager : MonoBehaviour
 
 	private IEnumerator RestartCurrentStageAfterDeathRoutine()
 	{
-		Time.timeScale = 0f;
+		GameTime.Freeze(this);
 
 		if (GameManager.Instance != null)
 		{
-			GameManager.Instance.IsPaused = false;
+			GameManager.Instance.SetPaused(false);
 		}
 
 		string restartScene;

@@ -100,6 +100,23 @@ public class OwnerLockTests
 	}
 
 	[Test]
+	public void Clear_ReleasesEveryOwner_AndAllowsReacquiring()
+	{
+		OwnerLock gate = new OwnerLock();
+		object a = new object();
+		object b = new object();
+		gate.Acquire(a);
+		gate.Acquire(b);
+
+		gate.Clear();
+
+		Assert.IsFalse(gate.IsLocked);
+		Assert.AreEqual(0, gate.Count);
+		Assert.IsFalse(gate.IsHeldBy(a));
+		Assert.IsTrue(gate.Acquire(a));
+	}
+
+	[Test]
 	public void OwnerThatIsGone_NoLongerHoldsTheLock()
 	{
 		HashSet<object> alive = new HashSet<object>();

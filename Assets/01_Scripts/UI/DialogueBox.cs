@@ -5,7 +5,7 @@ using UnityEngine;
 using UnityEngine.UI;
 
 /// <summary>
-/// 쯔꾸르/동굴이야기식 하단 대화창. 조사할 수 있는 물건에 E를 누르면 게임이 잠시 멈추고(Time.timeScale = 0)
+/// 쯔꾸르/동굴이야기식 하단 대화창. 조사할 수 있는 물건에 E를 누르면 게임이 잠시 멈추고(GameTime.Freeze)
 /// 화면 아래 네모난 창에 문구가 한 글자씩 나온다. E로 다음 줄로 넘기고, 마지막 줄에서 E를 누르면 닫히고 게임이 다시 흐른다.
 /// 필요할 때 스스로 만들어지고 씬이 바뀌면 사라진다(HudOverlay와 같은 방식).
 /// 사용: DialogueBox.Show(new[] { "여기엔 아무것도 없다." }). 열려 있는 동안은 DialogueBox.IsOpen이 true다.
@@ -45,7 +45,6 @@ public class DialogueBox : MonoBehaviour, IInteractable
 	private bool _isOpen;
 	private bool _isTyping;
 	private Coroutine _typing;
-	private float _previousTimeScale = 1f;
 	private PlayerLogic _player;
 	private Action _onClose;
 
@@ -325,8 +324,7 @@ public class DialogueBox : MonoBehaviour, IInteractable
 		_player = player;
 		_isOpen = true;
 
-		_previousTimeScale = Time.timeScale;
-		Time.timeScale = 0f;
+		GameTime.Freeze(this);
 
 		_player.LockMovement(this);
 		_player.AddForcedInteractable(this);
@@ -422,7 +420,7 @@ public class DialogueBox : MonoBehaviour, IInteractable
 
 		_box.gameObject.SetActive(false);
 
-		Time.timeScale = Mathf.Approximately(_previousTimeScale, 0f) ? 1f : _previousTimeScale;
+		GameTime.Unfreeze(this);
 		if (_player != null)
 		{
 			_player.RemoveForcedInteractable(this);
@@ -458,10 +456,7 @@ public class DialogueBox : MonoBehaviour, IInteractable
 		if (_isOpen)
 		{
 			_isOpen = false;
-			if (Mathf.Approximately(Time.timeScale, 0f))
-			{
-				Time.timeScale = Mathf.Approximately(_previousTimeScale, 0f) ? 1f : _previousTimeScale;
-			}
+			GameTime.Unfreeze(this);
 		}
 	}
 }

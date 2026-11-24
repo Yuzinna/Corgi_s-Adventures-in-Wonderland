@@ -182,7 +182,7 @@ public class PlayerInput : BaseInput, Platformer.IPlayerActions
 
 	public void OnPause(InputAction.CallbackContext context)
 	{
-		if (context.started && GameManager.Instance != null && !DialogueBox.IsOpen)
+		if (context.started && GameManager.Instance != null)
 		{
 			GameManager.Instance.TogglePause();
 		}

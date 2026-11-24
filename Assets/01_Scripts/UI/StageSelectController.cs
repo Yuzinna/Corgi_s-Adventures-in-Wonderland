@@ -223,7 +223,7 @@ public class StageSelectController : MonoBehaviour
 	// 개별 스테이지 버튼들이 클릭되었을 때 호출할 범용 함수
 	public void ClickStageButton(string stageIdentifier)
 	{
-		Time.timeScale = 1f;
+		GameTime.ResetToNormal();
 		string sceneName = "map" + stageIdentifier;
 		GameProgressSave.BeginStageSelectSession(sceneName);
 		if (SceneTransitionManager.Instance != null)

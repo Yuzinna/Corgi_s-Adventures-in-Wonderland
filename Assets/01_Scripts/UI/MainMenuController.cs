@@ -331,7 +331,7 @@ public class MainMenuController : MonoBehaviour
 	// [스토리 모드] 처음부터 시작
 	private void ClickStoryMode()
 	{
-		Time.timeScale = 1f;
+		GameTime.ResetToNormal();
 
 		// 이전 판의 플래그, 능력, 진행 상태가 남지 않도록 새 게임 상태로 되돌린다.
 		GameSession.Reset();
@@ -346,7 +346,7 @@ public class MainMenuController : MonoBehaviour
 	// [이어하기] 마지막 스테이지부터 시작
 	private void ClickContinue()
 	{
-		Time.timeScale = 1f;
+		GameTime.ResetToNormal();
 
 		string lastPlayedScene = GameProgressSave.GetLastPlayedScene();
 
@@ -434,7 +434,7 @@ public class MainMenuController : MonoBehaviour
 	// 메인메뉴 스크립트에서는 이 함수를 지우거나 주석 처리하셔도 됩니다.
 	public void ClickSelectStageButton(int stageNumber)
 	{
-		Time.timeScale = 1f;
+		GameTime.ResetToNormal();
 		string sceneName = "map1-" + stageNumber;
 		GameProgressSave.BeginStageSelectSession(sceneName);
 		if (SceneTransitionManager.Instance != null)

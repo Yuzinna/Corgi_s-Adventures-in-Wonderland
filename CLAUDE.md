@@ -46,7 +46,7 @@ Corgi's Adventures in Wonderland 작업 규칙. 세션 시작 때 자동으로 �
 - 능력은 `PlayerAbilities`로 처리한다. 기존 퍼즐 방은 `AbilityBlockZone`(봉인 구역)으로 보호해서 퍼즐이 깨지지 않게 한다.
 - **공통 코드를 먼저 쓴다(복사하지 않는다):** 플레이어를 죽이는 위험물은 `PlayerKill.TryKill`, `IPowerable` 대상 목록은 `PowerTargets`,
   능력 이름과 안내는 `AbilityCatalog`(`Corgi.Core`), "마지막 입구" 기록은 `GameSession.SetLastEntrance` 계열, 상호작용 오브젝트의 `Reset()`은 `InteractableDefaults.Apply`,
-  컨베이어 접촉은 `ConveyorContact`, 시네머신 줌 클램프는 `CameraConfinerUtility`를 쓴다. 플레이어 이동 잠금은 `bool`이 아니라 호출자별로 `PlayerLogic.LockMovement(this)` / `UnlockMovement(this)`를, E 입력을 가로채는 대상은 `AddForcedInteractable(this)` / `RemoveForcedInteractable(this)`를 짝으로 쓴다(겹쳐도 서로의 것을 지우지 않는다). 보류한 큰 분할과 이유는 `progress.md` 3-21장.
+  컨베이어 접촉은 `ConveyorContact`, 시네머신 줌 클램프는 `CameraConfinerUtility`를 쓴다. 플레이어 이동 잠금은 `bool`이 아니라 호출자별로 `PlayerLogic.LockMovement(this)` / `UnlockMovement(this)`를, E 입력을 가로채는 대상은 `AddForcedInteractable(this)` / `RemoveForcedInteractable(this)`를 짝으로 쓴다(겹쳐도 서로의 것을 지우지 않는다). `Time.timeScale`은 직접 쓰지 않고 `GameTime.Freeze(this)` / `Unfreeze(this)`(화면 전환은 `ResetToNormal()`)를 쓴다. 일시정지는 `GameManager.SetPaused` / `TogglePause`이고 Esc는 입력 시스템의 Pause 액션 하나로만 처리한다. 보류한 큰 분할과 이유는 `progress.md` 3-21장.
 
 ## 4. 씬과 폴더 규칙
 

@@ -91,12 +91,7 @@ public class SceneTransitionManager : MonoBehaviour
 
 		isSceneTransitioning = true;
 		pendingTargetSceneName = targetSceneName;
-		Time.timeScale = 1f;
-
-		if (GameManager.Instance != null)
-		{
-			GameManager.Instance.IsPaused = false;
-		}
+		GameTime.ResetToNormal();
 
 		GameSession.IsExploration = true;
 		GameSession.PendingEntranceId = entranceId;
@@ -139,12 +134,7 @@ public class SceneTransitionManager : MonoBehaviour
 		isSceneTransitioning = true;
 		pendingTargetSceneName = targetSceneName;
 
-		Time.timeScale = 1f;
-
-		if (GameManager.Instance != null)
-		{
-			GameManager.Instance.IsPaused = false;
-		}
+		GameTime.ResetToNormal();
 
 		if (transitionRoutine != null)
 		{
@@ -164,12 +154,7 @@ public class SceneTransitionManager : MonoBehaviour
 	{
 		isSceneTransitioning = false;
 		pendingTargetSceneName = string.Empty;
-		Time.timeScale = 1f;
-
-		if (GameManager.Instance != null)
-		{
-			GameManager.Instance.IsPaused = false;
-		}
+		GameTime.ResetToNormal();
 
 		if (transitionRoutine != null)
 		{

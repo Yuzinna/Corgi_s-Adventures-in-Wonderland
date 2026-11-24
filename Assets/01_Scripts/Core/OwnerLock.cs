@@ -71,6 +71,12 @@ public sealed class OwnerLock
 		return owner != null && _owners.Contains(owner);
 	}
 
+	/// <summary>모든 호출자의 잠금을 한꺼번에 푼다(화면 전환처럼 전부 정리해야 할 때).</summary>
+	public void Clear()
+	{
+		_owners.Clear();
+	}
+
 	private void RemoveDeadOwners()
 	{
 		if (_isAlive == null || _owners.Count == 0)

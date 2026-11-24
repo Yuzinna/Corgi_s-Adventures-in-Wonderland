@@ -28,74 +28,55 @@ public class PauseMenuLogic : MonoBehaviour
 	public Slider BgmSlider;
 	public Slider SfxSlider;
 
-	private bool _isPaused;
+	// 일시정지 상태의 주인은 GameManager다(Esc는 PlayerInput의 Pause 액션이 GameManager.TogglePause로 보낸다).
+	// 이 메뉴는 그 상태를 보여 주기만 한다. 화면 전환, 재시작이 일시정지를 풀어도 메뉴가 따라서 닫힌다.
+	private static bool IsPaused => GameManager.Instance != null && GameManager.Instance.IsPaused;
 
 	private void Start()
 	{
 		UpdateStageDisplay();
 		InitializeVolumeSliders();
 
-		if (pauseMenuUI != null)
-		{
-			pauseMenuUI.SetActive(false);
-		}
+		ShowMenu(false);
 	}
 
 	private void Update()
 	{
-		if (!Input.GetKeyDown(KeyCode.Escape)) return;
-		if (DialogueBox.IsOpen) return;
+		ShowMenu(IsPaused);
+	}
 
-		if (_isPaused)
+	private void ShowMenu(bool visible)
+	{
+		if (pauseMenuUI != null && pauseMenuUI.activeSelf != visible)
 		{
-			ResumeGame();
-		}
-		else
-		{
-			PauseGame();
+			pauseMenuUI.SetActive(visible);
 		}
 	}
 
 	public void PauseGame()
 	{
-		if (pauseMenuUI != null)
-		{
-			pauseMenuUI.SetActive(true);
-		}
-
-		Time.timeScale = 0f;
-		_isPaused = true;
-
-		if (GameManager.Instance != null)
-		{
-			GameManager.Instance.IsPaused = true;
-		}
+		SetPaused(true);
 	}
 
+	/// <summary>이어하기 버튼(PauseCanvas 프리팹의 OnClick)이 부른다.</summary>
 	public void ResumeGame()
 	{
-		if (pauseMenuUI != null)
-		{
-			pauseMenuUI.SetActive(false);
-		}
+		SetPaused(false);
+	}
 
-		Time.timeScale = 1f;
-		_isPaused = false;
-
+	private void SetPaused(bool paused)
+	{
 		if (GameManager.Instance != null)
 		{
-			GameManager.Instance.IsPaused = false;
+			GameManager.Instance.SetPaused(paused);
 		}
+
+		ShowMenu(IsPaused);
 	}
 
 	public void GoToMainMenu()
 	{
-		Time.timeScale = 1f;
-
-		if (GameManager.Instance != null)
-		{
-			GameManager.Instance.IsPaused = false;
-		}
+		GameTime.ResetToNormal();
 
 		if (SceneTransitionManager.Instance != null)
 		{

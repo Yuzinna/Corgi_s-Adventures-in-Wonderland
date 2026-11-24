@@ -24,11 +24,7 @@ public class SimpleLoadingManager : MonoBehaviour
 	{
 		// Loading must keep running even if an interrupted gameplay coroutine left
 		// the time scale at zero.
-		Time.timeScale = 1f;
-		if (GameManager.Instance != null)
-		{
-			GameManager.Instance.IsPaused = false;
-		}
+		GameTime.ResetToNormal();
 
 		if (progressBarImage != null) progressBarImage.fillAmount = 0f;
 
