@@ -92,6 +92,9 @@ public class PlayerLogic : MonoBehaviour, IPlayerFeedbackSettings
 	/// <summary>코기가 바라보는 좌우 방향입니다. 오른쪽이 1, 왼쪽이 -1입니다.</summary>
 	public int FacingDir => _facingDir;
 
+	/// <summary>이동이 잠겨 있는지. 잠근 호출자가 하나라도 남아 있으면 true(LockMovement, UnlockMovement).</summary>
+	public bool IsMovementLocked => _movementLock.IsLocked;
+
 	// --- State Variables ---
 	private Rigidbody2D _rb;
 	private Collider2D _col;
@@ -101,7 +104,7 @@ public class PlayerLogic : MonoBehaviour, IPlayerFeedbackSettings
 	[SerializeField] private bool _isPushing;
 
 	private bool _jumpInputReceived = false;
-	private bool _isMovementLocked;
+	private readonly OwnerLock _movementLock = new OwnerLock(IsOwnerAlive);
 	private int _facingDir = 1;
 	private readonly ConveyorContact _conveyor = new ConveyorContact();
 	private float _gravityChangeJumpLockTimer;
@@ -149,7 +152,7 @@ public class PlayerLogic : MonoBehaviour, IPlayerFeedbackSettings
 		_feedback.UpdateLoopVolume();
 		if (IsGamePaused) return;
 		UpdateDirectionVisuals();
-		bool hasMoveInput = !_isMovementLocked && Mathf.Abs(MoveX) > 0.01f;
+		bool hasMoveInput = !IsMovementLocked && Mathf.Abs(MoveX) > 0.01f;
 		_isPushing = ShouldShowPushingAnimation(hasMoveInput);
 		UpdateAnimation();
 	}
@@ -168,7 +171,7 @@ public class PlayerLogic : MonoBehaviour, IPlayerFeedbackSettings
 		_isGrounded = GroundCheck();
 		_feedback.TrackFall(_isGrounded, previousGrounded, transform.position.y, GravityDirection);
 
-		bool hasMoveInput = !_isMovementLocked && Mathf.Abs(MoveX) > 0.01f;
+		bool hasMoveInput = !IsMovementLocked && Mathf.Abs(MoveX) > 0.01f;
 		HandleMovementPhysics(hasMoveInput);
 		HandleJumpPhysics();
 	}
@@ -181,17 +184,17 @@ public class PlayerLogic : MonoBehaviour, IPlayerFeedbackSettings
 	/// <summary>PlayerInput이 좌우 입력을 넘겨줄 때 호출합니다. 이동이 잠겨 있으면 0으로 처리합니다.</summary>
 	public void SetMoveInput(float x)
 	{
-		MoveX = _isMovementLocked ? 0f : x;
+		MoveX = IsMovementLocked ? 0f : x;
 	}
 
 	public void SetPullHeld(bool held)
 	{
-		IsPullHeld = held && !_isMovementLocked;
+		IsPullHeld = held && !IsMovementLocked;
 	}
 
 	public void OnInputJump()
 	{
-		if (_isMovementLocked) return;
+		if (IsMovementLocked) return;
 		if (_gravityChangeJumpLockTimer > 0f) return;
 
 		if (!IsGamePaused)
@@ -211,7 +214,7 @@ public class PlayerLogic : MonoBehaviour, IPlayerFeedbackSettings
 	public void OnInputDropThrough()
 	{
 		if (IsGamePaused) return;
-		if (_isMovementLocked) return;
+		if (IsMovementLocked) return;
 		if (!_isGrounded) return;
 
 		Vector2 rayStart = transform.TransformPoint(groundCheckOffset);
@@ -232,10 +235,10 @@ public class PlayerLogic : MonoBehaviour, IPlayerFeedbackSettings
 	private void HandleMovementPhysics(bool isMoving)
 	{
 		Vector2 v = _rb.linearVelocity;
-		v.x = (_isMovementLocked ? 0f : MoveX * moveSpeed) + _conveyor.Speed;
+		v.x = (IsMovementLocked ? 0f : MoveX * moveSpeed) + _conveyor.Speed;
 		_rb.linearVelocity = v;
 
-		if (_isMovementLocked)
+		if (IsMovementLocked)
 		{
 			_jumpInputReceived = false;
 			_feedback.StopWalkLoop();
@@ -366,7 +369,7 @@ public class PlayerLogic : MonoBehaviour, IPlayerFeedbackSettings
 	{
 		_conveyor.OnContact(other);
 
-		if (_isMovementLocked)
+		if (IsMovementLocked)
 		{
 			return;
 		}
@@ -374,20 +377,35 @@ public class PlayerLogic : MonoBehaviour, IPlayerFeedbackSettings
 		_pushSensor.HandleCollisionStay(other, MoveX, moveSpeed, GravityDirection, pushableLayers);
 	}
 
-	public void SetMovementLocked(bool locked)
+	/// <summary>
+	/// owner 몫의 이동 잠금을 건다(대화창, 연출, 사망 등). 잠그는 순간 걷던 것을 멈춘다.
+	/// 같은 owner가 다시 불러도 한 번으로 치고, 다른 호출자가 건 잠금은 owner가 풀어도 그대로 남는다.
+	/// 반드시 같은 owner(보통 this)로 UnlockMovement를 불러 풀어야 한다.
+	/// </summary>
+	public void LockMovement(object owner)
 	{
-		_isMovementLocked = locked;
-		if (locked)
+		_movementLock.Acquire(owner);
+
+		IsPullHeld = false;
+		MoveX = 0f;
+		_jumpInputReceived = false;
+		if (_rb != null)
 		{
-			IsPullHeld = false;
-			MoveX = 0f;
-			_jumpInputReceived = false;
-			if (_rb != null)
-			{
-				_rb.linearVelocity = new Vector2(0f, _rb.linearVelocity.y);
-			}
-			_feedback?.StopWalkLoop();
+			_rb.linearVelocity = new Vector2(0f, _rb.linearVelocity.y);
 		}
+		_feedback?.StopWalkLoop();
+	}
+
+	/// <summary>owner 몫의 이동 잠금을 푼다. 다른 호출자의 잠금이 남아 있으면 계속 잠겨 있다. owner가 걸지 않았다면 아무 일도 없다.</summary>
+	public void UnlockMovement(object owner)
+	{
+		_movementLock.Release(owner);
+	}
+
+	/// <summary>잠금을 건 호출자가 파괴됐는데 풀지 못한 경우에도 플레이어가 영영 잠기지 않게, 파괴된 호출자의 잠금은 없는 것으로 본다.</summary>
+	private static bool IsOwnerAlive(object owner)
+	{
+		return !(owner is UnityEngine.Object unityObject) || unityObject != null;
 	}
 
 	public void SetForcedInteractable(IInteractable interactable)

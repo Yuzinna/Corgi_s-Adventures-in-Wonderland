@@ -76,7 +76,7 @@ public class EndingStopTrigger : MonoBehaviour, IInteractable
 
 		if (lockPlayerMovement)
 		{
-			_player.SetMovementLocked(true);
+			_player.LockMovement(this);
 		}
 		_player.SetForcedInteractable(this);
 
@@ -176,7 +176,7 @@ public class EndingStopTrigger : MonoBehaviour, IInteractable
 			_player.SetForcedInteractable(null);
 			if (lockPlayerMovement)
 			{
-				_player.SetMovementLocked(false);
+				_player.UnlockMovement(this);
 			}
 		}
 	}

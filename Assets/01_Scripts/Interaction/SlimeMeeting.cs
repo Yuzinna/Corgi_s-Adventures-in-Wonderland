@@ -140,8 +140,8 @@ public class SlimeMeeting : MonoBehaviour, IInteractable
 
 	private IEnumerator JoinRoutine(PlayerLogic player)
 	{
-		// 대화창은 닫히면서 이동 잠금을 풀기 때문에 날아가는 동안 다시 잠근다.
-		player.SetMovementLocked(true);
+		// 대화창은 닫히면서 자기 몫의 이동 잠금을 풀기 때문에, 날아가는 동안 이 오브젝트 몫의 잠금을 건다.
+		player.LockMovement(this);
 		_lockedPlayer = player;
 
 		PlayerCompanionSlime companion = player.GetComponentInChildren<PlayerCompanionSlime>(true);
@@ -202,7 +202,7 @@ public class SlimeMeeting : MonoBehaviour, IInteractable
 	{
 		if (_lockedPlayer != null)
 		{
-			_lockedPlayer.SetMovementLocked(false);
+			_lockedPlayer.UnlockMovement(this);
 		}
 
 		_lockedPlayer = null;

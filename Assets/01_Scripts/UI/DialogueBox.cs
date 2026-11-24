@@ -328,7 +328,7 @@ public class DialogueBox : MonoBehaviour, IInteractable
 		_previousTimeScale = Time.timeScale;
 		Time.timeScale = 0f;
 
-		_player.SetMovementLocked(true);
+		_player.LockMovement(this);
 		_player.SetForcedInteractable(this);
 
 		bool boxAtTop = IsPlayerInLowerScreen(player);
@@ -426,7 +426,7 @@ public class DialogueBox : MonoBehaviour, IInteractable
 		if (_player != null)
 		{
 			_player.SetForcedInteractable(null);
-			_player.SetMovementLocked(false);
+			_player.UnlockMovement(this);
 		}
 
 		Action onClose = _onClose;

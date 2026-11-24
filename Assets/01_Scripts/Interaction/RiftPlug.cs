@@ -186,7 +186,7 @@ public class RiftPlug : MonoBehaviour, IInteractable, IInteractionGate
 
 	private IEnumerator SealRoutine(PlayerLogic player)
 	{
-		// 대화창이 닫히면서 이동 잠금을 풀기 때문에 장면 동안 다시 잠근다.
+		// 대화창은 닫히면서 자기 몫의 이동 잠금을 풀기 때문에, 장면 동안 이 오브젝트 몫의 잠금을 건다.
 		LockPlayer(player);
 
 		PlayerCompanionSlime companion = player.GetComponentInChildren<PlayerCompanionSlime>(true);
@@ -265,7 +265,7 @@ public class RiftPlug : MonoBehaviour, IInteractable, IInteractionGate
 
 	private void LockPlayer(PlayerLogic player)
 	{
-		player.SetMovementLocked(true);
+		player.LockMovement(this);
 		_lockedPlayer = player;
 	}
 
@@ -273,7 +273,7 @@ public class RiftPlug : MonoBehaviour, IInteractable, IInteractionGate
 	{
 		if (_lockedPlayer != null)
 		{
-			_lockedPlayer.SetMovementLocked(false);
+			_lockedPlayer.UnlockMovement(this);
 		}
 
 		_lockedPlayer = null;

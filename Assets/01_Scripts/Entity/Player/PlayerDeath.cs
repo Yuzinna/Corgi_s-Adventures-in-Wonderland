@@ -60,7 +60,7 @@ public class PlayerDeath : MonoBehaviour
 		if (_logic != null)
 		{
 			// 로직을 끄기 전에 이동을 잠가 둔다. 걷는 중에 죽어도 걷기 소리가 재시작 때까지 계속 나지 않게 한다.
-			_logic.SetMovementLocked(true);
+			_logic.LockMovement(this);
 			_logic.enabled = false;
 		}
 
