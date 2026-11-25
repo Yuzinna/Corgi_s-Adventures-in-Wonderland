@@ -113,4 +113,5 @@ M7에서 삭제할 것들이다. **새로 늘리지 않는다.**
   "기존 코드 영향" 표에 빠진 점: 씬에서 `ClearDoor`를 직접 찾아 쓰는 호출처 6곳
   (`SwitchLogic:553`, `StageRestartManager:157`, `GameplayHUD:77`, `NPCGuideLogic:260`, `DoorKey:19`, `StageValidator:18`)과
   저장 호출처(`PlayerSpawner:99,252`, `GameManager:96`). 줄 번호는 2026-11-22 기준이다. M1·M2 전에 반영한다.
+- `specs/002-exploration-structure/level-design-guide.md` — 방을 만들고 고칠 때 보는 실무 가이드(방 필수 오브젝트, 문과 입구, 대사창 만드는 법, 프리팹 카탈로그, 설계 수치). 방이나 상호작용 오브젝트를 만들 때 읽는다. 자동으로 불러오지 않으니 필요할 때 직접 읽는다.
 - `specs/001-player-movement-interaction/*` — DOTween 기반의 옛 설계다. 실제 코드(`PlayerLogic.cs`)와 다르다. 참고용으로만 본다.
