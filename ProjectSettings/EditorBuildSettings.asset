@@ -280,6 +280,9 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/00_Scenes/World/02_Cave/Cave_Rift.unity
     guid: c04f4fc038507464783bda97be176ebf
+  - enabled: 1
+    path: Assets/00_Scenes/World/_Test/Test_CrumblingFloor.unity
+    guid: 2ce0dfa5f87c9674798daab65b23b8f1
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
   m_UseUCBPForAssetBundles: 0
