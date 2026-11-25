@@ -20,6 +20,9 @@ public class RoomBuilderWindow : EditorWindow
 	private string _search = string.Empty;
 	private bool _parentToSelection;
 	private string _status = string.Empty;
+	[SerializeField] private RoomTilePainter _tiles = new RoomTilePainter();
+
+	private const string TileSection = "타일 칠하기";
 
 	[MenuItem("Tools/Corgi/Room Builder")]
 	public static void Open()
@@ -32,11 +35,34 @@ public class RoomBuilderWindow : EditorWindow
 	private void OnEnable()
 	{
 		EditorSceneManagerHooks(true);
+		_tiles.Init(message =>
+		{
+			_status = message;
+			Repaint();
+		}, Repaint);
+		SceneView.duringSceneGui += _tiles.OnSceneGUI;
+		EditorApplication.playModeStateChanged += OnPlayModeChanged;
 	}
 
 	private void OnDisable()
 	{
 		EditorSceneManagerHooks(false);
+		SceneView.duringSceneGui -= _tiles.OnSceneGUI;
+		EditorApplication.playModeStateChanged -= OnPlayModeChanged;
+	}
+
+	private void OnDestroy()
+	{
+		_tiles.TurnOff();
+		SceneView.RepaintAll();
+	}
+
+	private void OnPlayModeChanged(PlayModeStateChange change)
+	{
+		if (change == PlayModeStateChange.ExitingEditMode)
+		{
+			_tiles.TurnOff();   // 플레이 중에는 칠하지 않는다
+		}
 	}
 
 	private void EditorSceneManagerHooks(bool subscribe)
@@ -92,6 +118,7 @@ public class RoomBuilderWindow : EditorWindow
 			_scroll = EditorGUILayout.BeginScrollView(_scroll);
 			if (string.IsNullOrWhiteSpace(_search))
 			{
+				DrawTileSection();
 				foreach (string category in RoomBuilder.Categories)
 				{
 					DrawCategory(category);
@@ -108,6 +135,22 @@ public class RoomBuilderWindow : EditorWindow
 		if (!string.IsNullOrEmpty(_status))
 		{
 			EditorGUILayout.HelpBox(_status, MessageType.Info);
+		}
+	}
+
+	private void DrawTileSection()
+	{
+		if (!_open.TryGetValue(TileSection, out bool open))
+		{
+			open = true;
+		}
+
+		open = EditorGUILayout.Foldout(open, TileSection + (_tiles.IsToolActive ? "  (도구 켜짐)" : string.Empty), true, EditorStyles.foldoutHeader);
+		_open[TileSection] = open;
+		if (open)
+		{
+			_tiles.DrawGui(position.width);
+			EditorGUILayout.Space(4f);
 		}
 	}
 

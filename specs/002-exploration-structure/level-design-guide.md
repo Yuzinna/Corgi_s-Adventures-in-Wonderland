@@ -9,6 +9,7 @@
 1. `Assets/00_Scenes/template/Template.unity`를 **복제**해서 `Assets/00_Scenes/World/{지역 폴더}/`로 옮긴다. 지역 폴더는 `00_Hub, 01_Meadow, 02_Cave, 03_PinkMountain, 04_Final, _Test`다.
 2. 이름은 `{지역}_{종류}{번호}`(예: `Meadow_P03`). **프로젝트 전체에서 중복 금지**다.
 3. **Build Settings에 등록**한다.
+   지형은 Room Builder 창의 **타일 칠하기**에서 한다: 타일과 층을 고르고 도구(사각형, 붓, 지우개)를 켠 뒤 Scene 뷰에서 마우스로 칠한다. **방 테두리 칠하기**는 바닥, 벽, 천장을 한 번에 칠하고 `CameraBoundary`도 맞춘다(`progress.md` 3-33장).
 4. 끝나면 메뉴 `Tools/Corgi/Validate Current Room`을 돌린다(문 대상 씬과 입구, 입구 ID 중복, 시작 자리, 빌드 등록을 본다).
 
 > 기존 방의 **이름은 바꾸지 않는다.** 문의 `targetScene`, 입구 ID(`from_{씬 이름}`), 빌드 설정, 먹은 아이템 기록(`PersistentId`), 새 게임 시작 씬이 같이 깨진다.
