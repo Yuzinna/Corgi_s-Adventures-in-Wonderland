@@ -25,6 +25,24 @@ public static class FlagIds
 	public const string NpcBlanketGreeted = "npc_blanket_greeted";
 	public const string NpcBlanketHintGiven = "npc_blanket_hint_given";
 
+	// 동굴(챕터 2) 구출 퀘스트. 재료 3개(재료 방 P01~P03)를 모으면 오두막이 열리고, 갇힌 이와 대화하면 구출된다.
+	// 형식은 {분류}_{대상}_{상태}다. 이 값들은 Cave 방 틀(CaveRoomScaffold)이 쓴다.
+
+	/// <summary>동굴 재료 A를 얻었다(재료 방 Cave_P01).</summary>
+	public const string ItemCavePartA = "item_cave_part_a_collected";
+
+	/// <summary>동굴 재료 B를 얻었다(재료 방 Cave_P02).</summary>
+	public const string ItemCavePartB = "item_cave_part_b_collected";
+
+	/// <summary>동굴 재료 C를 얻었다(재료 방 Cave_P03).</summary>
+	public const string ItemCavePartC = "item_cave_part_c_collected";
+
+	/// <summary>광장(Cave_C03)의 빗장을 풀어 야영지(Cave_C01)로 가는 지름길이 열렸다. 영구.</summary>
+	public const string DoorCaveShortcutOpen = "door_cave_shortcut_open";
+
+	/// <summary>갇힌 이를 구했다. 능력 방(Cave_Ability)으로 가는 문을 여는 조건이다. 영구.</summary>
+	public const string NpcCaveCaptiveFreed = "npc_cave_captive_freed";
+
 	/// <summary>
 	/// 퍼즐 방을 한 번 풀었다(영구). 형식은 puzzle_{씬 이름}_solved다. 풀린 방은 다시 들어와도 보상 문이 처음부터 열려 있다.
 	/// 퍼즐 오브젝트(상자, 스위치, 열쇠)는 방에 들어올 때마다 초기화되고 이 플래그만 남는다.

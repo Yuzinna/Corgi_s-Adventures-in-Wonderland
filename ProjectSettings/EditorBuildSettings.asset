@@ -232,6 +232,30 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/00_Scenes/World/_Test/Test_ColorProps.unity
     guid: 8119b84c90a355246aa0539fd4096b33
+  - enabled: 1
+    path: Assets/00_Scenes/World/02_Cave/Cave_C01.unity
+    guid: b09e7930c4d5dd449ab09712522c8719
+  - enabled: 1
+    path: Assets/00_Scenes/World/02_Cave/Cave_C02.unity
+    guid: c60af8bcc67e21b49bb3e798bc089369
+  - enabled: 1
+    path: Assets/00_Scenes/World/02_Cave/Cave_C03.unity
+    guid: bd3d31e32589aaa45993109f527a70f1
+  - enabled: 1
+    path: Assets/00_Scenes/World/02_Cave/Cave_P01.unity
+    guid: 40642cde52426804dac2746f905e9ea5
+  - enabled: 1
+    path: Assets/00_Scenes/World/02_Cave/Cave_P02.unity
+    guid: 2979f3deabb82a0418f08dad3e7c402f
+  - enabled: 1
+    path: Assets/00_Scenes/World/02_Cave/Cave_P03.unity
+    guid: b01844fd077a6ca45afce6ddd364d0b3
+  - enabled: 1
+    path: Assets/00_Scenes/World/02_Cave/Cave_Ability.unity
+    guid: 201a903b7ae405f47bc874789887fa63
+  - enabled: 1
+    path: Assets/00_Scenes/World/02_Cave/Cave_Rift.unity
+    guid: c04f4fc038507464783bda97be176ebf
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
   m_UseUCBPForAssetBundles: 0

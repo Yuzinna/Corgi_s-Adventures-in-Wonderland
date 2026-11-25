@@ -1,7 +1,7 @@
 # 탐험형 전환 — 진행 현황
 
 기준 설계는 `design.md`(무엇을 만들 것인가)이고, 이 문서는 **어디까지 왔는가**를 적는다.
-작업을 이어갈 때 이 문서를 먼저 읽는다. 마지막 갱신: 2026-11-25(`PlayerLogic` 분할, `PlayerInteractor`, 이동 잠금, 강제 상호작용 대상, 시간과 일시정지 소유권: 3-22장, 죽은 코드 삭제와 불꽃의 스위치: 3-23장, 방 검사 `StageValidator`: 3-24장, 구멍 부유 잠금 누수 수정: 3-25장, `GravityManager` 구독 정리: 3-26장, `RoomInfo` 연결(BGM, HUD, 일시정지) 확인과 `BgmManager` 크로스페이드 수정: 3-27장, 초원 확장(갈림길 `Meadow_C00`과 퍼즐 방 `Meadow_P01`): 3-28장, 코드 구조 개선 SOLID: 3-21장).
+작업을 이어갈 때 이 문서를 먼저 읽는다. 마지막 갱신: 2026-11-25(`PlayerLogic` 분할, `PlayerInteractor`, 이동 잠금, 강제 상호작용 대상, 시간과 일시정지 소유권: 3-22장, 죽은 코드 삭제와 불꽃의 스위치: 3-23장, 방 검사 `StageValidator`: 3-24장, 구멍 부유 잠금 누수 수정: 3-25장, `GravityManager` 구독 정리: 3-26장, `RoomInfo` 연결(BGM, HUD, 일시정지) 확인과 `BgmManager` 크로스페이드 수정: 3-27장, 초원 확장(갈림길 `Meadow_C00`과 퍼즐 방 `Meadow_P01`): 3-28장, 동굴(챕터 2) 방 틀 `CaveRoomScaffold`: 3-29장, 코드 구조 개선 SOLID: 3-21장).
 `CLAUDE.md`가 이 파일을 매 세션 가져오므로 **짧게 유지한다**(끝난 항목은 줄이고, 자세한 이력은 git 로그에 맡긴다).
 
 ## 1. 한눈에 보기
@@ -11,7 +11,7 @@
 | Phase 0 (CLAUDE.md, 설계서, 죽은 코드 정리) | 완료 |
 | M1 기반 시스템 (GameFlags, SaveSystem 등) | 구현과 커밋 완료. EditMode 테스트 실행 결과는 이 문서에 기록돼 있지 않다(5장) |
 | 슬라임 동료 (M3·M4의 일부를 앞당김) | 구현 완료, 테스트 씬에서 검증함 |
-| 튜토리얼 씬 2개 + 허브 씬 | `Meadow_Start`, `Meadow_Start 2`, `Hub_Village` 구성과 플레이 확인 완료(3-12~3-14장). 허브 문이 가리키는 임시 방 4개도 있어 문 이동이 전부 이어진다(3-15장). 허브의 슬라임 합류 연출도 있다(3-16장). 허브 NPC(챕터 주민 3명 + 불의 지기)도 구현했다(3-17장). 초원 본 방은 갈림길 `Meadow_C00`(퍼즐 방 `Meadow_P01`이 가지로 붙음, 3-28장) → 긴 회랑 `Meadow_C01`(3-18장) → 중력 반전 획득 방 `Meadow_Ability`(3-19장) → 심상의 틈 방 `Meadow_Rift`(3-20장)까지 한 줄이 이어지고, 틈을 막으면 `area_meadow_restored`가 켜진다. 동굴, 분홍 산맥 등 나머지 챕터 본 방은 아직 |
+| 튜토리얼 씬 2개 + 허브 씬 | `Meadow_Start`, `Meadow_Start 2`, `Hub_Village` 구성과 플레이 확인 완료(3-12~3-14장). 허브 문이 가리키는 임시 방 4개도 있어 문 이동이 전부 이어진다(3-15장). 허브의 슬라임 합류 연출도 있다(3-16장). 허브 NPC(챕터 주민 3명 + 불의 지기)도 구현했다(3-17장). 초원 본 방은 갈림길 `Meadow_C00`(퍼즐 방 `Meadow_P01`이 가지로 붙음, 3-28장) → 긴 회랑 `Meadow_C01`(3-18장) → 중력 반전 획득 방 `Meadow_Ability`(3-19장) → 심상의 틈 방 `Meadow_Rift`(3-20장)까지 한 줄이 이어지고, 틈을 막으면 `area_meadow_restored`가 켜진다. 동굴은 틀(방 8개)만 만들었고(3-29장), 분홍 산맥 등 나머지 챕터 본 방은 아직 |
 | **M2 방 이동** | **진행 중.** 입구/출구/`LoadRoom`/입구 기반 생성과 부활 코드 작성, 컴파일 통과, `RoomInfo`(부활 방식)/`RoomSavePoint` 포함해 메인(`try-exploration`)에 병합, 테스트 씬에서 플레이 검증 완료(입구 이동, 입구 부활, 세이브 포인트 부활). `RoomInfo`를 BGM/HUD/일시정지에 연결하고 방을 옮기며 플레이로 확인함(3-27장). `StageValidator`의 방 검사는 3-24장, `GravityManager` 구독 정리는 3-26장. **M2 항목은 모두 끝났다.** 확인 중 찾은 `BgmManager` 크로스페이드 문제는 고쳤다(3-27장) |
 | **M4 능력 (최소판)** | `PlayerAbilities`, 거꾸로 발바닥(중력 반전), 능력 획득 오브젝트, 봉인 구역, 조건부 문 구현과 플레이 확인(3-7장). **HUD 능력 아이콘(지금은 글자 한 줄), 능력 획득 연출, 효과음은 아직** |
 | **색 번짐 (슬라임의 기본 능력)** | 구멍 앞 전용 방식을 대체. 구현, 컴파일, EditMode 36개 통과(기존 24 + `BloomGauge` 12), 시험 씬 `Test_ColorBloom`에서 플레이 확인(3-10장). **밸런스(반경, 속도, 게이지)와 실제 초원 맵에서의 연출 확인, 챕터 최종 구멍 연출(2차)은 아직** |
@@ -234,7 +234,7 @@
 | 씬 | 폴더 | 들어오는 문 | 도착 입구 ID | 돌아가는 문의 대상 |
 |---|---|---|---|---|
 | `Meadow_C01` (**3-18장에서 긴 회랑으로 교체**) | `01_Meadow` | 허브 중턱 왼쪽 `Door_ToChapter1` | `from_Hub_Village` | `Hub_Village`(허브 `from_Meadow_C01`) |
-| `Cave_C01` | `02_Cave` | 튜토리얼 2의 `Door_ToCave_Locked` | `from_Meadow_Start 2` | `Meadow_Start 2`(`from_Cave_C01`) |
+| `Cave_C01` (**3-29장에서 야영지로 교체**) | `02_Cave` | 튜토리얼 2의 `Door_ToCave_Locked` | `from_Meadow_Start 2` | `Meadow_Start 2`(`from_Cave_C01`) |
 | `PinkMountain_C01` | `03_PinkMountain` | 허브 중턱 오른쪽 `Door_ToChapter3` | `from_Hub_Village` | `Hub_Village`(허브 `from_PinkMountain_C01`) |
 | `Final_C01` | `04_Final` | 허브 꼭대기 `Door_ToFinal` | `from_Hub_Village` | `Hub_Village`(허브 `from_Final_C01`) |
 
@@ -568,6 +568,49 @@
 
 **아직 안 한 것(다음)**: 갈림길의 나머지 가지 `Meadow_P02`(`map1-3`), 두 번째 갈림길 `Meadow_C02`와 `P03`, `P04`(`map1-4`, `map1-5`). 각 방은 안내판 문구(예: `map1-3`의 "[ Y ] 키로 리셋"은 지금 R)와 안내 슬라임 대사를 점검한다. **비밀 길**(보상 없이 길만): 갈림길 천장의 틈(중력 반전으로 걸어 올라가는 비밀 방), 챕터 2 능력용 "금이 간 벽/바닥" 표식 자리(능력 이름은 미정). P01을 사람이 직접 풀어 보기(퍼즐 자체와 구멍 20초는 이번에 확인하지 않았다), 퍼즐 방에서 번짐을 쓸 수 없다는 안내.
 
+## 3-29. 동굴(챕터 2) 방 틀 (2026-11-25, 봇으로 이동과 진행 흐름 확인, 퍼즐과 함정은 비어 있음)
+
+사용자가 씬을 직접 손볼 것이라 **바로 플레이되고 고치기 쉬운 틀**만 만들었다(연결된 방, 문과 입구, 플래그, 조명, 체크포인트, 단순한 지형). 레퍼런스: 다크소울 3 불사자의 거리(긴 내리막 거리, 위/아래 두 길, 화톳불, 반대편에서 여는 지름길)와 동굴이야기 카즈마(갇힌 이가 있는 잠긴 오두막을 열려고 재료 3개를 모은다).
+
+```
+[Meadow_Start 2] ─ C01 야영지 ─ C02 망자의 거리 ─ C03 광장(잠긴 오두막)
+                    ▲ 지름길(C03의 빗장으로 열림)─┘   ├ P01/P02/P03 (재료 A/B/C)
+                                                      └ (갇힌 이 구출 후) Cave_Ability → Cave_Rift → 허브 지름길
+```
+
+| 씬 (`World/02_Cave/`) | 안쪽 크기 | 내용 |
+|---|---|---|
+| `Cave_C01` (임시 방 교체, GUID 유지) | 36×14 | 야영지. 화톳불, 문 3개(튜토리얼 2, C02, 지름길) |
+| `Cave_C02` | 104×24 | 윗길(윗면 y=12, x 0~49)과 그 아래 아랫길(y=0). 윗길 중간(x 38~40)에 낙하 구멍, x 50~61은 골짜기(오른쪽으로 오르는 계단 12개), x 64~74는 내려가는 계단. 골짜기 바닥에서 왼쪽이 아랫길(막다른 곳). 단차는 모두 1칸이라 능력 없이 지난다 |
+| `Cave_C03` | 72×16 | 광장. 화톳불, 지름길 빗장(x 15.5)과 문(x 19.5), 오두막과 갇힌 이(x 31~38), 재료 방 문 3개(x 45.5/51.5/57.5), 능력 방 문(x 67.5) |
+| `Cave_P01`~`P03` | 40×14, P03은 40×20 | 재료 방. 문 하나가 입구 겸 출구, 끝에 재료. P01 평지+낮은 블록, P02 계단 3칸+높은 단, P03 계단 12칸 |
+| `Cave_Ability` | 48×20 | **능력 슬롯(빈 방)**. 계단 6칸 위 알코브에 `SLOT_AbilityPickup`, 지금은 알코브의 문이 `Cave_Rift`로 간다 |
+| `Cave_Rift` | 80×14 | 종합 시험 슬롯 3개, `RiftPlug`(x 72.5), 막은 뒤 열리는 허브 지름길 문 |
+
+**진행 장치와 플래그** (`FlagIds`, 새 코드는 `KeyItemPickup` 하나뿐이고 나머지는 기존 부품 조합)
+- 재료: 재료 방 끝의 `KeyItemPickup`이 `item_cave_part_a/b/c_collected`를 켠다(영구, 획득 문구, 방에 다시 들어와도 숨음).
+- 오두막: `FlagGate`가 재료 3개가 모이면 창살을 치우고 표시등 3개를 켠다. 창살 충돌체는 **방 높이 전체**라 중력 반전으로 넘을 수 없다.
+- 갇힌 이: `NpcDialogue` 3단계(구출 / 구출 후 / 갇힘 힌트). 재료 3개가 모인 뒤 대화하면 `npc_cave_captive_freed`가 켜져 능력 방 문(`GatedDoor`)이 열린다.
+- 지름길: C03의 빗장(`NpcDialogue`)을 E로 풀면 `door_cave_shortcut_open`이 켜져 C03와 C01의 `GatedDoor`가 둘 다 열린다. 화톳불 근처라 저장하고 쓴다.
+- 틈: 새 프리팹 `World/Rift/RiftPlug.prefab`(`Meadow_Rift`의 틈을 복제, 씬은 건드리지 않음)에 `restoredFlagId`=`area_cave_restored`. 막으면 동굴 방이 영구 컬러가 되고 허브 지름길 문(입구 `from_Meadow_Start 2`, 허브 가운데 문 앞)이 열린다.
+
+**방 구조(고칠 때 기준)**: `{씬 이름}Root` 아래 `Doors`, `Checkpoints`, `Signs`, `Decor`, `Lights`, `Hazards`, `Puzzle`, `Slots`, `RoomInfo`. 지형은 `RootGrid/WallTilemap`에 `RetroCave_rules_0` 룰 타일(벽 두께 3, 바닥 윗면 y=0). `Slots` 아래 `SLOT_*` 빈 오브젝트가 채울 자리다: `SLOT_Gap_UpperLane`, `SLOT_Hazard_Street`, `SLOT_StreetReward`, `SLOT_Hazard_Descent`(C02), `SLOT_Plaza_Decor`(C03), `SLOT_Puzzle`(P01~P03), `SLOT_AbilityPickup`, `SLOT_AbilityExit`, `SLOT_AbilityTest`(Ability), `SLOT_TestSection1~3`(Rift). 조명은 `Global Light 2D` 0.5(구 `map2-x`는 0.3)에 `Torch`. 카메라 경계는 `cinemachine/CameraBoundary`의 `BoxCollider2D` 하나(방 크기와 같음). 입구 ID는 `from_{출발 씬}`, 체크포인트는 `save_cave_{방}_{a,b,..}`.
+
+**도구** `Assets/01_Scripts/Editor/CaveRoomScaffold.cs`(에디터 전용)
+- 메뉴 `Tools/Corgi/Cave/Build Chapter Frame`: 위 8개 방을 만든다. **이미 있는 씬은 건너뛴다**(예외: 루트에 `PlaceholderRoom`이 있는 `Cave_C01`만 교체). 같은 이름의 씬이 다른 폴더에 있으면 만들지 않는다. 빌드 설정에 등록한다. 방을 고친 뒤 다시 눌러도 덮어쓰지 않는다.
+- 메뉴 `Tools/Corgi/Cave/New Cave Room...`: 이름, 폭, 높이, 좌우 문 대상으로 같은 구조의 빈 방을 하나 만든다(`NewCaveRoomWindow.cs`). 대상 방에는 `from_{이 방}` 입구가 있어야 한다.
+- 메뉴 `Tools/Corgi/Cave/Make RiftPlug Prefab`: 틈 프리팹이 없을 때 `Meadow_Rift`에서 만든다(위 빌드가 자동으로 부른다).
+- 임시 그림은 기존 스프라이트다: 오두막 `HubProps/hut_a`, 갇힌 이 `flashlight`, 재료 `TutorialProps/jar`, 빗장 `crate`, 창살 `sealed_door`, 표시등 `gem_cave`.
+
+**확인한 것**(플레이 모드 봇, `SetMoveInput`/`OnInputJump`/`OnInputInteract` 직접 호출): `Validate All Rooms` 새 오류 없음(기존 시험 씬의 오류 4, 경고 9 그대로). 튜토리얼 2의 동굴 문 → `Cave_C01`(도착 (3.5, 0.62)), `Cave_C02`를 능력 없이 입구 → 낙하 구멍 → 아랫길 → 골짜기 계단 → 윗길 → 내려가는 계단 → 출구까지(20.5초), 윗길만으로 골짜기를 건너 출구까지도 통과, C02 출구 → C03 도착, C03에서 갇힌 이(갇힘 단계, 플래그 변화 없음), 빗장(지름길 문이 잠김 → 풀림, 잠긴 문에서 E는 대화창), 재료 3개 → 오두막 열림(창살 사라짐, 표시등 3개) → 갇힌 이 구출(`npc_cave_captive_freed`, 능력 방 문 열림), P01~P03 끝의 재료 획득과 재입장 시 숨김, Ability 알코브 문 → `Cave_Rift`, 틈 막기(`area_cave_restored`, 동굴 회색화 0, 허브 0.667)와 허브 지름길 문 → `Hub_Village`(도착 (0, 0.62)), 지름길로 C01 → C03(도착 (19.5, 0.62)), 체크포인트 접촉 후 사망 시 그 자리 부활.
+
+**알아 둘 것**
+- 능력 방은 비어 있다. 능력이 정해지면 `AbilityIds`와 `AbilityCatalog`에 한 줄씩 더하고 `AbilityPickup_GravityFlip`을 복제해 `SLOT_AbilityPickup`에 놓고, 알코브의 문을 `SLOT_AbilityExit` 쪽으로 옮겨 능력으로만 닿게 한다.
+- 대사, 갇힌 이의 정체(허브 손전등으로 할지)는 전부 임시다. 지형은 단순한 직사각형 채움이라 타일맵을 다시 칠해도 된다.
+- 씬 이름을 바꾸면 재료의 "먹음" 기록(`PersistentId`)이 풀린다. 이름을 정한 뒤에 쓴다.
+- 도구가 `Meadow_Rift`가 열려 있을 때 틈 프리팹을 만들면 그 씬이 수정됨(*)으로 보일 수 있다. 저장하지 않는다.
+- 아직 안 한 것: 구간별 퍼즐과 함정(톱날, 낙석, 전기벽, 번짐 사물), 전용 그림과 효과음, 챕터 2 능력, 틈 방의 종합 시험, 난이도 조정(손으로 해 보기), 이어하기 연결.
+
 ## 4. 확정한 결정
 
 - 슬라임은 어깨 스프라이트가 아니라 **코기 하위 자식 오브젝트**로 둔다(코기 시트를 다시 그리지 않아도 되고, 구멍으로 떨어져 나가는 연출이 가능).
@@ -604,7 +647,7 @@
 ## 7. 다음 할 일 (순서)
 
 0. **색 번짐:** 시험 씬 확인은 끝났고(3-10장) 챕터 끝 틈 연출은 `Meadow_Rift`에 구현했다(3-20장). 남은 것: 실제 키보드로 F를 눌러 보며 반경과 게이지를 맞추고(키 확정 포함), 틈과 파동의 효과음.
-1. 튜토리얼 1, 2, 허브 씬과 문 너머 임시 방 4개는 만들었다(3-12~3-15장). 새 게임 → 시놉시스 → 튜토리얼 1 → 튜토리얼 2 → 허브 전체 흐름을 이어서 플레이로 확인한다(아직 안 함). 초원은 `Meadow_C01` → `Meadow_Ability` → `Meadow_Rift`까지 진짜 방이다(3-18~3-20장). 이어서 동굴, 분홍 산맥의 방과 틈 방(`Cave_C01` 등 임시 방을 교체), 이어하기를 `World/` 씬에 연결, 능력 획득 연출(멈춤, 반짝임, 소리)과 HUD 아이콘.
+1. 튜토리얼 1, 2, 허브 씬과 문 너머 임시 방 4개는 만들었다(3-12~3-15장). 새 게임 → 시놉시스 → 튜토리얼 1 → 튜토리얼 2 → 허브 전체 흐름을 이어서 플레이로 확인한다(아직 안 함). 초원은 `Meadow_C01` → `Meadow_Ability` → `Meadow_Rift`까지 진짜 방이다(3-18~3-20장). 동굴은 틀이 있다(3-29장: 퍼즐, 함정, 능력, 그림은 채우는 중). 이어서 분홍 산맥의 방과 틈 방(`PinkMountain_C01` 등 임시 방을 교체), 이어하기를 `World/` 씬에 연결, 능력 획득 연출(멈춤, 반짝임, 소리)과 HUD 아이콘.
 2. **M2 방 이동** (`design.md` 7.3과 마일스톤 표 참고):
    1. ~~`RoomInfo`로 BGM, HUD, 일시정지 표시~~ (작성함, `map` 접두사는 폴백으로 유지. 플레이 확인은 3-27장)
    2. ~~`GravityManager`의 씬 로드 시 이벤트 구독자 일괄 `null` 초기화 제거, 구독자는 `OnDisable`에서 해제~~ (3-26장. 구독자는 이미 직접 해제하고 있었다)
