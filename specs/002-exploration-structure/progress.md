@@ -1,7 +1,7 @@
 # 탐험형 전환 — 진행 현황
 
 기준 설계는 `design.md`(무엇을 만들 것인가)이고, 이 문서는 **어디까지 왔는가**를 적는다.
-작업을 이어갈 때 이 문서를 먼저 읽는다. 마지막 갱신: 2026-11-25(`PlayerLogic` 분할, `PlayerInteractor`, 이동 잠금, 강제 상호작용 대상, 시간과 일시정지 소유권: 3-22장, 죽은 코드 삭제와 불꽃의 스위치: 3-23장, 방 검사 `StageValidator`: 3-24장, 구멍 부유 잠금 누수 수정: 3-25장, `GravityManager` 구독 정리: 3-26장, `RoomInfo` 연결(BGM, HUD, 일시정지) 확인과 `BgmManager` 크로스페이드 수정: 3-27장, 초원 확장(갈림길 `Meadow_C00`과 퍼즐 방 `Meadow_P01`): 3-28장, 동굴(챕터 2) 방 틀 `CaveRoomScaffold`: 3-29장, 균열 바닥 `CrumblingFloor`: 3-30장, 숲 배경 장식: 3-31장, 이벤트 관리(플래그 보고서, `StoryEvent`): 3-32장, 코드 구조 개선 SOLID: 3-21장).
+작업을 이어갈 때 이 문서를 먼저 읽는다. 마지막 갱신: 2026-11-25(`PlayerLogic` 분할, `PlayerInteractor`, 이동 잠금, 강제 상호작용 대상, 시간과 일시정지 소유권: 3-22장, 죽은 코드 삭제와 불꽃의 스위치: 3-23장, 방 검사 `StageValidator`: 3-24장, 구멍 부유 잠금 누수 수정: 3-25장, `GravityManager` 구독 정리: 3-26장, `RoomInfo` 연결(BGM, HUD, 일시정지) 확인과 `BgmManager` 크로스페이드 수정: 3-27장, 초원 확장(갈림길 `Meadow_C00`과 퍼즐 방 `Meadow_P01`): 3-28장, 동굴(챕터 2) 방 틀 `CaveRoomScaffold`: 3-29장, 균열 바닥 `CrumblingFloor`: 3-30장, 숲 배경 장식: 3-31장, 이벤트 관리(플래그 보고서, `StoryEvent`): 3-32장, 방 만들기 창 `Room Builder`: 3-33장, 코드 구조 개선 SOLID: 3-21장).
 `CLAUDE.md`가 이 파일을 매 세션 가져오므로 **짧게 유지한다**(끝난 항목은 줄이고, 자세한 이력은 git 로그에 맡긴다).
 
 ## 1. 한눈에 보기
@@ -668,6 +668,13 @@
 - `Validate All Rooms`는 이전과 같은 결과다(씬 31개로 시험 씬 하나가 늘었고, 오류 4와 경고 9는 기존 시험 씬 것, `Test_StoryEvent`는 문제 없음). 끝에 플래그 요약(경고 1: `area_pinkmountain_restored`)이 함께 나온다.
 - 확인하지 못한 것: 인스펙터 드롭다운과 경고 상자의 실제 모양(컴파일과 로직만 확인했다. 인스펙터에서 `RoomExit`나 `StoryEvent`를 눌러 보면 된다), 실제 키보드 E 입력.
 - 아직 안 한 것: `GrantAbilityStep`의 실제 효과음과 반짝임, 동굴 능력 방(`SLOT_AbilityPickup`)에 쓰기, 기존 이벤트 이전(손댈 일이 생기면 그때).
+
+## 3-33. 방 만들기 창 `Room Builder` (2026-11-25, 임시 씬에서 69개 버튼을 모두 눌러 확인함)
+
+메뉴 `Tools/Corgi/Room Builder`(`RoomBuilderWindow`, 생성 로직 `RoomBuilder`, `Assets/01_Scripts/Editor/`). 버튼 69개가 활성 씬의 Scene 뷰 가운데(0.5칸 단위)에 **기본값이 채워진 오브젝트**를 만들고 선택하며 Ctrl+Z로 되돌린다. 프리팹은 인스턴스로 놓이고, 프리팹이 없던 것(NPC `NpcDialogue`, `StoryEvent` 3종, 가장자리 통로, 키 아이템, 플래그 아이템, 능력 봉인 구역, `RoomInfo`)은 코드로 조립한다(트리거 콜라이더, 레이어, `PersistentId`, 임시 그림 포함). 세이브 포인트의 입구 ID는 `save_{씬}_{a,b,..}`로 자동, `RoomInfo`의 지역은 씬 폴더로 자동 판정한다(`_Test`는 초원).
+- **"방 필수 오브젝트 채우기"**: `Init`, `cinemachine`, `RootGrid`(오프셋 0), 일시정지 캔버스, `RoomInfo`, 시작 지점 중 **빠진 것만** 넣는다(이미 있으면 건드리지 않고, 두 번 눌러도 추가 0). Main Camera, Global Light 2D, EventSystem은 프리팹이 없어서 알려만 준다(Template 복제 권장).
+- 새 항목은 `RoomBuilder.BuildItems()`에 프리팹이면 `P(...)` 한 줄, 코드 조립이면 `Add(...)`와 만드는 메서드를 더한다.
+- 창의 실제 모양은 2026-11-26에 창 캡처로 확인했다(한글, 버튼 배치 정상). **확인하지 못한 것**: 버튼을 마우스로 직접 누르는 것(코드 호출로만 확인).
 
 ## 4. 확정한 결정
 
