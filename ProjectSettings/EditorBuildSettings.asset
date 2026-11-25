@@ -233,8 +233,32 @@ EditorBuildSettings:
     path: Assets/00_Scenes/World/_Test/Test_ColorProps.unity
     guid: 8119b84c90a355246aa0539fd4096b33
   - enabled: 1
+    path: Assets/00_Scenes/World/00_Hub/Hub_Village.unity
+    guid: c89cb17c927cf6244b24d3dac2c9a41f
+  - enabled: 1
+    path: Assets/00_Scenes/World/01_Meadow/Meadow_C01.unity
+    guid: fcfb7f8048dc21746a0988ee06fb26f1
+  - enabled: 1
     path: Assets/00_Scenes/World/02_Cave/Cave_C01.unity
     guid: b09e7930c4d5dd449ab09712522c8719
+  - enabled: 1
+    path: Assets/00_Scenes/World/03_PinkMountain/PinkMountain_C01.unity
+    guid: f079bb35344692e49aaa1d947af6e223
+  - enabled: 1
+    path: Assets/00_Scenes/World/04_Final/Final_C01.unity
+    guid: 6344a6e159f000244b444ef25a9e6a75
+  - enabled: 1
+    path: Assets/00_Scenes/World/01_Meadow/Meadow_Ability.unity
+    guid: e99d6507cd7a80d479e5336525720b9b
+  - enabled: 1
+    path: Assets/00_Scenes/World/01_Meadow/Meadow_Rift.unity
+    guid: ba79467a47b25c042b1a8137c732aec1
+  - enabled: 1
+    path: Assets/00_Scenes/World/01_Meadow/Meadow_C00.unity
+    guid: 8c40669f4c6d9d044a1ee3e258bcab2b
+  - enabled: 1
+    path: Assets/00_Scenes/World/01_Meadow/Meadow_P01.unity
+    guid: b798d5aa2994c344f8c42c6bba1473f6
   - enabled: 1
     path: Assets/00_Scenes/World/02_Cave/Cave_C02.unity
     guid: c60af8bcc67e21b49bb3e798bc089369
