@@ -28,6 +28,7 @@
 
 ### 좌표, 레이어
 
+- **지형 타일**: 타일 팔레트(`RetroPalette`) 아래쪽 세 줄에 초원(`MeadowGrass`, `MeadowSoil`, `MeadowStone`, 얇은 발판, 풀, 꽃, 덩굴)과 용암 산(`PinkRock`, `MagmaRock`, `BasaltBrick`, `LavaPool`, `LavaFall`) 타일이 있다. 풀 덮인 지형은 `MeadowGrass`로 한 번에 칠하면 윗면에 풀이 알아서 생긴다. 풀, 꽃, 덩굴, 용암 폭포는 소팅 오더가 더 높은 별도 타일맵에 놓는다(`progress.md` 3-34장).
 - **튜토리얼 두 방**(`Meadow_Start`, `Meadow_Start 2`)은 `WallTilemap` 오프셋이 (-4, -2)라서 타일 칸 (x, y)가 월드 (x-4, y-2)다. 새 방(`Meadow_C00`, 동굴)은 `RootGrid`와 타일맵을 (0, 0)으로 맞춰서 칸이 곧 월드다. Template으로 새 방을 만들 때는 (0, 0)을 권한다.
 - **지형 단차는 1칸 이하**(일반 점프 최대 약 1.37칸).
 - **E로 상호작용하는 오브젝트 = `Interactable` 레이어 + 트리거 `Collider2D`.** 컴포넌트를 붙일 때 자동으로 맞춰 준다. E는 **가장 가까운 대상 하나**만 반응하니 서로 너무 가깝게 놓지 않는다.

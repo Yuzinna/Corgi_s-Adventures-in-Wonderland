@@ -1,7 +1,7 @@
 # 탐험형 전환 — 진행 현황
 
 기준 설계는 `design.md`(무엇을 만들 것인가)이고, 이 문서는 **어디까지 왔는가**를 적는다.
-작업을 이어갈 때 이 문서를 먼저 읽는다. 마지막 갱신: 2026-11-25(`PlayerLogic` 분할, `PlayerInteractor`, 이동 잠금, 강제 상호작용 대상, 시간과 일시정지 소유권: 3-22장, 죽은 코드 삭제와 불꽃의 스위치: 3-23장, 방 검사 `StageValidator`: 3-24장, 구멍 부유 잠금 누수 수정: 3-25장, `GravityManager` 구독 정리: 3-26장, `RoomInfo` 연결(BGM, HUD, 일시정지) 확인과 `BgmManager` 크로스페이드 수정: 3-27장, 초원 확장(갈림길 `Meadow_C00`과 퍼즐 방 `Meadow_P01`): 3-28장, 동굴(챕터 2) 방 틀 `CaveRoomScaffold`: 3-29장, 균열 바닥 `CrumblingFloor`: 3-30장, 숲 배경 장식: 3-31장, 이벤트 관리(플래그 보고서, `StoryEvent`): 3-32장, 방 만들기 창 `Room Builder`: 3-33장, 코드 구조 개선 SOLID: 3-21장).
+작업을 이어갈 때 이 문서를 먼저 읽는다. 마지막 갱신: 2026-11-25(`PlayerLogic` 분할, `PlayerInteractor`, 이동 잠금, 강제 상호작용 대상, 시간과 일시정지 소유권: 3-22장, 죽은 코드 삭제와 불꽃의 스위치: 3-23장, 방 검사 `StageValidator`: 3-24장, 구멍 부유 잠금 누수 수정: 3-25장, `GravityManager` 구독 정리: 3-26장, `RoomInfo` 연결(BGM, HUD, 일시정지) 확인과 `BgmManager` 크로스페이드 수정: 3-27장, 초원 확장(갈림길 `Meadow_C00`과 퍼즐 방 `Meadow_P01`): 3-28장, 동굴(챕터 2) 방 틀 `CaveRoomScaffold`: 3-29장, 균열 바닥 `CrumblingFloor`: 3-30장, 숲 배경 장식: 3-31장, 이벤트 관리(플래그 보고서, `StoryEvent`): 3-32장, 방 만들기 창 `Room Builder`: 3-33장, 초원과 용암 산 지형 타일 세트: 3-34장, 코드 구조 개선 SOLID: 3-21장).
 `CLAUDE.md`가 이 파일을 매 세션 가져오므로 **짧게 유지한다**(끝난 항목은 줄이고, 자세한 이력은 git 로그에 맡긴다).
 
 ## 1. 한눈에 보기
@@ -676,6 +676,18 @@
 - 새 항목은 `RoomBuilder.BuildItems()`에 프리팹이면 `P(...)` 한 줄, 코드 조립이면 `Add(...)`와 만드는 메서드를 더한다.
 - 창의 실제 모양은 2026-11-26에 창 캡처로 확인했다(한글, 버튼 배치 정상). **확인하지 못한 것**: 버튼을 마우스로 직접 누르는 것(코드 호출로만 확인).
 - `PlayerStart` 프리팹의 초록 발바닥 상자(에디터용 표식)는 `PlayerStartMarker`(`Room/`)가 **`RoomInfo`가 있는 방에서만** 플레이 중에 숨긴다(에디터에서는 보이고, `Last/` 등 `RoomInfo` 없는 기존 맵은 그대로 보인다). `PlayerStart`는 새 게임 첫 방, 에디터 바로 실행, 입구 ID 오류 때의 대체 자리라서 방마다 하나씩 둔다.
+
+## 3-34. 지형 타일 세트: 초원과 용암 산 (2026-11-26, 임시 씬에서 실제 타일 에셋을 칠해 화면으로 확인함)
+
+모든 `World/` 방이 동굴 타일(`RetroCave_rules_0`) 하나만 써서 초원 방도 동굴처럼 보였다. 초원(챕터 1)과 용암 산(챕터 3)용 지형 타일 16개를 직접 그려 `Assets/02_Resources/Tilemap/`에 추가하고 타일 팔레트(`RetroPalette.prefab`) 아래쪽 세 줄에 한 칸씩 넣었다. 기존 타일과 씬은 건드리지 않았다.
+- 16x16, 16 PPU, 기존 화풍(어두운 1px 외곽선, 왼쪽 위에서 빛). 초원은 Grasslands 팔레트(초록 `#1EBC73 #239063 #165A4C`, 흙 `#9E5639 #6E3027 #412429`).
+- **룰 타일(8방향 이웃을 보는 47조각: 평지, 모서리, 안쪽 모서리, 기둥, 천장, 외톨이)**: `Meadow/MeadowGrass`(풀 덮인 흙, 윗면에 풀), `MeadowSoil`(풀 없는 흙), `MeadowStone`(이끼 낀 돌벽돌), `PinkMountain/PinkRock`(분홍 돌 + 연분홍 서리 덮개), `MagmaRock`(균열에 용암빛이 도는 현무암), `BasaltBrick`(어두운 벽돌, 틈에 불씨), `Lava/LavaPool`(애니메이션 용암, 8프레임, 윗면이 출렁이고 거품이 터짐). 평지, 안쪽 칸은 변형이 2~4개라 반복이 덜 보인다(`LavaPool`은 애니메이션이라 변형이 없다).
+- `Meadow/MeadowLedge`: 얇은 풀 발판(왼쪽 끝, 가운데, 오른쪽 끝, 하나). 충돌은 이 타일만 그림 높이(Sprite)이고 나머지는 칸 단위(Grid)다.
+- **애니메이션**: `MeadowGrassTuft`, `MeadowTallGrass`, `MeadowFlowerPink/Yellow/White/Blue`(바람에 흔들림, 장식 타일맵에 놓는다, 충돌 없음), `MeadowVine`(천장에서 늘어지는 덩굴: 위쪽에 붙은 칸/가운데/끝/하나를 위아래 이웃으로 고름), `Lava/LavaFall`(위에서 아래로 흐르는 용암 폭포, 같은 방식).
+- **쓰는 법**: 타일 팔레트에서 골라 `WallTilemap`에 칠한다. 장식(풀, 꽃, 덩굴)과 `LavaFall`은 별도 타일맵(소팅 오더가 더 높은)에 놓는다. 용암에 닿으면 죽게 하려면 `LavaPool`을 `KillTilemap`에 칠한다. **다른 종류 타일끼리는 이어 그려지지 않는다**(예: 흙 옆에 돌을 놓으면 사이에 외곽선이 생긴다). 한 지형은 한 타일로 칠하는 것을 권한다.
+- **만든 방법**: `Tools/sprite_gen/make_terrain_tiles.py`(+`terrain_lib.py`, `terrain_painters.py`)가 `Assets/02_Resources/Sprites/Tiles/`에 시트 PNG 4장과 `tiles_spec.json`(규칙 설명)을 만들고(`python -B make_terrain_tiles.py Assets/02_Resources/Sprites/Tiles [미리보기 폴더]`), 메뉴 `Corgi/Setup Terrain Tiles`(`TerrainTilesSetup.cs`)가 스프라이트를 자르고 타일 에셋과 팔레트를 만든다. 다시 실행하면 같은 에셋을 갱신하고 스프라이트 ID가 유지돼서 씬에 칠한 타일이 깨지지 않는다. 모양을 바꾸려면 `terrain_painters.py`의 색, 함수를 고친 뒤 위 두 단계를 다시 돈다.
+- **확인한 것**: 컴파일 오류 없음, 메뉴 실행 후 타일 16개와 팔레트 45칸(기존 29 + 16), 임시 씬(저장 안 함)에 실제 타일 에셋으로 초원, 돌벽, 얇은 발판, 덩굴, 분홍 돌, 현무암, 용암 웅덩이, 용암 폭포를 칠해 카메라로 찍어 규칙이 맞는 조각을 고르는 것을 확인했다(게임의 회색화 후처리 때문에 색이 흐릿하게 찍혔다).
+- **아직 안 한 것**: 실제 방에 적용(기존 방은 그대로 동굴 타일), 사람이 직접 칠해 보며 모양 다듬기, 용암 애니메이션이 게임 화면에서 도는 모습(편집 모드에서는 첫 프레임만 확인), 용암과 지형이 만나는 면의 연출, 지역별 배경 장식(분홍 산맥 나무, 용암 수정 등).
 
 ## 4. 확정한 결정
 

@@ -1,0 +1,7508 @@
+{
+ "sheets": [
+  {
+   "name": "tiles_meadow",
+   "png": "tiles_meadow.png",
+   "columns": 16,
+   "cell": 16,
+   "sprites": [
+    "MeadowGrass_00000000_v0_f0",
+    "MeadowGrass_00000010_v0_f0",
+    "MeadowGrass_00001000_v0_f0",
+    "MeadowGrass_00001010_v0_f0",
+    "MeadowGrass_00001011_v0_f0",
+    "MeadowGrass_00010000_v0_f0",
+    "MeadowGrass_00010010_v0_f0",
+    "MeadowGrass_00010110_v0_f0",
+    "MeadowGrass_00011000_v0_f0",
+    "MeadowGrass_00011010_v0_f0",
+    "MeadowGrass_00011010_v1_f0",
+    "MeadowGrass_00011010_v2_f0",
+    "MeadowGrass_00011011_v0_f0",
+    "MeadowGrass_00011011_v1_f0",
+    "MeadowGrass_00011011_v2_f0",
+    "MeadowGrass_00011110_v0_f0",
+    "MeadowGrass_00011110_v1_f0",
+    "MeadowGrass_00011110_v2_f0",
+    "MeadowGrass_00011111_v0_f0",
+    "MeadowGrass_00011111_v1_f0",
+    "MeadowGrass_00011111_v2_f0",
+    "MeadowGrass_01000000_v0_f0",
+    "MeadowGrass_01000010_v0_f0",
+    "MeadowGrass_01001000_v0_f0",
+    "MeadowGrass_01001010_v0_f0",
+    "MeadowGrass_01001010_v1_f0",
+    "MeadowGrass_01001010_v2_f0",
+    "MeadowGrass_01001011_v0_f0",
+    "MeadowGrass_01001011_v1_f0",
+    "MeadowGrass_01001011_v2_f0",
+    "MeadowGrass_01010000_v0_f0",
+    "MeadowGrass_01010010_v0_f0",
+    "MeadowGrass_01010010_v1_f0",
+    "MeadowGrass_01010010_v2_f0",
+    "MeadowGrass_01010110_v0_f0",
+    "MeadowGrass_01010110_v1_f0",
+    "MeadowGrass_01010110_v2_f0",
+    "MeadowGrass_01011000_v0_f0",
+    "MeadowGrass_01011000_v1_f0",
+    "MeadowGrass_01011000_v2_f0",
+    "MeadowGrass_01011010_v0_f0",
+    "MeadowGrass_01011011_v0_f0",
+    "MeadowGrass_01011110_v0_f0",
+    "MeadowGrass_01011111_v0_f0",
+    "MeadowGrass_01101000_v0_f0",
+    "MeadowGrass_01101010_v0_f0",
+    "MeadowGrass_01101010_v1_f0",
+    "MeadowGrass_01101010_v2_f0",
+    "MeadowGrass_01101011_v0_f0",
+    "MeadowGrass_01101011_v1_f0",
+    "MeadowGrass_01101011_v2_f0",
+    "MeadowGrass_01111000_v0_f0",
+    "MeadowGrass_01111000_v1_f0",
+    "MeadowGrass_01111000_v2_f0",
+    "MeadowGrass_01111010_v0_f0",
+    "MeadowGrass_01111011_v0_f0",
+    "MeadowGrass_01111110_v0_f0",
+    "MeadowGrass_01111111_v0_f0",
+    "MeadowGrass_11010000_v0_f0",
+    "MeadowGrass_11010010_v0_f0",
+    "MeadowGrass_11010010_v1_f0",
+    "MeadowGrass_11010010_v2_f0",
+    "MeadowGrass_11010110_v0_f0",
+    "MeadowGrass_11010110_v1_f0",
+    "MeadowGrass_11010110_v2_f0",
+    "MeadowGrass_11011000_v0_f0",
+    "MeadowGrass_11011000_v1_f0",
+    "MeadowGrass_11011000_v2_f0",
+    "MeadowGrass_11011010_v0_f0",
+    "MeadowGrass_11011011_v0_f0",
+    "MeadowGrass_11011110_v0_f0",
+    "MeadowGrass_11011111_v0_f0",
+    "MeadowGrass_11111000_v0_f0",
+    "MeadowGrass_11111000_v1_f0",
+    "MeadowGrass_11111000_v2_f0",
+    "MeadowGrass_11111010_v0_f0",
+    "MeadowGrass_11111011_v0_f0",
+    "MeadowGrass_11111110_v0_f0",
+    "MeadowGrass_11111111_v0_f0",
+    "MeadowGrass_11111111_v1_f0",
+    "MeadowGrass_11111111_v2_f0",
+    "MeadowGrass_11111111_v3_f0",
+    "MeadowSoil_00000000_v0_f0",
+    "MeadowSoil_00000010_v0_f0",
+    "MeadowSoil_00001000_v0_f0",
+    "MeadowSoil_00001010_v0_f0",
+    "MeadowSoil_00001011_v0_f0",
+    "MeadowSoil_00010000_v0_f0",
+    "MeadowSoil_00010010_v0_f0",
+    "MeadowSoil_00010110_v0_f0",
+    "MeadowSoil_00011000_v0_f0",
+    "MeadowSoil_00011010_v0_f0",
+    "MeadowSoil_00011010_v1_f0",
+    "MeadowSoil_00011010_v2_f0",
+    "MeadowSoil_00011011_v0_f0",
+    "MeadowSoil_00011011_v1_f0",
+    "MeadowSoil_00011011_v2_f0",
+    "MeadowSoil_00011110_v0_f0",
+    "MeadowSoil_00011110_v1_f0",
+    "MeadowSoil_00011110_v2_f0",
+    "MeadowSoil_00011111_v0_f0",
+    "MeadowSoil_00011111_v1_f0",
+    "MeadowSoil_00011111_v2_f0",
+    "MeadowSoil_01000000_v0_f0",
+    "MeadowSoil_01000010_v0_f0",
+    "MeadowSoil_01001000_v0_f0",
+    "MeadowSoil_01001010_v0_f0",
+    "MeadowSoil_01001010_v1_f0",
+    "MeadowSoil_01001010_v2_f0",
+    "MeadowSoil_01001011_v0_f0",
+    "MeadowSoil_01001011_v1_f0",
+    "MeadowSoil_01001011_v2_f0",
+    "MeadowSoil_01010000_v0_f0",
+    "MeadowSoil_01010010_v0_f0",
+    "MeadowSoil_01010010_v1_f0",
+    "MeadowSoil_01010010_v2_f0",
+    "MeadowSoil_01010110_v0_f0",
+    "MeadowSoil_01010110_v1_f0",
+    "MeadowSoil_01010110_v2_f0",
+    "MeadowSoil_01011000_v0_f0",
+    "MeadowSoil_01011000_v1_f0",
+    "MeadowSoil_01011000_v2_f0",
+    "MeadowSoil_01011010_v0_f0",
+    "MeadowSoil_01011011_v0_f0",
+    "MeadowSoil_01011110_v0_f0",
+    "MeadowSoil_01011111_v0_f0",
+    "MeadowSoil_01101000_v0_f0",
+    "MeadowSoil_01101010_v0_f0",
+    "MeadowSoil_01101010_v1_f0",
+    "MeadowSoil_01101010_v2_f0",
+    "MeadowSoil_01101011_v0_f0",
+    "MeadowSoil_01101011_v1_f0",
+    "MeadowSoil_01101011_v2_f0",
+    "MeadowSoil_01111000_v0_f0",
+    "MeadowSoil_01111000_v1_f0",
+    "MeadowSoil_01111000_v2_f0",
+    "MeadowSoil_01111010_v0_f0",
+    "MeadowSoil_01111011_v0_f0",
+    "MeadowSoil_01111110_v0_f0",
+    "MeadowSoil_01111111_v0_f0",
+    "MeadowSoil_11010000_v0_f0",
+    "MeadowSoil_11010010_v0_f0",
+    "MeadowSoil_11010010_v1_f0",
+    "MeadowSoil_11010010_v2_f0",
+    "MeadowSoil_11010110_v0_f0",
+    "MeadowSoil_11010110_v1_f0",
+    "MeadowSoil_11010110_v2_f0",
+    "MeadowSoil_11011000_v0_f0",
+    "MeadowSoil_11011000_v1_f0",
+    "MeadowSoil_11011000_v2_f0",
+    "MeadowSoil_11011010_v0_f0",
+    "MeadowSoil_11011011_v0_f0",
+    "MeadowSoil_11011110_v0_f0",
+    "MeadowSoil_11011111_v0_f0",
+    "MeadowSoil_11111000_v0_f0",
+    "MeadowSoil_11111000_v1_f0",
+    "MeadowSoil_11111000_v2_f0",
+    "MeadowSoil_11111010_v0_f0",
+    "MeadowSoil_11111011_v0_f0",
+    "MeadowSoil_11111110_v0_f0",
+    "MeadowSoil_11111111_v0_f0",
+    "MeadowSoil_11111111_v1_f0",
+    "MeadowSoil_11111111_v2_f0",
+    "MeadowSoil_11111111_v3_f0",
+    "MeadowStone_00000000_v0_f0",
+    "MeadowStone_00000010_v0_f0",
+    "MeadowStone_00001000_v0_f0",
+    "MeadowStone_00001010_v0_f0",
+    "MeadowStone_00001011_v0_f0",
+    "MeadowStone_00010000_v0_f0",
+    "MeadowStone_00010010_v0_f0",
+    "MeadowStone_00010110_v0_f0",
+    "MeadowStone_00011000_v0_f0",
+    "MeadowStone_00011010_v0_f0",
+    "MeadowStone_00011010_v1_f0",
+    "MeadowStone_00011011_v0_f0",
+    "MeadowStone_00011011_v1_f0",
+    "MeadowStone_00011110_v0_f0",
+    "MeadowStone_00011110_v1_f0",
+    "MeadowStone_00011111_v0_f0",
+    "MeadowStone_00011111_v1_f0",
+    "MeadowStone_01000000_v0_f0",
+    "MeadowStone_01000010_v0_f0",
+    "MeadowStone_01001000_v0_f0",
+    "MeadowStone_01001010_v0_f0",
+    "MeadowStone_01001010_v1_f0",
+    "MeadowStone_01001011_v0_f0",
+    "MeadowStone_01001011_v1_f0",
+    "MeadowStone_01010000_v0_f0",
+    "MeadowStone_01010010_v0_f0",
+    "MeadowStone_01010010_v1_f0",
+    "MeadowStone_01010110_v0_f0",
+    "MeadowStone_01010110_v1_f0",
+    "MeadowStone_01011000_v0_f0",
+    "MeadowStone_01011000_v1_f0",
+    "MeadowStone_01011010_v0_f0",
+    "MeadowStone_01011011_v0_f0",
+    "MeadowStone_01011110_v0_f0",
+    "MeadowStone_01011111_v0_f0",
+    "MeadowStone_01101000_v0_f0",
+    "MeadowStone_01101010_v0_f0",
+    "MeadowStone_01101010_v1_f0",
+    "MeadowStone_01101011_v0_f0",
+    "MeadowStone_01101011_v1_f0",
+    "MeadowStone_01111000_v0_f0",
+    "MeadowStone_01111000_v1_f0",
+    "MeadowStone_01111010_v0_f0",
+    "MeadowStone_01111011_v0_f0",
+    "MeadowStone_01111110_v0_f0",
+    "MeadowStone_01111111_v0_f0",
+    "MeadowStone_11010000_v0_f0",
+    "MeadowStone_11010010_v0_f0",
+    "MeadowStone_11010010_v1_f0",
+    "MeadowStone_11010110_v0_f0",
+    "MeadowStone_11010110_v1_f0",
+    "MeadowStone_11011000_v0_f0",
+    "MeadowStone_11011000_v1_f0",
+    "MeadowStone_11011010_v0_f0",
+    "MeadowStone_11011011_v0_f0",
+    "MeadowStone_11011110_v0_f0",
+    "MeadowStone_11011111_v0_f0",
+    "MeadowStone_11111000_v0_f0",
+    "MeadowStone_11111000_v1_f0",
+    "MeadowStone_11111010_v0_f0",
+    "MeadowStone_11111011_v0_f0",
+    "MeadowStone_11111110_v0_f0",
+    "MeadowStone_11111111_v0_f0",
+    "MeadowStone_11111111_v1_f0",
+    "MeadowStone_11111111_v2_f0",
+    "MeadowLedge_single_v0",
+    "MeadowLedge_left_v0",
+    "MeadowLedge_mid_v0",
+    "MeadowLedge_mid_v1",
+    "MeadowLedge_right_v0"
+   ]
+  },
+  {
+   "name": "tiles_meadow_decor",
+   "png": "tiles_meadow_decor.png",
+   "columns": 16,
+   "cell": 16,
+   "sprites": [
+    "MeadowGrassTuft_f0",
+    "MeadowGrassTuft_f1",
+    "MeadowGrassTuft_f2",
+    "MeadowGrassTuft_f3",
+    "MeadowTallGrass_f0",
+    "MeadowTallGrass_f1",
+    "MeadowTallGrass_f2",
+    "MeadowTallGrass_f3",
+    "MeadowFlowerPink_f0",
+    "MeadowFlowerPink_f1",
+    "MeadowFlowerPink_f2",
+    "MeadowFlowerPink_f3",
+    "MeadowFlowerYellow_f0",
+    "MeadowFlowerYellow_f1",
+    "MeadowFlowerYellow_f2",
+    "MeadowFlowerYellow_f3",
+    "MeadowFlowerWhite_f0",
+    "MeadowFlowerWhite_f1",
+    "MeadowFlowerWhite_f2",
+    "MeadowFlowerWhite_f3",
+    "MeadowFlowerBlue_f0",
+    "MeadowFlowerBlue_f1",
+    "MeadowFlowerBlue_f2",
+    "MeadowFlowerBlue_f3",
+    "MeadowVine_top_f0",
+    "MeadowVine_top_f1",
+    "MeadowVine_top_f2",
+    "MeadowVine_top_f3",
+    "MeadowVine_mid_f0",
+    "MeadowVine_mid_f1",
+    "MeadowVine_mid_f2",
+    "MeadowVine_mid_f3",
+    "MeadowVine_end_f0",
+    "MeadowVine_end_f1",
+    "MeadowVine_end_f2",
+    "MeadowVine_end_f3",
+    "MeadowVine_single_f0",
+    "MeadowVine_single_f1",
+    "MeadowVine_single_f2",
+    "MeadowVine_single_f3"
+   ]
+  },
+  {
+   "name": "tiles_mountain",
+   "png": "tiles_mountain.png",
+   "columns": 16,
+   "cell": 16,
+   "sprites": [
+    "PinkRock_00000000_v0_f0",
+    "PinkRock_00000010_v0_f0",
+    "PinkRock_00001000_v0_f0",
+    "PinkRock_00001010_v0_f0",
+    "PinkRock_00001011_v0_f0",
+    "PinkRock_00010000_v0_f0",
+    "PinkRock_00010010_v0_f0",
+    "PinkRock_00010110_v0_f0",
+    "PinkRock_00011000_v0_f0",
+    "PinkRock_00011010_v0_f0",
+    "PinkRock_00011010_v1_f0",
+    "PinkRock_00011010_v2_f0",
+    "PinkRock_00011011_v0_f0",
+    "PinkRock_00011011_v1_f0",
+    "PinkRock_00011011_v2_f0",
+    "PinkRock_00011110_v0_f0",
+    "PinkRock_00011110_v1_f0",
+    "PinkRock_00011110_v2_f0",
+    "PinkRock_00011111_v0_f0",
+    "PinkRock_00011111_v1_f0",
+    "PinkRock_00011111_v2_f0",
+    "PinkRock_01000000_v0_f0",
+    "PinkRock_01000010_v0_f0",
+    "PinkRock_01001000_v0_f0",
+    "PinkRock_01001010_v0_f0",
+    "PinkRock_01001010_v1_f0",
+    "PinkRock_01001010_v2_f0",
+    "PinkRock_01001011_v0_f0",
+    "PinkRock_01001011_v1_f0",
+    "PinkRock_01001011_v2_f0",
+    "PinkRock_01010000_v0_f0",
+    "PinkRock_01010010_v0_f0",
+    "PinkRock_01010010_v1_f0",
+    "PinkRock_01010010_v2_f0",
+    "PinkRock_01010110_v0_f0",
+    "PinkRock_01010110_v1_f0",
+    "PinkRock_01010110_v2_f0",
+    "PinkRock_01011000_v0_f0",
+    "PinkRock_01011000_v1_f0",
+    "PinkRock_01011000_v2_f0",
+    "PinkRock_01011010_v0_f0",
+    "PinkRock_01011011_v0_f0",
+    "PinkRock_01011110_v0_f0",
+    "PinkRock_01011111_v0_f0",
+    "PinkRock_01101000_v0_f0",
+    "PinkRock_01101010_v0_f0",
+    "PinkRock_01101010_v1_f0",
+    "PinkRock_01101010_v2_f0",
+    "PinkRock_01101011_v0_f0",
+    "PinkRock_01101011_v1_f0",
+    "PinkRock_01101011_v2_f0",
+    "PinkRock_01111000_v0_f0",
+    "PinkRock_01111000_v1_f0",
+    "PinkRock_01111000_v2_f0",
+    "PinkRock_01111010_v0_f0",
+    "PinkRock_01111011_v0_f0",
+    "PinkRock_01111110_v0_f0",
+    "PinkRock_01111111_v0_f0",
+    "PinkRock_11010000_v0_f0",
+    "PinkRock_11010010_v0_f0",
+    "PinkRock_11010010_v1_f0",
+    "PinkRock_11010010_v2_f0",
+    "PinkRock_11010110_v0_f0",
+    "PinkRock_11010110_v1_f0",
+    "PinkRock_11010110_v2_f0",
+    "PinkRock_11011000_v0_f0",
+    "PinkRock_11011000_v1_f0",
+    "PinkRock_11011000_v2_f0",
+    "PinkRock_11011010_v0_f0",
+    "PinkRock_11011011_v0_f0",
+    "PinkRock_11011110_v0_f0",
+    "PinkRock_11011111_v0_f0",
+    "PinkRock_11111000_v0_f0",
+    "PinkRock_11111000_v1_f0",
+    "PinkRock_11111000_v2_f0",
+    "PinkRock_11111010_v0_f0",
+    "PinkRock_11111011_v0_f0",
+    "PinkRock_11111110_v0_f0",
+    "PinkRock_11111111_v0_f0",
+    "PinkRock_11111111_v1_f0",
+    "PinkRock_11111111_v2_f0",
+    "PinkRock_11111111_v3_f0",
+    "MagmaRock_00000000_v0_f0",
+    "MagmaRock_00000010_v0_f0",
+    "MagmaRock_00001000_v0_f0",
+    "MagmaRock_00001010_v0_f0",
+    "MagmaRock_00001011_v0_f0",
+    "MagmaRock_00010000_v0_f0",
+    "MagmaRock_00010010_v0_f0",
+    "MagmaRock_00010110_v0_f0",
+    "MagmaRock_00011000_v0_f0",
+    "MagmaRock_00011010_v0_f0",
+    "MagmaRock_00011010_v1_f0",
+    "MagmaRock_00011010_v2_f0",
+    "MagmaRock_00011011_v0_f0",
+    "MagmaRock_00011011_v1_f0",
+    "MagmaRock_00011011_v2_f0",
+    "MagmaRock_00011110_v0_f0",
+    "MagmaRock_00011110_v1_f0",
+    "MagmaRock_00011110_v2_f0",
+    "MagmaRock_00011111_v0_f0",
+    "MagmaRock_00011111_v1_f0",
+    "MagmaRock_00011111_v2_f0",
+    "MagmaRock_01000000_v0_f0",
+    "MagmaRock_01000010_v0_f0",
+    "MagmaRock_01001000_v0_f0",
+    "MagmaRock_01001010_v0_f0",
+    "MagmaRock_01001010_v1_f0",
+    "MagmaRock_01001010_v2_f0",
+    "MagmaRock_01001011_v0_f0",
+    "MagmaRock_01001011_v1_f0",
+    "MagmaRock_01001011_v2_f0",
+    "MagmaRock_01010000_v0_f0",
+    "MagmaRock_01010010_v0_f0",
+    "MagmaRock_01010010_v1_f0",
+    "MagmaRock_01010010_v2_f0",
+    "MagmaRock_01010110_v0_f0",
+    "MagmaRock_01010110_v1_f0",
+    "MagmaRock_01010110_v2_f0",
+    "MagmaRock_01011000_v0_f0",
+    "MagmaRock_01011000_v1_f0",
+    "MagmaRock_01011000_v2_f0",
+    "MagmaRock_01011010_v0_f0",
+    "MagmaRock_01011011_v0_f0",
+    "MagmaRock_01011110_v0_f0",
+    "MagmaRock_01011111_v0_f0",
+    "MagmaRock_01101000_v0_f0",
+    "MagmaRock_01101010_v0_f0",
+    "MagmaRock_01101010_v1_f0",
+    "MagmaRock_01101010_v2_f0",
+    "MagmaRock_01101011_v0_f0",
+    "MagmaRock_01101011_v1_f0",
+    "MagmaRock_01101011_v2_f0",
+    "MagmaRock_01111000_v0_f0",
+    "MagmaRock_01111000_v1_f0",
+    "MagmaRock_01111000_v2_f0",
+    "MagmaRock_01111010_v0_f0",
+    "MagmaRock_01111011_v0_f0",
+    "MagmaRock_01111110_v0_f0",
+    "MagmaRock_01111111_v0_f0",
+    "MagmaRock_11010000_v0_f0",
+    "MagmaRock_11010010_v0_f0",
+    "MagmaRock_11010010_v1_f0",
+    "MagmaRock_11010010_v2_f0",
+    "MagmaRock_11010110_v0_f0",
+    "MagmaRock_11010110_v1_f0",
+    "MagmaRock_11010110_v2_f0",
+    "MagmaRock_11011000_v0_f0",
+    "MagmaRock_11011000_v1_f0",
+    "MagmaRock_11011000_v2_f0",
+    "MagmaRock_11011010_v0_f0",
+    "MagmaRock_11011011_v0_f0",
+    "MagmaRock_11011110_v0_f0",
+    "MagmaRock_11011111_v0_f0",
+    "MagmaRock_11111000_v0_f0",
+    "MagmaRock_11111000_v1_f0",
+    "MagmaRock_11111000_v2_f0",
+    "MagmaRock_11111010_v0_f0",
+    "MagmaRock_11111011_v0_f0",
+    "MagmaRock_11111110_v0_f0",
+    "MagmaRock_11111111_v0_f0",
+    "MagmaRock_11111111_v1_f0",
+    "MagmaRock_11111111_v2_f0",
+    "MagmaRock_11111111_v3_f0",
+    "BasaltBrick_00000000_v0_f0",
+    "BasaltBrick_00000010_v0_f0",
+    "BasaltBrick_00001000_v0_f0",
+    "BasaltBrick_00001010_v0_f0",
+    "BasaltBrick_00001011_v0_f0",
+    "BasaltBrick_00010000_v0_f0",
+    "BasaltBrick_00010010_v0_f0",
+    "BasaltBrick_00010110_v0_f0",
+    "BasaltBrick_00011000_v0_f0",
+    "BasaltBrick_00011010_v0_f0",
+    "BasaltBrick_00011010_v1_f0",
+    "BasaltBrick_00011010_v2_f0",
+    "BasaltBrick_00011011_v0_f0",
+    "BasaltBrick_00011011_v1_f0",
+    "BasaltBrick_00011011_v2_f0",
+    "BasaltBrick_00011110_v0_f0",
+    "BasaltBrick_00011110_v1_f0",
+    "BasaltBrick_00011110_v2_f0",
+    "BasaltBrick_00011111_v0_f0",
+    "BasaltBrick_00011111_v1_f0",
+    "BasaltBrick_00011111_v2_f0",
+    "BasaltBrick_01000000_v0_f0",
+    "BasaltBrick_01000010_v0_f0",
+    "BasaltBrick_01001000_v0_f0",
+    "BasaltBrick_01001010_v0_f0",
+    "BasaltBrick_01001010_v1_f0",
+    "BasaltBrick_01001010_v2_f0",
+    "BasaltBrick_01001011_v0_f0",
+    "BasaltBrick_01001011_v1_f0",
+    "BasaltBrick_01001011_v2_f0",
+    "BasaltBrick_01010000_v0_f0",
+    "BasaltBrick_01010010_v0_f0",
+    "BasaltBrick_01010010_v1_f0",
+    "BasaltBrick_01010010_v2_f0",
+    "BasaltBrick_01010110_v0_f0",
+    "BasaltBrick_01010110_v1_f0",
+    "BasaltBrick_01010110_v2_f0",
+    "BasaltBrick_01011000_v0_f0",
+    "BasaltBrick_01011000_v1_f0",
+    "BasaltBrick_01011000_v2_f0",
+    "BasaltBrick_01011010_v0_f0",
+    "BasaltBrick_01011011_v0_f0",
+    "BasaltBrick_01011110_v0_f0",
+    "BasaltBrick_01011111_v0_f0",
+    "BasaltBrick_01101000_v0_f0",
+    "BasaltBrick_01101010_v0_f0",
+    "BasaltBrick_01101010_v1_f0",
+    "BasaltBrick_01101010_v2_f0",
+    "BasaltBrick_01101011_v0_f0",
+    "BasaltBrick_01101011_v1_f0",
+    "BasaltBrick_01101011_v2_f0",
+    "BasaltBrick_01111000_v0_f0",
+    "BasaltBrick_01111000_v1_f0",
+    "BasaltBrick_01111000_v2_f0",
+    "BasaltBrick_01111010_v0_f0",
+    "BasaltBrick_01111011_v0_f0",
+    "BasaltBrick_01111110_v0_f0",
+    "BasaltBrick_01111111_v0_f0",
+    "BasaltBrick_11010000_v0_f0",
+    "BasaltBrick_11010010_v0_f0",
+    "BasaltBrick_11010010_v1_f0",
+    "BasaltBrick_11010010_v2_f0",
+    "BasaltBrick_11010110_v0_f0",
+    "BasaltBrick_11010110_v1_f0",
+    "BasaltBrick_11010110_v2_f0",
+    "BasaltBrick_11011000_v0_f0",
+    "BasaltBrick_11011000_v1_f0",
+    "BasaltBrick_11011000_v2_f0",
+    "BasaltBrick_11011010_v0_f0",
+    "BasaltBrick_11011011_v0_f0",
+    "BasaltBrick_11011110_v0_f0",
+    "BasaltBrick_11011111_v0_f0",
+    "BasaltBrick_11111000_v0_f0",
+    "BasaltBrick_11111000_v1_f0",
+    "BasaltBrick_11111000_v2_f0",
+    "BasaltBrick_11111010_v0_f0",
+    "BasaltBrick_11111011_v0_f0",
+    "BasaltBrick_11111110_v0_f0",
+    "BasaltBrick_11111111_v0_f0",
+    "BasaltBrick_11111111_v1_f0",
+    "BasaltBrick_11111111_v2_f0"
+   ]
+  },
+  {
+   "name": "tiles_lava",
+   "png": "tiles_lava.png",
+   "columns": 16,
+   "cell": 16,
+   "sprites": [
+    "LavaPool_00000000_v0_f0",
+    "LavaPool_00000000_v0_f1",
+    "LavaPool_00000000_v0_f2",
+    "LavaPool_00000000_v0_f3",
+    "LavaPool_00000000_v0_f4",
+    "LavaPool_00000000_v0_f5",
+    "LavaPool_00000000_v0_f6",
+    "LavaPool_00000000_v0_f7",
+    "LavaPool_00000010_v0_f0",
+    "LavaPool_00000010_v0_f1",
+    "LavaPool_00000010_v0_f2",
+    "LavaPool_00000010_v0_f3",
+    "LavaPool_00000010_v0_f4",
+    "LavaPool_00000010_v0_f5",
+    "LavaPool_00000010_v0_f6",
+    "LavaPool_00000010_v0_f7",
+    "LavaPool_00001000_v0_f0",
+    "LavaPool_00001000_v0_f1",
+    "LavaPool_00001000_v0_f2",
+    "LavaPool_00001000_v0_f3",
+    "LavaPool_00001000_v0_f4",
+    "LavaPool_00001000_v0_f5",
+    "LavaPool_00001000_v0_f6",
+    "LavaPool_00001000_v0_f7",
+    "LavaPool_00001010_v0_f0",
+    "LavaPool_00001010_v0_f1",
+    "LavaPool_00001010_v0_f2",
+    "LavaPool_00001010_v0_f3",
+    "LavaPool_00001010_v0_f4",
+    "LavaPool_00001010_v0_f5",
+    "LavaPool_00001010_v0_f6",
+    "LavaPool_00001010_v0_f7",
+    "LavaPool_00001011_v0_f0",
+    "LavaPool_00001011_v0_f1",
+    "LavaPool_00001011_v0_f2",
+    "LavaPool_00001011_v0_f3",
+    "LavaPool_00001011_v0_f4",
+    "LavaPool_00001011_v0_f5",
+    "LavaPool_00001011_v0_f6",
+    "LavaPool_00001011_v0_f7",
+    "LavaPool_00010000_v0_f0",
+    "LavaPool_00010000_v0_f1",
+    "LavaPool_00010000_v0_f2",
+    "LavaPool_00010000_v0_f3",
+    "LavaPool_00010000_v0_f4",
+    "LavaPool_00010000_v0_f5",
+    "LavaPool_00010000_v0_f6",
+    "LavaPool_00010000_v0_f7",
+    "LavaPool_00010010_v0_f0",
+    "LavaPool_00010010_v0_f1",
+    "LavaPool_00010010_v0_f2",
+    "LavaPool_00010010_v0_f3",
+    "LavaPool_00010010_v0_f4",
+    "LavaPool_00010010_v0_f5",
+    "LavaPool_00010010_v0_f6",
+    "LavaPool_00010010_v0_f7",
+    "LavaPool_00010110_v0_f0",
+    "LavaPool_00010110_v0_f1",
+    "LavaPool_00010110_v0_f2",
+    "LavaPool_00010110_v0_f3",
+    "LavaPool_00010110_v0_f4",
+    "LavaPool_00010110_v0_f5",
+    "LavaPool_00010110_v0_f6",
+    "LavaPool_00010110_v0_f7",
+    "LavaPool_00011000_v0_f0",
+    "LavaPool_00011000_v0_f1",
+    "LavaPool_00011000_v0_f2",
+    "LavaPool_00011000_v0_f3",
+    "LavaPool_00011000_v0_f4",
+    "LavaPool_00011000_v0_f5",
+    "LavaPool_00011000_v0_f6",
+    "LavaPool_00011000_v0_f7",
+    "LavaPool_00011010_v0_f0",
+    "LavaPool_00011010_v0_f1",
+    "LavaPool_00011010_v0_f2",
+    "LavaPool_00011010_v0_f3",
+    "LavaPool_00011010_v0_f4",
+    "LavaPool_00011010_v0_f5",
+    "LavaPool_00011010_v0_f6",
+    "LavaPool_00011010_v0_f7",
+    "LavaPool_00011011_v0_f0",
+    "LavaPool_00011011_v0_f1",
+    "LavaPool_00011011_v0_f2",
+    "LavaPool_00011011_v0_f3",
+    "LavaPool_00011011_v0_f4",
+    "LavaPool_00011011_v0_f5",
+    "LavaPool_00011011_v0_f6",
+    "LavaPool_00011011_v0_f7",
+    "LavaPool_00011110_v0_f0",
+    "LavaPool_00011110_v0_f1",
+    "LavaPool_00011110_v0_f2",
+    "LavaPool_00011110_v0_f3",
+    "LavaPool_00011110_v0_f4",
+    "LavaPool_00011110_v0_f5",
+    "LavaPool_00011110_v0_f6",
+    "LavaPool_00011110_v0_f7",
+    "LavaPool_00011111_v0_f0",
+    "LavaPool_00011111_v0_f1",
+    "LavaPool_00011111_v0_f2",
+    "LavaPool_00011111_v0_f3",
+    "LavaPool_00011111_v0_f4",
+    "LavaPool_00011111_v0_f5",
+    "LavaPool_00011111_v0_f6",
+    "LavaPool_00011111_v0_f7",
+    "LavaPool_01000000_v0_f0",
+    "LavaPool_01000000_v0_f1",
+    "LavaPool_01000000_v0_f2",
+    "LavaPool_01000000_v0_f3",
+    "LavaPool_01000000_v0_f4",
+    "LavaPool_01000000_v0_f5",
+    "LavaPool_01000000_v0_f6",
+    "LavaPool_01000000_v0_f7",
+    "LavaPool_01000010_v0_f0",
+    "LavaPool_01000010_v0_f1",
+    "LavaPool_01000010_v0_f2",
+    "LavaPool_01000010_v0_f3",
+    "LavaPool_01000010_v0_f4",
+    "LavaPool_01000010_v0_f5",
+    "LavaPool_01000010_v0_f6",
+    "LavaPool_01000010_v0_f7",
+    "LavaPool_01001000_v0_f0",
+    "LavaPool_01001000_v0_f1",
+    "LavaPool_01001000_v0_f2",
+    "LavaPool_01001000_v0_f3",
+    "LavaPool_01001000_v0_f4",
+    "LavaPool_01001000_v0_f5",
+    "LavaPool_01001000_v0_f6",
+    "LavaPool_01001000_v0_f7",
+    "LavaPool_01001010_v0_f0",
+    "LavaPool_01001010_v0_f1",
+    "LavaPool_01001010_v0_f2",
+    "LavaPool_01001010_v0_f3",
+    "LavaPool_01001010_v0_f4",
+    "LavaPool_01001010_v0_f5",
+    "LavaPool_01001010_v0_f6",
+    "LavaPool_01001010_v0_f7",
+    "LavaPool_01001011_v0_f0",
+    "LavaPool_01001011_v0_f1",
+    "LavaPool_01001011_v0_f2",
+    "LavaPool_01001011_v0_f3",
+    "LavaPool_01001011_v0_f4",
+    "LavaPool_01001011_v0_f5",
+    "LavaPool_01001011_v0_f6",
+    "LavaPool_01001011_v0_f7",
+    "LavaPool_01010000_v0_f0",
+    "LavaPool_01010000_v0_f1",
+    "LavaPool_01010000_v0_f2",
+    "LavaPool_01010000_v0_f3",
+    "LavaPool_01010000_v0_f4",
+    "LavaPool_01010000_v0_f5",
+    "LavaPool_01010000_v0_f6",
+    "LavaPool_01010000_v0_f7",
+    "LavaPool_01010010_v0_f0",
+    "LavaPool_01010010_v0_f1",
+    "LavaPool_01010010_v0_f2",
+    "LavaPool_01010010_v0_f3",
+    "LavaPool_01010010_v0_f4",
+    "LavaPool_01010010_v0_f5",
+    "LavaPool_01010010_v0_f6",
+    "LavaPool_01010010_v0_f7",
+    "LavaPool_01010110_v0_f0",
+    "LavaPool_01010110_v0_f1",
+    "LavaPool_01010110_v0_f2",
+    "LavaPool_01010110_v0_f3",
+    "LavaPool_01010110_v0_f4",
+    "LavaPool_01010110_v0_f5",
+    "LavaPool_01010110_v0_f6",
+    "LavaPool_01010110_v0_f7",
+    "LavaPool_01011000_v0_f0",
+    "LavaPool_01011000_v0_f1",
+    "LavaPool_01011000_v0_f2",
+    "LavaPool_01011000_v0_f3",
+    "LavaPool_01011000_v0_f4",
+    "LavaPool_01011000_v0_f5",
+    "LavaPool_01011000_v0_f6",
+    "LavaPool_01011000_v0_f7",
+    "LavaPool_01011010_v0_f0",
+    "LavaPool_01011010_v0_f1",
+    "LavaPool_01011010_v0_f2",
+    "LavaPool_01011010_v0_f3",
+    "LavaPool_01011010_v0_f4",
+    "LavaPool_01011010_v0_f5",
+    "LavaPool_01011010_v0_f6",
+    "LavaPool_01011010_v0_f7",
+    "LavaPool_01011011_v0_f0",
+    "LavaPool_01011011_v0_f1",
+    "LavaPool_01011011_v0_f2",
+    "LavaPool_01011011_v0_f3",
+    "LavaPool_01011011_v0_f4",
+    "LavaPool_01011011_v0_f5",
+    "LavaPool_01011011_v0_f6",
+    "LavaPool_01011011_v0_f7",
+    "LavaPool_01011110_v0_f0",
+    "LavaPool_01011110_v0_f1",
+    "LavaPool_01011110_v0_f2",
+    "LavaPool_01011110_v0_f3",
+    "LavaPool_01011110_v0_f4",
+    "LavaPool_01011110_v0_f5",
+    "LavaPool_01011110_v0_f6",
+    "LavaPool_01011110_v0_f7",
+    "LavaPool_01011111_v0_f0",
+    "LavaPool_01011111_v0_f1",
+    "LavaPool_01011111_v0_f2",
+    "LavaPool_01011111_v0_f3",
+    "LavaPool_01011111_v0_f4",
+    "LavaPool_01011111_v0_f5",
+    "LavaPool_01011111_v0_f6",
+    "LavaPool_01011111_v0_f7",
+    "LavaPool_01101000_v0_f0",
+    "LavaPool_01101000_v0_f1",
+    "LavaPool_01101000_v0_f2",
+    "LavaPool_01101000_v0_f3",
+    "LavaPool_01101000_v0_f4",
+    "LavaPool_01101000_v0_f5",
+    "LavaPool_01101000_v0_f6",
+    "LavaPool_01101000_v0_f7",
+    "LavaPool_01101010_v0_f0",
+    "LavaPool_01101010_v0_f1",
+    "LavaPool_01101010_v0_f2",
+    "LavaPool_01101010_v0_f3",
+    "LavaPool_01101010_v0_f4",
+    "LavaPool_01101010_v0_f5",
+    "LavaPool_01101010_v0_f6",
+    "LavaPool_01101010_v0_f7",
+    "LavaPool_01101011_v0_f0",
+    "LavaPool_01101011_v0_f1",
+    "LavaPool_01101011_v0_f2",
+    "LavaPool_01101011_v0_f3",
+    "LavaPool_01101011_v0_f4",
+    "LavaPool_01101011_v0_f5",
+    "LavaPool_01101011_v0_f6",
+    "LavaPool_01101011_v0_f7",
+    "LavaPool_01111000_v0_f0",
+    "LavaPool_01111000_v0_f1",
+    "LavaPool_01111000_v0_f2",
+    "LavaPool_01111000_v0_f3",
+    "LavaPool_01111000_v0_f4",
+    "LavaPool_01111000_v0_f5",
+    "LavaPool_01111000_v0_f6",
+    "LavaPool_01111000_v0_f7",
+    "LavaPool_01111010_v0_f0",
+    "LavaPool_01111010_v0_f1",
+    "LavaPool_01111010_v0_f2",
+    "LavaPool_01111010_v0_f3",
+    "LavaPool_01111010_v0_f4",
+    "LavaPool_01111010_v0_f5",
+    "LavaPool_01111010_v0_f6",
+    "LavaPool_01111010_v0_f7",
+    "LavaPool_01111011_v0_f0",
+    "LavaPool_01111011_v0_f1",
+    "LavaPool_01111011_v0_f2",
+    "LavaPool_01111011_v0_f3",
+    "LavaPool_01111011_v0_f4",
+    "LavaPool_01111011_v0_f5",
+    "LavaPool_01111011_v0_f6",
+    "LavaPool_01111011_v0_f7",
+    "LavaPool_01111110_v0_f0",
+    "LavaPool_01111110_v0_f1",
+    "LavaPool_01111110_v0_f2",
+    "LavaPool_01111110_v0_f3",
+    "LavaPool_01111110_v0_f4",
+    "LavaPool_01111110_v0_f5",
+    "LavaPool_01111110_v0_f6",
+    "LavaPool_01111110_v0_f7",
+    "LavaPool_01111111_v0_f0",
+    "LavaPool_01111111_v0_f1",
+    "LavaPool_01111111_v0_f2",
+    "LavaPool_01111111_v0_f3",
+    "LavaPool_01111111_v0_f4",
+    "LavaPool_01111111_v0_f5",
+    "LavaPool_01111111_v0_f6",
+    "LavaPool_01111111_v0_f7",
+    "LavaPool_11010000_v0_f0",
+    "LavaPool_11010000_v0_f1",
+    "LavaPool_11010000_v0_f2",
+    "LavaPool_11010000_v0_f3",
+    "LavaPool_11010000_v0_f4",
+    "LavaPool_11010000_v0_f5",
+    "LavaPool_11010000_v0_f6",
+    "LavaPool_11010000_v0_f7",
+    "LavaPool_11010010_v0_f0",
+    "LavaPool_11010010_v0_f1",
+    "LavaPool_11010010_v0_f2",
+    "LavaPool_11010010_v0_f3",
+    "LavaPool_11010010_v0_f4",
+    "LavaPool_11010010_v0_f5",
+    "LavaPool_11010010_v0_f6",
+    "LavaPool_11010010_v0_f7",
+    "LavaPool_11010110_v0_f0",
+    "LavaPool_11010110_v0_f1",
+    "LavaPool_11010110_v0_f2",
+    "LavaPool_11010110_v0_f3",
+    "LavaPool_11010110_v0_f4",
+    "LavaPool_11010110_v0_f5",
+    "LavaPool_11010110_v0_f6",
+    "LavaPool_11010110_v0_f7",
+    "LavaPool_11011000_v0_f0",
+    "LavaPool_11011000_v0_f1",
+    "LavaPool_11011000_v0_f2",
+    "LavaPool_11011000_v0_f3",
+    "LavaPool_11011000_v0_f4",
+    "LavaPool_11011000_v0_f5",
+    "LavaPool_11011000_v0_f6",
+    "LavaPool_11011000_v0_f7",
+    "LavaPool_11011010_v0_f0",
+    "LavaPool_11011010_v0_f1",
+    "LavaPool_11011010_v0_f2",
+    "LavaPool_11011010_v0_f3",
+    "LavaPool_11011010_v0_f4",
+    "LavaPool_11011010_v0_f5",
+    "LavaPool_11011010_v0_f6",
+    "LavaPool_11011010_v0_f7",
+    "LavaPool_11011011_v0_f0",
+    "LavaPool_11011011_v0_f1",
+    "LavaPool_11011011_v0_f2",
+    "LavaPool_11011011_v0_f3",
+    "LavaPool_11011011_v0_f4",
+    "LavaPool_11011011_v0_f5",
+    "LavaPool_11011011_v0_f6",
+    "LavaPool_11011011_v0_f7",
+    "LavaPool_11011110_v0_f0",
+    "LavaPool_11011110_v0_f1",
+    "LavaPool_11011110_v0_f2",
+    "LavaPool_11011110_v0_f3",
+    "LavaPool_11011110_v0_f4",
+    "LavaPool_11011110_v0_f5",
+    "LavaPool_11011110_v0_f6",
+    "LavaPool_11011110_v0_f7",
+    "LavaPool_11011111_v0_f0",
+    "LavaPool_11011111_v0_f1",
+    "LavaPool_11011111_v0_f2",
+    "LavaPool_11011111_v0_f3",
+    "LavaPool_11011111_v0_f4",
+    "LavaPool_11011111_v0_f5",
+    "LavaPool_11011111_v0_f6",
+    "LavaPool_11011111_v0_f7",
+    "LavaPool_11111000_v0_f0",
+    "LavaPool_11111000_v0_f1",
+    "LavaPool_11111000_v0_f2",
+    "LavaPool_11111000_v0_f3",
+    "LavaPool_11111000_v0_f4",
+    "LavaPool_11111000_v0_f5",
+    "LavaPool_11111000_v0_f6",
+    "LavaPool_11111000_v0_f7",
+    "LavaPool_11111010_v0_f0",
+    "LavaPool_11111010_v0_f1",
+    "LavaPool_11111010_v0_f2",
+    "LavaPool_11111010_v0_f3",
+    "LavaPool_11111010_v0_f4",
+    "LavaPool_11111010_v0_f5",
+    "LavaPool_11111010_v0_f6",
+    "LavaPool_11111010_v0_f7",
+    "LavaPool_11111011_v0_f0",
+    "LavaPool_11111011_v0_f1",
+    "LavaPool_11111011_v0_f2",
+    "LavaPool_11111011_v0_f3",
+    "LavaPool_11111011_v0_f4",
+    "LavaPool_11111011_v0_f5",
+    "LavaPool_11111011_v0_f6",
+    "LavaPool_11111011_v0_f7",
+    "LavaPool_11111110_v0_f0",
+    "LavaPool_11111110_v0_f1",
+    "LavaPool_11111110_v0_f2",
+    "LavaPool_11111110_v0_f3",
+    "LavaPool_11111110_v0_f4",
+    "LavaPool_11111110_v0_f5",
+    "LavaPool_11111110_v0_f6",
+    "LavaPool_11111110_v0_f7",
+    "LavaPool_11111111_v0_f0",
+    "LavaPool_11111111_v0_f1",
+    "LavaPool_11111111_v0_f2",
+    "LavaPool_11111111_v0_f3",
+    "LavaPool_11111111_v0_f4",
+    "LavaPool_11111111_v0_f5",
+    "LavaPool_11111111_v0_f6",
+    "LavaPool_11111111_v0_f7",
+    "LavaFall_top_f0",
+    "LavaFall_top_f1",
+    "LavaFall_top_f2",
+    "LavaFall_top_f3",
+    "LavaFall_top_f4",
+    "LavaFall_top_f5",
+    "LavaFall_top_f6",
+    "LavaFall_top_f7",
+    "LavaFall_mid_f0",
+    "LavaFall_mid_f1",
+    "LavaFall_mid_f2",
+    "LavaFall_mid_f3",
+    "LavaFall_mid_f4",
+    "LavaFall_mid_f5",
+    "LavaFall_mid_f6",
+    "LavaFall_mid_f7",
+    "LavaFall_end_f0",
+    "LavaFall_end_f1",
+    "LavaFall_end_f2",
+    "LavaFall_end_f3",
+    "LavaFall_end_f4",
+    "LavaFall_end_f5",
+    "LavaFall_end_f6",
+    "LavaFall_end_f7",
+    "LavaFall_single_f0",
+    "LavaFall_single_f1",
+    "LavaFall_single_f2",
+    "LavaFall_single_f3",
+    "LavaFall_single_f4",
+    "LavaFall_single_f5",
+    "LavaFall_single_f6",
+    "LavaFall_single_f7"
+   ]
+  }
+ ],
+ "tiles": [
+  {
+   "type": "rule",
+   "name": "MeadowGrass",
+   "sheet": "tiles_meadow",
+   "collider": "Grid",
+   "defaultSprite": "MeadowGrass_00000000_v0_f0",
+   "rules": [
+    {
+     "neighbors": [
+      0,
+      2,
+      0,
+      2,
+      2,
+      0,
+      2,
+      0
+     ],
+     "sprites": [
+      "MeadowGrass_00000000_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      0,
+      2,
+      0,
+      2,
+      2,
+      0,
+      1,
+      0
+     ],
+     "sprites": [
+      "MeadowGrass_00000010_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      0,
+      2,
+      0,
+      2,
+      1,
+      0,
+      2,
+      0
+     ],
+     "sprites": [
+      "MeadowGrass_00001000_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      0,
+      2,
+      0,
+      2,
+      1,
+      0,
+      1,
+      2
+     ],
+     "sprites": [
+      "MeadowGrass_00001010_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      0,
+      2,
+      0,
+      2,
+      1,
+      0,
+      1,
+      1
+     ],
+     "sprites": [
+      "MeadowGrass_00001011_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      0,
+      2,
+      0,
+      1,
+      2,
+      0,
+      2,
+      0
+     ],
+     "sprites": [
+      "MeadowGrass_00010000_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      0,
+      2,
+      0,
+      1,
+      2,
+      2,
+      1,
+      0
+     ],
+     "sprites": [
+      "MeadowGrass_00010010_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      0,
+      2,
+      0,
+      1,
+      2,
+      1,
+      1,
+      0
+     ],
+     "sprites": [
+      "MeadowGrass_00010110_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      0,
+      2,
+      0,
+      1,
+      1,
+      0,
+      2,
+      0
+     ],
+     "sprites": [
+      "MeadowGrass_00011000_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      0,
+      2,
+      0,
+      1,
+      1,
+      2,
+      1,
+      2
+     ],
+     "sprites": [
+      "MeadowGrass_00011010_v0_f0",
+      "MeadowGrass_00011010_v1_f0",
+      "MeadowGrass_00011010_v2_f0"
+     ],
+     "output": "Random",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      0,
+      2,
+      0,
+      1,
+      1,
+      2,
+      1,
+      1
+     ],
+     "sprites": [
+      "MeadowGrass_00011011_v0_f0",
+      "MeadowGrass_00011011_v1_f0",
+      "MeadowGrass_00011011_v2_f0"
+     ],
+     "output": "Random",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      0,
+      2,
+      0,
+      1,
+      1,
+      1,
+      1,
+      2
+     ],
+     "sprites": [
+      "MeadowGrass_00011110_v0_f0",
+      "MeadowGrass_00011110_v1_f0",
+      "MeadowGrass_00011110_v2_f0"
+     ],
+     "output": "Random",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      0,
+      2,
+      0,
+      1,
+      1,
+      1,
+      1,
+      1
+     ],
+     "sprites": [
+      "MeadowGrass_00011111_v0_f0",
+      "MeadowGrass_00011111_v1_f0",
+      "MeadowGrass_00011111_v2_f0"
+     ],
+     "output": "Random",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      0,
+      1,
+      0,
+      2,
+      2,
+      0,
+      2,
+      0
+     ],
+     "sprites": [
+      "MeadowGrass_01000000_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      0,
+      1,
+      0,
+      2,
+      2,
+      0,
+      1,
+      0
+     ],
+     "sprites": [
+      "MeadowGrass_01000010_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      0,
+      1,
+      2,
+      2,
+      1,
+      0,
+      2,
+      0
+     ],
+     "sprites": [
+      "MeadowGrass_01001000_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      0,
+      1,
+      2,
+      2,
+      1,
+      0,
+      1,
+      2
+     ],
+     "sprites": [
+      "MeadowGrass_01001010_v0_f0",
+      "MeadowGrass_01001010_v1_f0",
+      "MeadowGrass_01001010_v2_f0"
+     ],
+     "output": "Random",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      0,
+      1,
+      2,
+      2,
+      1,
+      0,
+      1,
+      1
+     ],
+     "sprites": [
+      "MeadowGrass_01001011_v0_f0",
+      "MeadowGrass_01001011_v1_f0",
+      "MeadowGrass_01001011_v2_f0"
+     ],
+     "output": "Random",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      2,
+      1,
+      0,
+      1,
+      2,
+      0,
+      2,
+      0
+     ],
+     "sprites": [
+      "MeadowGrass_01010000_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      2,
+      1,
+      0,
+      1,
+      2,
+      2,
+      1,
+      0
+     ],
+     "sprites": [
+      "MeadowGrass_01010010_v0_f0",
+      "MeadowGrass_01010010_v1_f0",
+      "MeadowGrass_01010010_v2_f0"
+     ],
+     "output": "Random",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      2,
+      1,
+      0,
+      1,
+      2,
+      1,
+      1,
+      0
+     ],
+     "sprites": [
+      "MeadowGrass_01010110_v0_f0",
+      "MeadowGrass_01010110_v1_f0",
+      "MeadowGrass_01010110_v2_f0"
+     ],
+     "output": "Random",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      2,
+      1,
+      2,
+      1,
+      1,
+      0,
+      2,
+      0
+     ],
+     "sprites": [
+      "MeadowGrass_01011000_v0_f0",
+      "MeadowGrass_01011000_v1_f0",
+      "MeadowGrass_01011000_v2_f0"
+     ],
+     "output": "Random",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      2,
+      1,
+      2,
+      1,
+      1,
+      2,
+      1,
+      2
+     ],
+     "sprites": [
+      "MeadowGrass_01011010_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      2,
+      1,
+      2,
+      1,
+      1,
+      2,
+      1,
+      1
+     ],
+     "sprites": [
+      "MeadowGrass_01011011_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      2,
+      1,
+      2,
+      1,
+      1,
+      1,
+      1,
+      2
+     ],
+     "sprites": [
+      "MeadowGrass_01011110_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      2,
+      1,
+      2,
+      1,
+      1,
+      1,
+      1,
+      1
+     ],
+     "sprites": [
+      "MeadowGrass_01011111_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      0,
+      1,
+      1,
+      2,
+      1,
+      0,
+      2,
+      0
+     ],
+     "sprites": [
+      "MeadowGrass_01101000_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      0,
+      1,
+      1,
+      2,
+      1,
+      0,
+      1,
+      2
+     ],
+     "sprites": [
+      "MeadowGrass_01101010_v0_f0",
+      "MeadowGrass_01101010_v1_f0",
+      "MeadowGrass_01101010_v2_f0"
+     ],
+     "output": "Random",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      0,
+      1,
+      1,
+      2,
+      1,
+      0,
+      1,
+      1
+     ],
+     "sprites": [
+      "MeadowGrass_01101011_v0_f0",
+      "MeadowGrass_01101011_v1_f0",
+      "MeadowGrass_01101011_v2_f0"
+     ],
+     "output": "Random",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      2,
+      1,
+      1,
+      1,
+      1,
+      0,
+      2,
+      0
+     ],
+     "sprites": [
+      "MeadowGrass_01111000_v0_f0",
+      "MeadowGrass_01111000_v1_f0",
+      "MeadowGrass_01111000_v2_f0"
+     ],
+     "output": "Random",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      2,
+      1,
+      1,
+      1,
+      1,
+      2,
+      1,
+      2
+     ],
+     "sprites": [
+      "MeadowGrass_01111010_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      2,
+      1,
+      1,
+      1,
+      1,
+      2,
+      1,
+      1
+     ],
+     "sprites": [
+      "MeadowGrass_01111011_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      2,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      2
+     ],
+     "sprites": [
+      "MeadowGrass_01111110_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      2,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+     ],
+     "sprites": [
+      "MeadowGrass_01111111_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      1,
+      1,
+      0,
+      1,
+      2,
+      0,
+      2,
+      0
+     ],
+     "sprites": [
+      "MeadowGrass_11010000_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      1,
+      1,
+      0,
+      1,
+      2,
+      2,
+      1,
+      0
+     ],
+     "sprites": [
+      "MeadowGrass_11010010_v0_f0",
+      "MeadowGrass_11010010_v1_f0",
+      "MeadowGrass_11010010_v2_f0"
+     ],
+     "output": "Random",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      1,
+      1,
+      0,
+      1,
+      2,
+      1,
+      1,
+      0
+     ],
+     "sprites": [
+      "MeadowGrass_11010110_v0_f0",
+      "MeadowGrass_11010110_v1_f0",
+      "MeadowGrass_11010110_v2_f0"
+     ],
+     "output": "Random",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      1,
+      1,
+      2,
+      1,
+      1,
+      0,
+      2,
+      0
+     ],
+     "sprites": [
+      "MeadowGrass_11011000_v0_f0",
+      "MeadowGrass_11011000_v1_f0",
+      "MeadowGrass_11011000_v2_f0"
+     ],
+     "output": "Random",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      1,
+      1,
+      2,
+      1,
+      1,
+      2,
+      1,
+      2
+     ],
+     "sprites": [
+      "MeadowGrass_11011010_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      1,
+      1,
+      2,
+      1,
+      1,
+      2,
+      1,
+      1
+     ],
+     "sprites": [
+      "MeadowGrass_11011011_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      1,
+      1,
+      2,
+      1,
+      1,
+      1,
+      1,
+      2
+     ],
+     "sprites": [
+      "MeadowGrass_11011110_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      1,
+      1,
+      2,
+      1,
+      1,
+      1,
+      1,
+      1
+     ],
+     "sprites": [
+      "MeadowGrass_11011111_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      0,
+      2,
+      0
+     ],
+     "sprites": [
+      "MeadowGrass_11111000_v0_f0",
+      "MeadowGrass_11111000_v1_f0",
+      "MeadowGrass_11111000_v2_f0"
+     ],
+     "output": "Random",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      2,
+      1,
+      2
+     ],
+     "sprites": [
+      "MeadowGrass_11111010_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      2,
+      1,
+      1
+     ],
+     "sprites": [
+      "MeadowGrass_11111011_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      2
+     ],
+     "sprites": [
+      "MeadowGrass_11111110_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+     ],
+     "sprites": [
+      "MeadowGrass_11111111_v0_f0",
+      "MeadowGrass_11111111_v1_f0",
+      "MeadowGrass_11111111_v2_f0",
+      "MeadowGrass_11111111_v3_f0"
+     ],
+     "output": "Random",
+     "speed": 0.0
+    }
+   ],
+   "folder": "Meadow"
+  },
+  {
+   "type": "rule",
+   "name": "MeadowSoil",
+   "sheet": "tiles_meadow",
+   "collider": "Grid",
+   "defaultSprite": "MeadowSoil_00000000_v0_f0",
+   "rules": [
+    {
+     "neighbors": [
+      0,
+      2,
+      0,
+      2,
+      2,
+      0,
+      2,
+      0
+     ],
+     "sprites": [
+      "MeadowSoil_00000000_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      0,
+      2,
+      0,
+      2,
+      2,
+      0,
+      1,
+      0
+     ],
+     "sprites": [
+      "MeadowSoil_00000010_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      0,
+      2,
+      0,
+      2,
+      1,
+      0,
+      2,
+      0
+     ],
+     "sprites": [
+      "MeadowSoil_00001000_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      0,
+      2,
+      0,
+      2,
+      1,
+      0,
+      1,
+      2
+     ],
+     "sprites": [
+      "MeadowSoil_00001010_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      0,
+      2,
+      0,
+      2,
+      1,
+      0,
+      1,
+      1
+     ],
+     "sprites": [
+      "MeadowSoil_00001011_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      0,
+      2,
+      0,
+      1,
+      2,
+      0,
+      2,
+      0
+     ],
+     "sprites": [
+      "MeadowSoil_00010000_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      0,
+      2,
+      0,
+      1,
+      2,
+      2,
+      1,
+      0
+     ],
+     "sprites": [
+      "MeadowSoil_00010010_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      0,
+      2,
+      0,
+      1,
+      2,
+      1,
+      1,
+      0
+     ],
+     "sprites": [
+      "MeadowSoil_00010110_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      0,
+      2,
+      0,
+      1,
+      1,
+      0,
+      2,
+      0
+     ],
+     "sprites": [
+      "MeadowSoil_00011000_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      0,
+      2,
+      0,
+      1,
+      1,
+      2,
+      1,
+      2
+     ],
+     "sprites": [
+      "MeadowSoil_00011010_v0_f0",
+      "MeadowSoil_00011010_v1_f0",
+      "MeadowSoil_00011010_v2_f0"
+     ],
+     "output": "Random",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      0,
+      2,
+      0,
+      1,
+      1,
+      2,
+      1,
+      1
+     ],
+     "sprites": [
+      "MeadowSoil_00011011_v0_f0",
+      "MeadowSoil_00011011_v1_f0",
+      "MeadowSoil_00011011_v2_f0"
+     ],
+     "output": "Random",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      0,
+      2,
+      0,
+      1,
+      1,
+      1,
+      1,
+      2
+     ],
+     "sprites": [
+      "MeadowSoil_00011110_v0_f0",
+      "MeadowSoil_00011110_v1_f0",
+      "MeadowSoil_00011110_v2_f0"
+     ],
+     "output": "Random",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      0,
+      2,
+      0,
+      1,
+      1,
+      1,
+      1,
+      1
+     ],
+     "sprites": [
+      "MeadowSoil_00011111_v0_f0",
+      "MeadowSoil_00011111_v1_f0",
+      "MeadowSoil_00011111_v2_f0"
+     ],
+     "output": "Random",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      0,
+      1,
+      0,
+      2,
+      2,
+      0,
+      2,
+      0
+     ],
+     "sprites": [
+      "MeadowSoil_01000000_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      0,
+      1,
+      0,
+      2,
+      2,
+      0,
+      1,
+      0
+     ],
+     "sprites": [
+      "MeadowSoil_01000010_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      0,
+      1,
+      2,
+      2,
+      1,
+      0,
+      2,
+      0
+     ],
+     "sprites": [
+      "MeadowSoil_01001000_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      0,
+      1,
+      2,
+      2,
+      1,
+      0,
+      1,
+      2
+     ],
+     "sprites": [
+      "MeadowSoil_01001010_v0_f0",
+      "MeadowSoil_01001010_v1_f0",
+      "MeadowSoil_01001010_v2_f0"
+     ],
+     "output": "Random",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      0,
+      1,
+      2,
+      2,
+      1,
+      0,
+      1,
+      1
+     ],
+     "sprites": [
+      "MeadowSoil_01001011_v0_f0",
+      "MeadowSoil_01001011_v1_f0",
+      "MeadowSoil_01001011_v2_f0"
+     ],
+     "output": "Random",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      2,
+      1,
+      0,
+      1,
+      2,
+      0,
+      2,
+      0
+     ],
+     "sprites": [
+      "MeadowSoil_01010000_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      2,
+      1,
+      0,
+      1,
+      2,
+      2,
+      1,
+      0
+     ],
+     "sprites": [
+      "MeadowSoil_01010010_v0_f0",
+      "MeadowSoil_01010010_v1_f0",
+      "MeadowSoil_01010010_v2_f0"
+     ],
+     "output": "Random",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      2,
+      1,
+      0,
+      1,
+      2,
+      1,
+      1,
+      0
+     ],
+     "sprites": [
+      "MeadowSoil_01010110_v0_f0",
+      "MeadowSoil_01010110_v1_f0",
+      "MeadowSoil_01010110_v2_f0"
+     ],
+     "output": "Random",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      2,
+      1,
+      2,
+      1,
+      1,
+      0,
+      2,
+      0
+     ],
+     "sprites": [
+      "MeadowSoil_01011000_v0_f0",
+      "MeadowSoil_01011000_v1_f0",
+      "MeadowSoil_01011000_v2_f0"
+     ],
+     "output": "Random",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      2,
+      1,
+      2,
+      1,
+      1,
+      2,
+      1,
+      2
+     ],
+     "sprites": [
+      "MeadowSoil_01011010_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      2,
+      1,
+      2,
+      1,
+      1,
+      2,
+      1,
+      1
+     ],
+     "sprites": [
+      "MeadowSoil_01011011_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      2,
+      1,
+      2,
+      1,
+      1,
+      1,
+      1,
+      2
+     ],
+     "sprites": [
+      "MeadowSoil_01011110_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      2,
+      1,
+      2,
+      1,
+      1,
+      1,
+      1,
+      1
+     ],
+     "sprites": [
+      "MeadowSoil_01011111_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      0,
+      1,
+      1,
+      2,
+      1,
+      0,
+      2,
+      0
+     ],
+     "sprites": [
+      "MeadowSoil_01101000_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      0,
+      1,
+      1,
+      2,
+      1,
+      0,
+      1,
+      2
+     ],
+     "sprites": [
+      "MeadowSoil_01101010_v0_f0",
+      "MeadowSoil_01101010_v1_f0",
+      "MeadowSoil_01101010_v2_f0"
+     ],
+     "output": "Random",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      0,
+      1,
+      1,
+      2,
+      1,
+      0,
+      1,
+      1
+     ],
+     "sprites": [
+      "MeadowSoil_01101011_v0_f0",
+      "MeadowSoil_01101011_v1_f0",
+      "MeadowSoil_01101011_v2_f0"
+     ],
+     "output": "Random",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      2,
+      1,
+      1,
+      1,
+      1,
+      0,
+      2,
+      0
+     ],
+     "sprites": [
+      "MeadowSoil_01111000_v0_f0",
+      "MeadowSoil_01111000_v1_f0",
+      "MeadowSoil_01111000_v2_f0"
+     ],
+     "output": "Random",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      2,
+      1,
+      1,
+      1,
+      1,
+      2,
+      1,
+      2
+     ],
+     "sprites": [
+      "MeadowSoil_01111010_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      2,
+      1,
+      1,
+      1,
+      1,
+      2,
+      1,
+      1
+     ],
+     "sprites": [
+      "MeadowSoil_01111011_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      2,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      2
+     ],
+     "sprites": [
+      "MeadowSoil_01111110_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      2,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+     ],
+     "sprites": [
+      "MeadowSoil_01111111_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      1,
+      1,
+      0,
+      1,
+      2,
+      0,
+      2,
+      0
+     ],
+     "sprites": [
+      "MeadowSoil_11010000_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      1,
+      1,
+      0,
+      1,
+      2,
+      2,
+      1,
+      0
+     ],
+     "sprites": [
+      "MeadowSoil_11010010_v0_f0",
+      "MeadowSoil_11010010_v1_f0",
+      "MeadowSoil_11010010_v2_f0"
+     ],
+     "output": "Random",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      1,
+      1,
+      0,
+      1,
+      2,
+      1,
+      1,
+      0
+     ],
+     "sprites": [
+      "MeadowSoil_11010110_v0_f0",
+      "MeadowSoil_11010110_v1_f0",
+      "MeadowSoil_11010110_v2_f0"
+     ],
+     "output": "Random",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      1,
+      1,
+      2,
+      1,
+      1,
+      0,
+      2,
+      0
+     ],
+     "sprites": [
+      "MeadowSoil_11011000_v0_f0",
+      "MeadowSoil_11011000_v1_f0",
+      "MeadowSoil_11011000_v2_f0"
+     ],
+     "output": "Random",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      1,
+      1,
+      2,
+      1,
+      1,
+      2,
+      1,
+      2
+     ],
+     "sprites": [
+      "MeadowSoil_11011010_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      1,
+      1,
+      2,
+      1,
+      1,
+      2,
+      1,
+      1
+     ],
+     "sprites": [
+      "MeadowSoil_11011011_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      1,
+      1,
+      2,
+      1,
+      1,
+      1,
+      1,
+      2
+     ],
+     "sprites": [
+      "MeadowSoil_11011110_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      1,
+      1,
+      2,
+      1,
+      1,
+      1,
+      1,
+      1
+     ],
+     "sprites": [
+      "MeadowSoil_11011111_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      0,
+      2,
+      0
+     ],
+     "sprites": [
+      "MeadowSoil_11111000_v0_f0",
+      "MeadowSoil_11111000_v1_f0",
+      "MeadowSoil_11111000_v2_f0"
+     ],
+     "output": "Random",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      2,
+      1,
+      2
+     ],
+     "sprites": [
+      "MeadowSoil_11111010_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      2,
+      1,
+      1
+     ],
+     "sprites": [
+      "MeadowSoil_11111011_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      2
+     ],
+     "sprites": [
+      "MeadowSoil_11111110_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+     ],
+     "sprites": [
+      "MeadowSoil_11111111_v0_f0",
+      "MeadowSoil_11111111_v1_f0",
+      "MeadowSoil_11111111_v2_f0",
+      "MeadowSoil_11111111_v3_f0"
+     ],
+     "output": "Random",
+     "speed": 0.0
+    }
+   ],
+   "folder": "Meadow"
+  },
+  {
+   "type": "rule",
+   "name": "MeadowStone",
+   "sheet": "tiles_meadow",
+   "collider": "Grid",
+   "defaultSprite": "MeadowStone_00000000_v0_f0",
+   "rules": [
+    {
+     "neighbors": [
+      0,
+      2,
+      0,
+      2,
+      2,
+      0,
+      2,
+      0
+     ],
+     "sprites": [
+      "MeadowStone_00000000_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      0,
+      2,
+      0,
+      2,
+      2,
+      0,
+      1,
+      0
+     ],
+     "sprites": [
+      "MeadowStone_00000010_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      0,
+      2,
+      0,
+      2,
+      1,
+      0,
+      2,
+      0
+     ],
+     "sprites": [
+      "MeadowStone_00001000_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      0,
+      2,
+      0,
+      2,
+      1,
+      0,
+      1,
+      2
+     ],
+     "sprites": [
+      "MeadowStone_00001010_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      0,
+      2,
+      0,
+      2,
+      1,
+      0,
+      1,
+      1
+     ],
+     "sprites": [
+      "MeadowStone_00001011_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      0,
+      2,
+      0,
+      1,
+      2,
+      0,
+      2,
+      0
+     ],
+     "sprites": [
+      "MeadowStone_00010000_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      0,
+      2,
+      0,
+      1,
+      2,
+      2,
+      1,
+      0
+     ],
+     "sprites": [
+      "MeadowStone_00010010_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      0,
+      2,
+      0,
+      1,
+      2,
+      1,
+      1,
+      0
+     ],
+     "sprites": [
+      "MeadowStone_00010110_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      0,
+      2,
+      0,
+      1,
+      1,
+      0,
+      2,
+      0
+     ],
+     "sprites": [
+      "MeadowStone_00011000_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      0,
+      2,
+      0,
+      1,
+      1,
+      2,
+      1,
+      2
+     ],
+     "sprites": [
+      "MeadowStone_00011010_v0_f0",
+      "MeadowStone_00011010_v1_f0"
+     ],
+     "output": "Random",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      0,
+      2,
+      0,
+      1,
+      1,
+      2,
+      1,
+      1
+     ],
+     "sprites": [
+      "MeadowStone_00011011_v0_f0",
+      "MeadowStone_00011011_v1_f0"
+     ],
+     "output": "Random",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      0,
+      2,
+      0,
+      1,
+      1,
+      1,
+      1,
+      2
+     ],
+     "sprites": [
+      "MeadowStone_00011110_v0_f0",
+      "MeadowStone_00011110_v1_f0"
+     ],
+     "output": "Random",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      0,
+      2,
+      0,
+      1,
+      1,
+      1,
+      1,
+      1
+     ],
+     "sprites": [
+      "MeadowStone_00011111_v0_f0",
+      "MeadowStone_00011111_v1_f0"
+     ],
+     "output": "Random",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      0,
+      1,
+      0,
+      2,
+      2,
+      0,
+      2,
+      0
+     ],
+     "sprites": [
+      "MeadowStone_01000000_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      0,
+      1,
+      0,
+      2,
+      2,
+      0,
+      1,
+      0
+     ],
+     "sprites": [
+      "MeadowStone_01000010_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      0,
+      1,
+      2,
+      2,
+      1,
+      0,
+      2,
+      0
+     ],
+     "sprites": [
+      "MeadowStone_01001000_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      0,
+      1,
+      2,
+      2,
+      1,
+      0,
+      1,
+      2
+     ],
+     "sprites": [
+      "MeadowStone_01001010_v0_f0",
+      "MeadowStone_01001010_v1_f0"
+     ],
+     "output": "Random",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      0,
+      1,
+      2,
+      2,
+      1,
+      0,
+      1,
+      1
+     ],
+     "sprites": [
+      "MeadowStone_01001011_v0_f0",
+      "MeadowStone_01001011_v1_f0"
+     ],
+     "output": "Random",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      2,
+      1,
+      0,
+      1,
+      2,
+      0,
+      2,
+      0
+     ],
+     "sprites": [
+      "MeadowStone_01010000_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      2,
+      1,
+      0,
+      1,
+      2,
+      2,
+      1,
+      0
+     ],
+     "sprites": [
+      "MeadowStone_01010010_v0_f0",
+      "MeadowStone_01010010_v1_f0"
+     ],
+     "output": "Random",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      2,
+      1,
+      0,
+      1,
+      2,
+      1,
+      1,
+      0
+     ],
+     "sprites": [
+      "MeadowStone_01010110_v0_f0",
+      "MeadowStone_01010110_v1_f0"
+     ],
+     "output": "Random",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      2,
+      1,
+      2,
+      1,
+      1,
+      0,
+      2,
+      0
+     ],
+     "sprites": [
+      "MeadowStone_01011000_v0_f0",
+      "MeadowStone_01011000_v1_f0"
+     ],
+     "output": "Random",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      2,
+      1,
+      2,
+      1,
+      1,
+      2,
+      1,
+      2
+     ],
+     "sprites": [
+      "MeadowStone_01011010_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      2,
+      1,
+      2,
+      1,
+      1,
+      2,
+      1,
+      1
+     ],
+     "sprites": [
+      "MeadowStone_01011011_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      2,
+      1,
+      2,
+      1,
+      1,
+      1,
+      1,
+      2
+     ],
+     "sprites": [
+      "MeadowStone_01011110_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      2,
+      1,
+      2,
+      1,
+      1,
+      1,
+      1,
+      1
+     ],
+     "sprites": [
+      "MeadowStone_01011111_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      0,
+      1,
+      1,
+      2,
+      1,
+      0,
+      2,
+      0
+     ],
+     "sprites": [
+      "MeadowStone_01101000_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      0,
+      1,
+      1,
+      2,
+      1,
+      0,
+      1,
+      2
+     ],
+     "sprites": [
+      "MeadowStone_01101010_v0_f0",
+      "MeadowStone_01101010_v1_f0"
+     ],
+     "output": "Random",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      0,
+      1,
+      1,
+      2,
+      1,
+      0,
+      1,
+      1
+     ],
+     "sprites": [
+      "MeadowStone_01101011_v0_f0",
+      "MeadowStone_01101011_v1_f0"
+     ],
+     "output": "Random",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      2,
+      1,
+      1,
+      1,
+      1,
+      0,
+      2,
+      0
+     ],
+     "sprites": [
+      "MeadowStone_01111000_v0_f0",
+      "MeadowStone_01111000_v1_f0"
+     ],
+     "output": "Random",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      2,
+      1,
+      1,
+      1,
+      1,
+      2,
+      1,
+      2
+     ],
+     "sprites": [
+      "MeadowStone_01111010_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      2,
+      1,
+      1,
+      1,
+      1,
+      2,
+      1,
+      1
+     ],
+     "sprites": [
+      "MeadowStone_01111011_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      2,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      2
+     ],
+     "sprites": [
+      "MeadowStone_01111110_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      2,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+     ],
+     "sprites": [
+      "MeadowStone_01111111_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      1,
+      1,
+      0,
+      1,
+      2,
+      0,
+      2,
+      0
+     ],
+     "sprites": [
+      "MeadowStone_11010000_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      1,
+      1,
+      0,
+      1,
+      2,
+      2,
+      1,
+      0
+     ],
+     "sprites": [
+      "MeadowStone_11010010_v0_f0",
+      "MeadowStone_11010010_v1_f0"
+     ],
+     "output": "Random",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      1,
+      1,
+      0,
+      1,
+      2,
+      1,
+      1,
+      0
+     ],
+     "sprites": [
+      "MeadowStone_11010110_v0_f0",
+      "MeadowStone_11010110_v1_f0"
+     ],
+     "output": "Random",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      1,
+      1,
+      2,
+      1,
+      1,
+      0,
+      2,
+      0
+     ],
+     "sprites": [
+      "MeadowStone_11011000_v0_f0",
+      "MeadowStone_11011000_v1_f0"
+     ],
+     "output": "Random",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      1,
+      1,
+      2,
+      1,
+      1,
+      2,
+      1,
+      2
+     ],
+     "sprites": [
+      "MeadowStone_11011010_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      1,
+      1,
+      2,
+      1,
+      1,
+      2,
+      1,
+      1
+     ],
+     "sprites": [
+      "MeadowStone_11011011_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      1,
+      1,
+      2,
+      1,
+      1,
+      1,
+      1,
+      2
+     ],
+     "sprites": [
+      "MeadowStone_11011110_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      1,
+      1,
+      2,
+      1,
+      1,
+      1,
+      1,
+      1
+     ],
+     "sprites": [
+      "MeadowStone_11011111_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      0,
+      2,
+      0
+     ],
+     "sprites": [
+      "MeadowStone_11111000_v0_f0",
+      "MeadowStone_11111000_v1_f0"
+     ],
+     "output": "Random",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      2,
+      1,
+      2
+     ],
+     "sprites": [
+      "MeadowStone_11111010_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      2,
+      1,
+      1
+     ],
+     "sprites": [
+      "MeadowStone_11111011_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      2
+     ],
+     "sprites": [
+      "MeadowStone_11111110_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+     ],
+     "sprites": [
+      "MeadowStone_11111111_v0_f0",
+      "MeadowStone_11111111_v1_f0",
+      "MeadowStone_11111111_v2_f0"
+     ],
+     "output": "Random",
+     "speed": 0.0
+    }
+   ],
+   "folder": "Meadow"
+  },
+  {
+   "type": "rule",
+   "name": "MeadowLedge",
+   "folder": "Meadow",
+   "sheet": "tiles_meadow",
+   "collider": "Sprite",
+   "defaultSprite": "MeadowLedge_single_v0",
+   "rules": [
+    {
+     "neighbors": [
+      0,
+      0,
+      0,
+      2,
+      2,
+      0,
+      0,
+      0
+     ],
+     "sprites": [
+      "MeadowLedge_single_v0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      0,
+      0,
+      0,
+      2,
+      1,
+      0,
+      0,
+      0
+     ],
+     "sprites": [
+      "MeadowLedge_left_v0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      0,
+      0,
+      0,
+      1,
+      1,
+      0,
+      0,
+      0
+     ],
+     "sprites": [
+      "MeadowLedge_mid_v0",
+      "MeadowLedge_mid_v1"
+     ],
+     "output": "Random",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      0,
+      0,
+      0,
+      1,
+      2,
+      0,
+      0,
+      0
+     ],
+     "sprites": [
+      "MeadowLedge_right_v0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    }
+   ]
+  },
+  {
+   "type": "animated",
+   "name": "MeadowGrassTuft",
+   "sheet": "tiles_meadow_decor",
+   "collider": "None",
+   "speed": 3.0,
+   "sprites": [
+    "MeadowGrassTuft_f0",
+    "MeadowGrassTuft_f1",
+    "MeadowGrassTuft_f2",
+    "MeadowGrassTuft_f3"
+   ],
+   "folder": "Meadow"
+  },
+  {
+   "type": "animated",
+   "name": "MeadowTallGrass",
+   "sheet": "tiles_meadow_decor",
+   "collider": "None",
+   "speed": 3.0,
+   "sprites": [
+    "MeadowTallGrass_f0",
+    "MeadowTallGrass_f1",
+    "MeadowTallGrass_f2",
+    "MeadowTallGrass_f3"
+   ],
+   "folder": "Meadow"
+  },
+  {
+   "type": "animated",
+   "name": "MeadowFlowerPink",
+   "sheet": "tiles_meadow_decor",
+   "collider": "None",
+   "speed": 3.0,
+   "sprites": [
+    "MeadowFlowerPink_f0",
+    "MeadowFlowerPink_f1",
+    "MeadowFlowerPink_f2",
+    "MeadowFlowerPink_f3"
+   ],
+   "folder": "Meadow"
+  },
+  {
+   "type": "animated",
+   "name": "MeadowFlowerYellow",
+   "sheet": "tiles_meadow_decor",
+   "collider": "None",
+   "speed": 3.0,
+   "sprites": [
+    "MeadowFlowerYellow_f0",
+    "MeadowFlowerYellow_f1",
+    "MeadowFlowerYellow_f2",
+    "MeadowFlowerYellow_f3"
+   ],
+   "folder": "Meadow"
+  },
+  {
+   "type": "animated",
+   "name": "MeadowFlowerWhite",
+   "sheet": "tiles_meadow_decor",
+   "collider": "None",
+   "speed": 3.0,
+   "sprites": [
+    "MeadowFlowerWhite_f0",
+    "MeadowFlowerWhite_f1",
+    "MeadowFlowerWhite_f2",
+    "MeadowFlowerWhite_f3"
+   ],
+   "folder": "Meadow"
+  },
+  {
+   "type": "animated",
+   "name": "MeadowFlowerBlue",
+   "sheet": "tiles_meadow_decor",
+   "collider": "None",
+   "speed": 3.0,
+   "sprites": [
+    "MeadowFlowerBlue_f0",
+    "MeadowFlowerBlue_f1",
+    "MeadowFlowerBlue_f2",
+    "MeadowFlowerBlue_f3"
+   ],
+   "folder": "Meadow"
+  },
+  {
+   "type": "rule",
+   "name": "MeadowVine",
+   "folder": "Meadow",
+   "sheet": "tiles_meadow_decor",
+   "collider": "None",
+   "defaultSprite": "MeadowVine_mid_f0",
+   "rules": [
+    {
+     "neighbors": [
+      0,
+      2,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0
+     ],
+     "sprites": [
+      "MeadowVine_top_f0",
+      "MeadowVine_top_f1",
+      "MeadowVine_top_f2",
+      "MeadowVine_top_f3"
+     ],
+     "output": "Animation",
+     "speed": 3.0
+    },
+    {
+     "neighbors": [
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0
+     ],
+     "sprites": [
+      "MeadowVine_mid_f0",
+      "MeadowVine_mid_f1",
+      "MeadowVine_mid_f2",
+      "MeadowVine_mid_f3"
+     ],
+     "output": "Animation",
+     "speed": 3.0
+    },
+    {
+     "neighbors": [
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      2,
+      0
+     ],
+     "sprites": [
+      "MeadowVine_end_f0",
+      "MeadowVine_end_f1",
+      "MeadowVine_end_f2",
+      "MeadowVine_end_f3"
+     ],
+     "output": "Animation",
+     "speed": 3.0
+    },
+    {
+     "neighbors": [
+      0,
+      2,
+      0,
+      0,
+      0,
+      0,
+      2,
+      0
+     ],
+     "sprites": [
+      "MeadowVine_single_f0",
+      "MeadowVine_single_f1",
+      "MeadowVine_single_f2",
+      "MeadowVine_single_f3"
+     ],
+     "output": "Animation",
+     "speed": 3.0
+    }
+   ]
+  },
+  {
+   "type": "rule",
+   "name": "PinkRock",
+   "sheet": "tiles_mountain",
+   "collider": "Grid",
+   "defaultSprite": "PinkRock_00000000_v0_f0",
+   "rules": [
+    {
+     "neighbors": [
+      0,
+      2,
+      0,
+      2,
+      2,
+      0,
+      2,
+      0
+     ],
+     "sprites": [
+      "PinkRock_00000000_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      0,
+      2,
+      0,
+      2,
+      2,
+      0,
+      1,
+      0
+     ],
+     "sprites": [
+      "PinkRock_00000010_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      0,
+      2,
+      0,
+      2,
+      1,
+      0,
+      2,
+      0
+     ],
+     "sprites": [
+      "PinkRock_00001000_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      0,
+      2,
+      0,
+      2,
+      1,
+      0,
+      1,
+      2
+     ],
+     "sprites": [
+      "PinkRock_00001010_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      0,
+      2,
+      0,
+      2,
+      1,
+      0,
+      1,
+      1
+     ],
+     "sprites": [
+      "PinkRock_00001011_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      0,
+      2,
+      0,
+      1,
+      2,
+      0,
+      2,
+      0
+     ],
+     "sprites": [
+      "PinkRock_00010000_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      0,
+      2,
+      0,
+      1,
+      2,
+      2,
+      1,
+      0
+     ],
+     "sprites": [
+      "PinkRock_00010010_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      0,
+      2,
+      0,
+      1,
+      2,
+      1,
+      1,
+      0
+     ],
+     "sprites": [
+      "PinkRock_00010110_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      0,
+      2,
+      0,
+      1,
+      1,
+      0,
+      2,
+      0
+     ],
+     "sprites": [
+      "PinkRock_00011000_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      0,
+      2,
+      0,
+      1,
+      1,
+      2,
+      1,
+      2
+     ],
+     "sprites": [
+      "PinkRock_00011010_v0_f0",
+      "PinkRock_00011010_v1_f0",
+      "PinkRock_00011010_v2_f0"
+     ],
+     "output": "Random",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      0,
+      2,
+      0,
+      1,
+      1,
+      2,
+      1,
+      1
+     ],
+     "sprites": [
+      "PinkRock_00011011_v0_f0",
+      "PinkRock_00011011_v1_f0",
+      "PinkRock_00011011_v2_f0"
+     ],
+     "output": "Random",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      0,
+      2,
+      0,
+      1,
+      1,
+      1,
+      1,
+      2
+     ],
+     "sprites": [
+      "PinkRock_00011110_v0_f0",
+      "PinkRock_00011110_v1_f0",
+      "PinkRock_00011110_v2_f0"
+     ],
+     "output": "Random",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      0,
+      2,
+      0,
+      1,
+      1,
+      1,
+      1,
+      1
+     ],
+     "sprites": [
+      "PinkRock_00011111_v0_f0",
+      "PinkRock_00011111_v1_f0",
+      "PinkRock_00011111_v2_f0"
+     ],
+     "output": "Random",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      0,
+      1,
+      0,
+      2,
+      2,
+      0,
+      2,
+      0
+     ],
+     "sprites": [
+      "PinkRock_01000000_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      0,
+      1,
+      0,
+      2,
+      2,
+      0,
+      1,
+      0
+     ],
+     "sprites": [
+      "PinkRock_01000010_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      0,
+      1,
+      2,
+      2,
+      1,
+      0,
+      2,
+      0
+     ],
+     "sprites": [
+      "PinkRock_01001000_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      0,
+      1,
+      2,
+      2,
+      1,
+      0,
+      1,
+      2
+     ],
+     "sprites": [
+      "PinkRock_01001010_v0_f0",
+      "PinkRock_01001010_v1_f0",
+      "PinkRock_01001010_v2_f0"
+     ],
+     "output": "Random",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      0,
+      1,
+      2,
+      2,
+      1,
+      0,
+      1,
+      1
+     ],
+     "sprites": [
+      "PinkRock_01001011_v0_f0",
+      "PinkRock_01001011_v1_f0",
+      "PinkRock_01001011_v2_f0"
+     ],
+     "output": "Random",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      2,
+      1,
+      0,
+      1,
+      2,
+      0,
+      2,
+      0
+     ],
+     "sprites": [
+      "PinkRock_01010000_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      2,
+      1,
+      0,
+      1,
+      2,
+      2,
+      1,
+      0
+     ],
+     "sprites": [
+      "PinkRock_01010010_v0_f0",
+      "PinkRock_01010010_v1_f0",
+      "PinkRock_01010010_v2_f0"
+     ],
+     "output": "Random",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      2,
+      1,
+      0,
+      1,
+      2,
+      1,
+      1,
+      0
+     ],
+     "sprites": [
+      "PinkRock_01010110_v0_f0",
+      "PinkRock_01010110_v1_f0",
+      "PinkRock_01010110_v2_f0"
+     ],
+     "output": "Random",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      2,
+      1,
+      2,
+      1,
+      1,
+      0,
+      2,
+      0
+     ],
+     "sprites": [
+      "PinkRock_01011000_v0_f0",
+      "PinkRock_01011000_v1_f0",
+      "PinkRock_01011000_v2_f0"
+     ],
+     "output": "Random",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      2,
+      1,
+      2,
+      1,
+      1,
+      2,
+      1,
+      2
+     ],
+     "sprites": [
+      "PinkRock_01011010_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      2,
+      1,
+      2,
+      1,
+      1,
+      2,
+      1,
+      1
+     ],
+     "sprites": [
+      "PinkRock_01011011_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      2,
+      1,
+      2,
+      1,
+      1,
+      1,
+      1,
+      2
+     ],
+     "sprites": [
+      "PinkRock_01011110_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      2,
+      1,
+      2,
+      1,
+      1,
+      1,
+      1,
+      1
+     ],
+     "sprites": [
+      "PinkRock_01011111_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      0,
+      1,
+      1,
+      2,
+      1,
+      0,
+      2,
+      0
+     ],
+     "sprites": [
+      "PinkRock_01101000_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      0,
+      1,
+      1,
+      2,
+      1,
+      0,
+      1,
+      2
+     ],
+     "sprites": [
+      "PinkRock_01101010_v0_f0",
+      "PinkRock_01101010_v1_f0",
+      "PinkRock_01101010_v2_f0"
+     ],
+     "output": "Random",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      0,
+      1,
+      1,
+      2,
+      1,
+      0,
+      1,
+      1
+     ],
+     "sprites": [
+      "PinkRock_01101011_v0_f0",
+      "PinkRock_01101011_v1_f0",
+      "PinkRock_01101011_v2_f0"
+     ],
+     "output": "Random",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      2,
+      1,
+      1,
+      1,
+      1,
+      0,
+      2,
+      0
+     ],
+     "sprites": [
+      "PinkRock_01111000_v0_f0",
+      "PinkRock_01111000_v1_f0",
+      "PinkRock_01111000_v2_f0"
+     ],
+     "output": "Random",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      2,
+      1,
+      1,
+      1,
+      1,
+      2,
+      1,
+      2
+     ],
+     "sprites": [
+      "PinkRock_01111010_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      2,
+      1,
+      1,
+      1,
+      1,
+      2,
+      1,
+      1
+     ],
+     "sprites": [
+      "PinkRock_01111011_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      2,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      2
+     ],
+     "sprites": [
+      "PinkRock_01111110_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      2,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+     ],
+     "sprites": [
+      "PinkRock_01111111_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      1,
+      1,
+      0,
+      1,
+      2,
+      0,
+      2,
+      0
+     ],
+     "sprites": [
+      "PinkRock_11010000_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      1,
+      1,
+      0,
+      1,
+      2,
+      2,
+      1,
+      0
+     ],
+     "sprites": [
+      "PinkRock_11010010_v0_f0",
+      "PinkRock_11010010_v1_f0",
+      "PinkRock_11010010_v2_f0"
+     ],
+     "output": "Random",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      1,
+      1,
+      0,
+      1,
+      2,
+      1,
+      1,
+      0
+     ],
+     "sprites": [
+      "PinkRock_11010110_v0_f0",
+      "PinkRock_11010110_v1_f0",
+      "PinkRock_11010110_v2_f0"
+     ],
+     "output": "Random",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      1,
+      1,
+      2,
+      1,
+      1,
+      0,
+      2,
+      0
+     ],
+     "sprites": [
+      "PinkRock_11011000_v0_f0",
+      "PinkRock_11011000_v1_f0",
+      "PinkRock_11011000_v2_f0"
+     ],
+     "output": "Random",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      1,
+      1,
+      2,
+      1,
+      1,
+      2,
+      1,
+      2
+     ],
+     "sprites": [
+      "PinkRock_11011010_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      1,
+      1,
+      2,
+      1,
+      1,
+      2,
+      1,
+      1
+     ],
+     "sprites": [
+      "PinkRock_11011011_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      1,
+      1,
+      2,
+      1,
+      1,
+      1,
+      1,
+      2
+     ],
+     "sprites": [
+      "PinkRock_11011110_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      1,
+      1,
+      2,
+      1,
+      1,
+      1,
+      1,
+      1
+     ],
+     "sprites": [
+      "PinkRock_11011111_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      0,
+      2,
+      0
+     ],
+     "sprites": [
+      "PinkRock_11111000_v0_f0",
+      "PinkRock_11111000_v1_f0",
+      "PinkRock_11111000_v2_f0"
+     ],
+     "output": "Random",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      2,
+      1,
+      2
+     ],
+     "sprites": [
+      "PinkRock_11111010_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      2,
+      1,
+      1
+     ],
+     "sprites": [
+      "PinkRock_11111011_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      2
+     ],
+     "sprites": [
+      "PinkRock_11111110_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+     ],
+     "sprites": [
+      "PinkRock_11111111_v0_f0",
+      "PinkRock_11111111_v1_f0",
+      "PinkRock_11111111_v2_f0",
+      "PinkRock_11111111_v3_f0"
+     ],
+     "output": "Random",
+     "speed": 0.0
+    }
+   ],
+   "folder": "PinkMountain"
+  },
+  {
+   "type": "rule",
+   "name": "MagmaRock",
+   "sheet": "tiles_mountain",
+   "collider": "Grid",
+   "defaultSprite": "MagmaRock_00000000_v0_f0",
+   "rules": [
+    {
+     "neighbors": [
+      0,
+      2,
+      0,
+      2,
+      2,
+      0,
+      2,
+      0
+     ],
+     "sprites": [
+      "MagmaRock_00000000_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      0,
+      2,
+      0,
+      2,
+      2,
+      0,
+      1,
+      0
+     ],
+     "sprites": [
+      "MagmaRock_00000010_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      0,
+      2,
+      0,
+      2,
+      1,
+      0,
+      2,
+      0
+     ],
+     "sprites": [
+      "MagmaRock_00001000_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      0,
+      2,
+      0,
+      2,
+      1,
+      0,
+      1,
+      2
+     ],
+     "sprites": [
+      "MagmaRock_00001010_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      0,
+      2,
+      0,
+      2,
+      1,
+      0,
+      1,
+      1
+     ],
+     "sprites": [
+      "MagmaRock_00001011_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      0,
+      2,
+      0,
+      1,
+      2,
+      0,
+      2,
+      0
+     ],
+     "sprites": [
+      "MagmaRock_00010000_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      0,
+      2,
+      0,
+      1,
+      2,
+      2,
+      1,
+      0
+     ],
+     "sprites": [
+      "MagmaRock_00010010_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      0,
+      2,
+      0,
+      1,
+      2,
+      1,
+      1,
+      0
+     ],
+     "sprites": [
+      "MagmaRock_00010110_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      0,
+      2,
+      0,
+      1,
+      1,
+      0,
+      2,
+      0
+     ],
+     "sprites": [
+      "MagmaRock_00011000_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      0,
+      2,
+      0,
+      1,
+      1,
+      2,
+      1,
+      2
+     ],
+     "sprites": [
+      "MagmaRock_00011010_v0_f0",
+      "MagmaRock_00011010_v1_f0",
+      "MagmaRock_00011010_v2_f0"
+     ],
+     "output": "Random",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      0,
+      2,
+      0,
+      1,
+      1,
+      2,
+      1,
+      1
+     ],
+     "sprites": [
+      "MagmaRock_00011011_v0_f0",
+      "MagmaRock_00011011_v1_f0",
+      "MagmaRock_00011011_v2_f0"
+     ],
+     "output": "Random",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      0,
+      2,
+      0,
+      1,
+      1,
+      1,
+      1,
+      2
+     ],
+     "sprites": [
+      "MagmaRock_00011110_v0_f0",
+      "MagmaRock_00011110_v1_f0",
+      "MagmaRock_00011110_v2_f0"
+     ],
+     "output": "Random",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      0,
+      2,
+      0,
+      1,
+      1,
+      1,
+      1,
+      1
+     ],
+     "sprites": [
+      "MagmaRock_00011111_v0_f0",
+      "MagmaRock_00011111_v1_f0",
+      "MagmaRock_00011111_v2_f0"
+     ],
+     "output": "Random",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      0,
+      1,
+      0,
+      2,
+      2,
+      0,
+      2,
+      0
+     ],
+     "sprites": [
+      "MagmaRock_01000000_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      0,
+      1,
+      0,
+      2,
+      2,
+      0,
+      1,
+      0
+     ],
+     "sprites": [
+      "MagmaRock_01000010_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      0,
+      1,
+      2,
+      2,
+      1,
+      0,
+      2,
+      0
+     ],
+     "sprites": [
+      "MagmaRock_01001000_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      0,
+      1,
+      2,
+      2,
+      1,
+      0,
+      1,
+      2
+     ],
+     "sprites": [
+      "MagmaRock_01001010_v0_f0",
+      "MagmaRock_01001010_v1_f0",
+      "MagmaRock_01001010_v2_f0"
+     ],
+     "output": "Random",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      0,
+      1,
+      2,
+      2,
+      1,
+      0,
+      1,
+      1
+     ],
+     "sprites": [
+      "MagmaRock_01001011_v0_f0",
+      "MagmaRock_01001011_v1_f0",
+      "MagmaRock_01001011_v2_f0"
+     ],
+     "output": "Random",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      2,
+      1,
+      0,
+      1,
+      2,
+      0,
+      2,
+      0
+     ],
+     "sprites": [
+      "MagmaRock_01010000_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      2,
+      1,
+      0,
+      1,
+      2,
+      2,
+      1,
+      0
+     ],
+     "sprites": [
+      "MagmaRock_01010010_v0_f0",
+      "MagmaRock_01010010_v1_f0",
+      "MagmaRock_01010010_v2_f0"
+     ],
+     "output": "Random",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      2,
+      1,
+      0,
+      1,
+      2,
+      1,
+      1,
+      0
+     ],
+     "sprites": [
+      "MagmaRock_01010110_v0_f0",
+      "MagmaRock_01010110_v1_f0",
+      "MagmaRock_01010110_v2_f0"
+     ],
+     "output": "Random",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      2,
+      1,
+      2,
+      1,
+      1,
+      0,
+      2,
+      0
+     ],
+     "sprites": [
+      "MagmaRock_01011000_v0_f0",
+      "MagmaRock_01011000_v1_f0",
+      "MagmaRock_01011000_v2_f0"
+     ],
+     "output": "Random",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      2,
+      1,
+      2,
+      1,
+      1,
+      2,
+      1,
+      2
+     ],
+     "sprites": [
+      "MagmaRock_01011010_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      2,
+      1,
+      2,
+      1,
+      1,
+      2,
+      1,
+      1
+     ],
+     "sprites": [
+      "MagmaRock_01011011_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      2,
+      1,
+      2,
+      1,
+      1,
+      1,
+      1,
+      2
+     ],
+     "sprites": [
+      "MagmaRock_01011110_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      2,
+      1,
+      2,
+      1,
+      1,
+      1,
+      1,
+      1
+     ],
+     "sprites": [
+      "MagmaRock_01011111_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      0,
+      1,
+      1,
+      2,
+      1,
+      0,
+      2,
+      0
+     ],
+     "sprites": [
+      "MagmaRock_01101000_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      0,
+      1,
+      1,
+      2,
+      1,
+      0,
+      1,
+      2
+     ],
+     "sprites": [
+      "MagmaRock_01101010_v0_f0",
+      "MagmaRock_01101010_v1_f0",
+      "MagmaRock_01101010_v2_f0"
+     ],
+     "output": "Random",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      0,
+      1,
+      1,
+      2,
+      1,
+      0,
+      1,
+      1
+     ],
+     "sprites": [
+      "MagmaRock_01101011_v0_f0",
+      "MagmaRock_01101011_v1_f0",
+      "MagmaRock_01101011_v2_f0"
+     ],
+     "output": "Random",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      2,
+      1,
+      1,
+      1,
+      1,
+      0,
+      2,
+      0
+     ],
+     "sprites": [
+      "MagmaRock_01111000_v0_f0",
+      "MagmaRock_01111000_v1_f0",
+      "MagmaRock_01111000_v2_f0"
+     ],
+     "output": "Random",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      2,
+      1,
+      1,
+      1,
+      1,
+      2,
+      1,
+      2
+     ],
+     "sprites": [
+      "MagmaRock_01111010_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      2,
+      1,
+      1,
+      1,
+      1,
+      2,
+      1,
+      1
+     ],
+     "sprites": [
+      "MagmaRock_01111011_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      2,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      2
+     ],
+     "sprites": [
+      "MagmaRock_01111110_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      2,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+     ],
+     "sprites": [
+      "MagmaRock_01111111_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      1,
+      1,
+      0,
+      1,
+      2,
+      0,
+      2,
+      0
+     ],
+     "sprites": [
+      "MagmaRock_11010000_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      1,
+      1,
+      0,
+      1,
+      2,
+      2,
+      1,
+      0
+     ],
+     "sprites": [
+      "MagmaRock_11010010_v0_f0",
+      "MagmaRock_11010010_v1_f0",
+      "MagmaRock_11010010_v2_f0"
+     ],
+     "output": "Random",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      1,
+      1,
+      0,
+      1,
+      2,
+      1,
+      1,
+      0
+     ],
+     "sprites": [
+      "MagmaRock_11010110_v0_f0",
+      "MagmaRock_11010110_v1_f0",
+      "MagmaRock_11010110_v2_f0"
+     ],
+     "output": "Random",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      1,
+      1,
+      2,
+      1,
+      1,
+      0,
+      2,
+      0
+     ],
+     "sprites": [
+      "MagmaRock_11011000_v0_f0",
+      "MagmaRock_11011000_v1_f0",
+      "MagmaRock_11011000_v2_f0"
+     ],
+     "output": "Random",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      1,
+      1,
+      2,
+      1,
+      1,
+      2,
+      1,
+      2
+     ],
+     "sprites": [
+      "MagmaRock_11011010_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      1,
+      1,
+      2,
+      1,
+      1,
+      2,
+      1,
+      1
+     ],
+     "sprites": [
+      "MagmaRock_11011011_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      1,
+      1,
+      2,
+      1,
+      1,
+      1,
+      1,
+      2
+     ],
+     "sprites": [
+      "MagmaRock_11011110_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      1,
+      1,
+      2,
+      1,
+      1,
+      1,
+      1,
+      1
+     ],
+     "sprites": [
+      "MagmaRock_11011111_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      0,
+      2,
+      0
+     ],
+     "sprites": [
+      "MagmaRock_11111000_v0_f0",
+      "MagmaRock_11111000_v1_f0",
+      "MagmaRock_11111000_v2_f0"
+     ],
+     "output": "Random",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      2,
+      1,
+      2
+     ],
+     "sprites": [
+      "MagmaRock_11111010_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      2,
+      1,
+      1
+     ],
+     "sprites": [
+      "MagmaRock_11111011_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      2
+     ],
+     "sprites": [
+      "MagmaRock_11111110_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+     ],
+     "sprites": [
+      "MagmaRock_11111111_v0_f0",
+      "MagmaRock_11111111_v1_f0",
+      "MagmaRock_11111111_v2_f0",
+      "MagmaRock_11111111_v3_f0"
+     ],
+     "output": "Random",
+     "speed": 0.0
+    }
+   ],
+   "folder": "PinkMountain"
+  },
+  {
+   "type": "rule",
+   "name": "BasaltBrick",
+   "sheet": "tiles_mountain",
+   "collider": "Grid",
+   "defaultSprite": "BasaltBrick_00000000_v0_f0",
+   "rules": [
+    {
+     "neighbors": [
+      0,
+      2,
+      0,
+      2,
+      2,
+      0,
+      2,
+      0
+     ],
+     "sprites": [
+      "BasaltBrick_00000000_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      0,
+      2,
+      0,
+      2,
+      2,
+      0,
+      1,
+      0
+     ],
+     "sprites": [
+      "BasaltBrick_00000010_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      0,
+      2,
+      0,
+      2,
+      1,
+      0,
+      2,
+      0
+     ],
+     "sprites": [
+      "BasaltBrick_00001000_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      0,
+      2,
+      0,
+      2,
+      1,
+      0,
+      1,
+      2
+     ],
+     "sprites": [
+      "BasaltBrick_00001010_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      0,
+      2,
+      0,
+      2,
+      1,
+      0,
+      1,
+      1
+     ],
+     "sprites": [
+      "BasaltBrick_00001011_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      0,
+      2,
+      0,
+      1,
+      2,
+      0,
+      2,
+      0
+     ],
+     "sprites": [
+      "BasaltBrick_00010000_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      0,
+      2,
+      0,
+      1,
+      2,
+      2,
+      1,
+      0
+     ],
+     "sprites": [
+      "BasaltBrick_00010010_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      0,
+      2,
+      0,
+      1,
+      2,
+      1,
+      1,
+      0
+     ],
+     "sprites": [
+      "BasaltBrick_00010110_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      0,
+      2,
+      0,
+      1,
+      1,
+      0,
+      2,
+      0
+     ],
+     "sprites": [
+      "BasaltBrick_00011000_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      0,
+      2,
+      0,
+      1,
+      1,
+      2,
+      1,
+      2
+     ],
+     "sprites": [
+      "BasaltBrick_00011010_v0_f0",
+      "BasaltBrick_00011010_v1_f0",
+      "BasaltBrick_00011010_v2_f0"
+     ],
+     "output": "Random",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      0,
+      2,
+      0,
+      1,
+      1,
+      2,
+      1,
+      1
+     ],
+     "sprites": [
+      "BasaltBrick_00011011_v0_f0",
+      "BasaltBrick_00011011_v1_f0",
+      "BasaltBrick_00011011_v2_f0"
+     ],
+     "output": "Random",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      0,
+      2,
+      0,
+      1,
+      1,
+      1,
+      1,
+      2
+     ],
+     "sprites": [
+      "BasaltBrick_00011110_v0_f0",
+      "BasaltBrick_00011110_v1_f0",
+      "BasaltBrick_00011110_v2_f0"
+     ],
+     "output": "Random",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      0,
+      2,
+      0,
+      1,
+      1,
+      1,
+      1,
+      1
+     ],
+     "sprites": [
+      "BasaltBrick_00011111_v0_f0",
+      "BasaltBrick_00011111_v1_f0",
+      "BasaltBrick_00011111_v2_f0"
+     ],
+     "output": "Random",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      0,
+      1,
+      0,
+      2,
+      2,
+      0,
+      2,
+      0
+     ],
+     "sprites": [
+      "BasaltBrick_01000000_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      0,
+      1,
+      0,
+      2,
+      2,
+      0,
+      1,
+      0
+     ],
+     "sprites": [
+      "BasaltBrick_01000010_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      0,
+      1,
+      2,
+      2,
+      1,
+      0,
+      2,
+      0
+     ],
+     "sprites": [
+      "BasaltBrick_01001000_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      0,
+      1,
+      2,
+      2,
+      1,
+      0,
+      1,
+      2
+     ],
+     "sprites": [
+      "BasaltBrick_01001010_v0_f0",
+      "BasaltBrick_01001010_v1_f0",
+      "BasaltBrick_01001010_v2_f0"
+     ],
+     "output": "Random",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      0,
+      1,
+      2,
+      2,
+      1,
+      0,
+      1,
+      1
+     ],
+     "sprites": [
+      "BasaltBrick_01001011_v0_f0",
+      "BasaltBrick_01001011_v1_f0",
+      "BasaltBrick_01001011_v2_f0"
+     ],
+     "output": "Random",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      2,
+      1,
+      0,
+      1,
+      2,
+      0,
+      2,
+      0
+     ],
+     "sprites": [
+      "BasaltBrick_01010000_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      2,
+      1,
+      0,
+      1,
+      2,
+      2,
+      1,
+      0
+     ],
+     "sprites": [
+      "BasaltBrick_01010010_v0_f0",
+      "BasaltBrick_01010010_v1_f0",
+      "BasaltBrick_01010010_v2_f0"
+     ],
+     "output": "Random",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      2,
+      1,
+      0,
+      1,
+      2,
+      1,
+      1,
+      0
+     ],
+     "sprites": [
+      "BasaltBrick_01010110_v0_f0",
+      "BasaltBrick_01010110_v1_f0",
+      "BasaltBrick_01010110_v2_f0"
+     ],
+     "output": "Random",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      2,
+      1,
+      2,
+      1,
+      1,
+      0,
+      2,
+      0
+     ],
+     "sprites": [
+      "BasaltBrick_01011000_v0_f0",
+      "BasaltBrick_01011000_v1_f0",
+      "BasaltBrick_01011000_v2_f0"
+     ],
+     "output": "Random",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      2,
+      1,
+      2,
+      1,
+      1,
+      2,
+      1,
+      2
+     ],
+     "sprites": [
+      "BasaltBrick_01011010_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      2,
+      1,
+      2,
+      1,
+      1,
+      2,
+      1,
+      1
+     ],
+     "sprites": [
+      "BasaltBrick_01011011_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      2,
+      1,
+      2,
+      1,
+      1,
+      1,
+      1,
+      2
+     ],
+     "sprites": [
+      "BasaltBrick_01011110_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      2,
+      1,
+      2,
+      1,
+      1,
+      1,
+      1,
+      1
+     ],
+     "sprites": [
+      "BasaltBrick_01011111_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      0,
+      1,
+      1,
+      2,
+      1,
+      0,
+      2,
+      0
+     ],
+     "sprites": [
+      "BasaltBrick_01101000_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      0,
+      1,
+      1,
+      2,
+      1,
+      0,
+      1,
+      2
+     ],
+     "sprites": [
+      "BasaltBrick_01101010_v0_f0",
+      "BasaltBrick_01101010_v1_f0",
+      "BasaltBrick_01101010_v2_f0"
+     ],
+     "output": "Random",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      0,
+      1,
+      1,
+      2,
+      1,
+      0,
+      1,
+      1
+     ],
+     "sprites": [
+      "BasaltBrick_01101011_v0_f0",
+      "BasaltBrick_01101011_v1_f0",
+      "BasaltBrick_01101011_v2_f0"
+     ],
+     "output": "Random",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      2,
+      1,
+      1,
+      1,
+      1,
+      0,
+      2,
+      0
+     ],
+     "sprites": [
+      "BasaltBrick_01111000_v0_f0",
+      "BasaltBrick_01111000_v1_f0",
+      "BasaltBrick_01111000_v2_f0"
+     ],
+     "output": "Random",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      2,
+      1,
+      1,
+      1,
+      1,
+      2,
+      1,
+      2
+     ],
+     "sprites": [
+      "BasaltBrick_01111010_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      2,
+      1,
+      1,
+      1,
+      1,
+      2,
+      1,
+      1
+     ],
+     "sprites": [
+      "BasaltBrick_01111011_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      2,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      2
+     ],
+     "sprites": [
+      "BasaltBrick_01111110_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      2,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+     ],
+     "sprites": [
+      "BasaltBrick_01111111_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      1,
+      1,
+      0,
+      1,
+      2,
+      0,
+      2,
+      0
+     ],
+     "sprites": [
+      "BasaltBrick_11010000_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      1,
+      1,
+      0,
+      1,
+      2,
+      2,
+      1,
+      0
+     ],
+     "sprites": [
+      "BasaltBrick_11010010_v0_f0",
+      "BasaltBrick_11010010_v1_f0",
+      "BasaltBrick_11010010_v2_f0"
+     ],
+     "output": "Random",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      1,
+      1,
+      0,
+      1,
+      2,
+      1,
+      1,
+      0
+     ],
+     "sprites": [
+      "BasaltBrick_11010110_v0_f0",
+      "BasaltBrick_11010110_v1_f0",
+      "BasaltBrick_11010110_v2_f0"
+     ],
+     "output": "Random",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      1,
+      1,
+      2,
+      1,
+      1,
+      0,
+      2,
+      0
+     ],
+     "sprites": [
+      "BasaltBrick_11011000_v0_f0",
+      "BasaltBrick_11011000_v1_f0",
+      "BasaltBrick_11011000_v2_f0"
+     ],
+     "output": "Random",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      1,
+      1,
+      2,
+      1,
+      1,
+      2,
+      1,
+      2
+     ],
+     "sprites": [
+      "BasaltBrick_11011010_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      1,
+      1,
+      2,
+      1,
+      1,
+      2,
+      1,
+      1
+     ],
+     "sprites": [
+      "BasaltBrick_11011011_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      1,
+      1,
+      2,
+      1,
+      1,
+      1,
+      1,
+      2
+     ],
+     "sprites": [
+      "BasaltBrick_11011110_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      1,
+      1,
+      2,
+      1,
+      1,
+      1,
+      1,
+      1
+     ],
+     "sprites": [
+      "BasaltBrick_11011111_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      0,
+      2,
+      0
+     ],
+     "sprites": [
+      "BasaltBrick_11111000_v0_f0",
+      "BasaltBrick_11111000_v1_f0",
+      "BasaltBrick_11111000_v2_f0"
+     ],
+     "output": "Random",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      2,
+      1,
+      2
+     ],
+     "sprites": [
+      "BasaltBrick_11111010_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      2,
+      1,
+      1
+     ],
+     "sprites": [
+      "BasaltBrick_11111011_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      2
+     ],
+     "sprites": [
+      "BasaltBrick_11111110_v0_f0"
+     ],
+     "output": "Single",
+     "speed": 0.0
+    },
+    {
+     "neighbors": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+     ],
+     "sprites": [
+      "BasaltBrick_11111111_v0_f0",
+      "BasaltBrick_11111111_v1_f0",
+      "BasaltBrick_11111111_v2_f0"
+     ],
+     "output": "Random",
+     "speed": 0.0
+    }
+   ],
+   "folder": "PinkMountain"
+  },
+  {
+   "type": "rule",
+   "name": "LavaPool",
+   "sheet": "tiles_lava",
+   "collider": "Grid",
+   "defaultSprite": "LavaPool_00000000_v0_f0",
+   "rules": [
+    {
+     "neighbors": [
+      0,
+      2,
+      0,
+      2,
+      2,
+      0,
+      2,
+      0
+     ],
+     "sprites": [
+      "LavaPool_00000000_v0_f0",
+      "LavaPool_00000000_v0_f1",
+      "LavaPool_00000000_v0_f2",
+      "LavaPool_00000000_v0_f3",
+      "LavaPool_00000000_v0_f4",
+      "LavaPool_00000000_v0_f5",
+      "LavaPool_00000000_v0_f6",
+      "LavaPool_00000000_v0_f7"
+     ],
+     "output": "Animation",
+     "speed": 6.0
+    },
+    {
+     "neighbors": [
+      0,
+      2,
+      0,
+      2,
+      2,
+      0,
+      1,
+      0
+     ],
+     "sprites": [
+      "LavaPool_00000010_v0_f0",
+      "LavaPool_00000010_v0_f1",
+      "LavaPool_00000010_v0_f2",
+      "LavaPool_00000010_v0_f3",
+      "LavaPool_00000010_v0_f4",
+      "LavaPool_00000010_v0_f5",
+      "LavaPool_00000010_v0_f6",
+      "LavaPool_00000010_v0_f7"
+     ],
+     "output": "Animation",
+     "speed": 6.0
+    },
+    {
+     "neighbors": [
+      0,
+      2,
+      0,
+      2,
+      1,
+      0,
+      2,
+      0
+     ],
+     "sprites": [
+      "LavaPool_00001000_v0_f0",
+      "LavaPool_00001000_v0_f1",
+      "LavaPool_00001000_v0_f2",
+      "LavaPool_00001000_v0_f3",
+      "LavaPool_00001000_v0_f4",
+      "LavaPool_00001000_v0_f5",
+      "LavaPool_00001000_v0_f6",
+      "LavaPool_00001000_v0_f7"
+     ],
+     "output": "Animation",
+     "speed": 6.0
+    },
+    {
+     "neighbors": [
+      0,
+      2,
+      0,
+      2,
+      1,
+      0,
+      1,
+      2
+     ],
+     "sprites": [
+      "LavaPool_00001010_v0_f0",
+      "LavaPool_00001010_v0_f1",
+      "LavaPool_00001010_v0_f2",
+      "LavaPool_00001010_v0_f3",
+      "LavaPool_00001010_v0_f4",
+      "LavaPool_00001010_v0_f5",
+      "LavaPool_00001010_v0_f6",
+      "LavaPool_00001010_v0_f7"
+     ],
+     "output": "Animation",
+     "speed": 6.0
+    },
+    {
+     "neighbors": [
+      0,
+      2,
+      0,
+      2,
+      1,
+      0,
+      1,
+      1
+     ],
+     "sprites": [
+      "LavaPool_00001011_v0_f0",
+      "LavaPool_00001011_v0_f1",
+      "LavaPool_00001011_v0_f2",
+      "LavaPool_00001011_v0_f3",
+      "LavaPool_00001011_v0_f4",
+      "LavaPool_00001011_v0_f5",
+      "LavaPool_00001011_v0_f6",
+      "LavaPool_00001011_v0_f7"
+     ],
+     "output": "Animation",
+     "speed": 6.0
+    },
+    {
+     "neighbors": [
+      0,
+      2,
+      0,
+      1,
+      2,
+      0,
+      2,
+      0
+     ],
+     "sprites": [
+      "LavaPool_00010000_v0_f0",
+      "LavaPool_00010000_v0_f1",
+      "LavaPool_00010000_v0_f2",
+      "LavaPool_00010000_v0_f3",
+      "LavaPool_00010000_v0_f4",
+      "LavaPool_00010000_v0_f5",
+      "LavaPool_00010000_v0_f6",
+      "LavaPool_00010000_v0_f7"
+     ],
+     "output": "Animation",
+     "speed": 6.0
+    },
+    {
+     "neighbors": [
+      0,
+      2,
+      0,
+      1,
+      2,
+      2,
+      1,
+      0
+     ],
+     "sprites": [
+      "LavaPool_00010010_v0_f0",
+      "LavaPool_00010010_v0_f1",
+      "LavaPool_00010010_v0_f2",
+      "LavaPool_00010010_v0_f3",
+      "LavaPool_00010010_v0_f4",
+      "LavaPool_00010010_v0_f5",
+      "LavaPool_00010010_v0_f6",
+      "LavaPool_00010010_v0_f7"
+     ],
+     "output": "Animation",
+     "speed": 6.0
+    },
+    {
+     "neighbors": [
+      0,
+      2,
+      0,
+      1,
+      2,
+      1,
+      1,
+      0
+     ],
+     "sprites": [
+      "LavaPool_00010110_v0_f0",
+      "LavaPool_00010110_v0_f1",
+      "LavaPool_00010110_v0_f2",
+      "LavaPool_00010110_v0_f3",
+      "LavaPool_00010110_v0_f4",
+      "LavaPool_00010110_v0_f5",
+      "LavaPool_00010110_v0_f6",
+      "LavaPool_00010110_v0_f7"
+     ],
+     "output": "Animation",
+     "speed": 6.0
+    },
+    {
+     "neighbors": [
+      0,
+      2,
+      0,
+      1,
+      1,
+      0,
+      2,
+      0
+     ],
+     "sprites": [
+      "LavaPool_00011000_v0_f0",
+      "LavaPool_00011000_v0_f1",
+      "LavaPool_00011000_v0_f2",
+      "LavaPool_00011000_v0_f3",
+      "LavaPool_00011000_v0_f4",
+      "LavaPool_00011000_v0_f5",
+      "LavaPool_00011000_v0_f6",
+      "LavaPool_00011000_v0_f7"
+     ],
+     "output": "Animation",
+     "speed": 6.0
+    },
+    {
+     "neighbors": [
+      0,
+      2,
+      0,
+      1,
+      1,
+      2,
+      1,
+      2
+     ],
+     "sprites": [
+      "LavaPool_00011010_v0_f0",
+      "LavaPool_00011010_v0_f1",
+      "LavaPool_00011010_v0_f2",
+      "LavaPool_00011010_v0_f3",
+      "LavaPool_00011010_v0_f4",
+      "LavaPool_00011010_v0_f5",
+      "LavaPool_00011010_v0_f6",
+      "LavaPool_00011010_v0_f7"
+     ],
+     "output": "Animation",
+     "speed": 6.0
+    },
+    {
+     "neighbors": [
+      0,
+      2,
+      0,
+      1,
+      1,
+      2,
+      1,
+      1
+     ],
+     "sprites": [
+      "LavaPool_00011011_v0_f0",
+      "LavaPool_00011011_v0_f1",
+      "LavaPool_00011011_v0_f2",
+      "LavaPool_00011011_v0_f3",
+      "LavaPool_00011011_v0_f4",
+      "LavaPool_00011011_v0_f5",
+      "LavaPool_00011011_v0_f6",
+      "LavaPool_00011011_v0_f7"
+     ],
+     "output": "Animation",
+     "speed": 6.0
+    },
+    {
+     "neighbors": [
+      0,
+      2,
+      0,
+      1,
+      1,
+      1,
+      1,
+      2
+     ],
+     "sprites": [
+      "LavaPool_00011110_v0_f0",
+      "LavaPool_00011110_v0_f1",
+      "LavaPool_00011110_v0_f2",
+      "LavaPool_00011110_v0_f3",
+      "LavaPool_00011110_v0_f4",
+      "LavaPool_00011110_v0_f5",
+      "LavaPool_00011110_v0_f6",
+      "LavaPool_00011110_v0_f7"
+     ],
+     "output": "Animation",
+     "speed": 6.0
+    },
+    {
+     "neighbors": [
+      0,
+      2,
+      0,
+      1,
+      1,
+      1,
+      1,
+      1
+     ],
+     "sprites": [
+      "LavaPool_00011111_v0_f0",
+      "LavaPool_00011111_v0_f1",
+      "LavaPool_00011111_v0_f2",
+      "LavaPool_00011111_v0_f3",
+      "LavaPool_00011111_v0_f4",
+      "LavaPool_00011111_v0_f5",
+      "LavaPool_00011111_v0_f6",
+      "LavaPool_00011111_v0_f7"
+     ],
+     "output": "Animation",
+     "speed": 6.0
+    },
+    {
+     "neighbors": [
+      0,
+      1,
+      0,
+      2,
+      2,
+      0,
+      2,
+      0
+     ],
+     "sprites": [
+      "LavaPool_01000000_v0_f0",
+      "LavaPool_01000000_v0_f1",
+      "LavaPool_01000000_v0_f2",
+      "LavaPool_01000000_v0_f3",
+      "LavaPool_01000000_v0_f4",
+      "LavaPool_01000000_v0_f5",
+      "LavaPool_01000000_v0_f6",
+      "LavaPool_01000000_v0_f7"
+     ],
+     "output": "Animation",
+     "speed": 6.0
+    },
+    {
+     "neighbors": [
+      0,
+      1,
+      0,
+      2,
+      2,
+      0,
+      1,
+      0
+     ],
+     "sprites": [
+      "LavaPool_01000010_v0_f0",
+      "LavaPool_01000010_v0_f1",
+      "LavaPool_01000010_v0_f2",
+      "LavaPool_01000010_v0_f3",
+      "LavaPool_01000010_v0_f4",
+      "LavaPool_01000010_v0_f5",
+      "LavaPool_01000010_v0_f6",
+      "LavaPool_01000010_v0_f7"
+     ],
+     "output": "Animation",
+     "speed": 6.0
+    },
+    {
+     "neighbors": [
+      0,
+      1,
+      2,
+      2,
+      1,
+      0,
+      2,
+      0
+     ],
+     "sprites": [
+      "LavaPool_01001000_v0_f0",
+      "LavaPool_01001000_v0_f1",
+      "LavaPool_01001000_v0_f2",
+      "LavaPool_01001000_v0_f3",
+      "LavaPool_01001000_v0_f4",
+      "LavaPool_01001000_v0_f5",
+      "LavaPool_01001000_v0_f6",
+      "LavaPool_01001000_v0_f7"
+     ],
+     "output": "Animation",
+     "speed": 6.0
+    },
+    {
+     "neighbors": [
+      0,
+      1,
+      2,
+      2,
+      1,
+      0,
+      1,
+      2
+     ],
+     "sprites": [
+      "LavaPool_01001010_v0_f0",
+      "LavaPool_01001010_v0_f1",
+      "LavaPool_01001010_v0_f2",
+      "LavaPool_01001010_v0_f3",
+      "LavaPool_01001010_v0_f4",
+      "LavaPool_01001010_v0_f5",
+      "LavaPool_01001010_v0_f6",
+      "LavaPool_01001010_v0_f7"
+     ],
+     "output": "Animation",
+     "speed": 6.0
+    },
+    {
+     "neighbors": [
+      0,
+      1,
+      2,
+      2,
+      1,
+      0,
+      1,
+      1
+     ],
+     "sprites": [
+      "LavaPool_01001011_v0_f0",
+      "LavaPool_01001011_v0_f1",
+      "LavaPool_01001011_v0_f2",
+      "LavaPool_01001011_v0_f3",
+      "LavaPool_01001011_v0_f4",
+      "LavaPool_01001011_v0_f5",
+      "LavaPool_01001011_v0_f6",
+      "LavaPool_01001011_v0_f7"
+     ],
+     "output": "Animation",
+     "speed": 6.0
+    },
+    {
+     "neighbors": [
+      2,
+      1,
+      0,
+      1,
+      2,
+      0,
+      2,
+      0
+     ],
+     "sprites": [
+      "LavaPool_01010000_v0_f0",
+      "LavaPool_01010000_v0_f1",
+      "LavaPool_01010000_v0_f2",
+      "LavaPool_01010000_v0_f3",
+      "LavaPool_01010000_v0_f4",
+      "LavaPool_01010000_v0_f5",
+      "LavaPool_01010000_v0_f6",
+      "LavaPool_01010000_v0_f7"
+     ],
+     "output": "Animation",
+     "speed": 6.0
+    },
+    {
+     "neighbors": [
+      2,
+      1,
+      0,
+      1,
+      2,
+      2,
+      1,
+      0
+     ],
+     "sprites": [
+      "LavaPool_01010010_v0_f0",
+      "LavaPool_01010010_v0_f1",
+      "LavaPool_01010010_v0_f2",
+      "LavaPool_01010010_v0_f3",
+      "LavaPool_01010010_v0_f4",
+      "LavaPool_01010010_v0_f5",
+      "LavaPool_01010010_v0_f6",
+      "LavaPool_01010010_v0_f7"
+     ],
+     "output": "Animation",
+     "speed": 6.0
+    },
+    {
+     "neighbors": [
+      2,
+      1,
+      0,
+      1,
+      2,
+      1,
+      1,
+      0
+     ],
+     "sprites": [
+      "LavaPool_01010110_v0_f0",
+      "LavaPool_01010110_v0_f1",
+      "LavaPool_01010110_v0_f2",
+      "LavaPool_01010110_v0_f3",
+      "LavaPool_01010110_v0_f4",
+      "LavaPool_01010110_v0_f5",
+      "LavaPool_01010110_v0_f6",
+      "LavaPool_01010110_v0_f7"
+     ],
+     "output": "Animation",
+     "speed": 6.0
+    },
+    {
+     "neighbors": [
+      2,
+      1,
+      2,
+      1,
+      1,
+      0,
+      2,
+      0
+     ],
+     "sprites": [
+      "LavaPool_01011000_v0_f0",
+      "LavaPool_01011000_v0_f1",
+      "LavaPool_01011000_v0_f2",
+      "LavaPool_01011000_v0_f3",
+      "LavaPool_01011000_v0_f4",
+      "LavaPool_01011000_v0_f5",
+      "LavaPool_01011000_v0_f6",
+      "LavaPool_01011000_v0_f7"
+     ],
+     "output": "Animation",
+     "speed": 6.0
+    },
+    {
+     "neighbors": [
+      2,
+      1,
+      2,
+      1,
+      1,
+      2,
+      1,
+      2
+     ],
+     "sprites": [
+      "LavaPool_01011010_v0_f0",
+      "LavaPool_01011010_v0_f1",
+      "LavaPool_01011010_v0_f2",
+      "LavaPool_01011010_v0_f3",
+      "LavaPool_01011010_v0_f4",
+      "LavaPool_01011010_v0_f5",
+      "LavaPool_01011010_v0_f6",
+      "LavaPool_01011010_v0_f7"
+     ],
+     "output": "Animation",
+     "speed": 6.0
+    },
+    {
+     "neighbors": [
+      2,
+      1,
+      2,
+      1,
+      1,
+      2,
+      1,
+      1
+     ],
+     "sprites": [
+      "LavaPool_01011011_v0_f0",
+      "LavaPool_01011011_v0_f1",
+      "LavaPool_01011011_v0_f2",
+      "LavaPool_01011011_v0_f3",
+      "LavaPool_01011011_v0_f4",
+      "LavaPool_01011011_v0_f5",
+      "LavaPool_01011011_v0_f6",
+      "LavaPool_01011011_v0_f7"
+     ],
+     "output": "Animation",
+     "speed": 6.0
+    },
+    {
+     "neighbors": [
+      2,
+      1,
+      2,
+      1,
+      1,
+      1,
+      1,
+      2
+     ],
+     "sprites": [
+      "LavaPool_01011110_v0_f0",
+      "LavaPool_01011110_v0_f1",
+      "LavaPool_01011110_v0_f2",
+      "LavaPool_01011110_v0_f3",
+      "LavaPool_01011110_v0_f4",
+      "LavaPool_01011110_v0_f5",
+      "LavaPool_01011110_v0_f6",
+      "LavaPool_01011110_v0_f7"
+     ],
+     "output": "Animation",
+     "speed": 6.0
+    },
+    {
+     "neighbors": [
+      2,
+      1,
+      2,
+      1,
+      1,
+      1,
+      1,
+      1
+     ],
+     "sprites": [
+      "LavaPool_01011111_v0_f0",
+      "LavaPool_01011111_v0_f1",
+      "LavaPool_01011111_v0_f2",
+      "LavaPool_01011111_v0_f3",
+      "LavaPool_01011111_v0_f4",
+      "LavaPool_01011111_v0_f5",
+      "LavaPool_01011111_v0_f6",
+      "LavaPool_01011111_v0_f7"
+     ],
+     "output": "Animation",
+     "speed": 6.0
+    },
+    {
+     "neighbors": [
+      0,
+      1,
+      1,
+      2,
+      1,
+      0,
+      2,
+      0
+     ],
+     "sprites": [
+      "LavaPool_01101000_v0_f0",
+      "LavaPool_01101000_v0_f1",
+      "LavaPool_01101000_v0_f2",
+      "LavaPool_01101000_v0_f3",
+      "LavaPool_01101000_v0_f4",
+      "LavaPool_01101000_v0_f5",
+      "LavaPool_01101000_v0_f6",
+      "LavaPool_01101000_v0_f7"
+     ],
+     "output": "Animation",
+     "speed": 6.0
+    },
+    {
+     "neighbors": [
+      0,
+      1,
+      1,
+      2,
+      1,
+      0,
+      1,
+      2
+     ],
+     "sprites": [
+      "LavaPool_01101010_v0_f0",
+      "LavaPool_01101010_v0_f1",
+      "LavaPool_01101010_v0_f2",
+      "LavaPool_01101010_v0_f3",
+      "LavaPool_01101010_v0_f4",
+      "LavaPool_01101010_v0_f5",
+      "LavaPool_01101010_v0_f6",
+      "LavaPool_01101010_v0_f7"
+     ],
+     "output": "Animation",
+     "speed": 6.0
+    },
+    {
+     "neighbors": [
+      0,
+      1,
+      1,
+      2,
+      1,
+      0,
+      1,
+      1
+     ],
+     "sprites": [
+      "LavaPool_01101011_v0_f0",
+      "LavaPool_01101011_v0_f1",
+      "LavaPool_01101011_v0_f2",
+      "LavaPool_01101011_v0_f3",
+      "LavaPool_01101011_v0_f4",
+      "LavaPool_01101011_v0_f5",
+      "LavaPool_01101011_v0_f6",
+      "LavaPool_01101011_v0_f7"
+     ],
+     "output": "Animation",
+     "speed": 6.0
+    },
+    {
+     "neighbors": [
+      2,
+      1,
+      1,
+      1,
+      1,
+      0,
+      2,
+      0
+     ],
+     "sprites": [
+      "LavaPool_01111000_v0_f0",
+      "LavaPool_01111000_v0_f1",
+      "LavaPool_01111000_v0_f2",
+      "LavaPool_01111000_v0_f3",
+      "LavaPool_01111000_v0_f4",
+      "LavaPool_01111000_v0_f5",
+      "LavaPool_01111000_v0_f6",
+      "LavaPool_01111000_v0_f7"
+     ],
+     "output": "Animation",
+     "speed": 6.0
+    },
+    {
+     "neighbors": [
+      2,
+      1,
+      1,
+      1,
+      1,
+      2,
+      1,
+      2
+     ],
+     "sprites": [
+      "LavaPool_01111010_v0_f0",
+      "LavaPool_01111010_v0_f1",
+      "LavaPool_01111010_v0_f2",
+      "LavaPool_01111010_v0_f3",
+      "LavaPool_01111010_v0_f4",
+      "LavaPool_01111010_v0_f5",
+      "LavaPool_01111010_v0_f6",
+      "LavaPool_01111010_v0_f7"
+     ],
+     "output": "Animation",
+     "speed": 6.0
+    },
+    {
+     "neighbors": [
+      2,
+      1,
+      1,
+      1,
+      1,
+      2,
+      1,
+      1
+     ],
+     "sprites": [
+      "LavaPool_01111011_v0_f0",
+      "LavaPool_01111011_v0_f1",
+      "LavaPool_01111011_v0_f2",
+      "LavaPool_01111011_v0_f3",
+      "LavaPool_01111011_v0_f4",
+      "LavaPool_01111011_v0_f5",
+      "LavaPool_01111011_v0_f6",
+      "LavaPool_01111011_v0_f7"
+     ],
+     "output": "Animation",
+     "speed": 6.0
+    },
+    {
+     "neighbors": [
+      2,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      2
+     ],
+     "sprites": [
+      "LavaPool_01111110_v0_f0",
+      "LavaPool_01111110_v0_f1",
+      "LavaPool_01111110_v0_f2",
+      "LavaPool_01111110_v0_f3",
+      "LavaPool_01111110_v0_f4",
+      "LavaPool_01111110_v0_f5",
+      "LavaPool_01111110_v0_f6",
+      "LavaPool_01111110_v0_f7"
+     ],
+     "output": "Animation",
+     "speed": 6.0
+    },
+    {
+     "neighbors": [
+      2,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+     ],
+     "sprites": [
+      "LavaPool_01111111_v0_f0",
+      "LavaPool_01111111_v0_f1",
+      "LavaPool_01111111_v0_f2",
+      "LavaPool_01111111_v0_f3",
+      "LavaPool_01111111_v0_f4",
+      "LavaPool_01111111_v0_f5",
+      "LavaPool_01111111_v0_f6",
+      "LavaPool_01111111_v0_f7"
+     ],
+     "output": "Animation",
+     "speed": 6.0
+    },
+    {
+     "neighbors": [
+      1,
+      1,
+      0,
+      1,
+      2,
+      0,
+      2,
+      0
+     ],
+     "sprites": [
+      "LavaPool_11010000_v0_f0",
+      "LavaPool_11010000_v0_f1",
+      "LavaPool_11010000_v0_f2",
+      "LavaPool_11010000_v0_f3",
+      "LavaPool_11010000_v0_f4",
+      "LavaPool_11010000_v0_f5",
+      "LavaPool_11010000_v0_f6",
+      "LavaPool_11010000_v0_f7"
+     ],
+     "output": "Animation",
+     "speed": 6.0
+    },
+    {
+     "neighbors": [
+      1,
+      1,
+      0,
+      1,
+      2,
+      2,
+      1,
+      0
+     ],
+     "sprites": [
+      "LavaPool_11010010_v0_f0",
+      "LavaPool_11010010_v0_f1",
+      "LavaPool_11010010_v0_f2",
+      "LavaPool_11010010_v0_f3",
+      "LavaPool_11010010_v0_f4",
+      "LavaPool_11010010_v0_f5",
+      "LavaPool_11010010_v0_f6",
+      "LavaPool_11010010_v0_f7"
+     ],
+     "output": "Animation",
+     "speed": 6.0
+    },
+    {
+     "neighbors": [
+      1,
+      1,
+      0,
+      1,
+      2,
+      1,
+      1,
+      0
+     ],
+     "sprites": [
+      "LavaPool_11010110_v0_f0",
+      "LavaPool_11010110_v0_f1",
+      "LavaPool_11010110_v0_f2",
+      "LavaPool_11010110_v0_f3",
+      "LavaPool_11010110_v0_f4",
+      "LavaPool_11010110_v0_f5",
+      "LavaPool_11010110_v0_f6",
+      "LavaPool_11010110_v0_f7"
+     ],
+     "output": "Animation",
+     "speed": 6.0
+    },
+    {
+     "neighbors": [
+      1,
+      1,
+      2,
+      1,
+      1,
+      0,
+      2,
+      0
+     ],
+     "sprites": [
+      "LavaPool_11011000_v0_f0",
+      "LavaPool_11011000_v0_f1",
+      "LavaPool_11011000_v0_f2",
+      "LavaPool_11011000_v0_f3",
+      "LavaPool_11011000_v0_f4",
+      "LavaPool_11011000_v0_f5",
+      "LavaPool_11011000_v0_f6",
+      "LavaPool_11011000_v0_f7"
+     ],
+     "output": "Animation",
+     "speed": 6.0
+    },
+    {
+     "neighbors": [
+      1,
+      1,
+      2,
+      1,
+      1,
+      2,
+      1,
+      2
+     ],
+     "sprites": [
+      "LavaPool_11011010_v0_f0",
+      "LavaPool_11011010_v0_f1",
+      "LavaPool_11011010_v0_f2",
+      "LavaPool_11011010_v0_f3",
+      "LavaPool_11011010_v0_f4",
+      "LavaPool_11011010_v0_f5",
+      "LavaPool_11011010_v0_f6",
+      "LavaPool_11011010_v0_f7"
+     ],
+     "output": "Animation",
+     "speed": 6.0
+    },
+    {
+     "neighbors": [
+      1,
+      1,
+      2,
+      1,
+      1,
+      2,
+      1,
+      1
+     ],
+     "sprites": [
+      "LavaPool_11011011_v0_f0",
+      "LavaPool_11011011_v0_f1",
+      "LavaPool_11011011_v0_f2",
+      "LavaPool_11011011_v0_f3",
+      "LavaPool_11011011_v0_f4",
+      "LavaPool_11011011_v0_f5",
+      "LavaPool_11011011_v0_f6",
+      "LavaPool_11011011_v0_f7"
+     ],
+     "output": "Animation",
+     "speed": 6.0
+    },
+    {
+     "neighbors": [
+      1,
+      1,
+      2,
+      1,
+      1,
+      1,
+      1,
+      2
+     ],
+     "sprites": [
+      "LavaPool_11011110_v0_f0",
+      "LavaPool_11011110_v0_f1",
+      "LavaPool_11011110_v0_f2",
+      "LavaPool_11011110_v0_f3",
+      "LavaPool_11011110_v0_f4",
+      "LavaPool_11011110_v0_f5",
+      "LavaPool_11011110_v0_f6",
+      "LavaPool_11011110_v0_f7"
+     ],
+     "output": "Animation",
+     "speed": 6.0
+    },
+    {
+     "neighbors": [
+      1,
+      1,
+      2,
+      1,
+      1,
+      1,
+      1,
+      1
+     ],
+     "sprites": [
+      "LavaPool_11011111_v0_f0",
+      "LavaPool_11011111_v0_f1",
+      "LavaPool_11011111_v0_f2",
+      "LavaPool_11011111_v0_f3",
+      "LavaPool_11011111_v0_f4",
+      "LavaPool_11011111_v0_f5",
+      "LavaPool_11011111_v0_f6",
+      "LavaPool_11011111_v0_f7"
+     ],
+     "output": "Animation",
+     "speed": 6.0
+    },
+    {
+     "neighbors": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      0,
+      2,
+      0
+     ],
+     "sprites": [
+      "LavaPool_11111000_v0_f0",
+      "LavaPool_11111000_v0_f1",
+      "LavaPool_11111000_v0_f2",
+      "LavaPool_11111000_v0_f3",
+      "LavaPool_11111000_v0_f4",
+      "LavaPool_11111000_v0_f5",
+      "LavaPool_11111000_v0_f6",
+      "LavaPool_11111000_v0_f7"
+     ],
+     "output": "Animation",
+     "speed": 6.0
+    },
+    {
+     "neighbors": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      2,
+      1,
+      2
+     ],
+     "sprites": [
+      "LavaPool_11111010_v0_f0",
+      "LavaPool_11111010_v0_f1",
+      "LavaPool_11111010_v0_f2",
+      "LavaPool_11111010_v0_f3",
+      "LavaPool_11111010_v0_f4",
+      "LavaPool_11111010_v0_f5",
+      "LavaPool_11111010_v0_f6",
+      "LavaPool_11111010_v0_f7"
+     ],
+     "output": "Animation",
+     "speed": 6.0
+    },
+    {
+     "neighbors": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      2,
+      1,
+      1
+     ],
+     "sprites": [
+      "LavaPool_11111011_v0_f0",
+      "LavaPool_11111011_v0_f1",
+      "LavaPool_11111011_v0_f2",
+      "LavaPool_11111011_v0_f3",
+      "LavaPool_11111011_v0_f4",
+      "LavaPool_11111011_v0_f5",
+      "LavaPool_11111011_v0_f6",
+      "LavaPool_11111011_v0_f7"
+     ],
+     "output": "Animation",
+     "speed": 6.0
+    },
+    {
+     "neighbors": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      2
+     ],
+     "sprites": [
+      "LavaPool_11111110_v0_f0",
+      "LavaPool_11111110_v0_f1",
+      "LavaPool_11111110_v0_f2",
+      "LavaPool_11111110_v0_f3",
+      "LavaPool_11111110_v0_f4",
+      "LavaPool_11111110_v0_f5",
+      "LavaPool_11111110_v0_f6",
+      "LavaPool_11111110_v0_f7"
+     ],
+     "output": "Animation",
+     "speed": 6.0
+    },
+    {
+     "neighbors": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+     ],
+     "sprites": [
+      "LavaPool_11111111_v0_f0",
+      "LavaPool_11111111_v0_f1",
+      "LavaPool_11111111_v0_f2",
+      "LavaPool_11111111_v0_f3",
+      "LavaPool_11111111_v0_f4",
+      "LavaPool_11111111_v0_f5",
+      "LavaPool_11111111_v0_f6",
+      "LavaPool_11111111_v0_f7"
+     ],
+     "output": "Animation",
+     "speed": 6.0
+    }
+   ],
+   "folder": "Lava"
+  },
+  {
+   "type": "rule",
+   "name": "LavaFall",
+   "folder": "Lava",
+   "sheet": "tiles_lava",
+   "collider": "Grid",
+   "defaultSprite": "LavaFall_mid_f0",
+   "rules": [
+    {
+     "neighbors": [
+      0,
+      2,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0
+     ],
+     "sprites": [
+      "LavaFall_top_f0",
+      "LavaFall_top_f1",
+      "LavaFall_top_f2",
+      "LavaFall_top_f3",
+      "LavaFall_top_f4",
+      "LavaFall_top_f5",
+      "LavaFall_top_f6",
+      "LavaFall_top_f7"
+     ],
+     "output": "Animation",
+     "speed": 10.0
+    },
+    {
+     "neighbors": [
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0
+     ],
+     "sprites": [
+      "LavaFall_mid_f0",
+      "LavaFall_mid_f1",
+      "LavaFall_mid_f2",
+      "LavaFall_mid_f3",
+      "LavaFall_mid_f4",
+      "LavaFall_mid_f5",
+      "LavaFall_mid_f6",
+      "LavaFall_mid_f7"
+     ],
+     "output": "Animation",
+     "speed": 10.0
+    },
+    {
+     "neighbors": [
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      2,
+      0
+     ],
+     "sprites": [
+      "LavaFall_end_f0",
+      "LavaFall_end_f1",
+      "LavaFall_end_f2",
+      "LavaFall_end_f3",
+      "LavaFall_end_f4",
+      "LavaFall_end_f5",
+      "LavaFall_end_f6",
+      "LavaFall_end_f7"
+     ],
+     "output": "Animation",
+     "speed": 10.0
+    },
+    {
+     "neighbors": [
+      0,
+      2,
+      0,
+      0,
+      0,
+      0,
+      2,
+      0
+     ],
+     "sprites": [
+      "LavaFall_single_f0",
+      "LavaFall_single_f1",
+      "LavaFall_single_f2",
+      "LavaFall_single_f3",
+      "LavaFall_single_f4",
+      "LavaFall_single_f5",
+      "LavaFall_single_f6",
+      "LavaFall_single_f7"
+     ],
+     "output": "Animation",
+     "speed": 10.0
+    }
+   ]
+  }
+ ]
+}
