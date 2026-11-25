@@ -1,0 +1,34 @@
+# 플래그 보고서
+
+자동 생성 파일이다(메뉴 `Tools/Corgi/Flags/Report`). 직접 고치지 않는다. 마지막 생성: 2026-11-25 21:25
+
+훑은 범위: World 씬 18개(`_Test` 시험 씬 제외), 프리팹 84개, 스크립트 114개.
+씬과 프리팹은 `[FlagId]`가 붙은 필드만 센다. 코드는 `GameFlags.Set/Has(FlagIds.X)` 형태만 정규식으로 세므로 변수로 넘기는 호출은 빠질 수 있다.
+
+## 문제 (경고 1, 정보 1)
+
+- **경고** `area_pinkmountain_restored`: 읽는 곳은 있는데 켜는 곳이 없다(이 조건은 영원히 만족되지 않을 수 있다). 읽는 곳: Hub_Village/HubRoom/Tower/Seal (FlagGate.requiredFlagIds), Hub_Village/HubRoom/Residents/Resident_Blanket/Blanket (NpcDialogue.stages[0].requiresFlags), Hub_Village/HubRoom/Residents/Resident_Blanket/Gate (FlagGate.requiredFlagIds), Hub_Village/HubRoom/Residents/Keeper (NpcDialogue.stages[0].requiresFlags), Hub_Village/HubRoom/Residents/Keeper (NpcDialogue.stages[1].forbidsFlags)
+- **정보** `puzzle_Meadow_P01_solved`: 켜기만 하고 읽는 곳이 없다(기록용이면 정상). 켜는 곳: Meadow_P01/ClearDoor (PuzzleRoomLink)
+
+## 플래그 표
+
+| 플래그 | 선언 | 켜는 곳 | 읽는 곳 |
+|---|---|---|---|
+| `ability_color_bloom` | AbilityIds | PlayerAbilities.cs (슬라임 합류 시 자동 획득) | PlayerAbilities.cs:276 (코드)<br>PlayerColorBloom.cs:113 (코드) |
+| `ability_gravity_flip` | AbilityIds | Meadow_Ability/AbilityRoom/Exam/Alcove/Pickup_GravityFlip (AbilityPickup.abilityId)<br>AbilityPickup_GravityFlip.prefab/AbilityPickup_GravityFlip (AbilityPickup.abilityId) | PlayerAbilities.cs:171 (코드)<br>PlayerAbilities.cs:270 (코드) |
+| `area_cave_restored` | FlagIds | Cave_Rift/Cave_RiftRoot/Puzzle/Rift (RiftPlug.restoredFlagId) | Hub_Village/HubRoom/Tower/Seal (FlagGate.requiredFlagIds)<br>Hub_Village/HubRoom/Doors/Door_ToChapter3 (RoomExit.requiredFlagId)<br>Hub_Village/HubRoom/Residents/Resident_Flashlight (FlagGate.requiredFlagIds)<br>Hub_Village/HubRoom/Residents/Resident_Flashlight/LampOn/Flashlight (NpcDialogue.stages[0].requiresFlags)<br>Hub_Village/HubRoom/Residents/Keeper (NpcDialogue.stages[1].requiresFlags)<br>Hub_Village/HubRoom/Residents/Keeper (NpcDialogue.stages[2].forbidsFlags)<br>…외 1곳 |
+| `area_meadow_restored` | FlagIds | Meadow_Rift/RiftRoom/Rift (RiftPlug.restoredFlagId)<br>RiftPlug.prefab/RiftPlug (RiftPlug.restoredFlagId) | Hub_Village/HubRoom/Tower/Seal (FlagGate.requiredFlagIds)<br>Hub_Village/HubRoom/Residents/Resident_Bear/Bear (NpcDialogue.stages[0].requiresFlags)<br>Hub_Village/HubRoom/Residents/Resident_Bear/Gate (FlagGate.requiredFlagIds)<br>Hub_Village/HubRoom/Residents/Keeper (NpcDialogue.stages[2].requiresFlags)<br>Hub_Village/HubRoom/Residents/Keeper (NpcDialogue.stages[3].forbidsFlags)<br>Meadow_Rift/RiftRoom/Doors/Door_ToHub_Shortcut (RoomExit.requiredFlagId)<br>…외 1곳 |
+| `area_pinkmountain_restored` | FlagIds | — | Hub_Village/HubRoom/Tower/Seal (FlagGate.requiredFlagIds)<br>Hub_Village/HubRoom/Residents/Resident_Blanket/Blanket (NpcDialogue.stages[0].requiresFlags)<br>Hub_Village/HubRoom/Residents/Resident_Blanket/Gate (FlagGate.requiredFlagIds)<br>Hub_Village/HubRoom/Residents/Keeper (NpcDialogue.stages[0].requiresFlags)<br>Hub_Village/HubRoom/Residents/Keeper (NpcDialogue.stages[1].forbidsFlags) |
+| `companion_slime_joined` | FlagIds | SlimeMeeting.cs:174 (코드) | Hub_Village/HubRoom/Residents/Keeper (NpcDialogue.stages[3].requiresFlags)<br>Meadow_P01/FloatingSwitch (SwitchLogic.requiredFlagId)<br>Meadow_P01/FloatingSwitch (1) (SwitchLogic.requiredFlagId)<br>RiftPlug.cs:149 (코드)<br>SlimeMeeting.cs:85 (코드)<br>PlayerAbilities.cs:47 (코드)<br>…외 1곳 |
+| `door_cave_shortcut_open` | FlagIds | Cave_C03/Cave_C03Root/Puzzle/ShortcutLatch (NpcDialogue.stages[0].setFlagAfter) | Cave_C01/Cave_C01Root/Doors/Door_Shortcut_ToC03 (RoomExit.requiredFlagId)<br>Cave_C03/Cave_C03Root/Doors/Door_Shortcut_ToC01 (RoomExit.requiredFlagId)<br>Cave_C03/Cave_C03Root/Puzzle/ShortcutLatch (NpcDialogue.stages[0].forbidsFlags)<br>Cave_C03/Cave_C03Root/Puzzle/ShortcutLatch (NpcDialogue.stages[1].requiresFlags) |
+| `item_cave_part_a_collected` | FlagIds | Cave_P01/Cave_P01Root/Puzzle/KeyItem_PartA (KeyItemPickup.grantFlag) | Cave_C03/Cave_C03Root/Puzzle/CaptiveHut (FlagGate.requiredFlagIds)<br>Cave_C03/Cave_C03Root/Puzzle/CaptiveHut/CaptiveNpc (NpcDialogue.stages[0].requiresFlags) |
+| `item_cave_part_b_collected` | FlagIds | Cave_P02/Cave_P02Root/Puzzle/KeyItem_PartB (KeyItemPickup.grantFlag) | Cave_C03/Cave_C03Root/Puzzle/CaptiveHut (FlagGate.requiredFlagIds)<br>Cave_C03/Cave_C03Root/Puzzle/CaptiveHut/CaptiveNpc (NpcDialogue.stages[0].requiresFlags) |
+| `item_cave_part_c_collected` | FlagIds | Cave_P03/Cave_P03Root/Puzzle/KeyItem_PartC (KeyItemPickup.grantFlag) | Cave_C03/Cave_C03Root/Puzzle/CaptiveHut (FlagGate.requiredFlagIds)<br>Cave_C03/Cave_C03Root/Puzzle/CaptiveHut/CaptiveNpc (NpcDialogue.stages[0].requiresFlags) |
+| `npc_bear_greeted` | FlagIds | Hub_Village/HubRoom/Residents/Resident_Bear/Bear (NpcDialogue.stages[0].setFlagAfter) | Hub_Village/HubRoom/Residents/Resident_Bear/Bear (NpcDialogue.stages[0].forbidsFlags)<br>Hub_Village/HubRoom/Residents/Resident_Bear/Bear (NpcDialogue.stages[1].requiresFlags) |
+| `npc_bear_hint_given` | FlagIds | Hub_Village/HubRoom/Residents/Resident_Bear/Bear (NpcDialogue.stages[1].setFlagAfter) | Hub_Village/HubRoom/Residents/Resident_Bear/Bear (NpcDialogue.stages[1].forbidsFlags) |
+| `npc_blanket_greeted` | FlagIds | Hub_Village/HubRoom/Residents/Resident_Blanket/Blanket (NpcDialogue.stages[0].setFlagAfter) | Hub_Village/HubRoom/Residents/Resident_Blanket/Blanket (NpcDialogue.stages[0].forbidsFlags)<br>Hub_Village/HubRoom/Residents/Resident_Blanket/Blanket (NpcDialogue.stages[1].requiresFlags) |
+| `npc_blanket_hint_given` | FlagIds | Hub_Village/HubRoom/Residents/Resident_Blanket/Blanket (NpcDialogue.stages[1].setFlagAfter) | Hub_Village/HubRoom/Residents/Resident_Blanket/Blanket (NpcDialogue.stages[1].forbidsFlags) |
+| `npc_cave_captive_freed` | FlagIds | Cave_C03/Cave_C03Root/Puzzle/CaptiveHut/CaptiveNpc (NpcDialogue.stages[0].setFlagAfter) | Cave_C03/Cave_C03Root/Doors/Door_ToAbility (RoomExit.requiredFlagId)<br>Cave_C03/Cave_C03Root/Puzzle/CaptiveHut/CaptiveNpc (NpcDialogue.stages[0].forbidsFlags)<br>Cave_C03/Cave_C03Root/Puzzle/CaptiveHut/CaptiveNpc (NpcDialogue.stages[1].requiresFlags)<br>Cave_C03/Cave_C03Root/Puzzle/CaptiveHut/CaptiveNpc (NpcDialogue.stages[2].forbidsFlags) |
+| `npc_flashlight_greeted` | FlagIds | Hub_Village/HubRoom/Residents/Resident_Flashlight/LampOn/Flashlight (NpcDialogue.stages[0].setFlagAfter) | Hub_Village/HubRoom/Residents/Resident_Flashlight/LampOn/Flashlight (NpcDialogue.stages[0].forbidsFlags)<br>Hub_Village/HubRoom/Residents/Resident_Flashlight/LampOn/Flashlight (NpcDialogue.stages[1].requiresFlags) |
+| `npc_flashlight_hint_given` | FlagIds | Hub_Village/HubRoom/Residents/Resident_Flashlight/LampOn/Flashlight (NpcDialogue.stages[1].setFlagAfter) | Hub_Village/HubRoom/Residents/Resident_Flashlight/LampOn/Flashlight (NpcDialogue.stages[1].forbidsFlags) |
+| `puzzle_Meadow_P01_solved` | 동적 | Meadow_P01/ClearDoor (PuzzleRoomLink) | — |

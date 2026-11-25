@@ -1,7 +1,7 @@
 # 탐험형 전환 — 진행 현황
 
 기준 설계는 `design.md`(무엇을 만들 것인가)이고, 이 문서는 **어디까지 왔는가**를 적는다.
-작업을 이어갈 때 이 문서를 먼저 읽는다. 마지막 갱신: 2026-11-25(`PlayerLogic` 분할, `PlayerInteractor`, 이동 잠금, 강제 상호작용 대상, 시간과 일시정지 소유권: 3-22장, 죽은 코드 삭제와 불꽃의 스위치: 3-23장, 방 검사 `StageValidator`: 3-24장, 구멍 부유 잠금 누수 수정: 3-25장, `GravityManager` 구독 정리: 3-26장, `RoomInfo` 연결(BGM, HUD, 일시정지) 확인과 `BgmManager` 크로스페이드 수정: 3-27장, 초원 확장(갈림길 `Meadow_C00`과 퍼즐 방 `Meadow_P01`): 3-28장, 동굴(챕터 2) 방 틀 `CaveRoomScaffold`: 3-29장, 균열 바닥 `CrumblingFloor`: 3-30장, 숲 배경 장식: 3-31장, 코드 구조 개선 SOLID: 3-21장).
+작업을 이어갈 때 이 문서를 먼저 읽는다. 마지막 갱신: 2026-11-25(`PlayerLogic` 분할, `PlayerInteractor`, 이동 잠금, 강제 상호작용 대상, 시간과 일시정지 소유권: 3-22장, 죽은 코드 삭제와 불꽃의 스위치: 3-23장, 방 검사 `StageValidator`: 3-24장, 구멍 부유 잠금 누수 수정: 3-25장, `GravityManager` 구독 정리: 3-26장, `RoomInfo` 연결(BGM, HUD, 일시정지) 확인과 `BgmManager` 크로스페이드 수정: 3-27장, 초원 확장(갈림길 `Meadow_C00`과 퍼즐 방 `Meadow_P01`): 3-28장, 동굴(챕터 2) 방 틀 `CaveRoomScaffold`: 3-29장, 균열 바닥 `CrumblingFloor`: 3-30장, 숲 배경 장식: 3-31장, 이벤트 관리(플래그 보고서, `StoryEvent`): 3-32장, 코드 구조 개선 SOLID: 3-21장).
 `CLAUDE.md`가 이 파일을 매 세션 가져오므로 **짧게 유지한다**(끝난 항목은 줄이고, 자세한 이력은 git 로그에 맡긴다).
 
 ## 1. 한눈에 보기
@@ -15,6 +15,7 @@
 | **M2 방 이동** | **진행 중.** 입구/출구/`LoadRoom`/입구 기반 생성과 부활 코드 작성, 컴파일 통과, `RoomInfo`(부활 방식)/`RoomSavePoint` 포함해 메인(`try-exploration`)에 병합, 테스트 씬에서 플레이 검증 완료(입구 이동, 입구 부활, 세이브 포인트 부활). `RoomInfo`를 BGM/HUD/일시정지에 연결하고 방을 옮기며 플레이로 확인함(3-27장). `StageValidator`의 방 검사는 3-24장, `GravityManager` 구독 정리는 3-26장. **M2 항목은 모두 끝났다.** 확인 중 찾은 `BgmManager` 크로스페이드 문제는 고쳤다(3-27장) |
 | **M4 능력 (최소판)** | `PlayerAbilities`, 거꾸로 발바닥(중력 반전), 능력 획득 오브젝트, 봉인 구역, 조건부 문 구현과 플레이 확인(3-7장). **HUD 능력 아이콘(지금은 글자 한 줄), 능력 획득 연출, 효과음은 아직** |
 | **색 번짐 (슬라임의 기본 능력)** | 구멍 앞 전용 방식을 대체. 구현, 컴파일, EditMode 36개 통과(기존 24 + `BloomGauge` 12), 시험 씬 `Test_ColorBloom`에서 플레이 확인(3-10장). **밸런스(반경, 속도, 게이지)와 실제 초원 맵에서의 연출 확인, 챕터 최종 구멍 연출(2차)은 아직** |
+| **이벤트 관리 (`StoryEvent`, 플래그 보고서)** | 구현과 시험 씬 `Test_StoryEvent` 확인 완료(3-32장). 새 이벤트(능력 획득 연출, 컷신, 한 번만 일어나는 사건)부터 이 틀로 조립한다. 기존 `SlimeMeeting`, `RiftPlug`, `AbilityPickup`, `NpcDialogue`는 그대로 둔다 |
 | M3 초원 수직 슬라이스, M5~M7 | 미착수 |
 
 **저장소 상태 (2026-11-25)**
@@ -643,6 +644,31 @@
 - **알아 둘 것**: 숲 배경이나 중립 지역이 아니라 **초원 전용 색**이다(초록). 동굴 같은 어두운 지역에는 맞지 않는다. 지역마다 색을 바꾼 변형(분홍 산맥의 분홍 잎, 가을 낙엽)이 필요하면 생성기의 `LEAF_*` 팔레트만 바꿔 같은 형태로 다시 만들면 된다.
 - 아직 안 한 것: 흔들리는 잎이나 떨어지는 낙엽 같은 움직임, 풀, 꽃, 덩굴, 고목의 속이 빈 곳에 들어가는 연출, 지역별 색 변형.
 
+## 3-32. 이벤트 관리: 플래그 보고서와 `StoryEvent` (2026-11-25, EditMode 109개, 시험 씬 `Test_StoryEvent`의 키 입력 봇으로 확인함)
+
+배경: 상태(플래그)는 `GameFlags` 한 곳이지만 이벤트(대사 → 이동 → 플래그 → 토스트 같은 연출 순서)는 `SlimeMeeting`(250줄), `RiftPlug`(318줄) 등이 각자 코루틴으로 짜서, 이동 잠금과 `OnDisable` 정리, "이미 했으면 숨김"이 이벤트마다 복사돼 있었다(3-21장의 잠금 누수가 두 곳에서 따로 났다). 설계서 7.7의 액션 목록은 `setFlagAfter`만 구현돼 있었다. **결정(사용자)**: 범위는 "플래그 목록·검사 + 연출 실행기", 기존 `SlimeMeeting`, `RiftPlug`, `AbilityPickup`, `NpcDialogue`는 그대로 두고 새 이벤트부터 새 틀을 쓴다. Timeline/카메라 편집기는 하지 않는다.
+
+**플래그 표식과 보고서**
+- `[FlagId(FlagRole.Requires/Forbids/Sets)]`(`Core`): 플래그 ID를 담는 string, string[] 필드의 표식. 붙인 곳: `RoomExit`, `SwitchLogic.requiredFlagId`, `RiftPlug.restoredFlagId`, `NpcDialogueStage`의 세 필드, `FlagGate`, `KeyItemPickup`, `FlagPickup`, `AbilityPickup.abilityId`, `StoryEvent`와 `SetFlagStep`, `GrantAbilityStep`(직렬화 이름과 값은 그대로라 씬, 프리팹 수정 없음). `FlagIdDrawer`가 인스펙터에 FlagIds/AbilityIds 드롭다운을 보여 주고 목록에 없는 값에는 노란 경고를 띄운다. **새 플래그를 `FlagIds`에 const로 추가하면 드롭다운과 보고서에 자동으로 따라온다.**
+- 메뉴 `Tools/Corgi/Flags/Report`(`FlagReport`): World 씬(`_Test` 제외), 프리팹, 코드(`GameFlags.Set/Has(FlagIds.X)`, `PlayerAbilities.Grant/Has(AbilityIds.X)`를 정규식으로)를 훑어 `specs/002-exploration-structure/flag-report.md`(플래그 → 켜는 곳 / 읽는 곳)와 콘솔 경고를 만든다. `Validate All Rooms` 끝에서도 경고만 돈다. 판단은 엔진과 무관한 `FlagUsageAnalyzer`(`Core`)가 한다: 경고는 켜는 곳 없는 조건, `FlagIds`에 없는 값(비슷한 값을 추천), ID 규칙 위반이고, 정보는 켜기만 하고 안 읽음, 선언만 있음이다.
+- 처음 돌렸을 때 실제로 잡힌 것: `area_pinkmountain_restored`(허브 봉인과 담요 주민이 읽는데 켜는 곳이 없음. 분홍 산맥 틈 방이 아직 없어서 정상). 한계: 코드는 정규식이라 변수로 넘기는 호출은 빠지고, 코드에 Set/Grant가 없는 규칙(색 번짐은 슬라임 합류로 자동 획득)은 `FlagReport.AddImplicitSetters`에 한 줄씩 더한다.
+
+**`StoryEvent`** (`Assets/01_Scripts/Story/`)
+- 이벤트 하나 = `StoryEvent` + 자식 오브젝트의 `StoryStep`들(하이어라키 순서대로 실행, 단계를 꺼 두면 건너뜀). 트리거: `Interact`(E), `Enter`(트리거 콜라이더), `FlagOn`(조건이 "안 맞다가 맞게 되는" 순간 한 번, 방에 들어올 때 이미 맞아도 한 번), `RoomStart`(플레이어가 생성되기를 기다림), `Manual`(`Play()`). 조건 `requiresFlags/forbidsFlags`(`FlagCondition`), `once = Persistent`(`PersistentId`)와 `hideWhenDone`, `onFinished`.
+- **끝까지 실행했을 때만 기록한다.** 도중에 끊기면(방 이동, 오브젝트 꺼짐) 다음에 처음부터 다시 하므로 단계의 플래그 켜기는 여러 번 실행돼도 안전해야 한다.
+- 실행기가 맡는 것: 시퀀스 전체의 이동 잠금(`LockMovement(this)`)을 정상 종료, 오브젝트 꺼짐, 방 이동 어느 쪽에서든 풀기, 같은 이벤트의 이중 시작 방지, 한 단계의 예외는 로그만 남기고 다음 단계로, 대화창이 열리지 못해도 멈추지 않기. Interact에서 조건이 안 맞으면 `IInteractionGate`로 막혀 `InteractionDialogue`의 막힘 문구나 `blockedFallbackLine`이 뜬다.
+- 기본 단계(`Story/Steps/`): `DialogueStep`(대화창이 닫힐 때까지), `ToastStep`, `SetFlagStep`, `GrantAbilityStep`(처음 얻을 때만 안내 문구와 멈춤, 효과음과 반짝임은 `onGranted`에 연결), `WaitStep`, `ActivateStep`, `UnityEventStep`(탈출구). 새 단계는 `StoryStep`을 상속해 `Run`을 구현한다. `ClearFlagStep`은 쓸 곳이 없어 만들지 않았다.
+- **새 이벤트는 이것으로 조립하고 전용 스크립트를 새로 만들지 않는다.** Interact가 아닌 이벤트는 Interactable 레이어에 두지 않는다(E의 "가장 가까운 대상" 탐색이 다른 대상을 가린다. 플레이 시작 때 에디터에서 경고한다).
+- 시험 씬 `World/_Test/Test_StoryEvent`(`Test_Dialogue` 복제, 빌드 설정 등록): S1 Interact, S2 조건(F3), S3 Enter + 영구 + 능력, S4 FlagOn(F6), S5 3초 대기(중단 시험), S6 예외 단계(자동 시험용), S7 RoomStart.
+
+**확인한 것**
+- 컴파일 경고는 기존 1건뿐. EditMode 109개 통과(기존 82 + `FlagCondition` 9 + `FlagUsageAnalyzer` 18).
+- **보고서로 찾은 버그**: 오타 추천이 엉뚱한 값을 골랐다(`area_meadow_restord` → `ability_color_bloom`). 편집 거리의 상한을 현재 최고 거리와 같게 줘서 "상한 이상"이 동점으로 보였다. 고치고 회귀 테스트 2개를 더했다. 고친 뒤 `area_meadow_restord` → `area_meadow_restored`, `door_cave_shortcut_opn` → `door_cave_shortcut_open`. 임시 씬에 `RoomExit`/`NpcDialogue`를 만들어 `[FlagId]` 필드 → 리플렉션 → 분석기 전체 흐름이 오타를 잡는 것도 확인했다(씬은 저장하지 않음).
+- 키 입력 봇(`Test_StoryEvent`, `OnInputInteract`와 `GameFlags`로 구동): RoomStart는 시작 직후 실행됨. S1은 대사 중 잠김과 `timeScale` 0, 닫으면 플래그와 잠금 해제와 `timeScale` 1, `onFinished` 1회. S2는 조건이 안 맞으면 막힘 문구(이벤트는 시작 안 함), 맞으면 실행. S4는 플래그를 켜면 1회, 무관한 플래그가 바뀌어도 그대로 1회, 껐다 다시 켜면 2회. S5는 도중에 오브젝트를 끄면 잠금이 풀리고 `onFinished` 없음, 다시 켜서 `TryBegin` 두 번 하면 첫 번째만 true, 3초 뒤 1회 완료. S6은 예외를 던지는 단계가 있어도 다음 단계(플래그)가 실행되고 잠금이 풀림. S3은 지나가면 능력과 플래그가 켜지고 끝난 뒤 숨겨지며, 씬을 다시 열어도 숨은 채이고 다시 지나가도 능력이 안 생김. 확인 중 능력 지급 단계가 한창일 때(0.6초 대기) 씬을 다시 열면 기록이 남지 않고 잠금이 풀리는 것도 봤다(위 "끝까지 실행했을 때만 기록"대로).
+- `Validate All Rooms`는 이전과 같은 결과다(씬 31개로 시험 씬 하나가 늘었고, 오류 4와 경고 9는 기존 시험 씬 것, `Test_StoryEvent`는 문제 없음). 끝에 플래그 요약(경고 1: `area_pinkmountain_restored`)이 함께 나온다.
+- 확인하지 못한 것: 인스펙터 드롭다운과 경고 상자의 실제 모양(컴파일과 로직만 확인했다. 인스펙터에서 `RoomExit`나 `StoryEvent`를 눌러 보면 된다), 실제 키보드 E 입력.
+- 아직 안 한 것: `GrantAbilityStep`의 실제 효과음과 반짝임, 동굴 능력 방(`SLOT_AbilityPickup`)에 쓰기, 기존 이벤트 이전(손댈 일이 생기면 그때).
+
 ## 4. 확정한 결정
 
 - 슬라임은 어깨 스프라이트가 아니라 **코기 하위 자식 오브젝트**로 둔다(코기 시트를 다시 그리지 않아도 되고, 구멍으로 떨어져 나가는 연출이 가능).
@@ -696,6 +722,7 @@
 - 슬라임: 메인에서 `Test_SlimeCompanion`을 열고 Play. 자동 합류. 게임 뷰를 클릭한 뒤 F6으로 합류 토글, 구멍(원형 아이콘)에 닿고 E.
 - 프리팹 갱신: 메뉴 `Corgi/Setup Slime Companion`(여러 번 실행해도 안전).
 - EditMode 테스트(M1): Test Runner에서 `Corgi.Core.Tests`.
+- 플래그: 메뉴 `Tools/Corgi/Flags/Report`가 `flag-report.md`(켜는 곳 / 읽는 곳 표)를 다시 만든다. 새 플래그나 문, 이벤트를 만든 뒤 돌려서 경고(켜는 곳 없는 조건, 오타)를 본다(3-32장).
 
 ## 9. 아직 커밋되지 않은 것
 

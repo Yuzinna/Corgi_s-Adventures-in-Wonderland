@@ -363,6 +363,7 @@ DialogueData (ScriptableObject)
 - **액션 종류**: `SetFlag`, `ClearFlag`, `GiveItem`, `TakeItem`, `GrantAbility`, `PlayCutscene`, `OpenDoor`
 - 말풍선, 타이핑 효과, E 프롬프트 같은 기존 `NPCGuideLogic` UI 코드는 그대로 재사용하고, "어떤 대사를 고를지"만 바꾼다.
 - 표지판(`TutorialSign`)도 같은 방식으로 조건을 붙일 수 있게 한다.
+- **구현 상태(2026-11-25)**: 조건부 대사는 `NpcDialogue`로 구현했다. 액션 목록은 `DialogueData`가 아니라 **`StoryEvent` + `StoryStep`**(`Assets/01_Scripts/Story/`)으로 일반화했다. `SetFlag`, `GrantAbility`는 단계(`SetFlagStep`, `GrantAbilityStep`)로 있고, 새 액션은 `StoryStep`을 상속해 더한다. `PlayCutscene`(카메라 이동 같은 연출)은 보류했다. 플래그 오타와 켜는 곳 없는 조건은 메뉴 `Tools/Corgi/Flags/Report`가 찾는다(`progress.md` 3-32장).
 
 ### 7.8 세이브 포인트 / 텔레포터
 
