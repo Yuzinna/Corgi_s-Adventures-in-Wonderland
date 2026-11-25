@@ -88,6 +88,9 @@ public static class StageValidator
 		if (issues != null)
 		{
 			ReportRoomIssues("World 씬 전체", issues, sceneCount);
+
+			// 플래그 오타와 켜는 곳 없는 조건도 한 번에 본다(경고만 남기고 표 파일은 쓰지 않는다. 표는 Tools/Corgi/Flags/Report).
+			FlagReport.CheckAndLog(false);
 		}
 	}
 

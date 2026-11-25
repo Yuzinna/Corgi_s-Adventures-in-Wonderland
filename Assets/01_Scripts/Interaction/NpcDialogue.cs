@@ -11,17 +11,17 @@ public class NpcDialogueStage
 	public string label;
 
 	[Tooltip("전부 켜져 있어야 이 묶음을 쓴다. 비우면 조건이 없다. FlagIds의 상수 값을 쓴다.")]
-	public string[] requiresFlags;
+	[FlagId(FlagRole.Requires)] public string[] requiresFlags;
 
 	[Tooltip("하나라도 켜져 있으면 이 묶음을 쓰지 않는다.")]
-	public string[] forbidsFlags;
+	[FlagId(FlagRole.Forbids)] public string[] forbidsFlags;
 
 	[Tooltip("E로 한 줄씩 넘기는 대사.")]
 	[TextArea(1, 3)]
 	public string[] lines;
 
 	[Tooltip("대화창이 닫힌 뒤 켤 플래그(첫 인사를 들음, 힌트를 들음 등). 비우면 켜지 않는다.")]
-	public string setFlagAfter;
+	[FlagId(FlagRole.Sets)] public string setFlagAfter;
 }
 
 /// <summary>

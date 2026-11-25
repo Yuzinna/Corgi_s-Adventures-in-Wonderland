@@ -19,7 +19,7 @@ public class RiftPlug : MonoBehaviour, IInteractable, IInteractionGate
 {
 	[Header("결과")]
 	[Tooltip("막으면 켤 플래그. 규칙: 초원 area_meadow_restored, 동굴 area_cave_restored, 분홍 산맥 area_pinkmountain_restored. FlagIds의 값을 쓴다.")]
-	[SerializeField] private string restoredFlagId = FlagIds.AreaMeadowRestored;
+	[FlagId(FlagRole.Sets)] [SerializeField] private string restoredFlagId = FlagIds.AreaMeadowRestored;
 
 	[Header("문구")]
 	[Tooltip("처음 말을 걸었을 때(막기 전). E로 한 줄씩 넘기고 닫히면 슬라임이 날아간다.")]

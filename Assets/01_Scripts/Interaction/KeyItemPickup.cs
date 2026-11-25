@@ -11,7 +11,7 @@ using UnityEngine;
 public class KeyItemPickup : MonoBehaviour
 {
 	[Tooltip("획득 시 켤 플래그 ID. FlagIds의 상수 값을 쓴다(예: FlagIds.ItemCavePartA).")]
-	[SerializeField] private string grantFlag;
+	[FlagId(FlagRole.Sets)] [SerializeField] private string grantFlag;
 
 	[Tooltip("획득 때 화면에 보일 문구. 비워 두면 아이템 이름으로 자동으로 만든다.")]
 	[TextArea(1, 3)]

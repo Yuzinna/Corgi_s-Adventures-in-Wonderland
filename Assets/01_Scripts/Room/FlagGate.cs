@@ -11,7 +11,7 @@ using UnityEngine;
 public class FlagGate : MonoBehaviour
 {
 	[Tooltip("전부 켜져 있어야 열린다. FlagIds의 상수 값을 쓴다.")]
-	[SerializeField] private string[] requiredFlagIds;
+	[FlagId(FlagRole.Requires)] [SerializeField] private string[] requiredFlagIds;
 
 	[Tooltip("requiredFlagIds와 같은 순서. i번째 플래그가 켜져 있을 때만 i번째 오브젝트가 켜진다.")]
 	[SerializeField] private GameObject[] indicators;

@@ -10,7 +10,7 @@ using UnityEngine;
 public class FlagPickup : MonoBehaviour
 {
 	[Tooltip("획득 시 켤 플래그 ID. 비워 두면 PersistentId 기록만 남는다. 규칙: {분류}_{대상}_{상태}")]
-	[SerializeField] private string grantFlag;
+	[FlagId(FlagRole.Sets)] [SerializeField] private string grantFlag;
 
 	private PersistentId _persistentId;
 

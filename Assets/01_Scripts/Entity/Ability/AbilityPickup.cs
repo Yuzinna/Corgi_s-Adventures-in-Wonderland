@@ -9,7 +9,7 @@
 public class AbilityPickup : MonoBehaviour
 {
 	[Tooltip("줄 능력의 ID. 기본값은 거꾸로 발바닥(ability_gravity_flip).")]
-	[SerializeField] private string abilityId = AbilityIds.GravityFlip;
+	[FlagId(FlagRole.Sets)] [SerializeField] private string abilityId = AbilityIds.GravityFlip;
 
 	[Tooltip("획득 때 화면에 보일 문구. 비워 두면 능력 이름과 조작 안내를 자동으로 만든다.")]
 	[TextArea(1, 3)]

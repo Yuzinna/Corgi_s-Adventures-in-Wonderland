@@ -56,7 +56,7 @@ public class SwitchLogic : MonoBehaviour, IInteractable, IInteractionGate, IFire
 
 	[Header("Floating Switch 해금 조건")]
 	[Tooltip("비워 두면 항상 누를 수 있습니다. 값이 있으면 이 진행 플래그(GameFlags)가 켜져 있어야 누를 수 있습니다. 예: companion_slime_joined (허브에서 슬라임이 합류한 뒤).")]
-	[SerializeField] private string requiredFlagId;
+	[FlagId(FlagRole.Requires)] [SerializeField] private string requiredFlagId;
 
 	[Header("Floating Switch 종료 카메라 연출")]
 	[Tooltip("시간이 끝나 심상의 경계가 다시 뚫릴 때, 마지막으로 활성화한 경계를 카메라로 보여줍니다.")]

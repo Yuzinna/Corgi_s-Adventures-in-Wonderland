@@ -30,7 +30,7 @@ public class RoomExit : MonoBehaviour, IInteractable, IInteractionGate
 
 	[Header("Condition")]
 	[Tooltip("비어 있지 않으면 이 플래그가 켜져 있어야 통과할 수 있다. (예: 능력 보유, 문 열림)")]
-	[SerializeField] private string requiredFlagId;
+	[FlagId(FlagRole.Requires)] [SerializeField] private string requiredFlagId;
 
 	[Tooltip("닫혀 있을 때 보일 문구(예: 아직 열리지 않는다). 문(Door)은 같은 오브젝트의 InteractionDialogue.blockedLines가 있으면 그것이 우선이고, 없으면 이 문구, 이것도 비면 기본 문구가 대화창에 뜬다. 가장자리 통로(EdgeTrigger)는 이 문구가 위쪽 토스트로 뜬다.")]
 	[SerializeField] private string lockedMessage;
