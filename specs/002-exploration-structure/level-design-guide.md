@@ -96,9 +96,10 @@ GetAbilityEvent    ← StoryEvent (Trigger=Interact, Once=Persistent) + 트리�
 | `World/Rift/RiftPlug` | **챕터 끝 심상의 틈**(슬라임이 막고 색 파동). `Restored Flag Id`를 지역에 맞게 바꾼다 |
 | `World/Torch/Torch`, `World/Decor/Forest*` | 횃불, 숲 장식. 장식은 **바닥 윗면 y에 그대로**(피벗이 바닥 중앙), 초원 전용 색 |
 | `World/Backgrounds/*` | 방 배경(숲, 동굴, 산맥, 구름) |
+| `Hazards/ThornBarrier/ThornBarrier`, `WoodLever` | **초원용** 가시덩굴 벽과 나무 레버(전기벽, 전원 스위치와 동작이 같고 그림만 다르다). 초원 방에는 아래 전기벽 대신 이것을 쓴다 |
 | `Hazards/ElectricWall/ElectricBarrier`(+`Path`) | 전기벽. `Length`로 길이, **상자로 막으면 뒤가 안전**. `PowerSwitch`로 켜고 끈다 |
 | `Hazards/ElectricWall/PowerSwitch` | E로 켜고 끄는 레버. `Targets`에 대상을 끌어 놓는다(불꽃이 닿아도 눌린다) |
-| `Hazards/RailSaw/RailSaw_{Meadow,Cave,Mountain}` | 레일 톱날. 상자가 막으면 멈춘다. 바닥에 올리려면 중심을 바닥 윗면 + 0.75에 둔다 |
+| `Hazards/RailSaw/RailSaw_{Meadow,Cave,Mountain}` | 레일 톱날(초원은 가시 열매). 상자가 막으면 멈춘다. 바닥에 올리려면 중심을 바닥 윗면 + 0.75에 둔다 |
 | `Puzzle/CrumblingFloor/CrumblingFloor` | 올라서면 0.5초 뒤 무너지는 발판. `Width`로 폭. 아래에 바닥이 없으면 부활한다 |
 | `Puzzle/ColorProps/*` | **번짐이 닿으면 반응하는 사물**: `ColorPlatform`(닿으면 밟을 수 있음), `GrayWall`(닿으면 사라짐), `ColorCrystal`(`Targets`에 신호, `Latch`/`Hold`/`Invert Signal`), `PoweredGate`, `PoweredMover`(둘 다 `Start Powered` 끔), `ColorBouncePad`(위에 점프로 올라서야 튕김), `ColorLamp` |
 

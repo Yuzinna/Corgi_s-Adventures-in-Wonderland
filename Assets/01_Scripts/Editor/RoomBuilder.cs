@@ -240,7 +240,9 @@ public static class RoomBuilder
 		P(CategoryHazard, "전기벽 (ElectricBarrier)", "Hazards/ElectricWall/ElectricBarrier.prefab", "Length로 길이를 정한다. 상자로 막으면 뒤가 안전하다. 세로로 쓰려면 90도 회전.");
 		P(CategoryHazard, "꺾이는 전기벽 (Path)", "Hazards/ElectricWall/ElectricBarrierPath.prefab", "ㄱ자, ㅁ자 전기벽. 점을 씬에서 끌어 옮긴다.");
 		P(CategoryHazard, "전원 스위치 (PowerSwitch)", "Hazards/ElectricWall/PowerSwitch.prefab", "E로 켜고 끄는 레버. Targets에 전기벽, 톱날을 끌어 놓는다.");
-		P(CategoryHazard, "톱날 (초원)", "Hazards/RailSaw/RailSaw_Meadow.prefab", "레일 톱날. 상자가 막으면 멈춘다. 바닥에 올리려면 중심을 바닥 윗면 + 0.75에 둔다.");
+		P(CategoryHazard, "가시덩굴 벽 (초원, ThornBarrier)", "Hazards/ThornBarrier/ThornBarrier.prefab", "초원용 전기벽. 동작은 전기벽과 같다(Length, 상자로 막기, 전원). 세로로 쓰려면 90도 회전.");
+		P(CategoryHazard, "나무 레버 (초원, WoodLever)", "Hazards/ThornBarrier/WoodLever.prefab", "초원용 전원 스위치. E로 켜고 끈다. Targets에 가시덩굴 벽, 톱날(가시 열매)을 끌어 놓는다.");
+		P(CategoryHazard, "톱날 (초원, 가시 열매)", "Hazards/RailSaw/RailSaw_Meadow.prefab", "레일 톱날(가시 열매 그림). 상자가 막으면 멈춘다. 바닥에 올리려면 중심을 바닥 윗면 + 0.75에 둔다.");
 		P(CategoryHazard, "톱날 (동굴)", "Hazards/RailSaw/RailSaw_Cave.prefab", "레일 톱날(동굴 그림).");
 		P(CategoryHazard, "톱날 (산맥)", "Hazards/RailSaw/RailSaw_Mountain.prefab", "레일 톱날(분홍 산맥 그림).");
 		P(CategoryHazard, "경로 톱날 (초원)", "Hazards/RailSaw/path/RailSawPath_Meadow.prefab", "꺾이는 경로 톱날(ㅁ자 예시). 건널 수 있는 틈이 생길 수 있으니 막는 용도로는 직선 레일을 권한다.");

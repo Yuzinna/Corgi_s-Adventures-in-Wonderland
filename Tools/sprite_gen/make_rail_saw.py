@@ -23,11 +23,15 @@ TEETH = 8
 FRAMES = 4
 
 SKINS = {
-    # meadow: thorny green wheel, pale-yellow thorn tips
+    # meadow: a rolling thorn burr (a chestnut husk with pale spines) on a mossy wooden branch; the rail_* colours are only for the
+    # rail, caps and corners (the blade uses the others)
     "meadow": {
         "outline": (0x1D, 0x2B, 0x1A), "light": (0x9B, 0xD2, 0x5A), "mid": (0x5F, 0x9A, 0x3C),
         "dark": (0x3B, 0x6A, 0x2A), "tip": (0xF4, 0xE7, 0xA0), "hub": (0xD9, 0xC2, 0x6A),
         "hubdark": (0x7A, 0x5A, 0x24), "slot": (0x10, 0x18, 0x10),
+        "rail_outline": (0x2A, 0x17, 0x1D), "rail_light": (0xA6, 0x5E, 0x3E), "rail_mid": (0x6E, 0x30, 0x27),
+        "rail_dark": (0x48, 0x26, 0x28), "rail_slot": (0x3A, 0x1F, 0x20), "rail_tip": (0x5B, 0xE3, 0x9A),
+        "rail_moss": (0x23, 0x90, 0x63),
     },
     # cave: blue crystal wheel, white crystal tips
     "cave": {
@@ -77,7 +81,68 @@ def tooth_edge(theta, phase):
     return (4.8 + 3.2 * p) * K
 
 
+def make_burr(frame):
+    """Meadow blade: a round husk with 8 cone spines. 4 frames = one spine period (45 deg), so the loop is seamless."""
+    c = SKINS["meadow"]
+    center = BLADE / 2.0
+    phase = frame * (2 * math.pi / TEETH) / FRAMES
+    body_r = 6.1
+    cells = {}   # (x, y) -> colour
+
+    def put(x, y, col):
+        if 0 <= x < BLADE and 0 <= y < BLADE:
+            cells[(x, y)] = col
+
+    for y in range(BLADE):
+        for x in range(BLADE):
+            dx, dy = x + 0.5 - center, y + 0.5 - center
+            r = math.hypot(dx, dy)
+            if r <= body_r:
+                shade = (dx + dy) / (r + 1e-6)
+                col = c["light"] if shade < -0.35 else (c["dark"] if shade > 0.45 else c["mid"])
+                if r < 1.7:
+                    col = c["hub"]
+                elif r < 2.9:
+                    col = c["hubdark"]
+                put(x, y, col)
+    # leaf dabs that orbit with the husk, so the spin reads
+    for k in range(4):
+        a = phase * 2 + k * math.pi / 2
+        put(int(center + math.cos(a) * 3.9), int(center + math.sin(a) * 3.9), c["light"])
+    # spines: 8 cones (two pixels wide at the base, one at the tip), pale tips
+    for k in range(TEETH):
+        a = phase + k * (2 * math.pi / TEETH)
+        r_end = 10.6
+        r = 4.8
+        while r <= r_end:
+            x, y = int(math.floor(center + math.cos(a) * r)), int(math.floor(center + math.sin(a) * r))
+            col = c["tip"] if r > r_end - 3.0 else c["hubdark"] if r < 7.0 else c["dark"]
+            put(x, y, col)
+            if r < 8.4:      # the cone is two pixels wide at the base
+                put(int(math.floor(center + math.cos(a) * r - math.sin(a) * 0.95)), int(math.floor(center + math.sin(a) * r + math.cos(a) * 0.95)), col if r > 6.2 else c["dark"])
+            r += 0.35
+    # short husk bumps between the spines
+    for k in range(TEETH):
+        a = phase + (k + 0.5) * (2 * math.pi / TEETH)
+        for r in (5.6, 6.5):
+            put(int(math.floor(center + math.cos(a) * r)), int(math.floor(center + math.sin(a) * r)), c["hubdark"] if r < 6 else c["dark"])
+    rows = []
+    for y in range(BLADE):
+        row = []
+        for x in range(BLADE):
+            if (x, y) in cells:
+                row.append(rgba(cells[(x, y)]))
+            elif any((x + dx, y + dy) in cells for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))):
+                row.append(rgba(c["outline"]))
+            else:
+                row.append(CLEAR)
+        rows.append(row)
+    return rows
+
+
 def make_blade(skin, frame):
+    if skin == "meadow":
+        return make_burr(frame)
     c = SKINS[skin]
     phase = frame * (2 * math.pi / TEETH) / FRAMES
     center = BLADE / 2.0
@@ -131,18 +196,30 @@ def make_blade(skin, frame):
     return rows
 
 
+def R(c, key):
+    """Rail colour: the skin's rail_<key> when it has one, else <key>."""
+    return c.get("rail_" + key, c[key])
+
+
 def make_rail(skin):
     c = SKINS[skin]
     rows = [[CLEAR] * SIZE for _ in range(SIZE)]
     for x in range(SIZE):
-        rows[4][x] = rgba(c["outline"])
-        rows[5][x] = rgba(c["light"])
+        rows[4][x] = rgba(R(c, "outline"))
+        rows[5][x] = rgba(R(c, "light"))
         for y in (6, 7, 8, 9):
-            rows[y][x] = rgba(c["slot"])
-        rows[10][x] = rgba(c["dark"])
-        rows[11][x] = rgba(c["outline"])
+            rows[y][x] = rgba(R(c, "slot"))
+        rows[10][x] = rgba(R(c, "dark"))
+        rows[11][x] = rgba(R(c, "outline"))
     for x in (3, 11):  # rivets on the upper rim
-        rows[5][x] = rgba(c["tip"])
+        rows[5][x] = rgba(R(c, "tip"))
+    if skin == "meadow":   # moss on the upper rim, knots in the wood
+        for x in (1, 2, 3, 4, 9, 10, 11):
+            rows[5][x] = rgba(c["rail_moss"])
+        for x in (2, 10):
+            rows[5][x] = rgba(c["rail_tip"])
+        for x in (6, 14):
+            rows[10][x] = rgba(c["rail_slot"])
     return rows
 
 
@@ -154,15 +231,15 @@ def make_cap(skin):
         for x in range(10, 16):
             edge = x in (10, 15) or y in (2, 21)
             if edge:
-                rows[y][x] = rgba(c["outline"])
+                rows[y][x] = rgba(R(c, "outline"))
             elif x == 11:
-                rows[y][x] = rgba(c["light"])
+                rows[y][x] = rgba(R(c, "light"))
             elif x == 14:
-                rows[y][x] = rgba(c["dark"])
+                rows[y][x] = rgba(R(c, "dark"))
             else:
-                rows[y][x] = rgba(c["mid"])
-    rows[4][12] = rgba(c["tip"])
-    rows[19][12] = rgba(c["tip"])
+                rows[y][x] = rgba(R(c, "mid"))
+    rows[4][12] = rgba(R(c, "tip"))
+    rows[19][12] = rgba(R(c, "tip"))
     return rows
 
 
@@ -197,15 +274,15 @@ def make_corner(skin, orient):
             if not in_body(x, y):
                 row.append(CLEAR)
             elif is_outline(x, y):
-                row.append(rgba(c["outline"]))
+                row.append(rgba(R(c, "outline")))
             elif base(x, y) == (10, 5):
-                row.append(rgba(c["tip"]))  # rivet on the outer corner
+                row.append(rgba(R(c, "tip")))  # rivet on the outer corner
             elif in_slot(x, y):
-                row.append(rgba(c["slot"]))
+                row.append(rgba(R(c, "slot")))
             elif is_outline(x - 1, y) or is_outline(x, y - 1):
-                row.append(rgba(c["light"]))
+                row.append(rgba(R(c, "light")))
             else:
-                row.append(rgba(c["dark"]))
+                row.append(rgba(R(c, "dark")))
         rows.append(row)
     return rows
 

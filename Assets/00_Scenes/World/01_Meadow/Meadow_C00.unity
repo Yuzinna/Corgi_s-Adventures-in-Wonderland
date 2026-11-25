@@ -1829,8 +1829,8 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6460218142052722940, guid: 0eac6685ec97e3e4a91e7bf137771ee9, type: 3}
       propertyPath: m_text
-      value: "\u2192 \uCD08\uC6D0 \uD68C\uB791[p]\uC544\uB798 \uAE38\uC740 \uD1B1\uB0A0
-        \uD22C\uC131\uC774\uB2E4. \uC704\uCABD\uC758 \uAE38\uB85C \uAC00\uC790."
+      value: "\u2192 \uCD08\uC6D0 \uD68C\uB791[p]\uC544\uB798 \uAE38\uC740 \uAC00\uC2DC
+        \uC5F4\uB9E4 \uD22C\uC131\uC774\uB2E4. \uC704\uCABD\uC758 \uAE38\uB85C \uAC00\uC790."
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

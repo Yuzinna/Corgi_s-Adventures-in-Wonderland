@@ -1,7 +1,7 @@
 # 탐험형 전환 — 진행 현황
 
 기준 설계는 `design.md`(무엇을 만들 것인가)이고, 이 문서는 **어디까지 왔는가**를 적는다.
-작업을 이어갈 때 이 문서를 먼저 읽는다. 마지막 갱신: 2026-11-25(`PlayerLogic` 분할, `PlayerInteractor`, 이동 잠금, 강제 상호작용 대상, 시간과 일시정지 소유권: 3-22장, 죽은 코드 삭제와 불꽃의 스위치: 3-23장, 방 검사 `StageValidator`: 3-24장, 구멍 부유 잠금 누수 수정: 3-25장, `GravityManager` 구독 정리: 3-26장, `RoomInfo` 연결(BGM, HUD, 일시정지) 확인과 `BgmManager` 크로스페이드 수정: 3-27장, 초원 확장(갈림길 `Meadow_C00`과 퍼즐 방 `Meadow_P01`): 3-28장, 동굴(챕터 2) 방 틀 `CaveRoomScaffold`: 3-29장, 균열 바닥 `CrumblingFloor`: 3-30장, 숲 배경 장식: 3-31장, 이벤트 관리(플래그 보고서, `StoryEvent`): 3-32장, 방 만들기 창 `Room Builder`: 3-33장, 초원과 용암 산 지형 타일 세트: 3-34장, 코드 구조 개선 SOLID: 3-21장).
+작업을 이어갈 때 이 문서를 먼저 읽는다. 마지막 갱신: 2026-11-25(`PlayerLogic` 분할, `PlayerInteractor`, 이동 잠금, 강제 상호작용 대상, 시간과 일시정지 소유권: 3-22장, 죽은 코드 삭제와 불꽃의 스위치: 3-23장, 방 검사 `StageValidator`: 3-24장, 구멍 부유 잠금 누수 수정: 3-25장, `GravityManager` 구독 정리: 3-26장, `RoomInfo` 연결(BGM, HUD, 일시정지) 확인과 `BgmManager` 크로스페이드 수정: 3-27장, 초원 확장(갈림길 `Meadow_C00`과 퍼즐 방 `Meadow_P01`): 3-28장, 동굴(챕터 2) 방 틀 `CaveRoomScaffold`: 3-29장, 균열 바닥 `CrumblingFloor`: 3-30장, 숲 배경 장식: 3-31장, 이벤트 관리(플래그 보고서, `StoryEvent`): 3-32장, 방 만들기 창 `Room Builder`: 3-33장, 초원과 용암 산 지형 타일 세트: 3-34장, 초원 장애물 그림 교체(가시덩굴 세트): 3-35장, 코드 구조 개선 SOLID: 3-21장).
 `CLAUDE.md`가 이 파일을 매 세션 가져오므로 **짧게 유지한다**(끝난 항목은 줄이고, 자세한 이력은 git 로그에 맡긴다).
 
 ## 1. 한눈에 보기
@@ -669,7 +669,7 @@
 - 확인하지 못한 것: 인스펙터 드롭다운과 경고 상자의 실제 모양(컴파일과 로직만 확인했다. 인스펙터에서 `RoomExit`나 `StoryEvent`를 눌러 보면 된다), 실제 키보드 E 입력.
 - 아직 안 한 것: `GrantAbilityStep`의 실제 효과음과 반짝임, 동굴 능력 방(`SLOT_AbilityPickup`)에 쓰기, 기존 이벤트 이전(손댈 일이 생기면 그때).
 
-## 3-33. 방 만들기 창 `Room Builder` (2026-11-25, 임시 씬에서 69개 버튼을 모두 눌러 확인함)
+## 3-33. 방 만들기 창 `Room Builder` (2026-11-25, 임시 씬에서 69개 버튼을 모두 눌러 확인함, 이후 초원 장애물 2개 추가)
 
 메뉴 `Tools/Corgi/Room Builder`(`RoomBuilderWindow`, 생성 로직 `RoomBuilder`, `Assets/01_Scripts/Editor/`). 버튼 69개가 활성 씬의 Scene 뷰 가운데(0.5칸 단위)에 **기본값이 채워진 오브젝트**를 만들고 선택하며 Ctrl+Z로 되돌린다. 프리팹은 인스턴스로 놓이고, 프리팹이 없던 것(NPC `NpcDialogue`, `StoryEvent` 3종, 가장자리 통로, 키 아이템, 플래그 아이템, 능력 봉인 구역, `RoomInfo`)은 코드로 조립한다(트리거 콜라이더, 레이어, `PersistentId`, 임시 그림 포함). 세이브 포인트의 입구 ID는 `save_{씬}_{a,b,..}`로 자동, `RoomInfo`의 지역은 씬 폴더로 자동 판정한다(`_Test`는 초원).
 - **"방 필수 오브젝트 채우기"**: `Init`, `cinemachine`, `RootGrid`(오프셋 0), 일시정지 캔버스, `RoomInfo`, 시작 지점 중 **빠진 것만** 넣는다(이미 있으면 건드리지 않고, 두 번 눌러도 추가 0). Main Camera, Global Light 2D, EventSystem은 프리팹이 없어서 알려만 준다(Template 복제 권장).
@@ -688,6 +688,16 @@
 - **만든 방법**: `Tools/sprite_gen/make_terrain_tiles.py`(+`terrain_lib.py`, `terrain_painters.py`)가 `Assets/02_Resources/Sprites/Tiles/`에 시트 PNG 4장과 `tiles_spec.json`(규칙 설명)을 만들고(`python -B make_terrain_tiles.py Assets/02_Resources/Sprites/Tiles [미리보기 폴더]`), 메뉴 `Corgi/Setup Terrain Tiles`(`TerrainTilesSetup.cs`)가 스프라이트를 자르고 타일 에셋과 팔레트를 만든다. 다시 실행하면 같은 에셋을 갱신하고 스프라이트 ID가 유지돼서 씬에 칠한 타일이 깨지지 않는다. 모양을 바꾸려면 `terrain_painters.py`의 색, 함수를 고친 뒤 위 두 단계를 다시 돈다.
 - **확인한 것**: 컴파일 오류 없음, 메뉴 실행 후 타일 16개와 팔레트 45칸(기존 29 + 16), 임시 씬(저장 안 함)에 실제 타일 에셋으로 초원, 돌벽, 얇은 발판, 덩굴, 분홍 돌, 현무암, 용암 웅덩이, 용암 폭포를 칠해 카메라로 찍어 규칙이 맞는 조각을 고르는 것을 확인했다(게임의 회색화 후처리 때문에 색이 흐릿하게 찍혔다).
 - **아직 안 한 것**: 실제 방에 적용(기존 방은 그대로 동굴 타일), 사람이 직접 칠해 보며 모양 다듬기, 용암 애니메이션이 게임 화면에서 도는 모습(편집 모드에서는 첫 프레임만 확인), 용암과 지형이 만나는 면의 연출, 지역별 배경 장식(분홍 산맥 나무, 용암 수정 등).
+
+## 3-35. 초원 장애물 그림 교체: 가시덩굴 세트 (2026-11-26, 편집 모드에서 방 화면으로 확인함)
+
+초원에 금속 톱날과 전기 번개 벽, 금속 레버가 있어 분위기가 맞지 않았다. **동작은 그대로(닿으면 사망, 상자가 막으면 멈춤/뒤가 안전, 전원으로 켜고 끔)이고 그림만 초원에 맞게 바꿨다.** 결정(사용자): 가시덩굴 세트, 초원 방 전부 교체.
+- **톱날 → 가시 열매**: `RailSaw_Meadow`의 그림(`Sprites/Props/RailSaw/*_meadow*.png`)을 가시 밤송이(초록 껍질, 연노랑 가시 8개, 돌면서 보임)와 이끼 낀 나무 가지 레일(레일, 끝막이, 모서리)로 바꿨다. 파일 이름과 크기가 같아서 프리팹과 씬은 그대로 따라온다(회랑 56개 포함). 동굴, 산맥 그림은 그대로다. 생성기 `Tools/sprite_gen/make_rail_saw.py`(meadow 스킨만 `make_burr`와 `rail_*` 색을 쓴다).
+- **전기벽 → 가시덩굴 벽(`ThornBarrier`)**, **전원 스위치 → 나무 레버(`WoodLever`)**: `Hazards/ThornBarrier/`의 프리팹 변형(Prefab Variant)이다. `ElectricBarrier`, `PowerSwitch`와 코드가 같고 스프라이트, 불꽃 입자(잎사귀와 가시 조각 색), 조명 색만 다르다. 번개처럼 번쩍이지 않고 살랑거리도록 프레임 간격을 늘렸고 지직거리는 소리 루프는 껐다. 켜짐 = 가시덩굴이 쭉 뻗어 흔들리고 말뚝의 빨간 열매가 빛남, 꺼짐 = 시든 덩굴과 마른 열매. 레버는 꺼짐 = 닫힌 꽃봉오리와 죽은 새싹, 켜짐 = 활짝 핀 꽃과 초록 새싹이다. 그림은 `Tools/sprite_gen/make_thorn_barrier.py`(`Sprites/Props/ThornBarrier/`).
+- **적용**: 메뉴 `Corgi/Setup Thorn Barrier`가 임포트 설정과 프리팹 두 개를 만들고, `Corgi/Apply Thorn Barrier To Meadow Rooms`가 `Meadow_Start 2`, `Meadow_C01`에 놓인 전기벽 2개와 스위치 1개를 새 프리팹으로 바꿨다(Length, 위치, 회전, `Targets`와 수정이 가리키는 연결 유지, 인스턴스 이름은 프리팹 이름으로 바뀜). Room Builder에도 두 항목이 있다. **새 초원 방에는 `ElectricBarrier`/`PowerSwitch` 대신 `ThornBarrier`/`WoodLever`를 쓴다.** 전기벽은 동굴, 산맥, 시험 씬에 남는다.
+- **표지판 문구**도 맞췄다: `Meadow_Start 2` "가시덩굴 위험 레버 E", `Meadow_C01` "수정이 빛나는 동안만 가시덩굴이 시든다", `Meadow_Ability` "...가시 열매가 멈춘다", `Meadow_C00` "아래 길은 가시 열매 투성이다". 문서와 코드의 이름은 그대로 톱날(`RailSaw`), 전기벽(`ElectricBarrier`)이다.
+- **확인한 것**: 컴파일 오류 없음, 프리팹 변형이 원본을 가리키고 원본은 그대로, 씬 교체 뒤 `PowerSwitch.targets`가 새 가시덩굴 벽을 가리킴, `Length` 3 유지, 방 화면(`Meadow_Start 2` 터널, `Meadow_C01` 수정 구간과 아래 길)을 찍어 새 그림과 한글 문구를 확인. **플레이로 켜고 끄기, 사망은 아직 확인하지 않았다**(코드는 원본과 같다).
+- **알아 둘 것**: 세로 벽은 오브젝트를 90도 돌리므로 말뚝도 같이 눕는다(바닥에서 천장으로 덩굴이 자라는 모양으로 보인다). 사망, 막힘 소리는 전과 같은 기본음이다(덩굴용 효과음은 없음). 가시 열매의 불꽃(걸렸을 때)은 기존 금속 불꽃 그대로다.
 
 ## 4. 확정한 결정
 
