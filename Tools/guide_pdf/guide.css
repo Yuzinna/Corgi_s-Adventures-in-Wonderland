@@ -1,0 +1,117 @@
+@page { size: A4; margin: 15mm 14mm 16mm 14mm;
+  @bottom-center { content: counter(page) " / " counter(pages); font: 8pt "Malgun Gothic"; color: #64748b; }
+  @bottom-left { content: "Corgi's Adventures in Wonderland — 맵 제작 가이드"; font: 7.5pt "Malgun Gothic"; color: #94a3b8; }
+}
+@page :first { margin: 0; @bottom-center { content: none; } @bottom-left { content: none; } }
+
+* { box-sizing: border-box; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { font-family: "Malgun Gothic", sans-serif; font-size: 9.6pt; line-height: 1.55; color: #0f172a; margin: 0; }
+code { font-family: Consolas, "Malgun Gothic", monospace; font-size: 0.9em; background: #eef2f7; border: 1px solid #dbe3ec; border-radius: 3px; padding: 0 3px; color: #1e293b; word-break: break-word; }
+b, strong { color: #0b1324; }
+
+/* 표지 */
+.cover { height: 297mm; page-break-after: always; background: linear-gradient(160deg, #1e293b 0%, #334155 55%, #475569 100%); color: #f8fafc; padding: 26mm 20mm 18mm 20mm; position: relative; overflow: hidden; }
+.cover .tag { display: inline-block; font-size: 9pt; letter-spacing: 0.08em; color: #fde68a; border: 1px solid #fde68a; border-radius: 99px; padding: 2px 12px; }
+.cover h1 { font-size: 34pt; line-height: 1.15; margin: 14mm 0 4mm 0; color: #fff; }
+.cover .sub { font-size: 13pt; color: #e2e8f0; margin: 0 0 12mm 0; }
+.cover .shots { display: flex; gap: 6mm; margin: 0 0 10mm 0; }
+.cover .shots img { width: 85mm; border: 2px solid #0f172a; border-radius: 3px; }
+.cover .quick { background: rgba(15,23,42,0.55); border: 1px solid rgba(253,230,138,0.5); border-radius: 6px; padding: 5mm 7mm; }
+.cover .quick h3 { margin: 0 0 3mm 0; color: #fde68a; font-size: 11.5pt; }
+.cover .quick ol { margin: 0; padding-left: 5.5mm; font-size: 10pt; }
+.cover .quick li { margin-bottom: 1.5mm; }
+.cover .quick code { background: rgba(255,255,255,0.12); border-color: rgba(255,255,255,0.25); color: #fef3c7; }
+.cover .foot { position: absolute; left: 20mm; right: 20mm; bottom: 14mm; font-size: 8.5pt; color: #cbd5e1; border-top: 1px solid rgba(255,255,255,0.25); padding-top: 3mm; }
+
+/* 본문 제목 */
+main { padding: 0; }
+h2 { font-size: 16pt; margin: 9mm 0 3mm 0; padding: 2mm 0 2mm 4mm; border-left: 5px solid #f59e0b; background: #fff7e6; page-break-after: avoid; break-after: avoid; }
+h3 { font-size: 12pt; margin: 6mm 0 2mm 0; color: #92400e; page-break-after: avoid; break-after: avoid; }
+p { margin: 0 0 2.2mm 0; }
+ul, ol { margin: 0 0 3mm 0; padding-left: 5.5mm; }
+li { margin-bottom: 0.9mm; }
+blockquote { margin: 2mm 0 4mm 0; padding: 2.5mm 4mm; background: #ecfdf5; border-left: 4px solid #10b981; border-radius: 0 4px 4px 0; }
+blockquote p { margin: 0; }
+hr { border: 0; border-top: 1px solid #e2e8f0; margin: 5mm 0; }
+
+/* 표 */
+table { border-collapse: collapse; width: 100%; margin: 2mm 0 4mm 0; font-size: 8.9pt; page-break-inside: auto; }
+thead { display: table-header-group; }
+tr { page-break-inside: avoid; break-inside: avoid; }
+th { background: #1e293b; color: #f8fafc; text-align: left; padding: 1.6mm 2.4mm; font-weight: 700; }
+td { border: 1px solid #dbe3ec; padding: 1.6mm 2.4mm; vertical-align: top; }
+tbody tr:nth-child(even) td { background: #f8fafc; }
+
+/* 그림 */
+figure { margin: 3mm 0 5mm 0; page-break-inside: avoid; break-inside: avoid; }
+figure img { width: 100%; display: block; border: 1px solid #cbd5e1; border-radius: 3px; }
+figcaption { font-size: 8.4pt; color: #334155; margin-top: 1.6mm; line-height: 1.45; }
+.two { display: flex; gap: 4mm; margin: 2mm 0 4mm 0; align-items: flex-start; page-break-inside: avoid; break-inside: avoid; }
+.two > * { flex: 1 1 0; min-width: 0; }
+.two figure { margin: 0; }
+.two.wrap { flex-wrap: wrap; }
+.half { flex: 1 1 0; }
+.small-fig { width: 78%; }
+.nb { display: inline-block; min-width: 4.4mm; height: 4.4mm; line-height: 4.4mm; text-align: center; background: #ffd600; color: #000; border: 1.3px solid #000; border-radius: 50%; font-size: 7.5pt; font-weight: 700; margin: 0 0.5mm; }
+.small { font-size: 8.4pt; color: #475569; }
+.subh { font-weight: 700; font-size: 10.5pt; margin: 5mm 0 1mm 0; color: #92400e; page-break-after: avoid; }
+
+/* Room Builder 그림 */
+figure.rb { border: 1px solid #cbd5e1; border-radius: 6px; padding: 4mm; background: #f8fafc; }
+.rbwrap { display: flex; gap: 6mm; align-items: flex-start; }
+.rbwrap > img { width: 70mm; flex: none; }
+.rbtext { flex: 1; }
+.rbhead { font-size: 12pt; font-weight: 700; margin-bottom: 1mm; color: #92400e; }
+.legend { padding-left: 5mm; font-size: 8.8pt; }
+.legend li { margin-bottom: 1.6mm; }
+
+/* 필수 오브젝트 상자 */
+.box { border: 1px solid #cbd5e1; border-radius: 6px; padding: 3mm 4mm; font-size: 9pt; }
+.box ul { padding-left: 4.5mm; margin-bottom: 1.5mm; }
+.box.green { background: #f0fdf4; border-color: #86efac; }
+.box.orange { background: #fff7ed; border-color: #fdba74; }
+.boxh { font-weight: 700; margin-bottom: 1.5mm; }
+
+/* 다이어그램 */
+figure.diagram { border: 1px solid #cbd5e1; border-radius: 6px; padding: 3mm; background: #fff; }
+figure.diagram svg { width: 100%; height: auto; display: block; }
+figure.diagram figcaption { padding: 0 1mm; }
+
+/* StoryEvent 트리 */
+.tree { border: 1px solid #cbd5e1; border-radius: 6px; padding: 3mm 4mm; background: #f8fafc; margin: 2mm 0 4mm 0; page-break-inside: avoid; }
+.trow { display: flex; align-items: baseline; gap: 2.5mm; padding: 1.1mm 0; font-size: 9pt; }
+.trow.root { font-weight: 700; }
+.tbar { color: #94a3b8; font-family: Consolas, monospace; width: 4mm; flex: none; }
+.root .tn { background: #fde68a; border-radius: 3px; padding: 0 2mm; font-family: Consolas, "Malgun Gothic", monospace; }
+.tn { font-family: Consolas, "Malgun Gothic", monospace; min-width: 33mm; background: #e0f2fe; border-radius: 3px; padding: 0 2mm; }
+.root .tn { min-width: 37mm; }
+.trow:not(.root) { margin-left: 5mm; }
+.ta { color: #334155; }
+.flow { display: flex; align-items: center; gap: 2mm; margin-top: 2.5mm; padding-top: 2.5mm; border-top: 1px dashed #cbd5e1; font-size: 8.8pt; }
+.flow span { background: #dcfce7; border: 1px solid #86efac; border-radius: 4px; padding: 0.8mm 2.6mm; }
+.flow i { font-style: normal; color: #64748b; }
+.flow em { margin-left: auto; font-style: normal; color: #64748b; font-size: 8pt; }
+
+/* 카탈로그 */
+.cat { margin: 3mm 0 4mm 0; }
+.cath { font-weight: 700; font-size: 10pt; margin: 0 0 2mm 0; color: #92400e; }
+.grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2.6mm; }
+.tile { border: 1px solid #cbd5e1; border-radius: 4px; padding: 1.2mm; background: #fff; page-break-inside: avoid; break-inside: avoid; }
+.tile img { width: 100%; display: block; border-radius: 2px; border: 0; }
+.tn2 { font-weight: 700; font-size: 7.8pt; margin-top: 1mm; word-break: break-all; line-height: 1.25; }
+.tp { font-size: 6.2pt; color: #64748b; word-break: break-all; line-height: 1.25; }
+.td { font-size: 7.4pt; color: #1e293b; line-height: 1.35; margin-top: 0.6mm; }
+figure.plainfig { margin: 2mm 0 4mm 0; }
+.treecap { font-size: 8.4pt; color: #334155; margin-top: 2.2mm; line-height: 1.45; }
+
+.cover b { color: #fde68a; }
+.rbwrap > img { width: 84mm !important; }
+.stack figure { margin: 2mm 0 4mm 0; }
+.two.wrap { flex-wrap: wrap; }
+.two.wrap > figure { flex: 0 0 calc(50% - 2mm); }
+h2 code, h3 code { font-size: 0.75em; }
+table.prefab td:first-child { width: 36%; }
+table.prefab td code { overflow-wrap: anywhere; word-break: break-all; }
+
+.two.wrap { page-break-inside: auto; break-inside: auto; }

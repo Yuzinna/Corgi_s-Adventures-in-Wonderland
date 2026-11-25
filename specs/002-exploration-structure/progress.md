@@ -1,7 +1,7 @@
 # 탐험형 전환 — 진행 현황
 
 기준 설계는 `design.md`(무엇을 만들 것인가)이고, 이 문서는 **어디까지 왔는가**를 적는다.
-작업을 이어갈 때 이 문서를 먼저 읽는다. 마지막 갱신: 2026-11-25(`PlayerLogic` 분할, `PlayerInteractor`, 이동 잠금, 강제 상호작용 대상, 시간과 일시정지 소유권: 3-22장, 죽은 코드 삭제와 불꽃의 스위치: 3-23장, 방 검사 `StageValidator`: 3-24장, 구멍 부유 잠금 누수 수정: 3-25장, `GravityManager` 구독 정리: 3-26장, `RoomInfo` 연결(BGM, HUD, 일시정지) 확인과 `BgmManager` 크로스페이드 수정: 3-27장, 초원 확장(갈림길 `Meadow_C00`과 퍼즐 방 `Meadow_P01`): 3-28장, 동굴(챕터 2) 방 틀 `CaveRoomScaffold`: 3-29장, 균열 바닥 `CrumblingFloor`: 3-30장, 숲 배경 장식: 3-31장, 이벤트 관리(플래그 보고서, `StoryEvent`): 3-32장, 방 만들기 창 `Room Builder`: 3-33장, 초원과 용암 산 지형 타일 세트: 3-34장, 초원 장애물 그림 교체(가시덩굴 세트): 3-35장, 코드 구조 개선 SOLID: 3-21장).
+작업을 이어갈 때 이 문서를 먼저 읽는다. 마지막 갱신: 2026-11-26(`PlayerLogic` 분할, `PlayerInteractor`, 이동 잠금, 강제 상호작용 대상, 시간과 일시정지 소유권: 3-22장, 죽은 코드 삭제와 불꽃의 스위치: 3-23장, 방 검사 `StageValidator`: 3-24장, 구멍 부유 잠금 누수 수정: 3-25장, `GravityManager` 구독 정리: 3-26장, `RoomInfo` 연결(BGM, HUD, 일시정지) 확인과 `BgmManager` 크로스페이드 수정: 3-27장, 초원 확장(갈림길 `Meadow_C00`과 퍼즐 방 `Meadow_P01`): 3-28장, 동굴(챕터 2) 방 틀 `CaveRoomScaffold`: 3-29장, 균열 바닥 `CrumblingFloor`: 3-30장, 숲 배경 장식: 3-31장, 이벤트 관리(플래그 보고서, `StoryEvent`): 3-32장, 방 만들기 창 `Room Builder`: 3-33장, 초원과 용암 산 지형 타일 세트: 3-34장, 초원 장애물 그림 교체(가시덩굴 세트): 3-35장, 코드 구조 개선 SOLID: 3-21장).
 `CLAUDE.md`가 이 파일을 매 세션 가져오므로 **짧게 유지한다**(끝난 항목은 줄이고, 자세한 이력은 git 로그에 맡긴다).
 
 ## 1. 한눈에 보기
@@ -771,4 +771,5 @@
 - 플레이하면 셰이더가 공유 머티리얼 에셋(`InnerWorldColorRestore.mat`)의 값을 직접 바꿔 `_Spot*`, `_Bloom*`가 에셋에 남는다. 커밋 전에 `_BloomRadius`, `_BloomRing`, `_SpotRadius`를 0으로 되돌린다. 같은 이유로 `ProjectSettings/TimeManager.asset`(고정 시간 간격 서식)도 플레이 뒤에 바뀌어 있을 수 있어서, 둘 다 `git status`로 보고 내 작업이 아니면 `git checkout -- 파일`로 되돌린다.
 - **이동 봇**: 키보드 이벤트로 D를 눌러도 코기가 움직이지 않았다(`MoveX`가 0). 이동은 `PlayerLogic.SetMoveInput(±1f / 0f)`, 점프는 `OnInputJump()`, 상호작용은 `OnInputInteract()`를 직접 부르는 봇이 안정적이다(F, Q, Esc 같은 단발 키는 이벤트로도 된다). 발판을 오르는 봇은 "목표 x까지 걷기 → 잠깐 대기 → 점프 → 착지 12프레임 대기"를 반복하는 단계 목록으로 만들면 된다(3-28장 갈림길 시험).
 - **화면 구도 잡기**(스크린샷, 문서용 이미지): `GameTime.Freeze`로 멈춘 뒤 `CinemachineBrain.enabled = false`로 시네머신을 끄고 `Camera.main`의 위치와 `orthographicSize`를 직접 정하고 `manage_camera screenshot`(기본 2560x1440, 비동기로 저장된다)을 찍는다. 플레이를 끄면 모두 원래대로 돌아온다. 번짐 원이나 틈의 파동처럼 시간이 짧은 장면은 멈춘 채 값(`WorldColorStateManager.SetDoorRestoreZone` 반경 등)을 직접 넣어 만든다.
+- **맵 제작 가이드 PDF**: `level-design-guide.md`를 고친 뒤 `python Tools/guide_pdf/build_guide.py`(패키지 `markdown`)로 `level-design-guide.pdf`를 다시 만든다. 그림(`Tools/guide_pdf/fig/`)을 바꾸거나 더하는 법, 번호 배지 도구(`annotate.py`)는 그 폴더의 `README.md`에 있다. md에서 그림을 붙이는 줄의 문구를 바꾸면 스크립트가 멈추고 알려 준다.
 - `execute_code`의 안전 검사가 `AssetDatabase.DeleteAsset` 같은 패턴을 막는다(새로 만든 씬을 다시 만들 때는 지우지 말고 없을 때만 만들고, 있으면 멈추게 짠다).
