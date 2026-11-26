@@ -15,6 +15,9 @@
 		_BloomSoftness ("Color Bloom Softness", Float) = 1
 		_BloomRing ("Color Bloom Ring Strength", Range(0, 1)) = 0
 		_BloomRingColor ("Color Bloom Ring Color", Color) = (1, 0.93, 0.7, 1)
+		_BloomRingWidth ("Color Bloom Ring Width", Float) = 0.03
+		_BloomRingSteps ("Color Bloom Ring Steps", Range(0, 8)) = 4
+		_BloomEdgeSteps ("Color Bloom Edge Steps", Range(0, 8)) = 3
 	}
 
 	SubShader
@@ -48,6 +51,9 @@
 			float _BloomSoftness;
 			float _BloomRing;
 			float4 _BloomRingColor;
+			float _BloomRingWidth;
+			float _BloomRingSteps;
+			float _BloomEdgeSteps;
 
 			float4 Frag(Varyings input) : SV_Target0
 			{
@@ -83,14 +89,24 @@
 				float bloomSoftness = max(_BloomSoftness, 0.0001);
 				float bloomOn = step(0.0001, _BloomRadius);
 				float bloomMask = (1.0 - smoothstep(_BloomRadius, _BloomRadius + bloomSoftness, bloomDistance)) * bloomOn;
+				// Cut the soft edge into a few flat steps to match the pixel art. This only changes what is drawn: the game logic
+				// (GetBloomAmountAt) keeps using the smooth value. An odd step count keeps a step boundary exactly at 0.5,
+				// the value where things wake up, so the drawn edge and the waking edge line up.
+				float edgeSteps = floor(_BloomEdgeSteps + 0.5);
+				bloomMask = edgeSteps >= 1.0 ? floor(bloomMask * edgeSteps + 0.5) / edgeSteps : bloomMask;
 				restoreMask = max(restoreMask, bloomMask);
 
 				color.rgb = lerp(greyscaleColor, color.rgb, saturate(restoreMask));
 
-				// Bright rim on the edge of the bloom while it spreads, so the grey -> colour change reads as a wave.
-				float rimWidth = bloomSoftness * 0.75;
-				float rim = smoothstep(_BloomRadius - rimWidth, _BloomRadius, bloomDistance)
-					* (1.0 - smoothstep(_BloomRadius, _BloomRadius + rimWidth, bloomDistance));
+				// Bright front of the bloom wave, so the grey -> colour change reads as a wave pushing outwards.
+				// Sharp on the outside, a tail trailing towards Corgi on the inside, cut into a few flat steps to match the pixel art.
+				// The width is its own property (not tied to the edge softness), so tuning the softness does not change the ring.
+				float rimWidth = max(_BloomRingWidth, 0.0001);
+				float rimTail = saturate((bloomDistance - (_BloomRadius - rimWidth)) / rimWidth);
+				float rimFront = 1.0 - smoothstep(_BloomRadius, _BloomRadius + rimWidth * 0.3, bloomDistance);
+				float rim = rimTail * rimTail * rimFront;
+				float rimSteps = floor(_BloomRingSteps + 0.5);
+				rim = rimSteps >= 1.0 ? floor(rim * rimSteps + 0.5) / rimSteps : rim;
 				color.rgb += _BloomRingColor.rgb * (rim * saturate(_BloomRing) * bloomOn);
 				return color;
 			}

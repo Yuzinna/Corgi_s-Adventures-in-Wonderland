@@ -20,17 +20,26 @@ public class PlayerColorBloom : MonoBehaviour
 	private const float RingFadeSpeed = 6f;
 
 	[Header("반경")]
-	[Tooltip("번짐이 퍼지는 최대 반경(월드 유닛, 타일 1칸 = 1).")]
-	[SerializeField, Min(0.5f)] private float maxRadius = 4.5f;
+	[Tooltip("번짐이 퍼지는 최대 반경(월드 유닛, 타일 1칸 = 1). 사물이 깨어나는 경계(색이 닿았다고 보는 선)다. 가장자리 부드러움은 이 선의 양쪽에 걸리므로, 부드러움을 바꿔도 이 경계는 움직이지 않는다.")]
+	[SerializeField, Min(0.5f)] private float maxRadius = 4.9f;
 
-	[Tooltip("번짐 가장자리가 부드럽게 섞이는 폭(월드 유닛).")]
-	[SerializeField, Min(0.05f)] private float edgeSoftness = 0.8f;
+	[Tooltip("번짐 가장자리가 회색에서 색으로 섞이는 폭(월드 유닛). 경계(최대 반경) 양쪽으로 절반씩 걸린다. 좁을수록 또렷한 가장자리가 된다. 화면에 그려지는 단계 수는 InnerWorldColorRestore 머티리얼의 Bloom Edge Steps.")]
+	[SerializeField, Min(0.05f)] private float edgeSoftness = 0.3f;
 
 	[Tooltip("누르고 나서 최대 반경까지 퍼지는 시간(초). 길수록 파동이 천천히 나간다.")]
-	[SerializeField, Min(0.05f)] private float expandSeconds = 0.35f;
+	[SerializeField, Min(0.05f)] private float expandSeconds = 0.4f;
+
+	[Tooltip("퍼지는 곡선의 감속 정도. 1이면 일정한 속도, 클수록 처음에 빠르게 터지고 끝에서 천천히 멈춘다. 퍼즐 판정이 직선일 때보다 늦지 않으므로(1 이상) 올려도 어려워지지 않는다.")]
+	[SerializeField, Range(1f, 5f)] private float expandEase = 2.5f;
 
 	[Tooltip("끄거나 게이지가 다했을 때 반경이 줄어드는 시간(초).")]
 	[SerializeField, Min(0.05f)] private float collapseSeconds = 0.25f;
+
+	[Tooltip("줄어드는 곡선의 정도. 1이면 일정한 속도(예전), 클수록 처음에는 천천히 줄다가 끝에서 한꺼번에 빨려 들어간다(퍼질 때의 반대). 1 이상이라 직선일 때보다 사물이 일찍 꺼지지 않는다.")]
+	[SerializeField, Range(1f, 5f)] private float collapseEase = 2f;
+
+	[Tooltip("번짐이 줄어드는 동안(그리고 막 퍼지기 시작할 때) 파동의 중심이 슬라임 쪽으로 모이는 정도(0~1). 0이면 항상 코기 중심. 반경이 작을 때만 크게 움직여서 큰 사물의 판정은 거의 달라지지 않는다.")]
+	[SerializeField, Range(0f, 1f)] private float gatherToSlime = 1f;
 
 	[Header("게이지")]
 	[Tooltip("켜져 있을 때 가득 찬 게이지가 바닥나는 시간(초). 이 시간이 지나면 저절로 꺼진다.")]
@@ -48,6 +57,9 @@ public class PlayerColorBloom : MonoBehaviour
 	[Header("연출")]
 	[Tooltip("번짐이 퍼져 있는 동안 가장자리 띠의 세기(0~1). 퍼져 나가는 순간에는 항상 1이다.")]
 	[SerializeField, Range(0f, 1f)] private float steadyRing = 0.3f;
+
+	[Tooltip("가장자리 띠의 폭(월드 유닛, 타일 1칸 = 1). 가장자리 부드러움과는 따로 정한다. 색은 InnerWorldColorRestore 머티리얼의 Bloom Ring Color, 단계 수는 Bloom Ring Steps.")]
+	[SerializeField, Min(0.05f)] private float ringWidth = WorldColorStateManager.DefaultBloomRingWidth;
 
 	[Tooltip("게이지가 비었을 때 슬라임 빛 반경의 최소 배율(0~1). 0이면 완전히 사라진다.")]
 	[SerializeField, Range(0f, 1f)] private float minGlowScale = 0.4f;
@@ -147,9 +159,23 @@ public class PlayerColorBloom : MonoBehaviour
 	private void UpdateRadius(float deltaTime)
 	{
 		bool active = _gauge.IsActive;
-		float target = active ? maxRadius : 0f;
-		float seconds = target > _radius ? expandSeconds : collapseSeconds;
-		_radius = Mathf.MoveTowards(_radius, target, maxRadius / Mathf.Max(0.01f, seconds) * deltaTime);
+		if (active && _radius < maxRadius)
+		{
+			// 퍼질 때: 처음에 빠르게 터지고 끝에서 느려지는 곡선. 지금 반경에서 이어서 퍼지므로 줄어드는 도중에 다시 켜도 튀지 않는다.
+			float fraction = BloomExpansion.Advance(_radius / maxRadius, deltaTime, expandSeconds, expandEase);
+			_radius = maxRadius * fraction;
+		}
+		else if (!active)
+		{
+			// 줄어들 때: 퍼질 때의 시간 반대. 처음에는 천천히 줄다가 끝에서 한꺼번에 빨려 들어간다. 지금 반경에서 이어서 줄어든다.
+			float fraction = BloomExpansion.AdvanceCollapse(_radius / maxRadius, deltaTime, collapseSeconds, collapseEase);
+			_radius = maxRadius * fraction;
+		}
+		else
+		{
+			// 켜져 있고 이미 다 퍼졌으면(또는 최대 반경을 줄였으면) 그 반경에 맞춘다.
+			_radius = Mathf.MoveTowards(_radius, maxRadius, maxRadius / Mathf.Max(0.01f, collapseSeconds) * deltaTime);
+		}
 
 		// 퍼져 나가는 동안은 가장자리 띠가 밝고, 다 퍼진 뒤와 줄어드는 동안에는 은은하게 남는다.
 		float targetRing;
@@ -172,12 +198,41 @@ public class PlayerColorBloom : MonoBehaviour
 
 		if (_radius > 0.001f)
 		{
-			colorManager.SetBloom(Center, _radius, edgeSoftness, _ring);
+			// 매니저의 원은 "안쪽은 온전한 색, 거기서 부드러움만큼 바깥까지 섞임"이다. _radius를 부드러움의 한가운데(0.5, 사물이 깨어나는 선)에 두려고
+			// 안쪽 반경을 부드러움의 절반만큼 줄여 넘긴다. 반경이 아직 작을 때는 0 아래로 내려가지 않게 하고, 그동안은 경계가 부드러움의 절반에 머문다.
+			float innerRadius = Mathf.Max(0.002f, _radius - edgeSoftness * 0.5f);
+			colorManager.SetBloom(BloomCenter(_radius / maxRadius), innerRadius, edgeSoftness, _ring, ringWidth);
 		}
 		else
 		{
 			colorManager.ClearBloom();
 		}
+	}
+
+	/// <summary>
+	/// 파동의 중심. 반경이 클 때는 코기 중심이고, 반경이 줄수록 슬라임 쪽으로 모인다(퍼지기 시작할 때는 슬라임에서 터져 나온다).
+	/// 슬라임이 합류하지 않았거나 어깨를 떠나 있으면(구멍으로 가는 중 등) 코기 중심 그대로다.
+	/// </summary>
+	private Vector3 BloomCenter(float radiusFraction)
+	{
+		Vector3 center = Center;
+		if (gatherToSlime <= 0f)
+		{
+			return center;
+		}
+
+		if (_slime == null)
+		{
+			_slime = GetComponentInChildren<PlayerCompanionSlime>(true);
+		}
+
+		if (_slime == null || !_slime.IsJoined || _slime.IsAway)
+		{
+			return center;
+		}
+
+		float weight = gatherToSlime * BloomExpansion.GatherWeight(radiusFraction);
+		return Vector3.Lerp(center, _slime.transform.position, weight);
 	}
 
 	private void SetSlimeGlow(float scale)

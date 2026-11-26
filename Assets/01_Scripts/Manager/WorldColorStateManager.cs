@@ -21,6 +21,9 @@ public class WorldColorStateManager : MonoBehaviour
 	[Tooltip("내면세계 맵에서 사용할 기본 회색화 수치입니다. 씬 이동 시 이 값으로 자동 복구됩니다.")]
 	[SerializeField, Range(0f, 1f)] private float worldGreyscaleBlendInInnerWorld = 0.5f;
 
+	[Tooltip("탐험형 방(RoomInfo가 있는 방)의 기본 회색화 수치입니다. 1에 가까울수록 거의 무채색입니다. RoomInfo가 없는 기존 맵(Last/)은 위의 내면세계 값을 그대로 씁니다.")]
+	[SerializeField, Range(0f, 1f)] private float worldGreyscaleBlendInExplorationRoom = 0.9f;
+
 	[Tooltip("현실세계/메뉴 씬에서 사용할 회색화 수치입니다. 보통 0으로 둡니다.")]
 	[SerializeField, Range(0f, 1f)] private float worldGreyscaleBlendInFullColorScene = 0f;
 
@@ -44,6 +47,7 @@ public class WorldColorStateManager : MonoBehaviour
 	private static readonly int BloomRadiusId = Shader.PropertyToID("_BloomRadius");
 	private static readonly int BloomSoftnessId = Shader.PropertyToID("_BloomSoftness");
 	private static readonly int BloomRingId = Shader.PropertyToID("_BloomRing");
+	private static readonly int BloomRingWidthId = Shader.PropertyToID("_BloomRingWidth");
 
 	// 회색 세계에서도 원래 색을 유지하는 작은 원형 영역(어깨 위 슬라임 동료). 한 번에 하나만 둔다.
 	private Transform _spotTarget;
@@ -55,6 +59,10 @@ public class WorldColorStateManager : MonoBehaviour
 	private float _bloomRadius;
 	private float _bloomSoftness = 0.0001f;
 	private float _bloomRing;
+	private float _bloomRingWidth = DefaultBloomRingWidth;
+
+	/// <summary>번짐 파동 띠의 기본 폭(월드 유닛). 타일 1칸 = 1.</summary>
+	public const float DefaultBloomRingWidth = 0.45f;
 
 	private bool _globalColorRestored;
 	private float _currentGlobalColorRestore;
@@ -156,14 +164,16 @@ public class WorldColorStateManager : MonoBehaviour
 	/// <summary>
 	/// 색 번짐 원을 정한다(월드 좌표, 반경과 가장자리 부드러움은 월드 유닛). 번짐을 쓰는 쪽이 켜져 있는 동안 매 프레임 부른다.
 	/// ringStrength(0~1)는 파동 가장자리의 밝은 띠 세기로, 퍼져 나가는 순간에만 크게 준다.
+	/// ringWidth는 띠의 폭(월드 유닛)이고 가장자리 부드러움(softness)과는 따로 정한다. 띠의 색은 머티리얼의 _BloomRingColor.
 	/// 씬이 로드되면 초기화된다.
 	/// </summary>
-	public void SetBloom(Vector3 worldCenter, float radius, float softness, float ringStrength = 0f)
+	public void SetBloom(Vector3 worldCenter, float radius, float softness, float ringStrength = 0f, float ringWidth = DefaultBloomRingWidth)
 	{
 		_bloomCenter = worldCenter;
 		_bloomRadius = Mathf.Max(0f, radius);
 		_bloomSoftness = Mathf.Max(0.0001f, softness);
 		_bloomRing = Mathf.Clamp01(ringStrength);
+		_bloomRingWidth = Mathf.Max(0.01f, ringWidth);
 	}
 
 	public void ClearBloom()
@@ -261,9 +271,8 @@ public class WorldColorStateManager : MonoBehaviour
 	/// 지역을 되찾은 뒤 영구적으로 컬러가 되도록 방의 기본 회색화에 곱하는 값(RoomInfo.GreyscaleFactorFor).
 	/// RoomInfo가 없는 방(기존 Last/ 맵)은 1이라 기존과 같다. 퍼즐 판정(GetRestoreAmountAt)에는 영향이 없는 보이는 색일 뿐이다.
 	/// </summary>
-	private static float AreaGreyscaleFactor()
+	private static float AreaGreyscaleFactor(RoomInfo info)
 	{
-		RoomInfo info = RoomInfo.Current;
 		return info == null ? 1f : RoomInfo.GreyscaleFactorFor(info.Area);
 	}
 
@@ -277,11 +286,29 @@ public class WorldColorStateManager : MonoBehaviour
 		defaultWorldGreyscaleBlend = ComputeDefaultGreyscaleBlend(isFullColorScene);
 	}
 
-	/// <summary>방의 기본 회색화 정도. 씬 종류(완전 컬러 씬인지)에 지역 복원 여부(AreaGreyscaleFactor)를 곱한다.</summary>
+	/// <summary>
+	/// 방의 기본 회색화 정도. 씬 종류(완전 컬러 씬인지, 탐험형 방인지)에 지역 복원 여부(AreaGreyscaleFactor)를 곱한다.
+	/// 탐험형 방(RoomInfo 있음)은 worldGreyscaleBlendInExplorationRoom, RoomInfo가 없는 기존 맵은 worldGreyscaleBlendInInnerWorld를 쓴다.
+	/// </summary>
 	private float ComputeDefaultGreyscaleBlend(bool isFullColorScene)
 	{
-		float sceneBlend = isFullColorScene ? worldGreyscaleBlendInFullColorScene : worldGreyscaleBlendInInnerWorld;
-		return sceneBlend * AreaGreyscaleFactor();
+		RoomInfo info = RoomInfo.Current;
+
+		float sceneBlend;
+		if (isFullColorScene)
+		{
+			sceneBlend = worldGreyscaleBlendInFullColorScene;
+		}
+		else if (info != null)
+		{
+			sceneBlend = worldGreyscaleBlendInExplorationRoom;
+		}
+		else
+		{
+			sceneBlend = worldGreyscaleBlendInInnerWorld;
+		}
+
+		return sceneBlend * AreaGreyscaleFactor(info);
 	}
 
 	private bool IsFullColorScene(string sceneName)
@@ -330,15 +357,18 @@ public class WorldColorStateManager : MonoBehaviour
 	{
 		ViewportCircle circle = ViewportCircle.None;
 		float ring = 0f;
+		float ringWidth = 0.0001f;
 
 		if (mainCamera != null && IsBloomActive)
 		{
 			circle = ViewportCircle.FromWorld(mainCamera, _bloomCenter, _bloomRadius, _bloomSoftness);
 			ring = _bloomRing;
+			ringWidth = ViewportCircle.LengthFromWorld(mainCamera, _bloomCenter, _bloomRingWidth);
 		}
 
 		ApplyCircle(BloomCenterId, BloomRadiusId, BloomSoftnessId, circle);
 		SetMaterialFloat(BloomRingId, ring);
+		SetMaterialFloat(BloomRingWidthId, ringWidth);
 	}
 
 	private void ApplyColorSpotState(Camera mainCamera)
@@ -402,6 +432,14 @@ public class WorldColorStateManager : MonoBehaviour
 				center,
 				Mathf.Abs(radiusPoint.y - center.y),
 				Mathf.Max(0.0001f, Mathf.Abs(softnessPoint.y - center.y)));
+		}
+
+		/// <summary>월드 길이(위쪽으로 잰)를 뷰포트 높이 비율로 바꾼다. 원의 반경, 부드러움과 같은 단위다.</summary>
+		public static float LengthFromWorld(Camera camera, Vector3 worldCenter, float worldLength)
+		{
+			Vector3 center = camera.WorldToViewportPoint(worldCenter);
+			Vector3 lengthPoint = camera.WorldToViewportPoint(worldCenter + Vector3.up * worldLength);
+			return Mathf.Max(0.0001f, Mathf.Abs(lengthPoint.y - center.y));
 		}
 	}
 }
