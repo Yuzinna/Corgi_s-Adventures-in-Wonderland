@@ -256,7 +256,7 @@ FIGS["behaviors"] = (
     '<div class="subh">번짐에 반응하는 사물이 실제로 움직이는 모습</div>'
     + '<div class="two">'
     + fig(img("bloom_off"), "그림 @@. 번짐을 켜기 전. " + num(1) + " <code>GrayWall</code>(회색 벽) " + num(2) + " 낮은 <code>ColorPlatform</code> " + num(3) + " 높은 <code>ColorPlatform</code>. 지금은 회색 윤곽뿐이라 발판을 밟을 수 없다.", "half")
-    + fig(img("bloom_on"), "그림 @@. F로 번짐을 켠 모습(원 = 반경 4.5칸). 원 안의 낮은 발판은 초록색으로 단단해지고 회색 벽은 사라진다. 높은 발판은 원 밖이라 그대로다. 코기의 색도 돌아온다.", "half")
+    + fig(img("bloom_on"), "그림 @@. F로 번짐을 켠 모습(원 = 판정 반경 4.9칸, 가장자리의 가는 띠는 파동의 앞머리). 원 안의 낮은 발판은 초록색으로 단단해지고 회색 벽은 사라진다. 높은 발판은 원 밖이라 그대로다. 코기의 색도 돌아온다.", "half")
     + "</div>"
     + '<div class="two">'
     + fig(img("colorprops_off"), "그림 @@. " + num(1) + " <code>ColorCrystal</code> " + num(2) + " <code>PoweredGate</code> " + num(3) + " <code>ColorLamp</code> " + num(4) + " <code>GrayWall</code> " + num(5) + " <code>ElectricBarrier</code> " + num(6) + " <code>PoweredMover</code>. 번짐을 켜기 전.", "half")
@@ -308,13 +308,13 @@ FIGS["numbers"] = '''
   <rect x="320" y="108.5" width="70" height="181.5" fill="#fbcfe8" stroke="#be185d" stroke-width="2"/>
   <text x="355" y="205" text-anchor="middle" font-size="12" fill="#831843" font-weight="bold">약 3.3칸</text>
   <text x="355" y="312" text-anchor="middle" font-size="12" fill="#0f172a">꽃 점프대 높이</text>
-  <!-- 번짐 반경 4.5 -->
+  <!-- 번짐 판정 반경 4.9(원은 도식 영역에 맞춰 줄여 그렸다) -->
   <circle cx="600" cy="200" r="90" fill="#fef9c3" stroke="#a16207" stroke-width="2" stroke-dasharray="6 4"/>
   <circle cx="600" cy="263" r="12" fill="#f97316" stroke="#7c2d12" stroke-width="2"/>
   <text x="600" y="267" text-anchor="middle" font-size="11" fill="#fff" font-weight="bold">코기</text>
   <line x1="600" y1="263" x2="690" y2="263" stroke="#a16207" stroke-width="2.5"/>
-  <text x="648" y="256" text-anchor="middle" font-size="12" fill="#713f12" font-weight="bold">반경 4.5칸</text>
-  <text x="600" y="312" text-anchor="middle" font-size="12" fill="#0f172a">색 번짐 반경(눈금은 가로도 같은 1칸)</text>
+  <text x="648" y="256" text-anchor="middle" font-size="12" fill="#713f12" font-weight="bold">반경 4.9칸</text>
+  <text x="600" y="312" text-anchor="middle" font-size="12" fill="#0f172a">색 번짐 판정 반경(원은 줄여서 그렸다)</text>
   <text x="440" y="60" text-anchor="middle" font-size="12" fill="#475569">걷는 속도 약 초당 5칸 · 화면은 세로 14칸, 가로 약 25칸</text>
 </svg>
 <figcaption>그림 @@. 방을 설계할 때 쓰는 기준 길이(1칸 = 타일 1개). 점프로 닿는 높이는 단차 1칸 이하로 짠다.</figcaption>
