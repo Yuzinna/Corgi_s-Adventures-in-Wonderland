@@ -74,6 +74,7 @@ public class RoomTilePainter
 	[NonSerialized] private Vector3Int _dragEnd;
 	[NonSerialized] private Vector3Int _lastBrushCell;
 	[NonSerialized] private Tilemap _strokeMap;
+	[NonSerialized] private TileBase _strokeTile;
 	[NonSerialized] private Action<string> _status;
 	[NonSerialized] private Action _repaintWindow;
 
@@ -487,7 +488,8 @@ public class RoomTilePainter
 						{
 							Undo.RegisterCompleteObjectUndo(_strokeMap, erase ? "타일 지우기" : "타일 칠하기");
 							_lastBrushCell = cell;
-							_strokeMap.SetTile(cell, erase ? null : Selected().Tile);
+							_strokeTile = erase ? null : TileForMap(_strokeMap, Selected());
+							_strokeMap.SetTile(cell, _strokeTile);
 						}
 					}
 
@@ -501,7 +503,7 @@ public class RoomTilePainter
 					_dragEnd = cell;
 					if (brush && _strokeMap != null)
 					{
-						PaintLine(_strokeMap, _lastBrushCell, cell, erase ? null : Selected().Tile);
+						PaintLine(_strokeMap, _lastBrushCell, cell, _strokeTile);
 						_lastBrushCell = cell;
 					}
 
@@ -522,6 +524,7 @@ public class RoomTilePainter
 						}
 
 						_strokeMap = null;
+						_strokeTile = null;
 					}
 					else
 					{
@@ -591,9 +594,102 @@ public class RoomTilePainter
 			return;
 		}
 
-		FillRect(map, Mathf.Min(a.x, b.x), Mathf.Min(a.y, b.y), Mathf.Max(a.x, b.x), Mathf.Max(a.y, b.y), erase ? null : Selected()?.Tile,
+		FillRect(map, Mathf.Min(a.x, b.x), Mathf.Min(a.y, b.y), Mathf.Max(a.x, b.x), Mathf.Max(a.y, b.y), erase ? null : TileForMap(map, Selected()),
 			erase ? "타일 지우기" : "타일 칠하기");
 		RefreshColliders(map);
+	}
+
+	/// <summary>
+	/// 이 타일맵에 칠할 실제 타일 에셋. 룰 타일은 "같은 에셋"인 이웃끼리만 이어진다. 그런데 Retro 타일은
+	/// ThirdParty(Assets/ThirdParty/Corgi/Retro/Retro/Tilemaps)와 02_Resources/Tilemap에 이름과 규칙이 같은 사본이 따로 있어서,
+	/// 다른 쪽 사본으로 칠한 칸은 바로 옆에 붙여도 경계선이 생긴다(Meadow_Start와 시험 씬 일부는 ThirdParty 사본으로 칠해져 있다).
+	/// 그래서 타일맵이 이미 같은 이름, 같은 모양의 다른 에셋을 쓰고 있으면 그 에셋으로 칠한다. 두 사본이 섞여 있으면 칸이 더 많은 쪽을 쓴다.
+	/// </summary>
+	private TileBase TileForMap(Tilemap map, Entry entry)
+	{
+		if (entry == null || entry.Tile == null || map == null)
+		{
+			return entry?.Tile;
+		}
+
+		int count = map.GetUsedTilesCount();
+		if (count == 0)
+		{
+			return entry.Tile;
+		}
+
+		TileBase[] used = new TileBase[count];
+		map.GetUsedTilesNonAlloc(used);
+		List<TileBase> twins = new List<TileBase>();
+		foreach (TileBase existing in used)
+		{
+			if (existing != null && existing != entry.Tile && existing.GetType() == entry.Tile.GetType() && existing.name == entry.Tile.name
+				&& SameLook(existing, entry.Tile))
+			{
+				twins.Add(existing);
+			}
+		}
+
+		if (twins.Count == 0)
+		{
+			return entry.Tile;
+		}
+
+		Dictionary<TileBase, int> cells = new Dictionary<TileBase, int> { { entry.Tile, 0 } };
+		foreach (TileBase twin in twins)
+		{
+			cells[twin] = 0;
+		}
+
+		foreach (TileBase tile in map.GetTilesBlock(map.cellBounds))
+		{
+			if (tile != null && cells.TryGetValue(tile, out int n))
+			{
+				cells[tile] = n + 1;
+			}
+		}
+
+		TileBase best = entry.Tile;
+		foreach (KeyValuePair<TileBase, int> pair in cells)
+		{
+			if (pair.Value > cells[best])
+			{
+				best = pair.Key;
+			}
+		}
+
+		if (best != entry.Tile)
+		{
+			Say("이 타일맵은 같은 타일의 다른 사본(" + AssetDatabase.GetAssetPath(best) + ")을 쓰고 있어서, 이어지도록 그 사본으로 칠했습니다.");
+		}
+
+		return best;
+	}
+
+	private static bool SameLook(TileBase a, TileBase b)
+	{
+		if (a is RuleTile ruleA && b is RuleTile ruleB)
+		{
+			if (ruleA.m_DefaultSprite != ruleB.m_DefaultSprite || ruleA.m_TilingRules.Count != ruleB.m_TilingRules.Count)
+			{
+				return false;
+			}
+
+			for (int i = 0; i < ruleA.m_TilingRules.Count; i++)
+			{
+				RuleTile.TilingRule x = ruleA.m_TilingRules[i];
+				RuleTile.TilingRule y = ruleB.m_TilingRules[i];
+				if (x.m_Output != y.m_Output || x.m_RuleTransform != y.m_RuleTransform || !x.m_Neighbors.SequenceEqual(y.m_Neighbors)
+					|| !x.m_NeighborPositions.SequenceEqual(y.m_NeighborPositions) || !x.m_Sprites.SequenceEqual(y.m_Sprites))
+				{
+					return false;
+				}
+			}
+
+			return true;
+		}
+
+		return SpriteOf(a) == SpriteOf(b);
 	}
 
 	private static void FillRect(Tilemap map, int minX, int minY, int maxX, int maxY, TileBase tile, string undoName)
@@ -675,22 +771,23 @@ public class RoomTilePainter
 		int y1 = y0 + roomHeight - 1;     // 안쪽 위쪽 끝
 		int left = withLeftWall ? x0 - t : x0;
 		int right = withRightWall ? x1 + t : x1;
+		TileBase tile = TileForMap(map, entry);
 
 		Undo.IncrementCurrentGroup();
-		FillRect(map, left, y0 - t, right, y0 - 1, entry.Tile, "방 테두리");                      // 바닥
+		FillRect(map, left, y0 - t, right, y0 - 1, tile, "방 테두리");                      // 바닥
 		if (withCeiling)
 		{
-			FillRect(map, left, y1 + 1, right, y1 + t, entry.Tile, "방 테두리");                  // 천장
+			FillRect(map, left, y1 + 1, right, y1 + t, tile, "방 테두리");                  // 천장
 		}
 
 		if (withLeftWall)
 		{
-			FillRect(map, x0 - t, y0, x0 - 1, y1, entry.Tile, "방 테두리");                       // 왼쪽 벽
+			FillRect(map, x0 - t, y0, x0 - 1, y1, tile, "방 테두리");                       // 왼쪽 벽
 		}
 
 		if (withRightWall)
 		{
-			FillRect(map, x1 + 1, y0, x1 + t, y1, entry.Tile, "방 테두리");                       // 오른쪽 벽
+			FillRect(map, x1 + 1, y0, x1 + t, y1, tile, "방 테두리");                       // 오른쪽 벽
 		}
 
 		RefreshColliders(map);
