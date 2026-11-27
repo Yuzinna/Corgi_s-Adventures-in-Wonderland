@@ -289,6 +289,9 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/00_Scenes/World/_Test/Test_Elevator.unity
     guid: 53a629eedbdf19d45ad3e5e5654f2898
+  - enabled: 1
+    path: Assets/00_Scenes/World/_Test/Test_IronGate.unity
+    guid: dce6505dc47ae354a9830d2b061f2443
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
   m_UseUCBPForAssetBundles: 0

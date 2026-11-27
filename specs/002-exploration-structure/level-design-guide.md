@@ -104,6 +104,7 @@ GetAbilityEvent    ← StoryEvent (Trigger=Interact, Once=Persistent) + 트리�
 | `Hazards/RailSaw/RailSaw_{Meadow,Cave,Mountain}` | 레일 톱날(초원은 가시 열매). 상자가 막으면 멈춘다. 바닥에 올리려면 중심을 바닥 윗면 + 0.75에 둔다 |
 | `Puzzle/CrumblingFloor/CrumblingFloor` | 올라서면 0.5초 뒤 무너지는 발판. `Width`로 폭. 아래에 바닥이 없으면 부활한다 |
 | `Puzzle/Elevator/Elevator`, `ElevatorLever` | **레버로 작동시키는 엘리베이터**(다크소울식 지름길). 레버를 당기기 전에는 움직이지 않고, 당긴 뒤에는 올라서서 멈추면 0.4초 뒤 반대쪽 층으로 간다. 층마다 통로 옆의 호출 발판을 밟으면 불러온다. 놓는 법은 아래 |
+| `Puzzle/IronGate/IronGate`, `IronGateLever` | **레버로 여닫는 쇠창살 문**. 레버를 당기면 창살이 천장 덮개 속으로 올라가고(3칸 1.2초), 다시 당기면 쾅 닫힌다(약 0.45초). 닫혀 있으면 코기, 상자, **레이저**를 막는다. 놓는 법은 아래 |
 | `Puzzle/ColorProps/*` | **번짐이 닿으면 반응하는 사물**: `ColorPlatform`(닿으면 밟을 수 있음), `GrayWall`(닿으면 사라짐), `ColorCrystal`(`Targets`에 신호, `Latch`/`Hold`/`Invert Signal`), `PoweredGate`, `PoweredMover`(둘 다 `Start Powered` 끔), `ColorBouncePad`(위에 점프로 올라서야 튕김), `ColorLamp` |
 
 **엘리베이터 놓는 법** (예시 `World/_Test/Test_Elevator`)
@@ -112,6 +113,13 @@ GetAbilityEvent    ← StoryEvent (Trigger=Interact, Once=Persistent) + 트리�
 3. 자식 `CallPlate_Bottom`, `CallPlate_Top`(호출 발판)은 **x만** 통로 옆 바닥으로 옮긴다(y는 층 높이에 자동으로 맞는다). 필요 없으면 꺼도 된다.
 4. `ElevatorLever`를 바닥 윗면 + 1에 놓고(2칸 높이) `Targets`에 엘리베이터를 끌어 놓는다. 한 번 당기면 다시 끌 수 없다. **지름길로 영구히 남기려면** 레버의 `On Flag Id`에 플래그(예: `door_cave_lift_open`, `FlagIds`에 먼저 추가)를 넣는다. 레버가 다른 방에 있으면 엘리베이터의 `Powered By Flag`에 같은 플래그를 넣는다.
 5. 동작: 올라서서 **멈춰 서야** 출발한다(걸어서 지나가기만 하면 안 간다). 도착하면 한 번 내렸다가 다시 올라서야 되돌아간다. 상자도 함께 실린다. 내려가는 자리(홈)에 코기나 상자가 있거나 탄 것이 천장, 구멍 가장자리에 걸리면 그 자리에서 기다렸다가 비키면 다시 간다. 방에 들어올 때마다 처음 끝에서 시작한다(그래서 호출 발판이 있다).
+
+**쇠창살 문 놓는 법** (예시 `World/_Test/Test_IronGate`)
+1. 문은 1칸 폭 통로를 바닥에서 천장까지 막는다. `IronGate` 루트를 **통로 칸 가운데(x.5), 바닥 윗면 y**에 놓고 `Height` = 천장 아랫면 − 바닥 윗면(정수). 위 덮개(쇠 상자, 충돌 없음)는 천장 첫 줄에 반 칸 겹쳐 그려지고, 열린 창살은 그 뒤로 들어가 보이지 않는다. 그래서 **문 위에는 천장(벽 타일)이 있어야 한다**.
+2. `IronGateLever`를 바닥 윗면 + 1에 놓고(2칸 높이) `Targets`에 문을 끌어 놓는다. 당길 때마다 열고 닫는다. 한 레버에 문을 여러 개 넣어도 된다. 색 수정(`ColorCrystal`)처럼 신호를 보내는 다른 장치도 된다.
+3. **한 번 열면 계속 열려 있게** 하려면 레버의 `One Way`를 켠다. **영구 지름길**로 남기려면 레버의 `On Flag Id`에 플래그(`FlagIds`에 먼저 추가)를 넣고, 같은 플래그를 문의 `Opened By Flag`에도 넣는다(레버가 다른 방에 있어도 된다).
+4. **레이저**: 창살은 `Ground` 레이어라서 레이저가 막힌다. 콜라이더가 보이는 창살과 같이 줄어들어서, 열리는 동안 **창끝이 레이저보다 높이 올라간 순간** 레이저가 지나가고, 닫힐 때 창끝이 레이저 높이로 내려오는 순간 다시 막힌다. 레이저를 바닥 가까이 쏘면 문이 조금만 열려도 막히지 않으니, 문을 끝까지 열어야 하는 퍼즐이면 레이저를 천장 쪽에 둔다.
+5. 동작: 닫힐 때 창살 아래에 코기나 상자가 있으면 그 위에서 멈춰 기다렸다가 비키면 쾅 닫힌다(끼임 방지, 먼지와 화면 흔들림). 방에 들어올 때는 움직이지 않고 그 상태(레버, 플래그)로 놓인다.
 
 컴포넌트만 있고 프리팹이 없는 것(빈 오브젝트 + 트리거 콜라이더 + 컴포넌트): `KeyItemPickup`(재료, 문구 표시), `FlagPickup`, `AbilityBlockZone`(안에서 능력 못 씀, 퍼즐 방 보호), `FlagGate`(플래그 여러 개가 **모두** 켜져야 열림 / 오브젝트 켜고 끄기).
 
@@ -142,7 +150,7 @@ GetAbilityEvent    ← StoryEvent (Trigger=Interact, Once=Persistent) + 트리�
 
 ## 5. 예시 씬
 
-- **`World/_Test/`**: 기능 하나를 보여 주는 작은 방이다. `Test_Dialogue`(조사, 막힌 문), `Test_StoryEvent`(이벤트 트리거 5종), `Test_Abilities`, `Test_ColorProps`/`ColorBloom`, `Test_ElectricBarrier`/`RailSaw`/`PathHazards`, `Test_CrumblingFloor`, `Test_Elevator`(엘리베이터: 오른쪽 끝 발판으로 위층에 올라가 레버를 당긴다). 설정을 따라 하려면 오브젝트를 복사해 붙인다. 시험 씬의 **`ExplorationDebugTools`** 로 **F6** 슬라임 합류, **F7** 거꾸로 발바닥, **F3** 초원 클리어를 토글하고 **F5/F9/F8**로 저장/불러오기/초기화한다.
+- **`World/_Test/`**: 기능 하나를 보여 주는 작은 방이다. `Test_Dialogue`(조사, 막힌 문), `Test_StoryEvent`(이벤트 트리거 5종), `Test_Abilities`, `Test_ColorProps`/`ColorBloom`, `Test_ElectricBarrier`/`RailSaw`/`PathHazards`, `Test_CrumblingFloor`, `Test_Elevator`(엘리베이터: 오른쪽 끝 발판으로 위층에 올라가 레버를 당긴다), `Test_IronGate`(쇠창살 문: 왼쪽 문은 레버로 열고 닫기, 오른쪽 문은 레이저를 막는다). 설정을 따라 하려면 오브젝트를 복사해 붙인다. 시험 씬의 **`ExplorationDebugTools`** 로 **F6** 슬라임 합류, **F7** 거꾸로 발바닥, **F3** 초원 클리어를 토글하고 **F5/F9/F8**로 저장/불러오기/초기화한다.
 - **실제 방**: `Meadow_C00`(새 방의 기준), `Meadow_Start 2`(튜토리얼 구성), `Hub_Village`(NPC, `FlagGate`), `Meadow_Rift`(`RiftPlug`), `Meadow_P01`(옛 퍼즐 변환), `Cave_*`(`SLOT_*` 빈 오브젝트가 채울 자리).
 
 ## 6. 자주 하는 실수
