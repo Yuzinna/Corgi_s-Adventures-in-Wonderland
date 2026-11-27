@@ -23,9 +23,9 @@ public class ExamineObject : MonoBehaviour, IInteractable
 
 	private void Awake()
 	{
-		if (showSparkle && GetComponent<InteractSparkle>() == null)
+		if (showSparkle)
 		{
-			gameObject.AddComponent<InteractSparkle>();
+			InteractSparkle.AttachTo(gameObject);
 		}
 	}
 

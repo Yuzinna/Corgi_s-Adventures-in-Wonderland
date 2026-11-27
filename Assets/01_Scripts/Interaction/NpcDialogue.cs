@@ -50,6 +50,10 @@ public class NpcDialogue : MonoBehaviour, IInteractable
 	[SerializeField] private float bobHeight = 0.04f;
 	[SerializeField] private float bobPeriod = 1.8f;
 
+	[Header("조사 표시")]
+	[Tooltip("말을 걸 수 있다는 표시(반짝이는 작은 도트)를 띄운다. 일부러 숨겨 두고 싶은 NPC만 끈다.")]
+	[SerializeField] private bool showSparkle = true;
+
 	private PlayerLogic _player;
 	private Vector3 _spriteBasePosition;
 
@@ -70,6 +74,12 @@ public class NpcDialogue : MonoBehaviour, IInteractable
 		if (spriteRenderer != null)
 		{
 			_spriteBasePosition = spriteRenderer.transform.localPosition;
+		}
+
+		// 그림을 찾은 뒤에 붙인다. 반짝임 자식은 InteractSparkle.Start에서 만들어지므로 위의 GetComponentInChildren에 섞이지 않는다.
+		if (showSparkle)
+		{
+			InteractSparkle.AttachTo(gameObject);
 		}
 	}
 

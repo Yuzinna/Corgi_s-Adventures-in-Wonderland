@@ -4,8 +4,9 @@ using UnityEngine;
 /// "여기를 E로 조사할 수 있다"는 표시. 오브젝트의 트리거 콜라이더 안쪽 이곳저곳에서 작은 별 도트가 반짝였다 사라진다.
 /// 처음 하는 사람도 어떤 물건이 조사 문구를 띄우는지 알 수 있게 하려는 것이다.
 ///
-/// - ExamineObject가 시작할 때 스스로 붙인다(ExamineObject.showSparkle). 그래서 이미 놓인 방도 따로 고칠 필요가 없다.
+/// - ExamineObject와 NpcDialogue가 시작할 때 AttachTo로 스스로 붙인다(각자의 showSparkle). 그래서 이미 놓인 방도 따로 고칠 필요가 없다.
 ///   위치나 개수를 손보고 싶은 오브젝트에는 이 컴포넌트를 직접 붙이면 된다(이미 붙어 있으면 새로 만들지 않는다).
+///   다른 상호작용 대상(문, 구멍 등)에도 같은 방식으로 AttachTo를 부르거나 이 컴포넌트를 붙이면 된다.
 /// - 그림은 Assets/Resources/Effects/InteractSparkle/interact_sparkle_0~3(7x7 도트, 생성기 Tools/sprite_gen/make_interact_sparkle.py).
 ///   머티리얼 Assets/Resources/Effects/SparkleUnlit(조명을 받지 않음, 어두운 동굴에서도 보인다)은 메뉴 Corgi/Setup Interact Sparkle이 만든다.
 ///   머티리얼이 없으면 기본 스프라이트 머티리얼로 그린다(어두운 방에서는 흐려진다).
@@ -59,6 +60,15 @@ public class InteractSparkle : MonoBehaviour
 	private Sparkle[] _sparkles;
 	private Vector3 _areaCenter;
 	private Vector2 _areaHalfSize;
+
+	/// <summary>target에 반짝임을 붙인다(이미 붙어 있으면 그대로). 상호작용 컴포넌트가 Awake에서 부른다.</summary>
+	public static void AttachTo(GameObject target)
+	{
+		if (target != null && target.GetComponent<InteractSparkle>() == null)
+		{
+			target.AddComponent<InteractSparkle>();
+		}
+	}
 
 	private void Start()
 	{

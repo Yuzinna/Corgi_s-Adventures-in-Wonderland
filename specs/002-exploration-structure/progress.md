@@ -747,12 +747,13 @@
 
 ## 3-37. 조사 오브젝트 반짝임 표시 (2026-11-27, `Meadow_Start`에서 플레이로 확인함)
 
-처음 하는 사람은 어떤 물건이 E로 조사 문구를 띄우는지 알 수 없었다. 조사할 수 있는 오브젝트(`ExamineObject`)의 **콜라이더 안쪽에서 작은 별 도트가 반짝였다 사라진다.**
+처음 하는 사람은 어떤 물건이 E로 조사 문구를 띄우는지 알 수 없었다. 조사할 수 있는 오브젝트(`ExamineObject`)와 NPC(`NpcDialogue`)의 **콜라이더 안쪽에서 작은 별 도트가 반짝였다 사라진다.**
 - **`InteractSparkle`**(`Assets/01_Scripts/Interaction/`): 반짝임 3개가 각자 주기(평균 2.4초)로 콜라이더 범위(크기의 70%, 중심에서 최대 1.25칸) 안의 새 자리에서 자라났다 줄어든다. 하나는 큰 별(7x7, 프레임 0→3→0), 둘은 작은 별(프레임 2까지). 위치는 도트 격자(1/16칸)에 맞춘다. 자식 오브젝트로 만들어져 씬에 저장되지 않고, `Time.time`을 써서 일시정지와 대화창 동안 멈춘다.
-- **자동으로 붙는다**: `ExamineObject.Awake`가 `showSparkle`(기본 켬)이면 붙이므로 **이미 놓인 방은 하나도 고치지 않았다.** 숨기고 싶은 오브젝트만 `Show Sparkle`을 끈다. 개수, 범위, 주기, 그리는 순서(기본 10, 코기 15·16보다 아래)를 바꾸려면 `InteractSparkle`을 직접 붙여 인스펙터에서 정한다(이미 붙어 있으면 새로 만들지 않는다).
+- **자동으로 붙는다**: `ExamineObject`와 `NpcDialogue`가 Awake에서 `InteractSparkle.AttachTo`(이미 붙어 있으면 그대로)를 부르므로 각자의 `showSparkle`(기본 켬)만 켜져 있으면 **이미 놓인 방은 하나도 고치지 않았다.** 숨기고 싶은 오브젝트나 NPC만 `Show Sparkle`을 끈다. `NpcDialogue`는 자기 그림(`spriteRenderer`)을 Awake에서 찾고 반짝임 자식은 `InteractSparkle.Start`에서 만들어지므로 서로 섞이지 않는다. 개수, 범위, 주기, 그리는 순서(기본 10, 코기 15·16보다 아래)를 바꾸려면 `InteractSparkle`을 직접 붙여 인스펙터에서 정한다(이미 붙어 있으면 새로 만들지 않는다).
 - **그림**: `Assets/Resources/Effects/InteractSparkle/interact_sparkle_0~3.png`(흰색 + 크림 + 금색, 외곽선 없음), 생성기 `Tools/sprite_gen/make_interact_sparkle.py`. 런타임에서 `Resources.Load`로 읽으므로 `Resources` 폴더에 둔다(`DialogueBox`와 같은 방식). 머티리얼 `Resources/Effects/SparkleUnlit.mat`(2D Sprite-Unlit)은 조명을 받지 않아 어두운 동굴에서도 보인다. 메뉴 `Corgi/Setup Interact Sparkle`이 임포트 설정(Point, 16 PPU)과 머티리얼을 맞춘다.
-- **적용 범위**: `ExamineObject`만이다. NPC(`NpcDialogue`), 잠긴 문, 구멍, 표지판은 그대로다. 다른 대상에도 쓰려면 `InteractSparkle`을 붙이면 된다(콜라이더가 있어야 범위가 잡히고, 없으면 오브젝트 위치 주변 1칸).
+- **적용 범위**: `ExamineObject`(`Meadow_Start` 5, `Meadow_Start 2` 4, 허브 4)와 `NpcDialogue`(허브 불의 지기와 주민 3명, `Cave_C03`의 빗장과 갇힌 이)다. 잠긴 문, 구멍, 표지판, 세이브 포인트, `StoryEvent`, `SlimeMeeting`, `RiftPlug`는 그대로다. 다른 대상에도 쓰려면 `InteractSparkle`을 붙이거나 `AttachTo`를 부른다(콜라이더가 있어야 범위가 잡히고, 없으면 오브젝트 위치 주변 1칸).
 - **확인한 것**: 컴파일 오류 없음. `Meadow_Start`의 조사 오브젝트 5개 모두에 반짝임 3개가 붙어 돎, 8초 동안 서로 다른 9개 자리에 뜨고 항상 콜라이더 범위 안(상한 0.525칸, 최대 0.531: 도트 격자 맞춤 오차), 큰 별이 정점인 순간을 화면으로 확인(회색 세계, 어두운 동굴에서 항아리 곁에 선명히 보임), E로 대화창이 그대로 열리고 닫힘(반짝임은 콜라이더가 없어 E 탐색에 영향 없음).
+- **NPC 확인(`Hub_Village`, `Cave_C03`)**: 허브는 불의 지기와 주민 3명(챕터 플래그를 켜서 나타나게 함), `Cave_C03`는 빗장과 갇힌 이 모두 반짝임 3개가 붙어 돎. 주민 3명의 `spriteRenderer`는 자기 `Visual`이고 그림이 없는 불의 지기는 `null`이라 반짝임이 NPC 그림으로 잘못 잡히지 않았다. 곰돌이 곁에서 큰 별이 정점인 순간을 화면으로 확인(밝은 허브 배경에서도 보이고 몸을 가리지 않음). NPC의 콜라이더가 넓으면(`Cave_C03`의 갇힌 이 5 x 2.4) 반짝임도 그만큼 넓게 퍼진다(중심에서 최대 1.25칸).
 - 스크린샷 캡처 직후에만 `PlayerLoop internal function has been called recursively` 경고가 5건 떴다(캡처 도구 쪽 문제로 보임, 캡처 없이 플레이한 구간에는 없음).
 - 아직 안 한 것: 한 번 조사한 오브젝트의 반짝임을 줄이거나 끄기, 코기가 가까이 갔을 때 반짝임을 강하게 하기, 실제 손으로 해 보며 크기와 빈도 체감 확인(1920x1080에서 큰 별은 약 20px), 다른 방(밝은 초원 낮 배경)에서의 눈에 띄는 정도.
 

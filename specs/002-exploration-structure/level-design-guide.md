@@ -65,7 +65,7 @@
 
 **2-1. 조사 오브젝트**: `Prefabs/World/ExamineSpot/ExamineSpot`을 놓고, 콜라이더 크기로 반응 범위를 정하고, `InteractionDialogue`의 `Lines`에 대사를 적는다(여러 줄이면 E로 넘김). 눈에 보이는 그림은 **별도 `SpriteRenderer` 오브젝트**로 둔다(튜토리얼은 `Prop_*` + `Examine_*` 한 쌍). 플레이 중에는 콜라이더 안쪽에서 **작은 별 도트가 반짝여** 조사할 수 있는 물건임을 알린다(콜라이더 중심에서 최대 1.25칸, 크기의 70% 범위). 그림 위에 반짝임이 뜨도록 콜라이더를 그림에 맞추고, 숨겨 두고 싶으면 `ExamineObject`의 `Show Sparkle`을 끈다.
 
-**2-2. NPC**: 프리팹이 없다. 빈 오브젝트 + `BoxCollider2D` + 자식 `SpriteRenderer` + `NpcDialogue`. `Speaker Name`(이름표)과 `Stages`를 채우면 **위에서부터 조건이 맞는 첫 묶음**이 나온다. 묶음마다 `Requires/Forbids Flags`, `Lines`, `Set Flag After`가 있다. 흔한 패턴은 첫 인사 → 힌트 → 반복이고, **앞 묶음이 켜는 플래그를 다음 묶음의 조건**으로 쓴다. 특정 시점부터 나타나게 하려면 `FlagGate`로 오브젝트를 켠다.
+**2-2. NPC**: 프리팹이 없다. 빈 오브젝트 + `BoxCollider2D` + 자식 `SpriteRenderer` + `NpcDialogue`. `Speaker Name`(이름표)과 `Stages`를 채우면 **위에서부터 조건이 맞는 첫 묶음**이 나온다. 묶음마다 `Requires/Forbids Flags`, `Lines`, `Set Flag After`가 있다. 흔한 패턴은 첫 인사 → 힌트 → 반복이고, **앞 묶음이 켜는 플래그를 다음 묶음의 조건**으로 쓴다. 특정 시점부터 나타나게 하려면 `FlagGate`로 오브젝트를 켠다. 조사 오브젝트처럼 콜라이더 안쪽에서 **작은 별 도트가 반짝여** 말을 걸 수 있음을 알린다(`NpcDialogue`의 `Show Sparkle`을 끄면 숨김). 콜라이더가 넓으면 반짝임도 넓게 퍼지므로(최대 중심에서 1.25칸) NPC 그림에 맞춘다.
 
 **2-3. 표지판**: `Prefabs/World/Sign/Sign`. E를 안 눌러도 가까이 가면 말풍선이 뜬다. 텍스트는 `Sign/SignCanvas/Image/Text (TMP)`를 고친다(60자 단위로 쪼개지고 E로 넘김, `[p]`로 강제 쪽 나누기). 짧은 힌트용이다.
 
