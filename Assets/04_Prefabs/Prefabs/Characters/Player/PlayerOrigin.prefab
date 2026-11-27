@@ -287,9 +287,6 @@ MonoBehaviour:
   minimumGroundNormal: 0.65
   enableStepCorrection: 1
   maxStepCorrectionHeight: 0.4
-  stepCorrectionCheckDistance: 0.24
-  stepCorrectionBottomInset: 0.03
-  stepCorrectionSearchSteps: 4
   _animator: {fileID: 0}
   _spriteRenderer: {fileID: 0}
   audioSourceSFX: {fileID: 3477636581913233240}

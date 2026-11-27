@@ -42,23 +42,12 @@ public class PlayerLogic : MonoBehaviour, IPlayerFeedbackSettings
 	[Tooltip("GroundCheck에서 바닥으로 인정할 최소 노멀 값입니다. 0.65면 벽/측면 접촉은 바닥으로 보지 않고, 실제 중력 반대 방향 면만 바닥으로 인정합니다.")]
 	[SerializeField] private float minimumGroundNormal = 0.65f;
 
-	[Header("작은 턱 / 코너 보정 - 기본")]
-	[Tooltip("켜두면 타일맵과 개별 플랫폼 사이의 아주 작은 높이 차이에 걸렸을 때 플레이어를 살짝 위/아래로 보정합니다.")]
+	[Header("낮은 턱 보정")]
+	[Tooltip("켜두면 타일맵과 따로 놓인 플랫폼(스프라이트) 사이의 높이 차이처럼 낮은 턱에 걸렸을 때 턱 높이를 재서 그 위로 올려 줍니다. 판정은 PlayerGroundSensor.TryStepUp.")]
 	[SerializeField] private bool enableStepCorrection = true;
 
-	[Header("작은 턱 / 코너 보정 - 검사 범위")]
-	[Tooltip("플레이어가 자동으로 넘어갈 수 있는 최대 턱 높이입니다. 너무 높이면 낮은 벽을 타고 오르는 것처럼 보일 수 있습니다.")]
+	[Tooltip("걸어서 저절로 올라설 수 있는 가장 높은 턱(칸)입니다. 이보다 높으면 벽으로 보고 점프해야 합니다. 너무 높이면 낮은 벽을 타고 오르는 것처럼 보입니다.")]
 	[SerializeField] private float maxStepCorrectionHeight = 0.12f;
-
-	[Tooltip("이동 방향 앞쪽으로 턱이 있는지 확인하는 거리입니다. 너무 짧으면 큐브 위처럼 동적인 지지면에서 턱을 늦게 감지할 수 있고, 너무 길면 먼 벽에도 반응할 수 있습니다.")]
-	[SerializeField] private float stepCorrectionCheckDistance = 0.24f;
-
-	[Tooltip("콜라이더의 바닥 쪽 모서리에서 살짝 안쪽으로 들어와 검사하는 값입니다. 접촉면의 미세한 떨림을 줄입니다.")]
-	[SerializeField] private float stepCorrectionBottomInset = 0.03f;
-
-	[Header("작은 턱 / 코너 보정 - 안정성")]
-	[Tooltip("최대 보정 높이를 몇 단계로 나누어 안전한 위치를 찾을지 정합니다. 높을수록 세밀하지만 검사 횟수가 늘어납니다.")]
-	[SerializeField] private int stepCorrectionSearchSteps = 4;
 
 	[Header("Visual & Audio")]
 	[SerializeField] private Animator _animator;
@@ -128,7 +117,7 @@ public class PlayerLogic : MonoBehaviour, IPlayerFeedbackSettings
 		_col = GetComponent<Collider2D>();
 		_playerDeath = GetComponent<PlayerDeath>();
 		_pushSensor = new PlayerPushSensor(transform, _col);
-		_groundSensor = new PlayerGroundSensor(transform, _col, _rb, _pushSensor);
+		_groundSensor = new PlayerGroundSensor(transform, _col, _rb);
 
 		if (_animator == null) _animator = GetComponent<Animator>();
 		if (_spriteRenderer == null) _spriteRenderer = GetComponent<SpriteRenderer>();
@@ -246,7 +235,7 @@ public class PlayerLogic : MonoBehaviour, IPlayerFeedbackSettings
 		}
 
 		RequestPushToFrontPushable(isMoving);
-		TryApplyStepCorrection(isMoving);
+		TryApplyStepCorrection();
 
 		_feedback.UpdateWalkLoop(_isGrounded && isMoving);
 	}
@@ -301,16 +290,20 @@ public class PlayerLogic : MonoBehaviour, IPlayerFeedbackSettings
 			GravityDirection);
 	}
 
-	private void TryApplyStepCorrection(bool isMoving)
+	/// <summary>
+	/// 바닥에 서서 가로로 움직일 때 이번 물리 스텝의 이동량(입력 + 컨베이어)으로 낮은 턱 보정을 시도한다.
+	/// 입력 방향이 아니라 실제 속도를 쓰므로 컨베이어에 실려 턱에 닿을 때도 넘어간다.
+	/// </summary>
+	private void TryApplyStepCorrection()
 	{
-		if (!isMoving || !_isGrounded)
+		if (!_isGrounded)
 		{
 			return;
 		}
 
-		_groundSensor.TryCorrectStep(
-			new StepCorrectionSettings(enableStepCorrection, maxStepCorrectionHeight, stepCorrectionCheckDistance, stepCorrectionBottomInset, stepCorrectionSearchSteps, standableLayers),
-			Mathf.Sign(MoveX),
+		_groundSensor.TryStepUp(
+			new StepCorrectionSettings(enableStepCorrection, maxStepCorrectionHeight, standableLayers),
+			_rb.linearVelocity.x * Time.fixedDeltaTime,
 			GravityDirection);
 	}
 	#endregion
