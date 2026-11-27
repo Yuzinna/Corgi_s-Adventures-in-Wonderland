@@ -666,11 +666,17 @@ public class RoomTilePainter
 		return best;
 	}
 
+	/// <summary>
+	/// 그림과 충돌이 같은 사본인지. 충돌도 본다: 돌(RetroRocks_rules_0)과 RetroGroundDark는 ThirdParty 원본이
+	/// 맨 윗면에만 충돌이 있어서(Corgi Engine 데모의 한쪽 방향 발판용) 02_Resources 사본만 고쳤다. 그런 원본을 "같은 타일"로 보고
+	/// 대신 칠하면 칠한 칸에 충돌 구멍이 생기므로, 충돌이 다르면 경계선이 생기더라도 고른 타일로 칠한다.
+	/// </summary>
 	private static bool SameLook(TileBase a, TileBase b)
 	{
 		if (a is RuleTile ruleA && b is RuleTile ruleB)
 		{
-			if (ruleA.m_DefaultSprite != ruleB.m_DefaultSprite || ruleA.m_TilingRules.Count != ruleB.m_TilingRules.Count)
+			if (ruleA.m_DefaultSprite != ruleB.m_DefaultSprite || ruleA.m_DefaultColliderType != ruleB.m_DefaultColliderType
+				|| ruleA.m_TilingRules.Count != ruleB.m_TilingRules.Count)
 			{
 				return false;
 			}
@@ -679,7 +685,8 @@ public class RoomTilePainter
 			{
 				RuleTile.TilingRule x = ruleA.m_TilingRules[i];
 				RuleTile.TilingRule y = ruleB.m_TilingRules[i];
-				if (x.m_Output != y.m_Output || x.m_RuleTransform != y.m_RuleTransform || !x.m_Neighbors.SequenceEqual(y.m_Neighbors)
+				if (x.m_Output != y.m_Output || x.m_RuleTransform != y.m_RuleTransform || x.m_ColliderType != y.m_ColliderType
+					|| !x.m_Neighbors.SequenceEqual(y.m_Neighbors)
 					|| !x.m_NeighborPositions.SequenceEqual(y.m_NeighborPositions) || !x.m_Sprites.SequenceEqual(y.m_Sprites))
 				{
 					return false;
@@ -687,6 +694,11 @@ public class RoomTilePainter
 			}
 
 			return true;
+		}
+
+		if (a is Tile tileA && b is Tile tileB && tileA.colliderType != tileB.colliderType)
+		{
+			return false;
 		}
 
 		return SpriteOf(a) == SpriteOf(b);
