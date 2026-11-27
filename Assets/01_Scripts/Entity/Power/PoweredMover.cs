@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
@@ -43,6 +44,7 @@ public class PoweredMover : MonoBehaviour, IPowerable
 	private float _pauseRemaining;
 	private bool _powered;
 	private readonly Collider2D[] _riderBuffer = new Collider2D[8];
+	private readonly List<Rigidbody2D> _riders = new List<Rigidbody2D>();
 
 	public bool IsPowered => _powered;
 
@@ -105,32 +107,9 @@ public class PoweredMover : MonoBehaviour, IPowerable
 
 	private void CarryRiders(Vector2 delta)
 	{
-		if (_collider == null)
-		{
-			return;
-		}
-
-		// 발판 윗면 바로 위의 얇은 띠에 닿아 있는 동적 물체를 찾는다.
-		Bounds bounds = _collider.bounds;
-		Vector2 center = new Vector2(bounds.center.x, bounds.max.y + 0.06f);
-		Vector2 size = new Vector2(bounds.size.x * 0.96f, 0.14f);
-		ContactFilter2D filter = new ContactFilter2D { useLayerMask = true, layerMask = riderMask, useTriggers = false };
-		int count = Physics2D.OverlapBox(center, size, 0f, filter, _riderBuffer);
-
-		for (int i = 0; i < count; i++)
-		{
-			Collider2D other = _riderBuffer[i];
-			if (other == null || other.transform == transform)
-			{
-				continue;
-			}
-
-			Rigidbody2D rider = other.attachedRigidbody;
-			if (rider != null && rider != _rb && rider.bodyType == RigidbodyType2D.Dynamic)
-			{
-				rider.position += delta;
-			}
-		}
+		// 발판 윗면 바로 위의 얇은 띠에 닿아 있는 동적 물체를 찾아 함께 옮긴다(엘리베이터와 같은 공통 처리).
+		PlatformRiders.Find(_collider, riderMask, _riderBuffer, _riders);
+		PlatformRiders.Carry(_riders, delta);
 	}
 
 	private void OnDrawGizmosSelected()

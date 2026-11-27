@@ -1,8 +1,8 @@
 # 플래그 보고서
 
-자동 생성 파일이다(메뉴 `Tools/Corgi/Flags/Report`). 직접 고치지 않는다. 마지막 생성: 2026-11-25 21:25
+자동 생성 파일이다(메뉴 `Tools/Corgi/Flags/Report`). 직접 고치지 않는다. 마지막 생성: 2026-11-28 04:16
 
-훑은 범위: World 씬 18개(`_Test` 시험 씬 제외), 프리팹 84개, 스크립트 114개.
+훑은 범위: World 씬 18개(`_Test` 시험 씬 제외), 프리팹 88개, 스크립트 122개.
 씬과 프리팹은 `[FlagId]`가 붙은 필드만 센다. 코드는 `GameFlags.Set/Has(FlagIds.X)` 형태만 정규식으로 세므로 변수로 넘기는 호출은 빠질 수 있다.
 
 ## 문제 (경고 1, 정보 1)
@@ -14,7 +14,7 @@
 
 | 플래그 | 선언 | 켜는 곳 | 읽는 곳 |
 |---|---|---|---|
-| `ability_color_bloom` | AbilityIds | PlayerAbilities.cs (슬라임 합류 시 자동 획득) | PlayerAbilities.cs:276 (코드)<br>PlayerColorBloom.cs:113 (코드) |
+| `ability_color_bloom` | AbilityIds | PlayerAbilities.cs (슬라임 합류 시 자동 획득) | PlayerAbilities.cs:276 (코드)<br>PlayerColorBloom.cs:125 (코드) |
 | `ability_gravity_flip` | AbilityIds | Meadow_Ability/AbilityRoom/Exam/Alcove/Pickup_GravityFlip (AbilityPickup.abilityId)<br>AbilityPickup_GravityFlip.prefab/AbilityPickup_GravityFlip (AbilityPickup.abilityId) | PlayerAbilities.cs:171 (코드)<br>PlayerAbilities.cs:270 (코드) |
 | `area_cave_restored` | FlagIds | Cave_Rift/Cave_RiftRoot/Puzzle/Rift (RiftPlug.restoredFlagId) | Hub_Village/HubRoom/Tower/Seal (FlagGate.requiredFlagIds)<br>Hub_Village/HubRoom/Doors/Door_ToChapter3 (RoomExit.requiredFlagId)<br>Hub_Village/HubRoom/Residents/Resident_Flashlight (FlagGate.requiredFlagIds)<br>Hub_Village/HubRoom/Residents/Resident_Flashlight/LampOn/Flashlight (NpcDialogue.stages[0].requiresFlags)<br>Hub_Village/HubRoom/Residents/Keeper (NpcDialogue.stages[1].requiresFlags)<br>Hub_Village/HubRoom/Residents/Keeper (NpcDialogue.stages[2].forbidsFlags)<br>…외 1곳 |
 | `area_meadow_restored` | FlagIds | Meadow_Rift/RiftRoom/Rift (RiftPlug.restoredFlagId)<br>RiftPlug.prefab/RiftPlug (RiftPlug.restoredFlagId) | Hub_Village/HubRoom/Tower/Seal (FlagGate.requiredFlagIds)<br>Hub_Village/HubRoom/Residents/Resident_Bear/Bear (NpcDialogue.stages[0].requiresFlags)<br>Hub_Village/HubRoom/Residents/Resident_Bear/Gate (FlagGate.requiredFlagIds)<br>Hub_Village/HubRoom/Residents/Keeper (NpcDialogue.stages[2].requiresFlags)<br>Hub_Village/HubRoom/Residents/Keeper (NpcDialogue.stages[3].forbidsFlags)<br>Meadow_Rift/RiftRoom/Doors/Door_ToHub_Shortcut (RoomExit.requiredFlagId)<br>…외 1곳 |

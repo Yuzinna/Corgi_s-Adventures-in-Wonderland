@@ -100,10 +100,18 @@ GetAbilityEvent    ← StoryEvent (Trigger=Interact, Once=Persistent) + 트리�
 | `World/Backgrounds/*` | 방 배경(숲, 동굴, 산맥, 구름) |
 | `Hazards/ThornBarrier/ThornBarrier`, `WoodLever` | **초원용** 가시덩굴 벽과 나무 레버(전기벽, 전원 스위치와 동작이 같고 그림만 다르다). 초원 방에는 아래 전기벽 대신 이것을 쓴다 |
 | `Hazards/ElectricWall/ElectricBarrier`(+`Path`) | 전기벽. `Length`로 길이, **상자로 막으면 뒤가 안전**. `PowerSwitch`로 켜고 끈다 |
-| `Hazards/ElectricWall/PowerSwitch` | E로 켜고 끄는 레버. `Targets`에 대상을 끌어 놓는다(불꽃이 닿아도 눌린다) |
+| `Hazards/ElectricWall/PowerSwitch` | E로 켜고 끄는 레버. `Targets`에 대상을 끌어 놓는다(불꽃이 닿아도 눌린다). `One Way`를 켜면 한 번만 켜지는 지름길 레버가 되고, `On Flag Id`로 영구히 남긴다 |
 | `Hazards/RailSaw/RailSaw_{Meadow,Cave,Mountain}` | 레일 톱날(초원은 가시 열매). 상자가 막으면 멈춘다. 바닥에 올리려면 중심을 바닥 윗면 + 0.75에 둔다 |
 | `Puzzle/CrumblingFloor/CrumblingFloor` | 올라서면 0.5초 뒤 무너지는 발판. `Width`로 폭. 아래에 바닥이 없으면 부활한다 |
+| `Puzzle/Elevator/Elevator`, `ElevatorLever` | **레버로 작동시키는 엘리베이터**(다크소울식 지름길). 레버를 당기기 전에는 움직이지 않고, 당긴 뒤에는 올라서서 멈추면 0.4초 뒤 반대쪽 층으로 간다. 층마다 통로 옆의 호출 발판을 밟으면 불러온다. 놓는 법은 아래 |
 | `Puzzle/ColorProps/*` | **번짐이 닿으면 반응하는 사물**: `ColorPlatform`(닿으면 밟을 수 있음), `GrayWall`(닿으면 사라짐), `ColorCrystal`(`Targets`에 신호, `Latch`/`Hold`/`Invert Signal`), `PoweredGate`, `PoweredMover`(둘 다 `Start Powered` 끔), `ColorBouncePad`(위에 점프로 올라서야 튕김), `ColorLamp` |
+
+**엘리베이터 놓는 법** (예시 `World/_Test/Test_Elevator`)
+1. 바닥판은 폭 3칸, 두께 1칸이고 윗면이 층 바닥과 같은 높이다. 그래서 **아래층 바닥에 폭 3칸, 깊이 1칸의 홈**을, **위층 바닥에 폭 3칸의 구멍**을 낸다. 통로 옆은 벽이 없어도 된다(타고 가다 걸어 나가면 떨어진다).
+2. `Elevator` 루트를 **통로 가운데(x.5), 아래층 바닥 윗면 y**에 놓는다. `Travel Height` = 위층 바닥 윗면 − 아래층 바닥 윗면(정수). `Pulley Height`는 도르래 들보가 천장에 닿도록 맞춘다(들보 윗면 = 위 끝 + `Pulley Height` + 0.5). 위 끝에서 시작하려면 `Start At Top`.
+3. 자식 `CallPlate_Bottom`, `CallPlate_Top`(호출 발판)은 **x만** 통로 옆 바닥으로 옮긴다(y는 층 높이에 자동으로 맞는다). 필요 없으면 꺼도 된다.
+4. `ElevatorLever`를 바닥 윗면 + 1에 놓고(2칸 높이) `Targets`에 엘리베이터를 끌어 놓는다. 한 번 당기면 다시 끌 수 없다. **지름길로 영구히 남기려면** 레버의 `On Flag Id`에 플래그(예: `door_cave_lift_open`, `FlagIds`에 먼저 추가)를 넣는다. 레버가 다른 방에 있으면 엘리베이터의 `Powered By Flag`에 같은 플래그를 넣는다.
+5. 동작: 올라서서 **멈춰 서야** 출발한다(걸어서 지나가기만 하면 안 간다). 도착하면 한 번 내렸다가 다시 올라서야 되돌아간다. 상자도 함께 실린다. 내려가는 자리(홈)에 코기나 상자가 있거나 탄 것이 천장, 구멍 가장자리에 걸리면 그 자리에서 기다렸다가 비키면 다시 간다. 방에 들어올 때마다 처음 끝에서 시작한다(그래서 호출 발판이 있다).
 
 컴포넌트만 있고 프리팹이 없는 것(빈 오브젝트 + 트리거 콜라이더 + 컴포넌트): `KeyItemPickup`(재료, 문구 표시), `FlagPickup`, `AbilityBlockZone`(안에서 능력 못 씀, 퍼즐 방 보호), `FlagGate`(플래그 여러 개가 **모두** 켜져야 열림 / 오브젝트 켜고 끄기).
 
@@ -134,7 +142,7 @@ GetAbilityEvent    ← StoryEvent (Trigger=Interact, Once=Persistent) + 트리�
 
 ## 5. 예시 씬
 
-- **`World/_Test/`**: 기능 하나를 보여 주는 작은 방이다. `Test_Dialogue`(조사, 막힌 문), `Test_StoryEvent`(이벤트 트리거 5종), `Test_Abilities`, `Test_ColorProps`/`ColorBloom`, `Test_ElectricBarrier`/`RailSaw`/`PathHazards`, `Test_CrumblingFloor`. 설정을 따라 하려면 오브젝트를 복사해 붙인다. 시험 씬의 **`ExplorationDebugTools`** 로 **F6** 슬라임 합류, **F7** 거꾸로 발바닥, **F3** 초원 클리어를 토글하고 **F5/F9/F8**로 저장/불러오기/초기화한다.
+- **`World/_Test/`**: 기능 하나를 보여 주는 작은 방이다. `Test_Dialogue`(조사, 막힌 문), `Test_StoryEvent`(이벤트 트리거 5종), `Test_Abilities`, `Test_ColorProps`/`ColorBloom`, `Test_ElectricBarrier`/`RailSaw`/`PathHazards`, `Test_CrumblingFloor`, `Test_Elevator`(엘리베이터: 오른쪽 끝 발판으로 위층에 올라가 레버를 당긴다). 설정을 따라 하려면 오브젝트를 복사해 붙인다. 시험 씬의 **`ExplorationDebugTools`** 로 **F6** 슬라임 합류, **F7** 거꾸로 발바닥, **F3** 초원 클리어를 토글하고 **F5/F9/F8**로 저장/불러오기/초기화한다.
 - **실제 방**: `Meadow_C00`(새 방의 기준), `Meadow_Start 2`(튜토리얼 구성), `Hub_Village`(NPC, `FlagGate`), `Meadow_Rift`(`RiftPlug`), `Meadow_P01`(옛 퍼즐 변환), `Cave_*`(`SLOT_*` 빈 오브젝트가 채울 자리).
 
 ## 6. 자주 하는 실수

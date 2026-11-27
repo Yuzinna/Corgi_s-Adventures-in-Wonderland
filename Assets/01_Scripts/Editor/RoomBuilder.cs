@@ -274,6 +274,8 @@ public static class RoomBuilder
 		P(CategoryPuzzle, "중력 스위치", "Puzzle/Switch/InverseSwitch.prefab", "중력 방향을 바꾸는 스위치.");
 		P(CategoryPuzzle, "중력 스위치 (천장용)", "Puzzle/Switch/Inverted Inverse Switch.prefab", "천장에 붙이는 중력 스위치.");
 		P(CategoryPuzzle, "구멍 (FloatingSwitch)", "Puzzle/Switch/FloatingSwitch.prefab", "40초 구멍. 퍼즐 방에서만 쓰고 Required Flag Id에 companion_slime_joined를 넣는다. 40초 값은 바꾸지 않는다.");
+		P(CategoryPuzzle, "엘리베이터 (Elevator)", "Puzzle/Elevator/Elevator.prefab", "레버를 당긴 뒤에는 올라서기만 하면 반대쪽 층으로 간다. 루트를 통로 가운데(x.5), 아래층 바닥 윗면에 놓고 Travel Height = 위층 − 아래층 높이. 아래층에 폭 3, 깊이 1 홈, 위층에 폭 3 구멍을 낸다.");
+		P(CategoryPuzzle, "엘리베이터 레버", "Puzzle/Elevator/ElevatorLever.prefab", "한 번만 당기는 레버. Targets에 엘리베이터를 끌어 놓는다. 영구로 남기려면 On Flag Id를 채운다. 바닥 윗면 + 1에 놓는다(2칸 높이).");
 		P(CategoryPuzzle, "컨베이어 (Belt)", "Puzzle/Belt/Belt.prefab", "코기와 상자를 옮긴다. 방향은 놓고 플레이로 확인한다.");
 		P(CategoryPuzzle, "왕복 블록 (MovingBlockSet)", "Puzzle/MovingBlock/MovingBlockSet.prefab", "StartPoint~EndPoint 사이를 계속 왕복한다. 스위치로 끌 수 없다.");
 		P(CategoryPuzzle, "포탈 쌍 (PortalGroup)", "Puzzle/Teleport/이걸사용/PortalGroup.prefab", "파랑 ↔ 주황 한 쌍.");
