@@ -1,26 +1,16 @@
-﻿using UnityEngine;
+﻿using System.Collections.Generic;
+using UnityEngine;
 
 [RequireComponent(typeof(Rigidbody2D))]
 [RequireComponent(typeof(Collider2D))]
 public class PushableStepCorrection : MonoBehaviour
 {
-	[Header("작은 턱 / 코너 보정 - 기본")]
-	[Tooltip("켜두면 상자가 타일맵과 플랫폼 사이의 아주 작은 높이 차이에 걸렸을 때 살짝 위/아래로 보정합니다.")]
+	[Header("낮은 턱 보정")]
+	[Tooltip("켜두면 상자가 타일맵과 플랫폼 사이의 작은 높이 차이(턱)에 걸렸을 때 턱 위로 들어 올립니다. 플레이어와 같은 방식(StepUpSolver)입니다.")]
 	[SerializeField] private bool enableStepCorrection = true;
 
-	[Header("작은 턱 / 코너 보정 - 검사 범위")]
-	[Tooltip("상자가 자동으로 넘어갈 수 있는 최대 턱 높이입니다. 너무 높이면 낮은 벽을 타고 오르는 것처럼 보일 수 있습니다.")]
+	[Tooltip("상자가 저절로 올라설 수 있는 가장 높은 턱(상자 바닥 기준, 칸)입니다. 이보다 높은 것은 벽으로 보고 막힙니다. 위에 쌓인 상자도 함께 올라갑니다.")]
 	[SerializeField] private float maxStepCorrectionHeight = 0.12f;
-
-	[Tooltip("상자가 이동하는 방향 앞쪽으로 턱이 있는지 확인하는 거리입니다.")]
-	[SerializeField] private float stepCorrectionCheckDistance = 0.12f;
-
-	[Tooltip("상자 콜라이더의 바닥 쪽 모서리에서 살짝 안쪽으로 들어와 검사하는 값입니다. 접촉면의 미세한 떨림을 줄입니다.")]
-	[SerializeField] private float stepCorrectionBottomInset = 0.03f;
-
-	[Header("작은 턱 / 코너 보정 - 안정성")]
-	[Tooltip("최대 보정 높이를 몇 단계로 나누어 안전한 위치를 찾을지 정합니다. 높을수록 세밀하지만 검사 횟수가 늘어납니다.")]
-	[SerializeField] private int stepCorrectionSearchSteps = 4;
 
 	[Tooltip("이 속도 이상으로 좌우 이동 중일 때만 턱 보정을 시도합니다. 정지 중인 상자가 혼자 들썩이는 것을 막습니다.")]
 	[SerializeField] private float minimumHorizontalSpeed = 0.05f;
@@ -75,7 +65,11 @@ public class PushableStepCorrection : MonoBehaviour
 	private float _activePlayerPushDirection;
 	private bool _hasActivePushAssist;
 	private float _lastPushAssistFixedTime = float.NegativeInfinity;
+	private readonly List<Rigidbody2D> _liftedStackBodies = new List<Rigidbody2D>();
+	private readonly List<Collider2D> _liftedStackColliders = new List<Collider2D>();
 	private const float SidePushMinimumHorizontalNormal = 0.45f;
+	// 턱을 오를 때 함께 들어 올리는 쌓인 상자의 최대 수. 더 높이 쌓여 있으면 맨 위 상자의 머리 위 검사가 그 위 상자에 막혀 오르지 않는다.
+	private const int MaxLiftedStack = 8;
 	private const float SidePushMaximumVerticalNormal = 0.75f;
 	private const float SidePushMinimumVerticalOverlapRatio = 0.2f;
 	public bool CanBePushed => _gravityObjectLogic == null || _gravityObjectLogic.IsPushable;
@@ -113,9 +107,21 @@ public class PushableStepCorrection : MonoBehaviour
 		ApplyPushVelocityToChain(_activePlayerPushDirection, speed, Mathf.Max(1, maxPushAssistChainLength));
 	}
 
+	/// <summary>
+	/// 앞에 낮은 턱이 있으면 상자를 턱 위로 들어 올린다. 계산은 플레이어와 같은 StepUpSolver다.
+	/// 위에 쌓인 상자도 함께 들어 올린다(따로 두면 아래 상자만 턱에 걸리거나, 아래 상자가 위 상자를 파고든다).
+	/// 예전 방식(바닥 0.03 위에서 앞으로 레이를 쏘고 0.075씩 들어 올림)은 높이 0.03~0.04의 턱을 보지 못했고
+	/// 0.15보다 높은 턱은 들렸다 떨어지기를 되풀이하며 넘지 못했다(progress.md 3-39장).
+	/// </summary>
 	private void TryApplyStepCorrection()
 	{
 		if (!enableStepCorrection || _rb == null || _col == null)
+		{
+			return;
+		}
+
+		// X가 고정된 상자(밀 수 없는 상태)는 앞으로 갈 수 없으므로 들어 올리지 않는다.
+		if ((_rb.constraints & RigidbodyConstraints2D.FreezePositionX) != 0)
 		{
 			return;
 		}
@@ -125,52 +131,61 @@ public class PushableStepCorrection : MonoBehaviour
 			return;
 		}
 
-		Vector2 stepUpDirection = GetStepUpDirection();
-		if (!IsGrounded(stepUpDirection))
+		Vector2 up = GetStepUpDirection();
+		if (!IsGrounded(up))
 		{
 			return;
 		}
 
-		Bounds bounds = _col.bounds;
-		Vector2 horizontalDirection = Vector2.right * moveDirection;
+		// 밀기 보조가 이번 스텝의 속도를 이미 정했다. 턱에 막혀 멈춰 있어도 턱을 찾을 수 있게 최소 속도를 둔다.
+		float velocityX = _rb.linearVelocity.x;
+		float speed = Mathf.Sign(velocityX) == moveDirection ? Mathf.Abs(velocityX) : 0f;
+		float travel = moveDirection * Mathf.Max(speed, minimumHorizontalSpeed) * Time.fixedDeltaTime;
 
-		float frontX = moveDirection > 0f ? bounds.max.x : bounds.min.x;
-		float gravitySideY = stepUpDirection.y > 0f ? bounds.min.y : bounds.max.y;
-		float bottomInset = Mathf.Max(0.001f, stepCorrectionBottomInset);
-		float maxStepHeight = Mathf.Max(0.001f, maxStepCorrectionHeight);
-		float checkDistance = Mathf.Max(0.001f, stepCorrectionCheckDistance);
-
-		Vector2 lowerCheckOrigin = new Vector2(frontX, gravitySideY + bottomInset * stepUpDirection.y);
-		Vector2 upperCheckOrigin = new Vector2(frontX, gravitySideY + maxStepHeight * stepUpDirection.y);
-
-		RaycastHit2D lowerHit = FindFirstExternalRaycastHit(lowerCheckOrigin, horizontalDirection, checkDistance, standableLayers);
-		if (lowerHit.collider == null)
+		if (!StepUpSolver.TryMeasureStep(_col, maxStepCorrectionHeight, standableLayers, travel, up, out float lift))
 		{
 			return;
 		}
 
-		RaycastHit2D upperHit = FindFirstExternalRaycastHit(upperCheckOrigin, horizontalDirection, checkDistance, standableLayers);
-		if (upperHit.collider != null)
+		CollectLiftedStack();
+		if (!StepUpSolver.CanShift(_col, up, lift, travel, _liftedStackBodies))
 		{
 			return;
 		}
 
-		if (HasExternalColliderCastHit(stepUpDirection, maxStepHeight, standableLayers))
+		for (int i = 0; i < _liftedStackColliders.Count; i++)
 		{
-			return;
-		}
-
-		int searchSteps = Mathf.Max(1, stepCorrectionSearchSteps);
-		for (int i = 1; i <= searchSteps; i++)
-		{
-			float correctionHeight = maxStepHeight * i / searchSteps;
-			Vector2 correction = stepUpDirection * correctionHeight;
-
-			if (CanFitAfterStepCorrection(correction))
+			if (!StepUpSolver.CanShift(_liftedStackColliders[i], up, lift, travel, _liftedStackBodies))
 			{
-				_rb.position += correction;
 				return;
 			}
+		}
+
+		StepUpSolver.Lift(_rb, up, lift);
+		for (int i = 0; i < _liftedStackBodies.Count; i++)
+		{
+			StepUpSolver.Lift(_liftedStackBodies[i], up, lift);
+		}
+	}
+
+	/// <summary>이 상자 위(중력 반대쪽)에 차례로 쌓여 있는 상자들을 모은다. 함께 들어 올리고, 서로를 막는 것으로 보지 않는다.</summary>
+	private void CollectLiftedStack()
+	{
+		_liftedStackBodies.Clear();
+		_liftedStackColliders.Clear();
+
+		PushableStepCorrection current = this;
+		for (int i = 0; i < MaxLiftedStack; i++)
+		{
+			PushableStepCorrection above = current.FindPushableRestingOnTop();
+			if (above == null || above == this || above._rb == null || _liftedStackBodies.Contains(above._rb))
+			{
+				return;
+			}
+
+			_liftedStackBodies.Add(above._rb);
+			_liftedStackColliders.Add(above._col);
+			current = above;
 		}
 	}
 
@@ -409,7 +424,13 @@ public class PushableStepCorrection : MonoBehaviour
 
 	private PushableStepCorrection FindStackedPushable()
 	{
-		if (!enableStackCarry || _col == null)
+		return enableStackCarry ? FindPushableRestingOnTop() : null;
+	}
+
+	/// <summary>이 상자 바로 위(역중력에서는 아래)에 올라앉은 상자. 없으면 null.</summary>
+	private PushableStepCorrection FindPushableRestingOnTop()
+	{
+		if (_col == null)
 		{
 			return null;
 		}
@@ -591,30 +612,6 @@ public class PushableStepCorrection : MonoBehaviour
 		filter.useLayerMask = true;
 		filter.useTriggers = false;
 		return filter;
-	}
-
-	private bool CanFitAfterStepCorrection(Vector2 correction)
-	{
-		Bounds bounds = _col.bounds;
-		Vector2 center = (Vector2)bounds.center + correction;
-		Vector2 size = new Vector2(
-			Mathf.Max(0.01f, bounds.size.x * 0.92f),
-			Mathf.Max(0.01f, bounds.size.y * 0.92f)
-		);
-
-		Collider2D[] hits = Physics2D.OverlapBoxAll(center, size, 0f, standableLayers);
-		for (int i = 0; i < hits.Length; i++)
-		{
-			Collider2D hit = hits[i];
-			if (hit == null || hit.isTrigger || IsOwnCollider(hit))
-			{
-				continue;
-			}
-
-			return false;
-		}
-
-		return true;
 	}
 
 	private RaycastHit2D FindFirstExternalRaycastHit(Vector2 origin, Vector2 direction, float distance, LayerMask layerMask)

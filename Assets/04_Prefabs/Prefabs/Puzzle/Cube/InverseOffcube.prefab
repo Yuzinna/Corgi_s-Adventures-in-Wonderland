@@ -260,9 +260,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PushableStepCorrection
   enableStepCorrection: 1
   maxStepCorrectionHeight: 0.3
-  stepCorrectionCheckDistance: 0.12
-  stepCorrectionBottomInset: 0.03
-  stepCorrectionSearchSteps: 4
   minimumHorizontalSpeed: 0.05
   usePlayerPushDirection: 1
   enablePushAssist: 1
