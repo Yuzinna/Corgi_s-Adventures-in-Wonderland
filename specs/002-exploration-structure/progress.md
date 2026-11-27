@@ -717,7 +717,7 @@
 | 줄어드는 곡선 | 0.25초, 퍼짐의 시간 반대 2.0 | `collapseSeconds`, `collapseEase` |
 | 슬라임으로 모임 | 1(0이면 코기 중심 그대로) | `gatherToSlime` |
 
-- **회색 정도:** 탐험형 방(`RoomInfo` 있음)은 `worldGreyscaleBlendInExplorationRoom`(기본 0.9), 없는 기존 맵은 `worldGreyscaleBlendInInnerWorld` 0.5를 쓴다(`Last/` 화면은 그대로). 지역 영구 컬러(`GreyscaleFactorFor`)는 이 값에 곱하는 것이라 그대로다. 코기 스프라이트는 `PlayerInnerWorldColor`가 따로 0.8만큼 회색화한 위에 월드 후처리가 한 번 더 걸려서, 월드가 0.9면 코기의 채도는 약 2%다(번짐 안에서는 원래 색이 돌아온다).
+- **회색 정도:** 탐험형 방(`RoomInfo` 있음)은 `worldGreyscaleBlendInExplorationRoom`(기본 0.9), 없는 기존 맵은 `worldGreyscaleBlendInInnerWorld` 0.5를 쓴다(`Last/` 화면은 그대로). 지역 영구 컬러(`GreyscaleFactorFor`)는 이 값에 곱하는 것이라 그대로다. 코기 스프라이트는 `PlayerInnerWorldColor`가 따로 0.8만큼 회색화한 위에 월드 후처리가 한 번 더 걸려서, 월드가 0.9면 코기의 채도는 약 2%다(번짐 안에서는 원래 색이 돌아온다). **씬뷰(와 프리팹, 인스펙터 미리보기)에는 회색화를 걸지 않는다**(2026-11-27, 맵 편집이 불편해서). 게임 뷰만 회색이다. 씬뷰에서도 회색 화면을 보려면 `Assets/Settings/Renderer2D.asset`의 `InnerWorldColorRendererFeature` → `Apply In Scene View`를 켠다.
 - **판정선과 가장자리(`maxRadius`의 뜻이 바뀜):** 사물이 깨어나는 기준은 모두 `amount > 0.5`(`ColorRestoredObject`, `ColorCrystal`, 상자, 코기)라서 판정선은 그라데이션의 한가운데다. 예전에는 `반경 4.5 + 부드러움 0.8÷2 = 4.9칸`이었다. 부드러움만 줄이면 판정선이 안쪽으로 밀려 퍼즐이 어려워지므로, 이제 **`maxRadius`가 판정선 자체**(4.9)이고 부드러움은 그 선의 양쪽에 절반씩 걸린다(매니저에는 안쪽 반경 = 판정선 − 부드러움÷2를 넘긴다). 그래서 **부드러움을 바꿔도 판정선은 움직이지 않는다.** 화면의 가장자리 단계(`_BloomEdgeSteps`, 홀수면 0.5 지점에 단계 경계가 있다)는 그리기만 바꾸고, 판정(`GetBloomAmountAt`)은 매끈한 값을 그대로 쓴다. **맵을 설계할 때의 거리는 4.9칸**이다(가이드에 적혀 있던 4.5는 온전한 색이 끝나는 반경이라 실제 판정 거리보다 0.4칸 짧았다. 가이드를 고쳤다).
 - **띠(`_BloomRing`):** 폭을 가장자리 부드러움에서 분리했다(`SetBloom(..., ringWidth)`). 바깥은 날카롭고 안쪽은 꼬리가 끌리는 파동 앞머리 모양을 몇 단계로 끊어 도트 느낌을 낸다. 퍼지는 동안 세기 1, 다 퍼진 뒤 0.3(`steadyRing`)은 그대로다.
 - **퍼지는 곡선:** 처음에 빠르게 터지고 끝에서 느려진다(`1 − (1 − t)^2.5`). 반경이 유일한 상태라서 현재 반경에서 진행도를 거꾸로 구해 이어 간다(줄어드는 도중에 다시 켜도 튀지 않는다).

@@ -11,6 +11,9 @@ public class InnerWorldColorRendererFeature : ScriptableRendererFeature
 	{
 		public Material material;
 		public RenderPassEvent renderPassEvent = RenderPassEvent.AfterRenderingTransparents;
+
+		[Tooltip("끄면 씬뷰(와 프리팹, 인스펙터 미리보기)는 회색화 없이 원래 색으로 보인다. 게임 뷰는 그대로다.")]
+		public bool applyInSceneView = false;
 	}
 
 	[SerializeField] private Settings settings = new Settings();
@@ -25,6 +28,13 @@ public class InnerWorldColorRendererFeature : ScriptableRendererFeature
 	public override void AddRenderPasses(ScriptableRenderer renderer, ref RenderingData renderingData)
 	{
 		if (settings.material == null || _pass == null)
+		{
+			return;
+		}
+
+		// 맵을 편집할 때 회색 화면이 불편하므로 씬뷰와 미리보기 카메라에는 회색화를 걸지 않는다.
+		CameraType cameraType = renderingData.cameraData.cameraType;
+		if (!settings.applyInSceneView && (cameraType == CameraType.SceneView || cameraType == CameraType.Preview))
 		{
 			return;
 		}
