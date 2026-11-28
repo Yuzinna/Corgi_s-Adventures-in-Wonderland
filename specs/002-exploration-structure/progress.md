@@ -1,7 +1,7 @@
 # 탐험형 전환 — 진행 현황
 
 기준 설계는 `design.md`(무엇을 만들 것인가)이고, 이 문서는 **어디까지 왔는가**를 적는다.
-작업을 이어갈 때 이 문서를 먼저 읽는다. 마지막 갱신: 2026-11-28(잃어버린 주민 수집 요소: 3-44장, 횃불과 광석 빛이 원래 색을 넘지 않게: 3-43장, 레버로 여닫는 쇠창살 문: 3-42장, 돌 타일 충돌 구멍 수정: 3-41장, 레버로 작동시키는 엘리베이터: 3-40장, 02_Resources 타일 팔레트를 02_Resources 사본으로: 3-33장), 2026-11-27(타일 칠하기가 같은 이름의 타일 사본을 맞춰 씀: 3-33장, 상자 낮은 턱 보정과 공통 `StepUpSolver`: 3-39장, 플레이어 낮은 턱 보정 다시 짬: 3-38장, 조사 오브젝트 반짝임 표시: 3-37장, 색 번짐 연출 다듬기와 회색 정도: 3-36장), 2026-11-26(`PlayerLogic` 분할, `PlayerInteractor`, 이동 잠금, 강제 상호작용 대상, 시간과 일시정지 소유권: 3-22장, 죽은 코드 삭제와 불꽃의 스위치: 3-23장, 방 검사 `StageValidator`: 3-24장, 구멍 부유 잠금 누수 수정: 3-25장, `GravityManager` 구독 정리: 3-26장, `RoomInfo` 연결(BGM, HUD, 일시정지) 확인과 `BgmManager` 크로스페이드 수정: 3-27장, 초원 확장(갈림길 `Meadow_C00`과 퍼즐 방 `Meadow_P01`): 3-28장, 동굴(챕터 2) 방 틀 `CaveRoomScaffold`: 3-29장, 균열 바닥 `CrumblingFloor`: 3-30장, 숲 배경 장식: 3-31장, 이벤트 관리(플래그 보고서, `StoryEvent`): 3-32장, 방 만들기 창 `Room Builder`: 3-33장, 초원과 용암 산 지형 타일 세트: 3-34장, 초원 장애물 그림 교체(가시덩굴 세트): 3-35장, 코드 구조 개선 SOLID: 3-21장).
+작업을 이어갈 때 이 문서를 먼저 읽는다. 마지막 갱신: 2026-11-28(타일을 지운 자리에 남는 보이지 않는 벽: 3-45장, 잃어버린 주민 수집 요소: 3-44장, 횃불과 광석 빛이 원래 색을 넘지 않게: 3-43장, 레버로 여닫는 쇠창살 문: 3-42장, 돌 타일 충돌 구멍 수정: 3-41장, 레버로 작동시키는 엘리베이터: 3-40장, 02_Resources 타일 팔레트를 02_Resources 사본으로: 3-33장), 2026-11-27(타일 칠하기가 같은 이름의 타일 사본을 맞춰 씀: 3-33장, 상자 낮은 턱 보정과 공통 `StepUpSolver`: 3-39장, 플레이어 낮은 턱 보정 다시 짬: 3-38장, 조사 오브젝트 반짝임 표시: 3-37장, 색 번짐 연출 다듬기와 회색 정도: 3-36장), 2026-11-26(`PlayerLogic` 분할, `PlayerInteractor`, 이동 잠금, 강제 상호작용 대상, 시간과 일시정지 소유권: 3-22장, 죽은 코드 삭제와 불꽃의 스위치: 3-23장, 방 검사 `StageValidator`: 3-24장, 구멍 부유 잠금 누수 수정: 3-25장, `GravityManager` 구독 정리: 3-26장, `RoomInfo` 연결(BGM, HUD, 일시정지) 확인과 `BgmManager` 크로스페이드 수정: 3-27장, 초원 확장(갈림길 `Meadow_C00`과 퍼즐 방 `Meadow_P01`): 3-28장, 동굴(챕터 2) 방 틀 `CaveRoomScaffold`: 3-29장, 균열 바닥 `CrumblingFloor`: 3-30장, 숲 배경 장식: 3-31장, 이벤트 관리(플래그 보고서, `StoryEvent`): 3-32장, 방 만들기 창 `Room Builder`: 3-33장, 초원과 용암 산 지형 타일 세트: 3-34장, 초원 장애물 그림 교체(가시덩굴 세트): 3-35장, 코드 구조 개선 SOLID: 3-21장).
 `CLAUDE.md`가 이 파일을 매 세션 가져오므로 **짧게 유지한다**(끝난 항목은 줄이고, 자세한 이력은 git 로그에 맡긴다).
 
 ## 1. 한눈에 보기
@@ -860,6 +860,18 @@
 - **확인한 것**: `compile_check.ps1` 통과(런타임 131개), 에디터 스크립트와 EditMode 테스트를 같은 방식으로 따로 컴파일해 통과(테스트를 실행하지는 않았다), 그림 21장을 Retro 원본과 나란히 놓고 확인.
 - 확인하지 않은 것: 두 메뉴 실행(이번 세션은 UnityMCP가 연결되지 않았다), Test Runner 실행, 플레이(말 걸기 → 사라짐 → 알림 → 허브에 나타남), 허브 자리의 실제 화면, 어두운 방에서 주민이 잘 보이는지(그림은 조명을 받고 반짝임은 받지 않는다), 효과음(없음), 숨겨진 길 배치(아직 어느 방에도 없다. `Meadow_Start`의 비밀 방이 첫 후보).
 
+## 3-45. 타일을 지운 자리에 남는 보이지 않는 벽 (2026-11-28, 저장된 씬 데이터로 원인 확인, 컴파일 확인, 에디터 실행과 플레이는 아직)
+
+Room Builder로 타일을 지우면 그 자리에 충돌이 남을 때가 있었다(사용자, `Meadow_Start 2`, 플레이 모드에서도 남음).
+- **원인**: 벽 타일맵(`RootGrid/WallTilemap`)은 `TilemapCollider2D`를 `CompositeCollider2D`에 합치고(Merge), 합친 모양(`m_CompositePaths`, `m_ColliderPaths`)은 씬 파일에 저장되어 방을 불러올 때 그대로 쓰인다. 벽 타일맵은 `RootGrid` 프리팹의 인스턴스라서, 합친 충돌을 다시 만들어도(`GenerateGeometry`) `PrefabUtility.RecordPrefabInstancePropertyModifications`로 기록하지 않으면 씬에 저장되지 않는다. 칠하기 도구는 타일맵만 Undo에 기록했으므로 **타일만 저장되고 충돌은 지우기 전 모양으로 남았다.** 플레이 모드도 씬을 다시 읽어서 같은 벽이 생긴다. Unity 타일 팔레트로 칠하거나 Undo로 되돌린 경우도 같다. 5장의 "스크립트로 칠한 타일맵은 콜라이더가 안 생길 수 있다"도 같은 원인으로 보인다.
+- **확인(저장된 씬 데이터)**: 씬마다 저장된 타일과 저장된 합친 모양을 비교했다(칸 중심이 모양 안에 있는지). World 씬 34개 중 두 곳만 어긋났다. `Meadow_Start 2`(사용자가 고치던 중, 커밋 안 됨)는 x 15~16, y −12~−7의 12칸, `Meadow_Ability`(커밋된 상태)는 x 69~72, y 15~17의 12칸(알코브 위 공중의 4x3칸 벽)에 타일 없이 충돌만 있다. 타일은 있는데 충돌이 없는 칸은 없었다. 커밋된 `Meadow_Start 2`는 맞았다.
+- **고친 것**
+  - `TilemapColliderRebuild`(`Manager/`, 런타임): `RoomInfo`가 있는 방을 불러올 때마다(`sceneLoaded`) 타일맵 충돌을 지금 타일로 다시 만든다(`ProcessTilemapChanges` → `GenerateGeometry`). 저장된 모양이 틀려도 게임에는 영향이 없다. `RoomInfo`가 없는 `Last/` 맵은 그대로다.
+  - `TilemapColliderWatcher`(`Editor/`, `[InitializeOnLoad]`): 타일이 바뀌면(`Tilemap.tilemapTileChanged`) 그 타일맵을, Undo/Redo 뒤에는 타일이 바뀐 타일맵을 한 프레임에 모아 다시 만들고 프리팹 인스턴스 값으로 기록한다. Room Builder 칠하기(`RoomTilePainter.RefreshColliders`)도 이것을 부른다.
+  - 메뉴 `Tools/Corgi/Rebuild Tile Colliders`(열린 씬, 저장은 직접), `Tools/Corgi/Rebuild Tile Colliders (All World Rooms)`(World 씬을 하나씩 열어 바뀐 방만 저장, 이미 열려 있던 씬은 저장하지 않는다).
+- **할 일(사용자)**: 에디터에서 `Tools/Corgi/Rebuild Tile Colliders (All World Rooms)`를 한 번 실행해 `Meadow_Ability`를 고치고, `Meadow_Start 2`는 열린 채로 `Tools/Corgi/Rebuild Tile Colliders`를 실행한 뒤 저장한다. 그 뒤로는 칠하고 지울 때마다 자동으로 맞춰진다.
+- 확인하지 않은 것: 에디터에서 메뉴 실행과 자동 갱신(이번 세션은 UnityMCP가 연결되지 않았다), 플레이로 벽이 사라진 것, 큰 방(`Meadow_C01`)을 불러올 때 다시 만드는 시간, 씬을 열 때도 `tilemapTileChanged`가 불리는지(불리면 어긋난 방은 열자마자 고쳐지고 수정됨(*)이 된다). 메뉴가 씬을 다시 저장하면 다른 값(일시정지 UI 위치 등)까지 다시 써질 수 있다(3-33장).
+
 ## 4. 확정한 결정
 
 - 슬라임은 어깨 스프라이트가 아니라 **코기 하위 자식 오브젝트**로 둔다(코기 시트를 다시 그리지 않아도 되고, 구멍으로 떨어져 나가는 연출이 가능).
@@ -877,7 +889,7 @@
 
 ## 5. 알려진 문제와 주의
 
-- **스크립트로 칠한 타일맵은 콜라이더가 안 생길 수 있다.** 플레이 시작 때 바닥 콜라이더가 만들어지지 않아 플레이어가 떨어진다. 에디터에서 `Tilemap.RefreshAllTiles()` 후 `TilemapCollider2D`를 껐다 켜고 씬을 저장하면 해결된다(테스트 씬에 적용함). 타일 팔레트로 칠할 때는 보통 문제가 없었다.
+- **스크립트로 칠한 타일맵은 콜라이더가 안 생길 수 있다.** 합친 충돌이 씬에 기록되지 않는 문제로 보인다(3-45장). 지금은 `TilemapColliderWatcher`가 타일이 바뀔 때마다 기록하고, 플레이에서는 `TilemapColliderRebuild`가 방을 불러올 때 다시 만든다. 스크립트로 타일을 칠한 뒤에는 `TilemapColliderWatcher.RebuildAndRecord(tilemap)`를 부른다.
 - **`RootGrid` 프리팹의 타일맵 세 개는 기본으로 (-4, -2) 오프셋**이 있다. 코드로 칠하거나 오브젝트를 배치할 때 이 값을 0으로 돌릴지 정해야 한다. `Meadow_Start`는 오프셋을 그대로 두고 오브젝트를 맞췄고, 카메라 범위(`CameraBoundary`)는 사용자가 맞춘 값이다.
 - **`BGMManager`, `GameplayHUD`, `PauseMenuLogic`은 `RoomInfo`가 있는 씬이면 그것을 먼저 쓰고, 없으면 기존 `map숫자-숫자` 이름 규칙으로 폴백한다.** BGM은 `RoomInfo.area`가 초원/동굴/분홍 산맥일 때 챕터 1/2/3 BGM, 허브/최종/지역 없음은 메뉴 BGM(전용 곡이 생기면 `BgmManager.TryGetAreaBgm`에 추가). HUD는 방 이름(`displayName`, 없으면 지역 이름)을 보이고 열쇠 텍스트는 `ClearDoor`/`DoorKey`가 있을 때만 보인다. 일시정지 화면은 숫자 이미지 대신 `stageText`에 방 이름을 쓴다.
 - 슬라임은 조명의 영향을 받는 머티리얼이라 어두운 씬(`Meadow_Start`)에서는 코기보다 어둡게 보일 수 있다.

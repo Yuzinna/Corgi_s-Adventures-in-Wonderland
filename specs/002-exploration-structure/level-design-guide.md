@@ -166,3 +166,4 @@ GetAbilityEvent    ← StoryEvent (Trigger=Interact, Once=Persistent) + 트리�
 8. **숲 장식이 배경에 가려진다** → 배경 프리팹의 `MeshRenderer` 정렬 순서를 −10으로 바꾼다.
 9. **플레이한 뒤 커밋할 때** → `InnerWorldColorRestore.mat`(`_Bloom*`, `_Spot*`는 0)과 `ProjectSettings/TimeManager.asset`이 바뀌어 있으면 되돌린다.
 10. **여러 방을 만든 뒤** → `Validate All Rooms`와 `Flags/Report`를 한 번 돌린다.
+11. **타일을 지운 자리에 보이지 않는 벽이 있다** → `Tools/Corgi/Rebuild Tile Colliders`(열린 씬)를 실행하고 저장한다. 지금은 칠하고 지울 때 자동으로 맞춰지고, 플레이에서는 방을 불러올 때 다시 만든다.

@@ -408,6 +408,8 @@ public class RoomTilePainter
 		_status?.Invoke(message);
 	}
 
+	// 칠하거나 지운 뒤 타일 충돌을 바로 맞춘다. 합친 충돌(CompositeCollider2D)은 다시 만든 뒤 프리팹 인스턴스의 값으로 기록해야
+	// 씬에 저장된다(예전에는 기록하지 않아서 지운 자리에 보이지 않는 벽이 남았다, progress.md 3-45장). 기록은 TilemapColliderWatcher가 한다.
 	private static void RefreshColliders(Tilemap map)
 	{
 		map.RefreshAllTiles();
@@ -418,12 +420,7 @@ public class RoomTilePainter
 			collider.enabled = true;
 		}
 
-		CompositeCollider2D composite = map.GetComponent<CompositeCollider2D>();
-		if (composite != null)
-		{
-			composite.GenerateGeometry();
-		}
-
+		TilemapColliderWatcher.RebuildAndRecord(map);
 		EditorUtility.SetDirty(map);
 		EditorSceneManager.MarkSceneDirty(map.gameObject.scene);
 	}
