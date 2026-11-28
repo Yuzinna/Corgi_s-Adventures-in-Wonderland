@@ -129,6 +129,7 @@ public static class StageValidator
 				}
 
 				sceneCount = paths.Count;
+				ValidateKeyDoors(paths, catalog, issues);
 			}
 			else
 			{
@@ -242,6 +243,167 @@ public static class StageValidator
 		{
 			ValidateExit(scan, scan.Exits[i], catalog, Add);
 		}
+
+		// --- 열쇠 문과 열쇠(방 하나 안에서 볼 수 있는 것. 여러 방에 걸친 번호 검사는 ValidateKeyDoors) ---
+		ValidateKeyDoorsInRoom(scan, Add);
+	}
+
+	private static void ValidateKeyDoorsInRoom(RoomScan scan, Action<RoomIssueSeverity, string> add)
+	{
+		for (int i = 0; i < scan.KeyDoors.Count; i++)
+		{
+			KeyDoorData door = scan.KeyDoors[i];
+			string who = $"열쇠 문 '{door.Hierarchy}'";
+			if (door.Definition == null)
+			{
+				add(RoomIssueSeverity.Error, $"{who}: Definition(열쇠 문 정의)이 비어 있습니다. 문이 열리지 않습니다. Create/Corgi/Key Door로 만든 에셋을 넣으세요.");
+				continue;
+			}
+
+			if (!door.Definition.HasValidId)
+			{
+				add(RoomIssueSeverity.Error, $"{who}: 정의 '{door.Definition.name}'의 Id '{door.Definition.Id}'가 규칙(영어 소문자, 숫자, 밑줄)에 맞지 않습니다.");
+			}
+
+			if (door.Definition.DoorScene != scan.Name)
+			{
+				add(RoomIssueSeverity.Warning, $"{who}: 정의 '{door.Definition.name}'의 Door Scene이 '{door.Definition.DoorScene}'인데 문은 이 방에 있습니다. 열쇠를 얻을 때 엉뚱한 방을 보여 줍니다(문을 한 번 선택하면 자동으로 맞춰집니다).");
+			}
+		}
+
+		var seen = new Dictionary<(KeyDoorDefinition, int), string>();
+		for (int i = 0; i < scan.Keys.Count; i++)
+		{
+			KeyData key = scan.Keys[i];
+			string who = $"문 열쇠 '{key.Hierarchy}'";
+			if (key.Definition == null)
+			{
+				add(RoomIssueSeverity.Error, $"{who}: Door(열쇠 문 정의)가 비어 있습니다. 얻을 수 없습니다.");
+				continue;
+			}
+
+			if (key.Number < 1 || key.Number > key.Definition.KeyCount)
+			{
+				add(RoomIssueSeverity.Error, $"{who}: 번호 {key.Number}가 문 '{key.Definition.name}'의 열쇠 수({key.Definition.KeyCount}) 범위(1~{key.Definition.KeyCount}) 밖입니다.");
+			}
+
+			if (seen.TryGetValue((key.Definition, key.Number), out string other))
+			{
+				add(RoomIssueSeverity.Error, $"{who}: 같은 방의 '{other}'와 문 '{key.Definition.name}'의 번호 {key.Number}가 겹칩니다. 하나를 얻으면 다른 하나도 얻은 것으로 사라집니다.");
+			}
+			else
+			{
+				seen.Add((key.Definition, key.Number), key.Hierarchy);
+			}
+		}
+	}
+
+	/// <summary>
+	/// 열쇠 문 정의마다 World 씬 전체를 보고: 문이 정확히 하나 있는지, 열쇠 번호 1~열쇠 수가 빠짐없이 하나씩 있는지, 정의끼리 Id가 겹치지 않는지.
+	/// 프로젝트의 모든 정의 에셋을 보므로 아직 아무 데도 쓰지 않은 정의도 알려 준다.
+	/// </summary>
+	private static void ValidateKeyDoors(List<string> scenePaths, RoomCatalog catalog, List<RoomIssue> issues)
+	{
+		var doors = new Dictionary<KeyDoorDefinition, List<string>>();
+		var keys = new Dictionary<KeyDoorDefinition, Dictionary<int, List<string>>>();
+
+		for (int i = 0; i < scenePaths.Count; i++)
+		{
+			RoomScan scan = catalog.GetScanByPath(scenePaths[i]);
+			foreach (KeyDoorData door in scan.KeyDoors)
+			{
+				if (door.Definition == null)
+				{
+					continue;
+				}
+
+				if (!doors.TryGetValue(door.Definition, out List<string> list))
+				{
+					doors[door.Definition] = list = new List<string>();
+				}
+
+				list.Add($"{scan.Name}/{door.Hierarchy}");
+			}
+
+			foreach (KeyData key in scan.Keys)
+			{
+				if (key.Definition == null)
+				{
+					continue;
+				}
+
+				if (!keys.TryGetValue(key.Definition, out Dictionary<int, List<string>> byNumber))
+				{
+					keys[key.Definition] = byNumber = new Dictionary<int, List<string>>();
+				}
+
+				if (!byNumber.TryGetValue(key.Number, out List<string> places))
+				{
+					byNumber[key.Number] = places = new List<string>();
+				}
+
+				places.Add($"{scan.Name}/{key.Hierarchy}");
+			}
+		}
+
+		var idOwners = new Dictionary<string, string>();
+		foreach (string guid in AssetDatabase.FindAssets("t:" + nameof(KeyDoorDefinition)))
+		{
+			string path = AssetDatabase.GUIDToAssetPath(guid);
+			KeyDoorDefinition definition = AssetDatabase.LoadAssetAtPath<KeyDoorDefinition>(path);
+			if (definition == null)
+			{
+				continue;
+			}
+
+			void Add(RoomIssueSeverity severity, string message)
+			{
+				issues.Add(new RoomIssue(severity, path, $"열쇠 문 정의: {message}"));
+			}
+
+			if (!definition.HasValidId)
+			{
+				Add(RoomIssueSeverity.Error, $"Id '{definition.Id}'가 규칙(영어 소문자, 숫자, 밑줄)에 맞지 않습니다.");
+			}
+			else if (idOwners.TryGetValue(definition.Id, out string owner))
+			{
+				Add(RoomIssueSeverity.Error, $"Id '{definition.Id}'가 '{owner}'와 겹칩니다. 두 문의 열쇠가 서로 섞입니다.");
+			}
+			else
+			{
+				idOwners.Add(definition.Id, path);
+			}
+
+			doors.TryGetValue(definition, out List<string> doorPlaces);
+			int doorCount = doorPlaces != null ? doorPlaces.Count : 0;
+			if (doorCount == 0)
+			{
+				Add(RoomIssueSeverity.Warning, "이 정의를 쓰는 열쇠 문이 World 씬에 없습니다(열쇠를 얻어도 보여 줄 문이 없습니다).");
+			}
+			else if (doorCount > 1)
+			{
+				Add(RoomIssueSeverity.Error, $"이 정의를 쓰는 열쇠 문이 {doorCount}개 있습니다({string.Join(", ", doorPlaces)}). 문마다 정의를 따로 만드세요.");
+			}
+
+			keys.TryGetValue(definition, out Dictionary<int, List<string>> placed);
+			var missing = new List<int>();
+			for (int number = 1; number <= definition.KeyCount; number++)
+			{
+				if (placed == null || !placed.TryGetValue(number, out List<string> places))
+				{
+					missing.Add(number);
+				}
+				else if (places.Count > 1)
+				{
+					Add(RoomIssueSeverity.Error, $"열쇠 {number}번이 {places.Count}곳에 있습니다({string.Join(", ", places)}). 하나를 얻으면 나머지도 얻은 것으로 사라집니다. 번호를 나눠 주세요.");
+				}
+			}
+
+			if (missing.Count > 0)
+			{
+				Add(RoomIssueSeverity.Warning, $"열쇠 {string.Join(", ", missing)}번이 아직 어느 방에도 없습니다(열쇠 {definition.KeyCount}개를 모두 놓아야 문이 열립니다).");
+			}
+		}
 	}
 
 	private static void ValidateExit(RoomScan scan, ExitData exit, RoomCatalog catalog, Action<RoomIssueSeverity, string> add)
@@ -338,6 +500,19 @@ public static class StageValidator
 		public string Hierarchy;
 	}
 
+	private struct KeyDoorData
+	{
+		public KeyDoorDefinition Definition;
+		public string Hierarchy;
+	}
+
+	private struct KeyData
+	{
+		public KeyDoorDefinition Definition;
+		public int Number;
+		public string Hierarchy;
+	}
+
 	private struct ExitData
 	{
 		/// <summary>"RoomExit"(문, 가장자리 통로) 또는 "PuzzleRoomLink"(퍼즐 방의 보상 문). 메시지에 쓴다.</summary>
@@ -358,6 +533,8 @@ public static class StageValidator
 		public bool HasPlayerStart;
 		public readonly List<EntranceData> Entrances = new List<EntranceData>();
 		public readonly List<ExitData> Exits = new List<ExitData>();
+		public readonly List<KeyDoorData> KeyDoors = new List<KeyDoorData>();
+		public readonly List<KeyData> Keys = new List<KeyData>();
 
 		public bool IsWorldScene => !string.IsNullOrEmpty(Path) && Path.StartsWith(WorldScenesFolder + "/", StringComparison.Ordinal);
 	}
@@ -482,6 +659,16 @@ public static class StageValidator
 				foreach (PuzzleRoomLink link in root.GetComponentsInChildren<PuzzleRoomLink>(true))
 				{
 					scan.Exits.Add(ReadPuzzleLink(link));
+				}
+
+				foreach (KeyDoor door in root.GetComponentsInChildren<KeyDoor>(true))
+				{
+					scan.KeyDoors.Add(new KeyDoorData { Definition = door.Definition, Hierarchy = HierarchyPath(door.transform) });
+				}
+
+				foreach (KeyDoorKey key in root.GetComponentsInChildren<KeyDoorKey>(true))
+				{
+					scan.Keys.Add(new KeyData { Definition = key.Door, Number = key.KeyNumber, Hierarchy = HierarchyPath(key.transform) });
 				}
 
 				if (_hasPlayerStartTag && !scan.HasPlayerStart)

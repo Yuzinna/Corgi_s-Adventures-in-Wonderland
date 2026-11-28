@@ -47,6 +47,19 @@ public class RoomExit : MonoBehaviour, IInteractable, IInteractionGate
 	/// <summary>닫힌 출구에 들어가려 했을 때. 문 그림이 흔들리는 등의 연출에 쓴다.</summary>
 	public event System.Action Blocked;
 
+	/// <summary>
+	/// 조건을 코드가 정하는 문(열쇠 문, KeyDoor)용. 플레이 중에만 인스펙터의 Required Flag Id와 Locked Message 대신 이 값을 쓴다
+	/// (씬과 프리팹에는 저장되지 않는다). lockedMessage가 null이면 그대로 둔다.
+	/// </summary>
+	public void SetRuntimeCondition(string flagId, string message = null)
+	{
+		requiredFlagId = flagId;
+		if (message != null)
+		{
+			lockedMessage = message;
+		}
+	}
+
 	private void Reset()
 	{
 		Collider2D col = GetComponent<Collider2D>();

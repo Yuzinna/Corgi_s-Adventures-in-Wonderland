@@ -43,6 +43,7 @@
 - A방 → B방: A의 문 `RoomExit`에 `Target Scene = B`. B방에는 **`Entrance Id = from_A`** 인 도착 지점이 있어야 한다(문의 자식 `Entrance`에 적는다). 규칙은 `from_{출발한 씬 이름}`이다.
 - **왕복은 문이 두 쌍**이다(B → A도 따로 만든다).
 - `GatedDoor`: `Required Flag Id`를 목록에서 고르고, 닫혔을 때 문구는 `Locked Message`다(2-4).
+- **열쇠 문**(`Doors/KeyDoor/KeyDoor`): 챕터 곳곳에 흩어진 열쇠를 모두 모아야 열리는 문. 아래 3장의 "열쇠 문 놓는 법".
 - 화면 가장자리 통로: 빈 오브젝트 + 트리거 `BoxCollider2D` + `RoomExit`(`Type = EdgeTrigger`, `Fade Duration` 0.2~0.3).
 - 문은 바닥 윗면 + 1.5에 놓는다.
 
@@ -106,6 +107,7 @@ GetAbilityEvent    ← StoryEvent (Trigger=Interact, Once=Persistent) + 트리�
 | `Hazards/RailSaw/RailSaw_{Meadow,Cave,Mountain}` | 레일 톱날(초원은 가시 열매). 상자가 막으면 멈춘다. 바닥에 올리려면 중심을 바닥 윗면 + 0.75에 둔다 |
 | `Puzzle/CrumblingFloor/CrumblingFloor` | 올라서면 0.5초 뒤 무너지는 발판. `Width`로 폭. 아래에 바닥이 없으면 부활한다 |
 | `Puzzle/Elevator/Elevator`, `ElevatorLever` | **레버로 작동시키는 엘리베이터**(다크소울식 지름길). 레버를 당기기 전에는 움직이지 않고, 당긴 뒤에는 올라서서 멈추면 0.4초 뒤 반대쪽 층으로 간다. 움직이는 동안에는 바닥판 위에서 좌우로 걷거나 뛸 수는 있지만 밖으로 나갈 수 없다(양쪽 끝에 보이지 않는 벽). 내려오는 바닥판 밑에 깔리면 죽는다. 층마다 통로 옆의 호출 발판을 밟으면 불러온다. 놓는 법은 아래 |
+| `Doors/KeyDoor/KeyDoor`, `KeyDoorKey` | **열쇠 문과 그 열쇠**. 열쇠를 챕터의 여러 방에 흩어 놓고 모두 모으면 문이 열린다. 열쇠를 얻으면 문이 있는 곳을 잠깐 보여 주며 열쇠 구멍에 불이 들어온다. 놓는 법은 아래 |
 | `Puzzle/IronGate/IronGate`, `IronGateLever` | **레버로 여닫는 쇠창살 문**. 레버를 당기면 창살이 천장 덮개 속으로 올라가고(3칸 1.2초), 다시 당기면 쾅 닫힌다(약 0.45초). 닫혀 있으면 코기, 상자, **레이저**를 막는다. 놓는 법은 아래 |
 | `Puzzle/ColorProps/*` | **번짐이 닿으면 반응하는 사물**: `ColorPlatform`(회색일 때는 보이지 않고, 닿으면 나타나 밟을 수 있음), `GrayWall`(닿으면 완전히 사라짐), `ColorCrystal`(`Targets`에 신호. 기본 `Hold`는 빛이 닿아 있는 동안만 켜지고, `Latch`는 한 번 켜면 유지. `Invert Signal`), `PoweredGate`(수정이 빛나는 동안만 열린다. **수정은 문에서 4.9칸 안에** 두어 문을 지나는 동안 빛이 닿게 한다), `PoweredMover`(둘 다 `Start Powered` 끔. 켜 두고 타는 승강 발판은 수정을 `Latch`로), `ColorBouncePad`(위에 점프로 올라서야 튕김), `ColorLamp` |
 
@@ -122,6 +124,13 @@ GetAbilityEvent    ← StoryEvent (Trigger=Interact, Once=Persistent) + 트리�
 3. **한 번 열면 계속 열려 있게** 하려면 레버의 `One Way`를 켠다. **영구 지름길**로 남기려면 레버의 `On Flag Id`에 플래그(`FlagIds`에 먼저 추가)를 넣고, 같은 플래그를 문의 `Opened By Flag`에도 넣는다(레버가 다른 방에 있어도 된다).
 4. **레이저**: 창살은 `Ground` 레이어라서 레이저가 막힌다. 콜라이더가 보이는 창살과 같이 줄어들어서, 열리는 동안 **창끝이 레이저보다 높이 올라간 순간** 레이저가 지나가고, 닫힐 때 창끝이 레이저 높이로 내려오는 순간 다시 막힌다. 레이저를 바닥 가까이 쏘면 문이 조금만 열려도 막히지 않으니, 문을 끝까지 열어야 하는 퍼즐이면 레이저를 천장 쪽에 둔다.
 5. 동작: 닫힐 때 창살 아래에 코기나 상자가 있으면 그 위에서 멈춰 기다렸다가 비키면 쾅 닫힌다(끼임 방지, 먼지와 화면 흔들림). 방에 들어올 때는 움직이지 않고 그 상태(레버, 플래그)로 놓인다.
+
+**열쇠 문 놓는 법** (예시 `World/_Test/Test_KeyDoorA`, `Test_KeyDoorB`)
+1. **문 정의를 만든다**: Project 창의 `Assets/04_Prefabs/Prefabs/Doors/KeyDoor/Definitions`에서 `Create/Corgi/Key Door`. `Id`(영어 소문자, 숫자, 밑줄. 예: `meadow_gate`), `Key Count`(열쇠 수), `Display Name`(예: 초원의 큰 문), `Key Name`(예: 초원의 열쇠)을 채운다. **문 하나에 정의 하나**다. 한 챕터에 열쇠 문이 셋이면 정의도 셋이고, 열쇠는 자기 문의 정의를 가리킨다. 세이브가 생긴 뒤에는 `Id`를 바꾸지 않는다(모은 열쇠 기록의 이름이다).
+2. **문을 놓는다**: `KeyDoor`를 **바닥 윗면 y**(루트가 문 아래 가운데, 2 x 3칸)에 놓고 `Definition`에 정의를 넣는다. 정의의 `Door Scene`은 문을 놓은 씬으로 저절로 채워진다. 문 너머로 가는 곳(보상 방, 지름길)은 `RoomExit`의 `Target Scene`, 그 방에서 돌아올 때 도착하는 자리는 자식 `Entrance`다(`OpenDoor`와 같다). `Required Flag Id`는 비워 둔다(열림 조건은 정의가 정한다). 아치 둘레에 열쇠 수만큼 열쇠 구멍이 생긴다(씬 뷰에서는 노란 원으로 보인다).
+3. **열쇠를 흩어 놓는다**: `KeyDoorKey`를 놓고 `Door`에 같은 정의를, `Key Number`에 **번호(1~열쇠 수)를 하나씩** 넣는다. 번호가 겹치면 하나를 먹을 때 다른 하나도 먹은 것으로 사라진다. 얻은 기록이 번호로 남으므로 열쇠를 다른 방으로 옮겨도 된다.
+4. **얻으면**: 알림 "초원의 열쇠를 얻었다. (2/5)"가 뜨고, 문이 같은 방이면 카메라가 문으로 가서, 다른 방이면 그 방에 잠깐 다녀오며 새 열쇠 구멍에 불이 들어오는 것을 보여 준다(문 둘레만 잠깐 색이 돌아온다). 마지막 열쇠면 이어서 문이 열린다. 다른 방에 다녀오면 **열쇠가 있던 방은 다시 불러온 상태**(상자, 스위치, 무너진 바닥이 처음으로)이고 코기는 열쇠를 얻은 자리에서 이어 간다. 그래서 열쇠는 퍼즐 도중이 아니라 퍼즐을 푼 끝에 둔다. **공중이나 천장에 띄운 열쇠**는 자식으로 빈 오브젝트를 바닥 위에 두고 열쇠의 `Return Point`에 넣는다(돌아온 코기가 구덩이로 떨어지지 않게). 문을 보여 주지 않고 알림만 띄우려면 `Show Door`를 끈다.
+5. 닫힌 문을 조사하면 "열쇠 구멍이 5개 있다. 지금 2개에 열쇠가 꽂혀 있다."가 뜬다. `Validate All Rooms`가 정의마다 문이 하나인지, 열쇠 번호가 빠지거나 겹치지 않는지 알려 준다.
 
 컴포넌트만 있고 프리팹이 없는 것(빈 오브젝트 + 트리거 콜라이더 + 컴포넌트): `KeyItemPickup`(재료, 문구 표시), `FlagPickup`, `AbilityBlockZone`(안에서 능력 못 씀, 퍼즐 방 보호), `FlagGate`(플래그 여러 개가 **모두** 켜져야 열림 / 오브젝트 켜고 끄기).
 
@@ -152,7 +161,7 @@ GetAbilityEvent    ← StoryEvent (Trigger=Interact, Once=Persistent) + 트리�
 
 ## 5. 예시 씬
 
-- **`World/_Test/`**: 기능 하나를 보여 주는 작은 방이다. `Test_Dialogue`(조사, 막힌 문), `Test_StoryEvent`(이벤트 트리거 5종), `Test_Abilities`, `Test_ColorProps`/`ColorBloom`, `Test_ElectricBarrier`/`RailSaw`/`PathHazards`, `Test_CrumblingFloor`, `Test_Elevator`(엘리베이터: 오른쪽 끝 발판으로 위층에 올라가 레버를 당긴다), `Test_IronGate`(쇠창살 문: 왼쪽 문은 레버로 열고 닫기, 오른쪽 문은 레이저를 막는다). 설정을 따라 하려면 오브젝트를 복사해 붙인다. 시험 씬의 **`ExplorationDebugTools`** 로 **F6** 슬라임 합류, **F7** 거꾸로 발바닥, **F3** 초원 클리어를 토글하고 **F5/F9/F8**로 저장/불러오기/초기화한다. 씬에 아무것도 붙이지 않고 어느 World 방이든 능력을 가진 채 바로 시험하려면 메뉴 **`Tools/Corgi/Play Test/Start With All Abilities`** 를 켠다(체크 표시). `AbilityIds`의 능력 전부(색 번짐은 슬라임 합류)를 가진 채 시작하고, 새 능력을 `AbilityIds`에 더하면 자동으로 포함된다. 켠 값은 끌 때까지 모든 플레이에 적용되고, 플레이를 시작할 때 콘솔에 `[PlayTest]`로 알린다. 플레이 중에 바꾸면 바로 적용된다. `World/` 밖의 씬과 메인 메뉴의 새 게임에는 적용되지 않고, 진행 플래그(챕터 클리어, 재료 등)는 켜지 않는다. 능력 수치(색 번짐의 반경, 퍼지는 속도, 게이지 등)를 직접 보며 맞추려면 메뉴 **`Tools/Corgi/Play Test/Ability Tuning`** 으로 `AbilityTuning` 에셋을 열고 플레이 중에 인스펙터에서 바꾼다. 바로 반영되고 플레이를 꺼도 값이 남는다(Ctrl+S로 저장, 에셋을 커밋하면 확정). 판정 반경을 바꾸면 위의 4.9칸도 달라지니 방의 퍼즐 거리를 다시 본다.
+- **`World/_Test/`**: 기능 하나를 보여 주는 작은 방이다. `Test_Dialogue`(조사, 막힌 문), `Test_StoryEvent`(이벤트 트리거 5종), `Test_Abilities`, `Test_ColorProps`/`ColorBloom`, `Test_ElectricBarrier`/`RailSaw`/`PathHazards`, `Test_CrumblingFloor`, `Test_Elevator`(엘리베이터: 오른쪽 끝 발판으로 위층에 올라가 레버를 당긴다), `Test_IronGate`(쇠창살 문: 왼쪽 문은 레버로 열고 닫기, 오른쪽 문은 레이저를 막는다), `Test_KeyDoorA`/`B`(열쇠 문: A에 큰 문의 열쇠 1, 2번(2번은 공중, Return Point)과 같은 방 문의 열쇠 둘, B에 큰 문과 3번 열쇠). 설정을 따라 하려면 오브젝트를 복사해 붙인다. 시험 씬의 **`ExplorationDebugTools`** 로 **F6** 슬라임 합류, **F7** 거꾸로 발바닥, **F3** 초원 클리어를 토글하고 **F5/F9/F8**로 저장/불러오기/초기화한다. 씬에 아무것도 붙이지 않고 어느 World 방이든 능력을 가진 채 바로 시험하려면 메뉴 **`Tools/Corgi/Play Test/Start With All Abilities`** 를 켠다(체크 표시). `AbilityIds`의 능력 전부(색 번짐은 슬라임 합류)를 가진 채 시작하고, 새 능력을 `AbilityIds`에 더하면 자동으로 포함된다. 켠 값은 끌 때까지 모든 플레이에 적용되고, 플레이를 시작할 때 콘솔에 `[PlayTest]`로 알린다. 플레이 중에 바꾸면 바로 적용된다. `World/` 밖의 씬과 메인 메뉴의 새 게임에는 적용되지 않고, 진행 플래그(챕터 클리어, 재료 등)는 켜지 않는다. 능력 수치(색 번짐의 반경, 퍼지는 속도, 게이지 등)를 직접 보며 맞추려면 메뉴 **`Tools/Corgi/Play Test/Ability Tuning`** 으로 `AbilityTuning` 에셋을 열고 플레이 중에 인스펙터에서 바꾼다. 바로 반영되고 플레이를 꺼도 값이 남는다(Ctrl+S로 저장, 에셋을 커밋하면 확정). 판정 반경을 바꾸면 위의 4.9칸도 달라지니 방의 퍼즐 거리를 다시 본다.
 - **실제 방**: `Meadow_C00`(새 방의 기준), `Meadow_Start 2`(튜토리얼 구성), `Hub_Village`(NPC, `FlagGate`), `Meadow_Rift`(`RiftPlug`), `Meadow_P01`(옛 퍼즐 변환), `Cave_*`(`SLOT_*` 빈 오브젝트가 채울 자리).
 
 ## 6. 자주 하는 실수
@@ -168,3 +177,4 @@ GetAbilityEvent    ← StoryEvent (Trigger=Interact, Once=Persistent) + 트리�
 9. **플레이한 뒤 커밋할 때** → `InnerWorldColorRestore.mat`(`_Bloom*`, `_Spot*`는 0)과 `ProjectSettings/TimeManager.asset`이 바뀌어 있으면 되돌린다.
 10. **여러 방을 만든 뒤** → `Validate All Rooms`와 `Flags/Report`를 한 번 돌린다.
 11. **타일을 지운 자리에 보이지 않는 벽이 있다** → `Tools/Corgi/Rebuild Tile Colliders`(열린 씬)를 실행하고 저장한다. 지금은 칠하고 지울 때 자동으로 맞춰지고, 플레이에서는 방을 불러올 때 다시 만든다.
+12. **열쇠를 먹었는데 문을 보여 주지 않는다** → 문 정의의 `Door Scene`이 비었거나 빌드 설정에 없는 씬이다. 문을 놓은 씬을 열어 문을 한 번 선택하면 채워진다. `Validate All Rooms`로 확인한다.

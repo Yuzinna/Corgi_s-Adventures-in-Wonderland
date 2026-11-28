@@ -218,6 +218,7 @@ public static class RoomBuilder
 		// ---- 문과 이동
 		P(CategoryDoor, "열린 문 (OpenDoor)", "Doors/ClearDoor/OpenDoor.prefab", "항상 열려 있는 방 연결문. RoomExit의 Target Scene을 채우고, 자식 Entrance의 Entrance Id는 from_{출발 씬 이름}으로 적는다. 바닥 윗면 + 1.5에 놓는다.");
 		P(CategoryDoor, "조건부 문 (GatedDoor)", "Doors/ClearDoor/GatedDoor.prefab", "플래그가 켜져야 열리는 문. Target Scene과 Required Flag Id(목록에서 선택), Locked Message를 채운다.");
+		P(CategoryDoor, "열쇠 문 (KeyDoor)", "Doors/KeyDoor/KeyDoor.prefab", "챕터 곳곳의 열쇠를 모두 모으면 열리는 문. Definition에 문 정의(Create/Corgi/Key Door)를 넣고 Target Scene을 채운다. 바닥 윗면에 놓는다(2 x 3칸).");
 		Add(CategoryDoor, "가장자리 통로 (EdgeTrigger)", "닿으면 바로 다른 방으로 가는 통로(화면 가장자리용). Target Scene을 채운다.", CreateEdgePassage);
 		Add(CategoryDoor, "세이브 포인트 (RoomSavePoint)", "E로 저장하는 곳. 입구 ID는 save_{씬}_{a,b,..}로 자동으로 정한다.", place => CreateSavePoint(place, false));
 		Add(CategoryDoor, "체크포인트 (자동)", "닿기만 해도 죽었을 때 그 자리에서 시작한다(저장은 안 된다). 긴 방의 중간에 놓는다.", place => CreateSavePoint(place, true));
@@ -236,6 +237,7 @@ public static class RoomBuilder
 			"거꾸로 발바닥은 이 표시 위에 서서 E를 눌러 쓴다(평소 중력, 천장으로 뒤집힌다). 1칸 블록이라 바닥 타일 한 칸을 대신한다. (x.5, 바닥 윗면 − 0.5)에 놓는다. 올라간 천장에는 내려올 천장 표시를 함께 놓는다.");
 		P(CategoryItem, "반전 표시 (천장)", "Abilities/GravityFlipPad/GravityFlipPad_Ceiling.prefab",
 			"뒤집혀 천장에 서 있을 때 이 표시 위에서 E를 누르면 바닥으로 돌아온다. 천장 타일 한 칸을 대신한다. (x.5, 천장 아랫면 + 0.5)에 놓는다.");
+		P(CategoryItem, "문 열쇠 (KeyDoorKey)", "Doors/KeyDoor/KeyDoorKey.prefab", "열쇠 문의 열쇠. Door에 문 정의를, Key Number에 번호(1~열쇠 수, 겹치지 않게)를 넣는다. 얻으면 문이 있는 곳을 잠깐 보여 준다. 공중에 띄우면 Return Point를 바닥 위에 둔다.");
 		Add(CategoryItem, "키 아이템 (KeyItemPickup)", "재료, 열쇠 조각. 닿으면 Grant Flag를 켜고 영구히 사라진다. 그림은 임시다.", CreateKeyItem);
 		Add(CategoryItem, "플래그 아이템 (FlagPickup)", "닿으면 영구히 사라지고 플래그를 켠다(문구 없음). 그림은 임시다.", CreateFlagPickup);
 		Add(CategoryItem, "능력 봉인 구역", "트리거 안에서 능력(중력 반전, 번짐)을 못 쓴다. 퍼즐 방 보호용. 크기를 방에 맞춘다.", CreateAbilityBlockZone);

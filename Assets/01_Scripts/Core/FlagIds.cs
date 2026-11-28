@@ -65,4 +65,19 @@ public static class FlagIds
 	{
 		return "puzzle_" + sceneName + "_solved";
 	}
+
+	/// <summary>
+	/// 열쇠 문의 number번 열쇠를 얻었다(영구). 형식은 item_{문 ID}_key{번호}_collected다.
+	/// 문 ID는 열쇠 문 정의(KeyDoorDefinition)의 Id이고, 열쇠는 챕터의 여러 방에 흩어져 있다(<see cref="KeyDoorProgress"/>).
+	/// </summary>
+	public static string KeyDoorKeyCollected(string doorId, int number)
+	{
+		return "item_" + doorId + "_key" + number + "_collected";
+	}
+
+	/// <summary>열쇠 문의 열쇠를 모두 모아 문이 열렸다(영구). 형식은 door_{문 ID}_open이다. 문(RoomExit)의 열림 조건이다.</summary>
+	public static string KeyDoorOpen(string doorId)
+	{
+		return "door_" + doorId + "_open";
+	}
 }

@@ -164,7 +164,8 @@ public class PlayerInput : MonoBehaviour, Platformer.IPlayerActions
 
 	public void OnRestart(InputAction.CallbackContext context)
 	{
-		if (context.started && GameManager.Instance != null && !DialogueBox.IsOpen)
+		// 대화 중이나 열쇠 연출(문을 보여 주는 중) 중에는 재시작하지 않는다.
+		if (context.started && GameManager.Instance != null && !DialogueBox.IsOpen && !KeyDoorVision.IsPlaying)
 		{
 			GameManager.Instance.RestartCurrentStage();
 		}

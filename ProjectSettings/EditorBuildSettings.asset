@@ -292,6 +292,12 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/00_Scenes/World/_Test/Test_IronGate.unity
     guid: dce6505dc47ae354a9830d2b061f2443
+  - enabled: 1
+    path: Assets/00_Scenes/World/_Test/Test_KeyDoorA.unity
+    guid: b5dbb43c610ba664dab6081ffdb0ec3f
+  - enabled: 1
+    path: Assets/00_Scenes/World/_Test/Test_KeyDoorB.unity
+    guid: 7b935dc09ed6e5a42bc37220bba12d8c
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
   m_UseUCBPForAssetBundles: 0

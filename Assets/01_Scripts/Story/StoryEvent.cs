@@ -192,7 +192,7 @@ public class StoryEvent : MonoBehaviour, IInteractable, IInteractionGate
 		}
 
 		PlayerLogic player = other.GetComponentInParent<PlayerLogic>();
-		if (player != null)
+		if (player != null && !KeyDoorVision.SuppressRoomEvents)
 		{
 			TryBegin(player);
 		}
@@ -221,7 +221,9 @@ public class StoryEvent : MonoBehaviour, IInteractable, IInteractionGate
 
 	private void BeginSoon()
 	{
-		if (_pendingStart || _running || !isActiveAndEnabled)
+		// 열쇠를 얻고 문이 있는 방을 잠깐 보여 주는 중이면(KeyDoorVision) 이 방의 자동 이벤트는 시작하지 않는다.
+		// 그 방에 실제로 들어올 때 다시 판단한다.
+		if (_pendingStart || _running || !isActiveAndEnabled || KeyDoorVision.SuppressRoomEvents)
 		{
 			return;
 		}
