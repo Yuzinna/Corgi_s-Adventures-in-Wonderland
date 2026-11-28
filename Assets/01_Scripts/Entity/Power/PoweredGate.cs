@@ -3,7 +3,7 @@ using UnityEngine;
 /// <summary>
 /// 전원 문: 전원이 들어오면 위로 올라가 길이 열리고, 전원이 끊기면 내려와 막힌다(<see cref="invertSignal"/>로 반대로).
 /// 색 수정(<see cref="ColorCrystal"/>)이나 전원 스위치(<see cref="PowerSwitch"/>)에 연결해 쓴다.
-/// 회색 벽(<see cref="ColorRestoredObject"/> GrayOnly)과 달리 번짐이 끝나도 열린 채로 둘 수 있다(Latch 수정과 함께).
+/// 수정에 연결할 때는 수정을 Hold로 둔다(빛이 닿아 있는 동안만 열리고 아니면 닫힌다, progress 3-55장). 레버에 연결하면 열린 채로 둘 수 있다.
 ///
 /// 구조: 루트(이 컴포넌트) 아래에 움직이는 몸체 <see cref="body"/>(콜라이더 + 그림)를 둔다. 몸체가 닫힌 위치에서 <see cref="openOffset"/>만큼 움직이면 열린 것이다.
 /// 닫히는 동안 코기나 상자가 문 아래에 있으면 끼우지 않도록 비킬 때까지 멈춰 있는다.

@@ -153,6 +153,6 @@ MonoBehaviour:
   mode: 0
   colliders: []
   renderers: []
-  dormantAlpha: 0.3
+  dormantAlpha: 0
   dormantTint: {r: 1, g: 1, b: 1, a: 1}
   solidThreshold: 0.5

@@ -2,9 +2,10 @@ using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
-/// 색이 돌아오면 깨어나는 사물(<see cref="ColorMode.ColorOnly"/>). 세계가 회색일 때는 흐릿한 윤곽뿐이고 충돌하지 않으며(지나갈 수 있다),
+/// 색이 돌아오면 깨어나는 사물(<see cref="ColorMode.ColorOnly"/>). 세계가 회색일 때는 흐릿하거나 보이지 않고 충돌하지 않으며(지나갈 수 있다),
 /// 코기의 색 번짐이 닿거나 구멍으로 색이 돌아오면 또렷해지고 단단해진다(밟을 수 있다). 색이 사라지면 다시 흐려진다.
 /// <see cref="ColorMode.GrayOnly"/>는 반대로 회색 세계에서만 단단하고, 색이 닿으면 흐려지며 지나갈 수 있게 된다(회색 벽).
+/// 얼마나 흐려지는지는 <c>dormantAlpha</c>다. 발판(ColorPlatform)과 회색 벽(GrayWall) 프리팹은 0이라 완전히 사라진다.
 ///
 /// 색 복원을 "코기가 강해진다"가 아니라 "세계의 도움이 되는 것들이 깨어난다"로 쓰기 위한 컴포넌트다.
 /// 위험물(전기벽, 쿵쿵이, 불꽃)에는 쓰지 않는다. 위험물은 색과 무관하게 항상 작동한다.
@@ -38,7 +39,7 @@ public class ColorRestoredObject : MonoBehaviour
 	[Tooltip("색에 따라 흐려질 스프라이트. 비워 두면 이 오브젝트와 자식의 SpriteRenderer를 모두 쓴다.")]
 	[SerializeField] private List<SpriteRenderer> renderers = new List<SpriteRenderer>();
 
-	[Tooltip("회색 세계에서의 투명도. 0이면 안 보이고 1이면 평소와 같다. 윤곽만 보이게 0.25~0.4 정도가 알맞다.")]
+	[Tooltip("흐려졌을 때의 투명도(ColorOnly는 회색일 때, GrayOnly는 색이 닿았을 때). 0이면 완전히 사라지고 1이면 평소와 같다. 발판과 회색 벽 프리팹은 0, 꽃 점프대는 윤곽만 보이게 0.3이다.")]
 	[SerializeField, Range(0f, 1f)] private float dormantAlpha = 0.3f;
 
 	[Tooltip("회색 세계에서 원래 색에 곱할 색. 약간 어둡게 하고 싶을 때 쓴다.")]

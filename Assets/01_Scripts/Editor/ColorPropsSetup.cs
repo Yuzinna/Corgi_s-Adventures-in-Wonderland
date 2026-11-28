@@ -74,7 +74,8 @@ public static class ColorPropsSetup
 			BoxCollider2D box = root.AddComponent<BoxCollider2D>();
 			box.size = new Vector2(2.95f, 0.65f);
 			box.offset = new Vector2(0f, -0.015f);
-			root.AddComponent<ColorRestoredObject>();
+			ColorRestoredObject restored = root.AddComponent<ColorRestoredObject>();
+			SetDormantAlpha(restored, 0f); // 회색일 때는 보이지 않는다.
 			Save(root, "ColorPlatform");
 		}
 		finally
@@ -95,6 +96,7 @@ public static class ColorPropsSetup
 			SerializedObject so = new SerializedObject(restored);
 			so.FindProperty("mode").enumValueIndex = (int)ColorRestoredObject.ColorMode.GrayOnly;
 			so.ApplyModifiedPropertiesWithoutUndo();
+			SetDormantAlpha(restored, 0f); // 색이 닿으면 완전히 사라진다.
 			Save(root, "GrayWall");
 		}
 		finally
@@ -277,6 +279,13 @@ public static class ColorPropsSetup
 		{
 			Debug.LogWarning("[ColorPropsSetup] 'Ground' 레이어가 없어 레이어를 지정하지 못했습니다. 코기가 밟지 못할 수 있습니다.");
 		}
+	}
+
+	private static void SetDormantAlpha(ColorRestoredObject restored, float alpha)
+	{
+		SerializedObject so = new SerializedObject(restored);
+		so.FindProperty("dormantAlpha").floatValue = alpha;
+		so.ApplyModifiedPropertiesWithoutUndo();
 	}
 
 	private static void Save(GameObject root, string prefabName)

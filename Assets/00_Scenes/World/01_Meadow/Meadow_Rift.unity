@@ -1660,8 +1660,9 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6460218142052722940, guid: 0eac6685ec97e3e4a91e7bf137771ee9, type: 3}
       propertyPath: m_text
-      value: "\uCC9C\uC7A5\uC5D0 \uAD6C\uBA4D\uC774 \uC788\uB2E4. \uADF8 \uC544\uB798\uC5D0\uC11C
-        Q\uB97C \uB204\uB974\uBA74 \uC704\uB85C \uB5A8\uC5B4\uC9C4\uB2E4."
+      value: "\uD130\uB110 \uC55E\uC758 \uC218\uC815\uC774 \uBE5B\uB098\uB294 \uB3D9\uC548\uB9CC
+        \uBB38\uC774 \uC5F4\uB9B0\uB2E4.\n\uBC88\uC9D0(F)\uC744 \uCF20 \uCC44\uB85C
+        \uC9C0\uB098\uAC00\uC790."
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -2239,7 +2240,6 @@ MonoBehaviour:
   respawnMode: 0
   displayName: "\uC2EC\uC0C1\uC758 \uD2C8"
   restoredJumpBonus: 0
-  allowGravityFlip: 1
   allowColorBloom: 1
   guardRoomBounds: 1
 --- !u!1001 &1308864168
@@ -2667,15 +2667,15 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 1683114765324767681, guid: 7ae78ee8731531a4b907cadf81b594e9, type: 3}
       propertyPath: m_Name
-      value: R3_ShaftCrystal
+      value: R3_Crystal
       objectReference: {fileID: 0}
     - target: {fileID: 7624170213711024684, guid: 7ae78ee8731531a4b907cadf81b594e9, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 72.5
+      value: 77.5
       objectReference: {fileID: 0}
     - target: {fileID: 7624170213711024684, guid: 7ae78ee8731531a4b907cadf81b594e9, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 14.5
+      value: 0.5
       objectReference: {fileID: 0}
     - target: {fileID: 7624170213711024684, guid: 7ae78ee8731531a4b907cadf81b594e9, type: 3}
       propertyPath: m_LocalPosition.z

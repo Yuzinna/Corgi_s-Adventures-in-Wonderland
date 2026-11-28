@@ -107,7 +107,7 @@ GetAbilityEvent    ← StoryEvent (Trigger=Interact, Once=Persistent) + 트리�
 | `Puzzle/CrumblingFloor/CrumblingFloor` | 올라서면 0.5초 뒤 무너지는 발판. `Width`로 폭. 아래에 바닥이 없으면 부활한다 |
 | `Puzzle/Elevator/Elevator`, `ElevatorLever` | **레버로 작동시키는 엘리베이터**(다크소울식 지름길). 레버를 당기기 전에는 움직이지 않고, 당긴 뒤에는 올라서서 멈추면 0.4초 뒤 반대쪽 층으로 간다. 움직이는 동안에는 바닥판 위에서 좌우로 걷거나 뛸 수는 있지만 밖으로 나갈 수 없다(양쪽 끝에 보이지 않는 벽). 내려오는 바닥판 밑에 깔리면 죽는다. 층마다 통로 옆의 호출 발판을 밟으면 불러온다. 놓는 법은 아래 |
 | `Puzzle/IronGate/IronGate`, `IronGateLever` | **레버로 여닫는 쇠창살 문**. 레버를 당기면 창살이 천장 덮개 속으로 올라가고(3칸 1.2초), 다시 당기면 쾅 닫힌다(약 0.45초). 닫혀 있으면 코기, 상자, **레이저**를 막는다. 놓는 법은 아래 |
-| `Puzzle/ColorProps/*` | **번짐이 닿으면 반응하는 사물**: `ColorPlatform`(닿으면 밟을 수 있음), `GrayWall`(닿으면 사라짐), `ColorCrystal`(`Targets`에 신호, `Latch`/`Hold`/`Invert Signal`), `PoweredGate`, `PoweredMover`(둘 다 `Start Powered` 끔), `ColorBouncePad`(위에 점프로 올라서야 튕김), `ColorLamp` |
+| `Puzzle/ColorProps/*` | **번짐이 닿으면 반응하는 사물**: `ColorPlatform`(회색일 때는 보이지 않고, 닿으면 나타나 밟을 수 있음), `GrayWall`(닿으면 완전히 사라짐), `ColorCrystal`(`Targets`에 신호. 기본 `Hold`는 빛이 닿아 있는 동안만 켜지고, `Latch`는 한 번 켜면 유지. `Invert Signal`), `PoweredGate`(수정이 빛나는 동안만 열린다. **수정은 문에서 4.9칸 안에** 두어 문을 지나는 동안 빛이 닿게 한다), `PoweredMover`(둘 다 `Start Powered` 끔. 켜 두고 타는 승강 발판은 수정을 `Latch`로), `ColorBouncePad`(위에 점프로 올라서야 튕김), `ColorLamp` |
 
 **엘리베이터 놓는 법** (예시 `World/_Test/Test_Elevator`)
 1. 바닥판은 폭 3칸, 두께 1칸이고 윗면이 층 바닥과 같은 높이다. 그래서 **아래층 바닥에 폭 3칸, 깊이 1칸의 홈**을, **위층 바닥에 폭 3칸의 구멍**을 낸다. 통로 옆은 벽이 없어도 된다(타고 가다 걸어 나가면 떨어진다).

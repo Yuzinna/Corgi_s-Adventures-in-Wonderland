@@ -7,8 +7,9 @@ using UnityEngine.Rendering.Universal;
 /// 색 수정: 코기의 색 번짐이 닿으면 켜지는 스위치. 연결된 <see cref="IPowerable"/>(전기벽, 톱날, 색 문, 이동 발판)에 전원 신호를 보낸다.
 /// 번짐이 닿아 있는 동안 서서히 색이 차오르고(스치기만 해서는 켜지지 않는다), 다 차오르면 켜진다.
 ///
-/// - <see cref="CrystalMode.Latch"/>: 한 번 켜지면 방을 나갈 때까지 유지한다. 게이지를 아끼며 한 번에 하나씩 켜는 퍼즐용.
-/// - <see cref="CrystalMode.Hold"/>: 번짐이 닿아 있는 동안만 켜진다. 번짐이 끝나면 꺼지므로 게이지 시간 안에 지나가야 하는 구간용.
+/// - <see cref="CrystalMode.Hold"/>(기본): 번짐이 닿아 있는 동안만 켜진다. 번짐이 끝나면 꺼지므로 게이지 시간 안에 지나가야 하는 구간용.
+///   **문(PoweredGate)을 여는 수정은 Hold로 둔다**(빛이 닿아 있는 동안만 열리고 아니면 닫힌다). 그래서 수정은 문에서 번짐 반경(4.9칸) 안에 놓는다.
+/// - <see cref="CrystalMode.Latch"/>: 한 번 켜지면 방을 나갈 때까지 유지한다. 승강 발판처럼 켜 두고 타는 장치용.
 /// - 신호는 켜짐 = 전원 공급이다. 전기벽처럼 "켜지면 꺼져야" 하는 대상은 <see cref="invertSignal"/>을 켠다.
 ///
 /// 방 상태는 입장할 때마다 초기화되므로 저장하지 않는다(PowerSwitch와 같다). 구멍으로 색이 돌아온 전체 복원에도 반응한다.
@@ -29,8 +30,8 @@ public class ColorCrystal : MonoBehaviour
 	[Tooltip("신호를 받을 장치. IPowerable을 구현한 컴포넌트(예: ElectricBarrier, RailSaw, PoweredGate, PoweredMover)를 끌어다 놓는다.")]
 	[SerializeField] private List<MonoBehaviour> targets = new List<MonoBehaviour>();
 
-	[Tooltip("Latch: 한 번 켜지면 유지. Hold: 번짐이 닿아 있는 동안만 켜짐.")]
-	[SerializeField] private CrystalMode mode = CrystalMode.Latch;
+	[Tooltip("Hold: 번짐이 닿아 있는 동안만 켜짐(기본, 문은 이것으로). Latch: 한 번 켜지면 방을 나갈 때까지 유지.")]
+	[SerializeField] private CrystalMode mode = CrystalMode.Hold;
 
 	[Tooltip("켜면 신호를 뒤집는다: 수정이 켜짐 = 대상 꺼짐. 전기벽이나 톱날을 끄는 수정에 쓴다.")]
 	[SerializeField] private bool invertSignal;

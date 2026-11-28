@@ -268,10 +268,10 @@ public static class RoomBuilder
 		P(CategoryHazard, "구형 전기벽 (ElectricWall)", "Hazards/ElectricWall/ElectricWall.prefab", "구형. 새 방에서는 위의 전기벽(ElectricBarrier)을 쓴다.");
 
 		// ---- 색 번짐 사물
-		P(CategoryColor, "색 발판 (ColorPlatform)", "Puzzle/ColorProps/ColorPlatform.prefab", "평소엔 흐릿해서 지나가고, 색이 닿으면 밟을 수 있다.");
-		P(CategoryColor, "회색 벽 (GrayWall)", "Puzzle/ColorProps/GrayWall.prefab", "평소엔 단단한 벽이고, 색이 닿으면 사라진다.");
-		P(CategoryColor, "색 수정 (ColorCrystal)", "Puzzle/ColorProps/ColorCrystal.prefab", "번짐을 0.4초 받으면 켜져서 Targets에 신호를 보낸다. Latch/Hold, Invert Signal.");
-		P(CategoryColor, "전원 문 (PoweredGate)", "Puzzle/ColorProps/PoweredGate.prefab", "수정이 켜면 열린다. Start Powered를 끈다.");
+		P(CategoryColor, "색 발판 (ColorPlatform)", "Puzzle/ColorProps/ColorPlatform.prefab", "평소엔 보이지 않고 지나가며, 색이 닿으면 나타나 밟을 수 있다.");
+		P(CategoryColor, "회색 벽 (GrayWall)", "Puzzle/ColorProps/GrayWall.prefab", "평소엔 단단한 벽이고, 색이 닿으면 완전히 사라진다.");
+		P(CategoryColor, "색 수정 (ColorCrystal)", "Puzzle/ColorProps/ColorCrystal.prefab", "번짐을 0.4초 받으면 켜져서 Targets에 신호를 보낸다. 기본 Hold(닿는 동안만), 켜 둘 장치만 Latch. Invert Signal.");
+		P(CategoryColor, "전원 문 (PoweredGate)", "Puzzle/ColorProps/PoweredGate.prefab", "수정이 빛나는 동안만 열린다(수정은 문에서 4.9칸 안에). Start Powered를 끈다.");
 		P(CategoryColor, "이동 발판 (PoweredMover)", "Puzzle/ColorProps/PoweredMover.prefab", "수정이 켠 동안 왕복한다. Start Powered를 끈다.");
 		P(CategoryColor, "꽃 점프대 (ColorBouncePad)", "Puzzle/ColorProps/ColorBouncePad.prefab", "색이 닿으면 피어난다. 위에 점프로 올라서면 약 3.3칸 높이로 튕긴다.");
 		P(CategoryColor, "색 조명 (ColorLamp)", "Puzzle/ColorProps/ColorLamp.prefab", "색이 닿으면 서서히 켜지는 조명.");

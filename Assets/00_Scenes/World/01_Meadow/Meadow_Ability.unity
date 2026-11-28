@@ -2087,6 +2087,10 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8644303785091669470, guid: 7ae78ee8731531a4b907cadf81b594e9, type: 3}
+      propertyPath: mode
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8644303785091669470, guid: 7ae78ee8731531a4b907cadf81b594e9, type: 3}
       propertyPath: targets.Array.size
       value: 1
       objectReference: {fileID: 0}

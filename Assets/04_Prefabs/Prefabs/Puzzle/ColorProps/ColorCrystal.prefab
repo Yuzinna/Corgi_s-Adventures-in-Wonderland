@@ -105,7 +105,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ColorCrystal
   targets: []
-  mode: 0
+  mode: 1
   invertSignal: 0
   threshold: 0.5
   chargeSeconds: 0.4
