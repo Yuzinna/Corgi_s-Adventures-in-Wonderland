@@ -117,6 +117,12 @@ public class PlayerAbilities : MonoBehaviour
 				return false;
 			}
 
+			// 이동이 잠긴 동안(대화, 이벤트 연출, 운행 중인 엘리베이터 등)에는 뒤집어서 그 자리를 벗어날 수 없다.
+			if (_player != null && _player.IsMovementLocked)
+			{
+				return false;
+			}
+
 			GravityManager gravity = GravityManager.Instance;
 			return gravity != null && !gravity.IsDirectionLocked && !_flipSpent;
 		}

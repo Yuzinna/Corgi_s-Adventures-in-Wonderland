@@ -12,8 +12,11 @@ using UnityEngine.Rendering.Universal;
 ///   (아래에 있으면 위로, 위에 있으면 아래로). 걸어서 지나가기만 하면 출발하지 않는다.
 ///   도착한 뒤에는 한 번 내렸다가 다시 올라서야 되돌아간다(바닥판 위에서 걷기만 해서는 되돌아가지 않는다).
 /// - 층마다 있는 호출 발판(<see cref="ElevatorCallPlate"/>, 자식)을 밟으면 반대쪽 끝에 있던 엘리베이터가 그 층으로 온다.
-/// - 위에 올라선 코기와 상자는 함께 실려 간다(<see cref="PlatformRiders"/>). 탄 채로 걸을 수 있고, 통로 밖으로 걸어 나가면 떨어진다.
+/// - 위에 올라선 코기와 상자는 함께 실려 간다(<see cref="PlatformRiders"/>).
+/// - 올라가거나 내려가는 동안에는 탄 코기가 내릴 수 없다: 이동 잠금(<see cref="PlayerLogic.LockMovement"/>)으로 걷기와 점프를 막고,
+///   이동이 잠긴 동안에는 중력 반전도 쓸 수 없다(<see cref="PlayerAbilities.CanUse"/>). 도착하면 풀린다.
 /// - 길이 막히면(내려가는 자리에 코기나 상자가 있다, 탄 것이 천장이나 구멍 가장자리에 걸린다) 그 자리에서 기다렸다가 비키면 다시 간다(끼임 방지).
+///   기다리는 동안에는 잠금을 풀어서, 막은 것을 치우러 내릴 수 있다(갇히지 않게). 다시 출발할 때 아직 타고 있으면 다시 잠근다.
 /// - 방에 들어올 때마다 처음 끝(<see cref="startAtTop"/>)에서 시작한다. 전원은 레버의 플래그로 남긴다.
 ///
 /// 놓는 법: 루트를 통로 가운데, 아래층 바닥 윗면에 놓는다(바닥판 3칸이라 x는 칸 중심 x.5). 바닥판은 1칸 두께이고 윗면이 바닥과 같은 높이라서
@@ -128,6 +131,7 @@ public class Elevator : MonoBehaviour, IPowerable
 	private Vector3 _carVisualBase;
 	private float _pulleyTimer;
 	private int _pulleyFrame;
+	private PlayerLogic _lockedRider;
 
 	/// <summary>전원이 들어와 있다(신호 또는 플래그).</summary>
 	public bool IsPowered => _signal || (!string.IsNullOrEmpty(poweredByFlag) && GameFlags.Has(poweredByFlag));
@@ -144,6 +148,9 @@ public class Elevator : MonoBehaviour, IPowerable
 
 	/// <summary>코기가 바닥판에 완전히 올라서 있다(시험과 디버깅용).</summary>
 	public bool IsPlayerStanding => _playerStanding;
+
+	/// <summary>움직이는 동안 탄 코기를 묶어 두고 있다(시험과 디버깅용).</summary>
+	public bool IsHoldingRider => _lockedRider != null;
 
 	public float TravelHeight => travelHeight;
 
@@ -204,6 +211,9 @@ public class Elevator : MonoBehaviour, IPowerable
 
 	private void OnDisable()
 	{
+		// 운행 도중에 꺼지거나 방을 떠나도 코기가 잠긴 채로 남지 않게 한다.
+		ReleaseRider();
+
 		if (loopSource != null && loopSource.isPlaying)
 		{
 			loopSource.Stop();
@@ -257,7 +267,60 @@ public class Elevator : MonoBehaviour, IPowerable
 			car.MovePosition(new Vector2(_base.x, _base.y + _ride.Position));
 		}
 
+		UpdateRiderLock();
 		UpdateLockedNotice(still);
+	}
+
+	/// <summary>
+	/// 올라가거나 내려가는 동안 탄 코기를 묶어 둔다(내릴 수 없다). 출발하는 순간(또는 움직이는 바닥판에 떨어져 올라탄 순간) 잠그고,
+	/// 도착하거나 길이 막혀 기다리는 동안에는 푼다. 한 번 잠근 코기는 바닥판 위 판정이 잠깐 흔들려도 도착할 때까지 묶어 둔다.
+	/// </summary>
+	private void UpdateRiderLock()
+	{
+		bool travelling = _ride.Phase == ElevatorPhase.Moving && !_ride.IsHeld;
+		if (!travelling)
+		{
+			ReleaseRider();
+			return;
+		}
+
+		if (_lockedRider != null)
+		{
+			return;
+		}
+
+		PlayerLogic rider = FindRidingPlayer();
+		if (rider != null)
+		{
+			rider.LockMovement(this);
+			_lockedRider = rider;
+		}
+	}
+
+	private void ReleaseRider()
+	{
+		if (_lockedRider != null)
+		{
+			_lockedRider.UnlockMovement(this);
+		}
+
+		_lockedRider = null;
+	}
+
+	/// <summary>바닥판에 실려 가는 코기(한쪽 발만 걸쳐도). 없으면 null.</summary>
+	private PlayerLogic FindRidingPlayer()
+	{
+		for (int i = 0; i < _riders.Count; i++)
+		{
+			Rigidbody2D body = _riders[i];
+			PlayerLogic player = body != null ? body.GetComponent<PlayerLogic>() : null;
+			if (player != null)
+			{
+				return player;
+			}
+		}
+
+		return null;
 	}
 
 	/// <summary>바닥판 위에 몸 전체로 올라서 있는 코기(평소 중력). 한쪽 발만 걸쳤거나 없으면 null.</summary>

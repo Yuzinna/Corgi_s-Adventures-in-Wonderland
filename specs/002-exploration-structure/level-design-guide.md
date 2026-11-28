@@ -104,7 +104,7 @@ GetAbilityEvent    ← StoryEvent (Trigger=Interact, Once=Persistent) + 트리�
 | `Hazards/ElectricWall/PowerSwitch` | E로 켜고 끄는 레버. `Targets`에 대상을 끌어 놓는다(불꽃이 닿아도 눌린다). `One Way`를 켜면 한 번만 켜지는 지름길 레버가 되고, `On Flag Id`로 영구히 남긴다 |
 | `Hazards/RailSaw/RailSaw_{Meadow,Cave,Mountain}` | 레일 톱날(초원은 가시 열매). 상자가 막으면 멈춘다. 바닥에 올리려면 중심을 바닥 윗면 + 0.75에 둔다 |
 | `Puzzle/CrumblingFloor/CrumblingFloor` | 올라서면 0.5초 뒤 무너지는 발판. `Width`로 폭. 아래에 바닥이 없으면 부활한다 |
-| `Puzzle/Elevator/Elevator`, `ElevatorLever` | **레버로 작동시키는 엘리베이터**(다크소울식 지름길). 레버를 당기기 전에는 움직이지 않고, 당긴 뒤에는 올라서서 멈추면 0.4초 뒤 반대쪽 층으로 간다. 층마다 통로 옆의 호출 발판을 밟으면 불러온다. 놓는 법은 아래 |
+| `Puzzle/Elevator/Elevator`, `ElevatorLever` | **레버로 작동시키는 엘리베이터**(다크소울식 지름길). 레버를 당기기 전에는 움직이지 않고, 당긴 뒤에는 올라서서 멈추면 0.4초 뒤 반대쪽 층으로 간다. 움직이는 동안에는 내릴 수 없다(걷기, 점프, 중력 반전이 막힌다). 층마다 통로 옆의 호출 발판을 밟으면 불러온다. 놓는 법은 아래 |
 | `Puzzle/IronGate/IronGate`, `IronGateLever` | **레버로 여닫는 쇠창살 문**. 레버를 당기면 창살이 천장 덮개 속으로 올라가고(3칸 1.2초), 다시 당기면 쾅 닫힌다(약 0.45초). 닫혀 있으면 코기, 상자, **레이저**를 막는다. 놓는 법은 아래 |
 | `Puzzle/ColorProps/*` | **번짐이 닿으면 반응하는 사물**: `ColorPlatform`(닿으면 밟을 수 있음), `GrayWall`(닿으면 사라짐), `ColorCrystal`(`Targets`에 신호, `Latch`/`Hold`/`Invert Signal`), `PoweredGate`, `PoweredMover`(둘 다 `Start Powered` 끔), `ColorBouncePad`(위에 점프로 올라서야 튕김), `ColorLamp` |
 
