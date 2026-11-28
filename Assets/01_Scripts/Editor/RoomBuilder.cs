@@ -29,6 +29,7 @@ public static class RoomBuilder
 	public const string CategoryDoor = "문과 이동";
 	public const string CategoryDialogue = "대사와 이벤트";
 	public const string CategoryItem = "아이템과 능력";
+	public const string CategoryCollect = "수집 (잃어버린 주민)";
 	public const string CategoryHazard = "위험물";
 	public const string CategoryColor = "색 번짐 사물";
 	public const string CategoryPuzzle = "퍼즐 장치 (기존)";
@@ -37,7 +38,7 @@ public static class RoomBuilder
 	/// <summary>버튼을 보여 주는 순서.</summary>
 	public static readonly string[] Categories =
 	{
-		CategoryRoom, CategoryDoor, CategoryDialogue, CategoryItem, CategoryHazard, CategoryColor, CategoryPuzzle, CategoryDecor,
+		CategoryRoom, CategoryDoor, CategoryDialogue, CategoryItem, CategoryCollect, CategoryHazard, CategoryColor, CategoryPuzzle, CategoryDecor,
 	};
 
 	/// <summary>어디에 만들지. Parent가 null이면 씬 맨 위에 만든다.</summary>
@@ -235,6 +236,14 @@ public static class RoomBuilder
 		Add(CategoryItem, "플래그 아이템 (FlagPickup)", "닿으면 영구히 사라지고 플래그를 켠다(문구 없음). 그림은 임시다.", CreateFlagPickup);
 		Add(CategoryItem, "능력 봉인 구역", "트리거 안에서 능력(중력 반전, 번짐)을 못 쓴다. 퍼즐 방 보호용. 크기를 방에 맞춘다.", CreateAbilityBlockZone);
 		P(CategoryItem, "챕터 끝 틈 (RiftPlug)", "World/Rift/RiftPlug.prefab", "슬라임이 막는 심상의 틈. Restored Flag Id를 지역에 맞게 바꾼다. 챕터 끝 방에 하나.");
+
+		// ---- 수집: 잃어버린 주민 (프리팹은 메뉴 Corgi/Setup Lost Villagers가 만든다)
+		foreach (LostVillagerSetup.Villager villager in LostVillagerSetup.Villagers)
+		{
+			P(CategoryCollect, villager.Name, LostVillagerSetup.LostPrefabRelative(villager),
+				"숨겨진 길에 놓는 원래 허브 마을의 주민. E로 말을 걸면 고맙다고 하고 마을로 돌아간다(" + villager.Flag + "). " +
+				"주민마다 한 곳에만 놓는다. 루트가 발 위치라 바닥 윗면에 그대로 놓는다. 씬 이름을 정한 뒤에 놓는다.");
+		}
 
 		// ---- 위험물
 		P(CategoryHazard, "전기벽 (ElectricBarrier)", "Hazards/ElectricWall/ElectricBarrier.prefab", "Length로 길이를 정한다. 상자로 막으면 뒤가 안전하다. 세로로 쓰려면 90도 회전.");

@@ -96,6 +96,7 @@ GetAbilityEvent    ← StoryEvent (Trigger=Interact, Once=Persistent) + 트리�
 |---|---|
 | `Abilities/Ability/AbilityPickup_GravityFlip` | 닿으면 능력을 주고 영구히 사라진다. `Ability Id`를 고른다 |
 | `World/Rift/RiftPlug` | **챕터 끝 심상의 틈**(슬라임이 막고 색 파동). `Restored Flag Id`를 지역에 맞게 바꾼다 |
+| `Characters/Villagers/Lost/LostVillager_*` | **잃어버린 주민**(수집 요소 10명). 숨겨진 길의 바닥 윗면에 그대로 놓으면, E로 말을 걸 때 고맙다고 하고 허브 마을로 돌아간다. 주민마다 한 곳에만 놓는다(Room Builder '수집' 칸) |
 | `World/Torch/Torch`, `World/Decor/Forest*` | 횃불, 숲 장식. 장식은 **바닥 윗면 y에 그대로**(피벗이 바닥 중앙), 초원 전용 색 |
 | `World/Backgrounds/*` | 방 배경(숲, 동굴, 산맥, 구름) |
 | `Hazards/ThornBarrier/ThornBarrier`, `WoodLever` | **초원용** 가시덩굴 벽과 나무 레버(전기벽, 전원 스위치와 동작이 같고 그림만 다르다). 초원 방에는 아래 전기벽 대신 이것을 쓴다 |

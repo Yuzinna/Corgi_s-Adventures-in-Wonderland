@@ -43,6 +43,20 @@ public static class FlagIds
 	/// <summary>갇힌 이를 구했다. 능력 방(Cave_Ability)으로 가는 문을 여는 조건이다. 영구.</summary>
 	public const string NpcCaveCaptiveFreed = "npc_cave_captive_freed";
 
+	// 잃어버린 주민(수집 요소). 숨겨진 길에서 찾아 말을 걸면 고맙다고 하고 허브 마을로 돌아간다. 형식은 npc_{이름}_rescued다.
+	// 켜는 쪽은 잃어버린 주민 프리팹(LostVillager_*)의 SetFlagStep, 읽는 쪽은 허브의 HubVillager_*(FlagGate)다.
+	// 전체 목록과 찾은 수는 LostVillagers가 갖고 있다. 주민을 더하면 여기와 LostVillagers.RescuedFlags에 같이 더한다.
+	public const string VillagerGhostRescued = "npc_ghost_rescued";
+	public const string VillagerSpacemanRescued = "npc_spaceman_rescued";
+	public const string VillagerPotatoRescued = "npc_potato_rescued";
+	public const string VillagerDuckRescued = "npc_duck_rescued";
+	public const string VillagerRobotRescued = "npc_robot_rescued";
+	public const string VillagerDiceRescued = "npc_dice_rescued";
+	public const string VillagerSockRescued = "npc_sock_rescued";
+	public const string VillagerDinoRescued = "npc_dino_rescued";
+	public const string VillagerCrayonRescued = "npc_crayon_rescued";
+	public const string VillagerYarnRescued = "npc_yarn_rescued";
+
 	/// <summary>
 	/// 퍼즐 방을 한 번 풀었다(영구). 형식은 puzzle_{씬 이름}_solved다. 풀린 방은 다시 들어와도 보상 문이 처음부터 열려 있다.
 	/// 퍼즐 오브젝트(상자, 스위치, 열쇠)는 방에 들어올 때마다 초기화되고 이 플래그만 남는다.
