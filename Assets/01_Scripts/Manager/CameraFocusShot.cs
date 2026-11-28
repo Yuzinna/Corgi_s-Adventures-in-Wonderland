@@ -14,6 +14,8 @@ public interface ICameraFocusTarget
 
 /// <summary>
 /// 잠깐 카메라를 다른 곳으로 옮겨 클로즈업해 보여 주고 돌아오는 연출(레버를 당겼을 때 작동한 장치를 보여 주기 등).
+/// <see cref="BeginPan"/>은 다른 방식이다: 시작 지점으로 바로 끊어 옮긴 뒤 목표(보통 코기)까지 천천히 내려오고 원래 카메라로 돌아간다
+/// (허브에 처음 들어올 때 위에서 내려오는 장면, CameraPanStep).
 ///
 /// 방식: 우선순위가 높은 Cinemachine 카메라를 잠깐 하나 더 띄워 Brain이 블렌드로 옮겨 가게 하고, 끄면 원래 카메라(계속 코기를 따라가고
 /// 있다)로 블렌드해 돌아온다. 원래 카메라는 건드리지 않으므로 돌아올 때 화면이 튀지 않는다. 방 경계(Confiner2D)는 원래 카메라의 것을 그대로 쓴다.
@@ -70,6 +72,10 @@ public sealed class CameraFocusShot : MonoBehaviour, IInteractable
 	private bool _blendSaved;
 	private bool _arrived;
 	private bool _cleaned;
+	private bool _isPan;
+	private Vector3 _panFrom;
+	private Transform _panTarget;
+	private float _panSeconds;
 
 	/// <summary>
 	/// 연출을 시작한다. 카메라(Brain, Cinemachine 카메라)가 없거나 다른 연출이 돌고 있으면 시작하지 않고 false를 돌려준다
@@ -77,31 +83,92 @@ public sealed class CameraFocusShot : MonoBehaviour, IInteractable
 	/// </summary>
 	public static bool Begin(object owner, Bounds focus, PlayerLogic player, Action onArrived, Settings settings)
 	{
-		if (owner == null)
+		if (owner == null || !TryFindCameras(out CinemachineBrain brain, out CinemachineCamera main)
+			|| !CameraFocusSequenceLock.TryAcquire(owner))
 		{
 			return false;
 		}
 
+		// 대상 범위 + 여백에 맞춘 크기. 너무 가까이 다가가지 않고(MinOrthographicSize), 원래보다 멀어지지 않는다.
+		float aspect = Camera.main != null ? Camera.main.aspect : 16f / 9f;
+		float fit = Mathf.Max(focus.extents.y + settings.Padding, (focus.extents.x + settings.Padding) / Mathf.Max(0.1f, aspect));
+		float size = Mathf.Clamp(fit, settings.MinOrthographicSize, Mathf.Max(settings.MinOrthographicSize, main.Lens.OrthographicSize));
+		CinemachineConfiner2D mainConfiner = main.GetComponent<CinemachineConfiner2D>();
+		if (mainConfiner != null && mainConfiner.enabled)
+		{
+			size = CameraConfinerUtility.ClampOrthographicSize(size, mainConfiner);
+		}
+
+		CameraFocusShot shot = Create(owner, focus.center, size, player, onArrived, settings, brain, main,
+			new CinemachineBlendDefinition(CinemachineBlendDefinition.Styles.EaseInOut, Mathf.Max(0.01f, settings.MoveSeconds)));
+		shot._focus = focus;
+		shot.StartCoroutine(shot.RunFocus());
+		return true;
+	}
+
+	/// <summary>
+	/// 시작 지점(from)으로 카메라를 바로 옮긴 뒤(끊어서) seconds 동안 target까지 내려오고, 원래 카메라로 settings.ReturnSeconds 동안 돌아간다.
+	/// 화면 크기는 원래 카메라와 같고 방 경계 안에 머문다. 시작하지 못하면 null. 끝나면 돌려준 오브젝트가 지워진다(null이 된다).
+	/// </summary>
+	public static CameraFocusShot BeginPan(object owner, Vector3 from, Transform target, float seconds, PlayerLogic player, Settings settings)
+	{
+		if (owner == null || target == null || !TryFindCameras(out CinemachineBrain brain, out CinemachineCamera main)
+			|| !CameraFocusSequenceLock.TryAcquire(owner))
+		{
+			return null;
+		}
+
+		CameraFocusShot shot = Create(owner, from, main.Lens.OrthographicSize, player, null, settings, brain, main,
+			new CinemachineBlendDefinition(CinemachineBlendDefinition.Styles.Cut, 0f));
+		shot._isPan = true;
+		shot._panFrom = from;
+		shot._panTarget = target;
+		shot._panSeconds = Mathf.Max(0.1f, seconds);
+		shot.StartCoroutine(shot.RunPan());
+		return shot;
+	}
+
+	/// <summary>지금 방의 카메라 경계(원래 카메라의 Confiner2D 범위). 없으면 false.</summary>
+	public static bool TryGetRoomBounds(out Bounds bounds)
+	{
+		bounds = default;
+		if (!TryFindCameras(out _, out CinemachineCamera main))
+		{
+			return false;
+		}
+
+		CinemachineConfiner2D confiner = main.GetComponent<CinemachineConfiner2D>();
+		if (confiner == null || confiner.BoundingShape2D == null)
+		{
+			return false;
+		}
+
+		bounds = confiner.BoundingShape2D.bounds;
+		return true;
+	}
+
+	private static bool TryFindCameras(out CinemachineBrain brain, out CinemachineCamera main)
+	{
 		Camera mainCamera = Camera.main;
-		CinemachineBrain brain = mainCamera != null ? mainCamera.GetComponent<CinemachineBrain>() : null;
-		CinemachineCamera main = brain != null ? brain.ActiveVirtualCamera as CinemachineCamera : null;
+		brain = mainCamera != null ? mainCamera.GetComponent<CinemachineBrain>() : null;
+		main = brain != null ? brain.ActiveVirtualCamera as CinemachineCamera : null;
 		if (main == null)
 		{
 			main = FindFirstObjectByType<CinemachineCamera>();
 		}
 
-		if (brain == null || main == null || !CameraFocusSequenceLock.TryAcquire(owner))
-		{
-			return false;
-		}
+		return brain != null && main != null;
+	}
 
+	private static CameraFocusShot Create(object owner, Vector3 position, float size, PlayerLogic player, Action onArrived, Settings settings,
+		CinemachineBrain brain, CinemachineCamera main, CinemachineBlendDefinition enterBlend)
+	{
 		GameObject go = new GameObject("CameraFocusShot");
 		go.SetActive(false);
 		CameraFocusShot shot = go.AddComponent<CameraFocusShot>();
-		shot.Setup(owner, focus, player, onArrived, settings, brain, main, mainCamera.aspect);
+		shot.Setup(owner, position, size, player, onArrived, settings, brain, main, enterBlend);
 		go.SetActive(true);
-		shot.StartCoroutine(shot.Run());
-		return true;
+		return shot;
 	}
 
 	/// <summary>대상들의 보여 줄 범위를 합친다. 켜져 있는 대상이 하나도 없으면 false.</summary>
@@ -168,26 +235,18 @@ public sealed class CameraFocusShot : MonoBehaviour, IInteractable
 
 	// ------------------------------------------------------------------ 연출
 
-	private void Setup(object owner, Bounds focus, PlayerLogic player, Action onArrived, Settings settings,
-		CinemachineBrain brain, CinemachineCamera main, float aspect)
+	private void Setup(object owner, Vector3 position, float size, PlayerLogic player, Action onArrived, Settings settings,
+		CinemachineBrain brain, CinemachineCamera main, CinemachineBlendDefinition enterBlend)
 	{
 		_owner = owner;
-		_focus = focus;
 		_player = player;
 		_onArrived = onArrived;
 		_settings = settings;
 		_brain = brain;
 
-		// 원래 카메라보다 우선순위가 높은 카메라를 대상 가운데에 둔다. 렌즈는 원래 카메라를 따르고 크기만 대상에 맞춰 줄인다.
+		// 원래 카메라보다 우선순위가 높은 카메라를 그 자리에 둔다. 렌즈는 원래 카메라를 따르고 크기만 바꾼다.
 		CinemachineConfiner2D mainConfiner = main.GetComponent<CinemachineConfiner2D>();
-		float fit = Mathf.Max(focus.extents.y + settings.Padding, (focus.extents.x + settings.Padding) / Mathf.Max(0.1f, aspect));
-		float size = Mathf.Clamp(fit, settings.MinOrthographicSize, Mathf.Max(settings.MinOrthographicSize, main.Lens.OrthographicSize));
-		if (mainConfiner != null && mainConfiner.enabled)
-		{
-			size = CameraConfinerUtility.ClampOrthographicSize(size, mainConfiner);
-		}
-
-		transform.position = new Vector3(focus.center.x, focus.center.y, main.transform.position.z);
+		transform.position = new Vector3(position.x, position.y, main.transform.position.z);
 		_camera = gameObject.AddComponent<CinemachineCamera>();
 		LensSettings lens = main.Lens;
 		lens.OrthographicSize = size;
@@ -204,7 +263,7 @@ public sealed class CameraFocusShot : MonoBehaviour, IInteractable
 
 		_savedBlend = brain.DefaultBlend;
 		_blendSaved = true;
-		brain.DefaultBlend = new CinemachineBlendDefinition(CinemachineBlendDefinition.Styles.EaseInOut, Mathf.Max(0.01f, settings.MoveSeconds));
+		brain.DefaultBlend = enterBlend;
 
 		if (_player != null)
 		{
@@ -213,14 +272,41 @@ public sealed class CameraFocusShot : MonoBehaviour, IInteractable
 		}
 	}
 
-	private IEnumerator Run()
+	private IEnumerator RunFocus()
 	{
 		yield return new WaitForSeconds(_settings.MoveSeconds);
 
 		Arrive();
 		StartCoroutine(SparkleBurst(_focus));
 		yield return new WaitForSeconds(_settings.HoldSeconds);
+		yield return ReturnAndFinish();
+	}
 
+	private IEnumerator RunPan()
+	{
+		// Brain이 이 카메라로 끊어 옮기기를 기다린다.
+		yield return null;
+		yield return null;
+
+		float z = transform.position.z;
+		float elapsed = 0f;
+		while (elapsed < _panSeconds && _panTarget != null)
+		{
+			elapsed += Time.deltaTime;
+			float t = Mathf.Clamp01(elapsed / _panSeconds);
+			float eased = t * t * (3f - 2f * t);
+			Vector3 to = _panTarget.position;
+			Vector3 p = Vector3.Lerp(_panFrom, to, eased);
+			transform.position = new Vector3(p.x, p.y, z);
+			yield return null;
+		}
+
+		Arrive();
+		yield return ReturnAndFinish();
+	}
+
+	private IEnumerator ReturnAndFinish()
+	{
 		if (_brain != null)
 		{
 			_brain.DefaultBlend = new CinemachineBlendDefinition(CinemachineBlendDefinition.Styles.EaseInOut, Mathf.Max(0.01f, _settings.ReturnSeconds));

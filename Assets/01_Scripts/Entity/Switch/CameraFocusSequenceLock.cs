@@ -14,6 +14,12 @@ public static class CameraFocusSequenceLock
 			return false;
 		}
 
+		// 풀지 못한 채 파괴된 소유자(방을 떠나며 지워진 연출 등)의 잠금은 없는 것으로 본다.
+		if (_owner is UnityEngine.Object unityOwner && unityOwner == null)
+		{
+			_owner = null;
+		}
+
 		if (_owner == null || _owner == owner)
 		{
 			_owner = owner;
