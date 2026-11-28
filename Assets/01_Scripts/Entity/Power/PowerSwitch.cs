@@ -8,6 +8,11 @@ using UnityEngine;
 ///
 /// 한 번만 켜지는 레버(<see cref="oneWay"/>, 엘리베이터 레버 같은 지름길 장치): 켠 뒤로는 끌 수 없고 E 대상에서도 빠진다.
 /// <see cref="onFlagId"/>를 채우면 켜는 순간 그 플래그를 켜서(영구) 방에 다시 들어와도 켜진 채로 시작한다.
+///
+/// 카메라 연출(<see cref="focusCamera"/>): 코기가 E로 당기면 카메라가 작동시킨 대상(켜져 있는 것만)으로 옮겨 가 클로즈업하고,
+/// 도착한 순간 대상에 신호를 보내 작동하는 모습을 보여 준 뒤 돌아온다(<see cref="CameraFocusShot"/>). 레버 그림과 소리는 바로 바뀐다.
+/// 기본은 이 방에서 처음 당길 때만 보여 준다(퍼즐처럼 여러 번 당기는 레버가 번거롭지 않게). 불꽃이 누를 때는 연출 없이 바로 신호를 보낸다.
+/// WoodLever, ElevatorLever, IronGateLever는 이 프리팹의 변형이라 모두 같다.
 /// </summary>
 [RequireComponent(typeof(Collider2D))]
 public class PowerSwitch : MonoBehaviour, IInteractable, IFireActivatable
@@ -41,8 +46,24 @@ public class PowerSwitch : MonoBehaviour, IInteractable, IFireActivatable
 	[Tooltip("연타로 신호가 겹치지 않게 하는 최소 간격(초).")]
 	[SerializeField] private float cooldown = 0.15f;
 
+	[Header("카메라 연출")]
+	[Tooltip("코기가 당기면 카메라가 작동시킨 대상으로 다가가 작동하는 모습을 보여 주고 돌아온다. 대상이 씬에 켜져 있을 때만.")]
+	[SerializeField] private bool focusCamera = true;
+
+	[Tooltip("켜면 이 방에서 처음 당길 때만 보여 준다. 끄면 당길 때마다 보여 준다.")]
+	[SerializeField] private bool focusOnlyFirstTime = true;
+
+	[Tooltip("대상 앞에서 머무르는 시간(초). 문이 다 열리는 것까지 보이게 하려면 늘린다.")]
+	[Min(0.2f)]
+	[SerializeField] private float focusHoldSeconds = 1.2f;
+
+	[Tooltip("카메라가 대상에 도착해 작동하는 순간 재생할 소리(선택). 대상의 소리(문이 열리는 소리 등)는 따로 난다.")]
+	[SerializeField] private AudioClip activatedSfx;
+
 	private bool _isOn;
 	private float _nextAllowedTime;
+	private bool _focusedOnce;
+	private bool _focusing;
 
 	public bool IsOn => _isOn;
 
@@ -75,13 +96,52 @@ public class PowerSwitch : MonoBehaviour, IInteractable, IFireActivatable
 
 	public void Interact(PlayerLogic player)
 	{
-		if (Time.unscaledTime < _nextAllowedTime || IsLatched)
+		if (Time.unscaledTime < _nextAllowedTime || IsLatched || _focusing)
 		{
 			return;
 		}
 
 		_nextAllowedTime = Time.unscaledTime + cooldown;
-		SetOn(!_isOn, true);
+
+		// 코기가 당겼고 보여 줄 대상이 있으면 카메라가 대상에 도착한 순간 신호를 보낸다. 아니면 바로 보낸다.
+		Bounds focusBounds = default;
+		bool focus = player != null && focusCamera && (!focusOnlyFirstTime || !_focusedOnce)
+			&& CameraFocusShot.TryGetFocusBounds(targets, out focusBounds);
+		if (!focus)
+		{
+			SetOn(!_isOn, true);
+			return;
+		}
+
+		ApplyState(!_isOn, true, false);
+		_focusing = true;
+		CameraFocusShot.Settings settings = CameraFocusShot.Settings.Default;
+		settings.HoldSeconds = focusHoldSeconds;
+		bool started = CameraFocusShot.Begin(this, focusBounds, player, OnFocusArrived, settings);
+		if (started)
+		{
+			_focusedOnce = true;
+		}
+		else
+		{
+			OnFocusArrived();
+		}
+	}
+
+	// 카메라가 대상에 도착했다(또는 연출을 못 했다). 미뤄 둔 신호를 보낸다.
+	private void OnFocusArrived()
+	{
+		if (this == null)
+		{
+			return;
+		}
+
+		_focusing = false;
+		SendSignal();
+		if (activatedSfx != null && SfxManager.Instance != null)
+		{
+			SfxManager.Instance.PlaySfx(activatedSfx);
+		}
 	}
 
 	/// <summary>불꽃이 닿으면 눌린다(켜져 있으면 끄고, 꺼져 있으면 켠다). 한 번만 켜지는 레버가 이미 켜져 있으면 무시한다.</summary>
@@ -94,6 +154,12 @@ public class PowerSwitch : MonoBehaviour, IInteractable, IFireActivatable
 
 	public void SetOn(bool on, bool playSfx = false)
 	{
+		ApplyState(on, playSfx, true);
+	}
+
+	// 레버 상태를 바꾼다. sendSignal이 false면 대상에 보내는 신호만 미룬다(카메라 연출이 도착한 뒤 보낸다).
+	private void ApplyState(bool on, bool playSfx, bool sendSignal)
+	{
 		if (_isOn == on || IsLatched)
 		{
 			return;
@@ -101,7 +167,10 @@ public class PowerSwitch : MonoBehaviour, IInteractable, IFireActivatable
 
 		_isOn = on;
 		ApplyVisual();
-		SendSignal();
+		if (sendSignal)
+		{
+			SendSignal();
+		}
 
 		if (_isOn && UsesFlag)
 		{

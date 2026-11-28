@@ -15,15 +15,17 @@ using UnityEngine.Rendering.Universal;
 /// - 위에 올라선 코기와 상자는 함께 실려 간다(<see cref="PlatformRiders"/>).
 /// - 올라가거나 내려가는 동안에는 탄 코기가 내릴 수 없다: 바닥판 양쪽 끝에 보이지 않는 벽(<see cref="guardHeight"/>)이 서서
 ///   바닥판 위에서 좌우로 걷거나 뛸 수는 있지만 밖으로는 나가지 못한다. 벽은 바닥판과 함께 움직이고 코기가 타고 있을 때만 켜진다. 도착하면 사라진다.
-/// - 길이 막히면(내려가는 자리에 코기나 상자가 있다, 탄 것이 천장이나 구멍 가장자리에 걸린다) 그 자리에서 기다렸다가 비키면 다시 간다(끼임 방지).
+/// - 내려가는 바닥판 밑에 타지 않은 코기가 있으면 깔려 죽는다(<see cref="PlayerKill"/>).
+/// - 길이 막히면(내려가는 자리에 상자가 있다, 탄 것이 천장이나 구멍 가장자리에 걸린다) 그 자리에서 기다렸다가 비키면 다시 간다(끼임 방지).
 ///   기다리는 동안에는 벽을 치워서, 막은 것을 치우러 내릴 수 있다(갇히지 않게). 다시 출발할 때 아직 타고 있으면 다시 세운다.
+/// - 레버의 카메라 연출(<see cref="CameraFocusShot"/>)은 바닥판 쪽을 보여 준다(<see cref="ICameraFocusTarget"/>).
 /// - 방에 들어올 때마다 처음 끝(<see cref="startAtTop"/>)에서 시작한다. 전원은 레버의 플래그로 남긴다.
 ///
 /// 놓는 법: 루트를 통로 가운데, 아래층 바닥 윗면에 놓는다(바닥판 3칸이라 x는 칸 중심 x.5). 바닥판은 1칸 두께이고 윗면이 바닥과 같은 높이라서
 /// 아래층 바닥에 폭 3칸, 깊이 1칸의 홈을, 위층 바닥에 폭 3칸의 구멍을 낸다. <see cref="travelHeight"/> = 위층 바닥 윗면 − 아래층 바닥 윗면(정수).
 /// <see cref="pulleyHeight"/>는 도르래가 천장에 닿도록 맞춘다. 호출 발판은 x만 옮긴다(y는 층 높이에 자동으로 맞춘다).
 /// </summary>
-public class Elevator : MonoBehaviour, IPowerable
+public class Elevator : MonoBehaviour, IPowerable, ICameraFocusTarget
 {
 	[Header("이동")]
 	[Tooltip("아래 끝에서 위 끝까지의 높이(칸). 위층 바닥 윗면 − 아래층 바닥 윗면.")]
@@ -90,6 +92,9 @@ public class Elevator : MonoBehaviour, IPowerable
 	[SerializeField] private AudioClip departSfx;
 	[SerializeField] private AudioClip arriveSfx;
 	[SerializeField] private AudioClip lockedSfx;
+
+	[Tooltip("내려가는 바닥판에 코기가 깔릴 때 재생할 소리(선택).")]
+	[SerializeField] private AudioClip crushSfx;
 
 	[Tooltip("움직이는 동안 반복하는 소리. 비워 두면 조용히 움직인다.")]
 	[SerializeField] private AudioClip moveLoopSfx;
@@ -160,6 +165,16 @@ public class Elevator : MonoBehaviour, IPowerable
 	public float TravelHeight => travelHeight;
 
 	public Rigidbody2D Car => car;
+
+	/// <summary>레버의 카메라 연출이 보여 줄 범위: 바닥판(전원이 들어오면 등이 켜지는 곳)과 그 위 코기 키 정도.</summary>
+	public Bounds CameraFocusBounds
+	{
+		get
+		{
+			Vector3 center = car != null ? car.transform.position : transform.position;
+			return new Bounds(center + new Vector3(0f, 0.5f, 0f), new Vector3(3f, 2f, 0f));
+		}
+	}
 
 	private float StartPosition => startAtTop ? travelHeight : 0f;
 
@@ -264,7 +279,13 @@ public class Elevator : MonoBehaviour, IPowerable
 		bool blocked = false;
 		if (_ride.Phase == ElevatorPhase.Moving)
 		{
-			blocked = IsPathBlocked(_ride.Direction, maxSpeed * dt + 0.02f);
+			float reach = maxSpeed * dt + 0.02f;
+			if (_ride.Direction < 0)
+			{
+				CrushPlayerBelow(reach);
+			}
+
+			blocked = IsPathBlocked(_ride.Direction, reach);
 		}
 
 		float delta = _ride.Step(dt, _playerStanding, blocked, still);
@@ -394,6 +415,34 @@ public class Elevator : MonoBehaviour, IPowerable
 		}
 
 		return null;
+	}
+
+	/// <summary>
+	/// 내려가는 바닥판 바로 밑(이번 스텝에 닿을 거리)에 타지 않은 코기가 있으면 깔려 죽는다. 죽은 뒤에는 길이 막힌 것으로 보고 그 자리에 선다
+	/// (방이 다시 시작될 때까지). 상자는 죽이지 않고 IsPathBlocked가 기다리게 한다.
+	/// </summary>
+	private void CrushPlayerBelow(float distance)
+	{
+		Bounds deck = carCollider.bounds;
+		Vector2 center = new Vector2(deck.center.x, deck.min.y - distance * 0.5f);
+		Vector2 size = new Vector2(deck.size.x - BlockInset * 2f, distance);
+		ContactFilter2D filter = new ContactFilter2D { useLayerMask = true, layerMask = riderMask, useTriggers = false };
+		int count = Physics2D.OverlapBox(center, size, 0f, filter, _buffer);
+		for (int i = 0; i < count; i++)
+		{
+			Rigidbody2D body = _buffer[i].attachedRigidbody;
+			if (body == null || body == car || _riders.Contains(body))
+			{
+				continue;
+			}
+
+			PlayerLogic player = body.GetComponent<PlayerLogic>();
+			if (player != null)
+			{
+				PlayerKill.TryKill(player.gameObject, crushSfx);
+				return;
+			}
+		}
 	}
 
 	/// <summary>
