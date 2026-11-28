@@ -164,7 +164,7 @@ GetAbilityEvent    ← StoryEvent (Trigger=Interact, Once=Persistent) + 트리�
 5. **숨겨진 방이 카메라 경계 밖이다** → 2초 뒤 부활한다.
 6. **일시정지가 안 뜬다** → 맵을 고치다 `Canvas`(PauseCanvas)를 꺼 두고 안 켰다.
 7. **타일 좌표가 어긋난다** → `WallTilemap` 오프셋(튜토리얼 (-4, -2))을 확인한다.
-8. **숲 장식이 배경에 가려진다** → 배경 프리팹의 `MeshRenderer` 정렬 순서를 −10으로 바꾼다.
+8. **장식이 배경에 가려진다** → 배경 프리팹 4종(숲, 동굴, 산맥, 구름)은 정렬 순서 −100(동굴 −102, −103)이라 그보다 큰 값이면 앞에 그려진다. 그래도 가려지면 장식의 정렬 순서가 −100보다 작은지, 씬에서 배경의 정렬 순서를 덮어쓰지 않았는지 본다(`progress.md` 3-50장).
 9. **플레이한 뒤 커밋할 때** → `InnerWorldColorRestore.mat`(`_Bloom*`, `_Spot*`는 0)과 `ProjectSettings/TimeManager.asset`이 바뀌어 있으면 되돌린다.
 10. **여러 방을 만든 뒤** → `Validate All Rooms`와 `Flags/Report`를 한 번 돌린다.
 11. **타일을 지운 자리에 보이지 않는 벽이 있다** → `Tools/Corgi/Rebuild Tile Colliders`(열린 씬)를 실행하고 저장한다. 지금은 칠하고 지울 때 자동으로 맞춰지고, 플레이에서는 방을 불러올 때 다시 만든다.

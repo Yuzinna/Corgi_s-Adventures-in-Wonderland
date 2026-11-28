@@ -111,7 +111,7 @@ MeshRenderer:
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 0
+  m_SortingOrder: -100
   m_AdditionalVertexStreams: {fileID: 0}
 --- !u!114 &710200000000000002
 MonoBehaviour:
@@ -242,7 +242,7 @@ MeshRenderer:
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 0
+  m_SortingOrder: -100
   m_AdditionalVertexStreams: {fileID: 0}
 --- !u!114 &710200000000000004
 MonoBehaviour:
@@ -408,7 +408,7 @@ MeshRenderer:
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 0
+  m_SortingOrder: -100
   m_AdditionalVertexStreams: {fileID: 0}
 --- !u!114 &710200000000000003
 MonoBehaviour:
@@ -538,5 +538,5 @@ MeshRenderer:
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 0
+  m_SortingOrder: -100
   m_AdditionalVertexStreams: {fileID: 0}

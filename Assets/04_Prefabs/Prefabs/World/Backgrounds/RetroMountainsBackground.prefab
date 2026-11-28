@@ -204,7 +204,7 @@ MeshRenderer:
   m_LightmapParameters: {fileID: 0}
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 0
+  m_SortingOrder: -100
 --- !u!23 &23363928336647004
 MeshRenderer:
   m_ObjectHideFlags: 1
@@ -238,7 +238,7 @@ MeshRenderer:
   m_LightmapParameters: {fileID: 0}
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 0
+  m_SortingOrder: -100
 --- !u!23 &23541025479132464
 MeshRenderer:
   m_ObjectHideFlags: 1
@@ -272,7 +272,7 @@ MeshRenderer:
   m_LightmapParameters: {fileID: 0}
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 0
+  m_SortingOrder: -100
 --- !u!23 &23906642346480058
 MeshRenderer:
   m_ObjectHideFlags: 1
@@ -306,7 +306,7 @@ MeshRenderer:
   m_LightmapParameters: {fileID: 0}
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 0
+  m_SortingOrder: -100
 --- !u!33 &33055148020448574
 MeshFilter:
   m_ObjectHideFlags: 1

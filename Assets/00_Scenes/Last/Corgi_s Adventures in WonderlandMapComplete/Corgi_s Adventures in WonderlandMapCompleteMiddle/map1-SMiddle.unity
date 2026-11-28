@@ -80193,6 +80193,22 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 23961799767399886, guid: 4c549e0063038914599ce4a031970fbb, type: 3}
+      propertyPath: m_SortingOrder
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 23377232524331702, guid: 4c549e0063038914599ce4a031970fbb, type: 3}
+      propertyPath: m_SortingOrder
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 23344199422863618, guid: 4c549e0063038914599ce4a031970fbb, type: 3}
+      propertyPath: m_SortingOrder
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 23667548437016396, guid: 4c549e0063038914599ce4a031970fbb, type: 3}
+      propertyPath: m_SortingOrder
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 1707017725723786, guid: 4c549e0063038914599ce4a031970fbb, type: 3}
       propertyPath: m_Name
       value: RetroCloudsBackground

@@ -307,7 +307,7 @@ public static class RoomBuilder
 		P(CategoryDecor, "그루터기", "World/Decor/ForestStump.prefab", "바닥 윗면 y에 그대로 놓는다.");
 		P(CategoryDecor, "낙엽 더미 A", "World/Decor/ForestLeafPile_A.prefab", "바닥 윗면 y에 그대로 놓는다.");
 		P(CategoryDecor, "낙엽 더미 B", "World/Decor/ForestLeafPile_B.prefab", "바닥 윗면 y에 그대로 놓는다.");
-		P(CategoryDecor, "배경: 숲 (초원)", "World/Backgrounds/RetroForestBackground.prefab", "초원 배경. 장식을 음수 정렬로 두면 가려지므로 배경 MeshRenderer 정렬 순서를 −10으로 바꾼다.");
+		P(CategoryDecor, "배경: 숲 (초원)", "World/Backgrounds/RetroForestBackground.prefab", "초원 배경. 배경 4종은 정렬 순서 −100(동굴 −102, −103)이라 장식(−1~−4)과 배경 타일맵 뒤에 그려진다.");
 		P(CategoryDecor, "배경: 동굴", "World/Backgrounds/cave/CaveBackground.prefab", "동굴 배경(어둡다).");
 		P(CategoryDecor, "배경: 산맥", "World/Backgrounds/RetroMountainsBackground.prefab", "분홍 산맥 배경.");
 		P(CategoryDecor, "배경: 구름", "World/Backgrounds/RetroCloudsBackground.prefab", "구름 배경(최종, 퍼즐).");

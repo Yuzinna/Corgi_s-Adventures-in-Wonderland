@@ -45997,6 +45997,22 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 23204405482392818, guid: 93ec86a88467df946941390d72b3a096, type: 3}
+      propertyPath: m_SortingOrder
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 23363928336647004, guid: 93ec86a88467df946941390d72b3a096, type: 3}
+      propertyPath: m_SortingOrder
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 23541025479132464, guid: 93ec86a88467df946941390d72b3a096, type: 3}
+      propertyPath: m_SortingOrder
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 23906642346480058, guid: 93ec86a88467df946941390d72b3a096, type: 3}
+      propertyPath: m_SortingOrder
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 1443580854569824, guid: 93ec86a88467df946941390d72b3a096, type: 3}
       propertyPath: m_Name
       value: RetroMountainsBackground
