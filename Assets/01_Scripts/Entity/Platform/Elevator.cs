@@ -13,10 +13,10 @@ using UnityEngine.Rendering.Universal;
 ///   도착한 뒤에는 한 번 내렸다가 다시 올라서야 되돌아간다(바닥판 위에서 걷기만 해서는 되돌아가지 않는다).
 /// - 층마다 있는 호출 발판(<see cref="ElevatorCallPlate"/>, 자식)을 밟으면 반대쪽 끝에 있던 엘리베이터가 그 층으로 온다.
 /// - 위에 올라선 코기와 상자는 함께 실려 간다(<see cref="PlatformRiders"/>).
-/// - 올라가거나 내려가는 동안에는 탄 코기가 내릴 수 없다: 이동 잠금(<see cref="PlayerLogic.LockMovement"/>)으로 걷기와 점프를 막고,
-///   이동이 잠긴 동안에는 중력 반전도 쓸 수 없다(<see cref="PlayerAbilities.CanUse"/>). 도착하면 풀린다.
+/// - 올라가거나 내려가는 동안에는 탄 코기가 내릴 수 없다: 바닥판 양쪽 끝에 보이지 않는 벽(<see cref="guardHeight"/>)이 서서
+///   바닥판 위에서 좌우로 걷거나 뛸 수는 있지만 밖으로는 나가지 못한다. 벽은 바닥판과 함께 움직이고 코기가 타고 있을 때만 켜진다. 도착하면 사라진다.
 /// - 길이 막히면(내려가는 자리에 코기나 상자가 있다, 탄 것이 천장이나 구멍 가장자리에 걸린다) 그 자리에서 기다렸다가 비키면 다시 간다(끼임 방지).
-///   기다리는 동안에는 잠금을 풀어서, 막은 것을 치우러 내릴 수 있다(갇히지 않게). 다시 출발할 때 아직 타고 있으면 다시 잠근다.
+///   기다리는 동안에는 벽을 치워서, 막은 것을 치우러 내릴 수 있다(갇히지 않게). 다시 출발할 때 아직 타고 있으면 다시 세운다.
 /// - 방에 들어올 때마다 처음 끝(<see cref="startAtTop"/>)에서 시작한다. 전원은 레버의 플래그로 남긴다.
 ///
 /// 놓는 법: 루트를 통로 가운데, 아래층 바닥 윗면에 놓는다(바닥판 3칸이라 x는 칸 중심 x.5). 바닥판은 1칸 두께이고 윗면이 바닥과 같은 높이라서
@@ -56,6 +56,10 @@ public class Elevator : MonoBehaviour, IPowerable
 	[Header("싣기")]
 	[Tooltip("위에 올라선 것을 찾는 레이어(코기와 상자). 길이 막혔는지 볼 때도 쓴다.")]
 	[SerializeField] private LayerMask riderMask = ~0;
+
+	[Tooltip("움직이는 동안 바닥판 양쪽 끝에 서는 보이지 않는 벽의 높이(칸). 탄 코기가 좌우로는 걸어도 밖으로 나가지 못하게 한다. 점프해도 넘지 못할 만큼 둔다.")]
+	[Min(1f)]
+	[SerializeField] private float guardHeight = 4f;
 
 	[Header("부품 (프리팹에 연결돼 있다)")]
 	[Tooltip("움직이는 바닥판. Kinematic Rigidbody2D. 피벗이 바닥판 윗면 가운데다.")]
@@ -131,7 +135,8 @@ public class Elevator : MonoBehaviour, IPowerable
 	private Vector3 _carVisualBase;
 	private float _pulleyTimer;
 	private int _pulleyFrame;
-	private PlayerLogic _lockedRider;
+	private BoxCollider2D[] _guards;
+	private bool _riderAboard;
 
 	/// <summary>전원이 들어와 있다(신호 또는 플래그).</summary>
 	public bool IsPowered => _signal || (!string.IsNullOrEmpty(poweredByFlag) && GameFlags.Has(poweredByFlag));
@@ -149,8 +154,8 @@ public class Elevator : MonoBehaviour, IPowerable
 	/// <summary>코기가 바닥판에 완전히 올라서 있다(시험과 디버깅용).</summary>
 	public bool IsPlayerStanding => _playerStanding;
 
-	/// <summary>움직이는 동안 탄 코기를 묶어 두고 있다(시험과 디버깅용).</summary>
-	public bool IsHoldingRider => _lockedRider != null;
+	/// <summary>움직이는 동안 바닥판 양쪽의 보이지 않는 벽이 서 있다(시험과 디버깅용).</summary>
+	public bool IsGuardingRider => _riderAboard;
 
 	public float TravelHeight => travelHeight;
 
@@ -196,6 +201,7 @@ public class Elevator : MonoBehaviour, IPowerable
 			loopSource.spatialBlend = 0f;
 		}
 
+		BuildGuards();
 		ApplyPoweredVisual(true);
 		UpdateChains();
 	}
@@ -211,8 +217,9 @@ public class Elevator : MonoBehaviour, IPowerable
 
 	private void OnDisable()
 	{
-		// 운행 도중에 꺼지거나 방을 떠나도 코기가 잠긴 채로 남지 않게 한다.
-		ReleaseRider();
+		// 운행 도중에 꺼져도 벽이 남지 않게 한다.
+		_riderAboard = false;
+		SetGuards(false);
 
 		if (loopSource != null && loopSource.isPlaying)
 		{
@@ -267,44 +274,80 @@ public class Elevator : MonoBehaviour, IPowerable
 			car.MovePosition(new Vector2(_base.x, _base.y + _ride.Position));
 		}
 
-		UpdateRiderLock();
+		UpdateRiderGuard();
 		UpdateLockedNotice(still);
 	}
 
 	/// <summary>
-	/// 올라가거나 내려가는 동안 탄 코기를 묶어 둔다(내릴 수 없다). 출발하는 순간(또는 움직이는 바닥판에 떨어져 올라탄 순간) 잠그고,
-	/// 도착하거나 길이 막혀 기다리는 동안에는 푼다. 한 번 잠근 코기는 바닥판 위 판정이 잠깐 흔들려도 도착할 때까지 묶어 둔다.
+	/// 올라가거나 내려가는 동안 코기가 타고 있으면 바닥판 양쪽 끝의 벽을 세운다(좌우로는 걸어도 밖으로 못 나간다).
+	/// 출발하는 순간(또는 움직이는 바닥판에 떨어져 올라탄 순간) 세우고, 도착하거나 길이 막혀 기다리는 동안에는 치운다.
+	/// 한 번 세운 벽은 코기가 뛰어 바닥판에서 잠깐 떨어져도 도착할 때까지 둔다.
 	/// </summary>
-	private void UpdateRiderLock()
+	private void UpdateRiderGuard()
 	{
 		bool travelling = _ride.Phase == ElevatorPhase.Moving && !_ride.IsHeld;
 		if (!travelling)
 		{
-			ReleaseRider();
+			_riderAboard = false;
+			SetGuards(false);
 			return;
 		}
 
-		if (_lockedRider != null)
+		if (!_riderAboard && FindRidingPlayer() != null)
+		{
+			_riderAboard = true;
+		}
+
+		SetGuards(_riderAboard);
+	}
+
+	/// <summary>
+	/// 바닥판 양쪽 끝에 보이지 않는 벽 두 개를 바닥판의 자식으로 만든다(바닥판과 함께 움직인다). 처음에는 꺼져 있다.
+	/// 안쪽 면이 "올라섰다"고 보는 가로 여유(StandMarginX)만큼 바깥에 있어, 켜지는 순간 코기와 겹치지 않는다.
+	/// 바닥판 Rigidbody에 붙으므로 길 막힘 검사에서는 바닥판의 일부로 보고 건너뛴다.
+	/// </summary>
+	private void BuildGuards()
+	{
+		if (car == null || carCollider == null)
 		{
 			return;
 		}
 
-		PlayerLogic rider = FindRidingPlayer();
-		if (rider != null)
+		const float thickness = 0.1f;
+		Vector2 offset = carCollider.offset;
+		Vector2 size = carCollider.size;
+		float top = offset.y + size.y * 0.5f;
+		float halfWidth = size.x * 0.5f + StandMarginX + thickness * 0.5f;
+
+		_guards = new BoxCollider2D[2];
+		for (int i = 0; i < 2; i++)
 		{
-			rider.LockMovement(this);
-			_lockedRider = rider;
+			GameObject guard = new GameObject(i == 0 ? "RideGuardLeft" : "RideGuardRight");
+			guard.layer = carCollider.gameObject.layer;
+			guard.transform.SetParent(carCollider.transform, false);
+			guard.transform.localPosition = new Vector3(offset.x + (i == 0 ? -halfWidth : halfWidth), top + guardHeight * 0.5f, 0f);
+
+			BoxCollider2D box = guard.AddComponent<BoxCollider2D>();
+			box.size = new Vector2(thickness, guardHeight);
+			box.enabled = false;
+			_guards[i] = box;
 		}
 	}
 
-	private void ReleaseRider()
+	private void SetGuards(bool on)
 	{
-		if (_lockedRider != null)
+		if (_guards == null)
 		{
-			_lockedRider.UnlockMovement(this);
+			return;
 		}
 
-		_lockedRider = null;
+		for (int i = 0; i < _guards.Length; i++)
+		{
+			if (_guards[i] != null && _guards[i].enabled != on)
+			{
+				_guards[i].enabled = on;
+			}
+		}
 	}
 
 	/// <summary>바닥판에 실려 가는 코기(한쪽 발만 걸쳐도). 없으면 null.</summary>
