@@ -152,7 +152,7 @@ GetAbilityEvent    ← StoryEvent (Trigger=Interact, Once=Persistent) + 트리�
 
 ## 5. 예시 씬
 
-- **`World/_Test/`**: 기능 하나를 보여 주는 작은 방이다. `Test_Dialogue`(조사, 막힌 문), `Test_StoryEvent`(이벤트 트리거 5종), `Test_Abilities`, `Test_ColorProps`/`ColorBloom`, `Test_ElectricBarrier`/`RailSaw`/`PathHazards`, `Test_CrumblingFloor`, `Test_Elevator`(엘리베이터: 오른쪽 끝 발판으로 위층에 올라가 레버를 당긴다), `Test_IronGate`(쇠창살 문: 왼쪽 문은 레버로 열고 닫기, 오른쪽 문은 레이저를 막는다). 설정을 따라 하려면 오브젝트를 복사해 붙인다. 시험 씬의 **`ExplorationDebugTools`** 로 **F6** 슬라임 합류, **F7** 거꾸로 발바닥, **F3** 초원 클리어를 토글하고 **F5/F9/F8**로 저장/불러오기/초기화한다.
+- **`World/_Test/`**: 기능 하나를 보여 주는 작은 방이다. `Test_Dialogue`(조사, 막힌 문), `Test_StoryEvent`(이벤트 트리거 5종), `Test_Abilities`, `Test_ColorProps`/`ColorBloom`, `Test_ElectricBarrier`/`RailSaw`/`PathHazards`, `Test_CrumblingFloor`, `Test_Elevator`(엘리베이터: 오른쪽 끝 발판으로 위층에 올라가 레버를 당긴다), `Test_IronGate`(쇠창살 문: 왼쪽 문은 레버로 열고 닫기, 오른쪽 문은 레이저를 막는다). 설정을 따라 하려면 오브젝트를 복사해 붙인다. 시험 씬의 **`ExplorationDebugTools`** 로 **F6** 슬라임 합류, **F7** 거꾸로 발바닥, **F3** 초원 클리어를 토글하고 **F5/F9/F8**로 저장/불러오기/초기화한다. 씬에 아무것도 붙이지 않고 어느 World 방이든 능력을 가진 채 바로 시험하려면 메뉴 **`Tools/Corgi/Play Test/Start With All Abilities`** 를 켠다(체크 표시). `AbilityIds`의 능력 전부(색 번짐은 슬라임 합류)를 가진 채 시작하고, 새 능력을 `AbilityIds`에 더하면 자동으로 포함된다. 켠 값은 끌 때까지 모든 플레이에 적용되고, 플레이를 시작할 때 콘솔에 `[PlayTest]`로 알린다. 플레이 중에 바꾸면 바로 적용된다. `World/` 밖의 씬과 메인 메뉴의 새 게임에는 적용되지 않고, 진행 플래그(챕터 클리어, 재료 등)는 켜지 않는다.
 - **실제 방**: `Meadow_C00`(새 방의 기준), `Meadow_Start 2`(튜토리얼 구성), `Hub_Village`(NPC, `FlagGate`), `Meadow_Rift`(`RiftPlug`), `Meadow_P01`(옛 퍼즐 변환), `Cave_*`(`SLOT_*` 빈 오브젝트가 채울 자리).
 
 ## 6. 자주 하는 실수
