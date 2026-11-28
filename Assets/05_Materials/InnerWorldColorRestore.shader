@@ -18,6 +18,7 @@
 		_BloomRingWidth ("Color Bloom Ring Width", Float) = 0.03
 		_BloomRingSteps ("Color Bloom Ring Steps", Range(0, 8)) = 4
 		_BloomEdgeSteps ("Color Bloom Edge Steps", Range(0, 8)) = 3
+		_BloomStrength ("Color Bloom Strength", Range(0, 1)) = 1
 	}
 
 	SubShader
@@ -54,6 +55,7 @@
 			float _BloomRingWidth;
 			float _BloomRingSteps;
 			float _BloomEdgeSteps;
+			float _BloomStrength;
 
 			float4 Frag(Varyings input) : SV_Target0
 			{
@@ -94,7 +96,10 @@
 				// the value where things wake up, so the drawn edge and the waking edge line up.
 				float edgeSteps = floor(_BloomEdgeSteps + 0.5);
 				bloomMask = edgeSteps >= 1.0 ? floor(bloomMask * edgeSteps + 0.5) / edgeSteps : bloomMask;
-				restoreMask = max(restoreMask, bloomMask);
+				// Strength dims the drawn colour (and the ring) while the bloom is about to run out, so it blinks.
+				// Drawing only: the game logic keeps the full value until the bloom really turns off.
+				float bloomStrength = saturate(_BloomStrength);
+				restoreMask = max(restoreMask, bloomMask * bloomStrength);
 
 				color.rgb = lerp(greyscaleColor, color.rgb, saturate(restoreMask));
 
@@ -107,7 +112,7 @@
 				float rim = rimTail * rimTail * rimFront;
 				float rimSteps = floor(_BloomRingSteps + 0.5);
 				rim = rimSteps >= 1.0 ? floor(rim * rimSteps + 0.5) / rimSteps : rim;
-				color.rgb += _BloomRingColor.rgb * (rim * saturate(_BloomRing) * bloomOn);
+				color.rgb += _BloomRingColor.rgb * (rim * saturate(_BloomRing) * bloomOn * bloomStrength);
 				return color;
 			}
 			ENDHLSL

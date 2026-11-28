@@ -11,19 +11,28 @@ using System;
 /// </summary>
 public sealed class BloomGauge
 {
-	private readonly float _drainSeconds;
-	private readonly float _rechargeSeconds;
-	private readonly float _rechargeDelay;
-	private readonly float _restartThreshold;
+	private float _drainSeconds;
+	private float _rechargeSeconds;
+	private float _rechargeDelay;
+	private float _restartThreshold;
 	private float _delayRemaining;
 
 	public BloomGauge(float drainSeconds = 3.5f, float rechargeSeconds = 6f, float rechargeDelay = 0.35f, float restartThreshold = 0.25f)
+	{
+		SetTiming(drainSeconds, rechargeSeconds, rechargeDelay, restartThreshold);
+		Value = 1f;
+	}
+
+	/// <summary>
+	/// 시간 값을 바꾼다. 남은 양, 켜짐 상태, 진행 중인 충전 지연은 그대로 두고 다음 Tick부터 새 값으로 줄고 찬다.
+	/// 플레이 중에 수치를 조정할 때(AbilityTuning) 쓴다.
+	/// </summary>
+	public void SetTiming(float drainSeconds, float rechargeSeconds, float rechargeDelay, float restartThreshold)
 	{
 		_drainSeconds = Math.Max(0.01f, drainSeconds);
 		_rechargeSeconds = Math.Max(0.01f, rechargeSeconds);
 		_rechargeDelay = Math.Max(0f, rechargeDelay);
 		_restartThreshold = Math.Min(1f, Math.Max(0f, restartThreshold));
-		Value = 1f;
 	}
 
 	/// <summary>남은 양(0 비어 있음 ~ 1 가득).</summary>

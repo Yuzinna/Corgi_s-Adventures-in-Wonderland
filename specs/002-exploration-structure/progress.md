@@ -1,7 +1,7 @@
 # 탐험형 전환 — 진행 현황
 
 기준 설계는 `design.md`(무엇을 만들 것인가)이고, 이 문서는 **어디까지 왔는가**를 적는다.
-작업을 이어갈 때 이 문서를 먼저 읽는다. 마지막 갱신: 2026-11-29(능력을 가진 채 플레이 시작하는 메뉴: 3-52장, 사각 지우기 뒤에 타일 충돌이 남던 진짜 원인: 3-51장, 배경 프리팹이 장식을 가리지 않게: 3-50장), 2026-11-28(거꾸로 발바닥을 반전 표시 위에서 E로, 방 단위 허용 삭제: 3-49장, 허브 첫 입장 연출과 게임 로고: 3-48장, 레버를 당기면 카메라가 대상을 보여 줌, 엘리베이터 깔림: 3-47장, 거꾸로 발바닥은 반전 표시 위에서만: 3-46장, 타일을 지운 자리에 남는 보이지 않는 벽: 3-45장, 잃어버린 주민 수집 요소: 3-44장, 횃불과 광석 빛이 원래 색을 넘지 않게: 3-43장, 레버로 여닫는 쇠창살 문: 3-42장, 돌 타일 충돌 구멍 수정: 3-41장, 레버로 작동시키는 엘리베이터: 3-40장, 02_Resources 타일 팔레트를 02_Resources 사본으로: 3-33장), 2026-11-27(타일 칠하기가 같은 이름의 타일 사본을 맞춰 씀: 3-33장, 상자 낮은 턱 보정과 공통 `StepUpSolver`: 3-39장, 플레이어 낮은 턱 보정 다시 짬: 3-38장, 조사 오브젝트 반짝임 표시: 3-37장, 색 번짐 연출 다듬기와 회색 정도: 3-36장), 2026-11-26(`PlayerLogic` 분할, `PlayerInteractor`, 이동 잠금, 강제 상호작용 대상, 시간과 일시정지 소유권: 3-22장, 죽은 코드 삭제와 불꽃의 스위치: 3-23장, 방 검사 `StageValidator`: 3-24장, 구멍 부유 잠금 누수 수정: 3-25장, `GravityManager` 구독 정리: 3-26장, `RoomInfo` 연결(BGM, HUD, 일시정지) 확인과 `BgmManager` 크로스페이드 수정: 3-27장, 초원 확장(갈림길 `Meadow_C00`과 퍼즐 방 `Meadow_P01`): 3-28장, 동굴(챕터 2) 방 틀 `CaveRoomScaffold`: 3-29장, 균열 바닥 `CrumblingFloor`: 3-30장, 숲 배경 장식: 3-31장, 이벤트 관리(플래그 보고서, `StoryEvent`): 3-32장, 방 만들기 창 `Room Builder`: 3-33장, 초원과 용암 산 지형 타일 세트: 3-34장, 초원 장애물 그림 교체(가시덩굴 세트): 3-35장, 코드 구조 개선 SOLID: 3-21장).
+작업을 이어갈 때 이 문서를 먼저 읽는다. 마지막 갱신: 2026-11-29(색 번짐이 꺼지기 전 깜빡임: 3-54장, 능력 수치를 플레이 중에 보며 조정하는 `AbilityTuning` 에셋: 3-53장, 능력을 가진 채 플레이 시작하는 메뉴: 3-52장, 사각 지우기 뒤에 타일 충돌이 남던 진짜 원인: 3-51장, 배경 프리팹이 장식을 가리지 않게: 3-50장), 2026-11-28(거꾸로 발바닥을 반전 표시 위에서 E로, 방 단위 허용 삭제: 3-49장, 허브 첫 입장 연출과 게임 로고: 3-48장, 레버를 당기면 카메라가 대상을 보여 줌, 엘리베이터 깔림: 3-47장, 거꾸로 발바닥은 반전 표시 위에서만: 3-46장, 타일을 지운 자리에 남는 보이지 않는 벽: 3-45장, 잃어버린 주민 수집 요소: 3-44장, 횃불과 광석 빛이 원래 색을 넘지 않게: 3-43장, 레버로 여닫는 쇠창살 문: 3-42장, 돌 타일 충돌 구멍 수정: 3-41장, 레버로 작동시키는 엘리베이터: 3-40장, 02_Resources 타일 팔레트를 02_Resources 사본으로: 3-33장), 2026-11-27(타일 칠하기가 같은 이름의 타일 사본을 맞춰 씀: 3-33장, 상자 낮은 턱 보정과 공통 `StepUpSolver`: 3-39장, 플레이어 낮은 턱 보정 다시 짬: 3-38장, 조사 오브젝트 반짝임 표시: 3-37장, 색 번짐 연출 다듬기와 회색 정도: 3-36장), 2026-11-26(`PlayerLogic` 분할, `PlayerInteractor`, 이동 잠금, 강제 상호작용 대상, 시간과 일시정지 소유권: 3-22장, 죽은 코드 삭제와 불꽃의 스위치: 3-23장, 방 검사 `StageValidator`: 3-24장, 구멍 부유 잠금 누수 수정: 3-25장, `GravityManager` 구독 정리: 3-26장, `RoomInfo` 연결(BGM, HUD, 일시정지) 확인과 `BgmManager` 크로스페이드 수정: 3-27장, 초원 확장(갈림길 `Meadow_C00`과 퍼즐 방 `Meadow_P01`): 3-28장, 동굴(챕터 2) 방 틀 `CaveRoomScaffold`: 3-29장, 균열 바닥 `CrumblingFloor`: 3-30장, 숲 배경 장식: 3-31장, 이벤트 관리(플래그 보고서, `StoryEvent`): 3-32장, 방 만들기 창 `Room Builder`: 3-33장, 초원과 용암 산 지형 타일 세트: 3-34장, 초원 장애물 그림 교체(가시덩굴 세트): 3-35장, 코드 구조 개선 SOLID: 3-21장).
 `CLAUDE.md`가 이 파일을 매 세션 가져오므로 **짧게 유지한다**(끝난 항목은 줄이고, 자세한 이력은 git 로그에 맡긴다).
 
 ## 1. 한눈에 보기
@@ -706,17 +706,18 @@
 
 회색 세계가 채도가 높아 거의 회색으로 보이지 않았고, 번짐 파동이 뿌옇고 일정한 속도로 퍼져서 도트 화풍과 어울리지 않았다. **판정(퍼즐)은 어렵게 만들지 않고** 화면과 곡선만 바꿨다. 순서는 ① 띠 ② 퍼지는 곡선 ③ 가장자리 ④ 줄어드는 모양이다.
 
-**현재 값** (수치를 바꿀 곳. `PlayerColorBloom`은 프리팹에 없고 `PlayerInput`이 붙이므로 인스펙터 값이 저장되지 않는다. **코드 기본값을 고친다**)
+**현재 값** (수치를 바꿀 곳. 번짐 수치는 **`AbilityTuning` 에셋의 Color Bloom**에 있다(3-53장). 플레이 중에 바꾸면 바로 반영되고 플레이를 꺼도 남는다)
 
 | 항목 | 값 | 어디서 |
 |---|---|---|
 | 회색 정도(탐험형 방) | 0.9 (`RoomInfo` 없는 `Last/` 맵은 0.5 그대로) | `Init.prefab`의 `WorldColorStateManager.worldGreyscaleBlendInExplorationRoom` |
-| 판정 반경(사물이 깨어나는 선) | 4.9칸 | `PlayerColorBloom.maxRadius` |
-| 가장자리 흐린 폭 | 0.3칸(판정선 양쪽으로 절반씩), 화면에서는 3단계 | `PlayerColorBloom.edgeSoftness`, 머티리얼 `_BloomEdgeSteps` |
-| 파동 앞머리 띠 | 폭 0.45칸, 4단계, 색은 크림색 | `PlayerColorBloom.ringWidth`, 머티리얼 `_BloomRingSteps`, `_BloomRingColor` |
+| 판정 반경(사물이 깨어나는 선) | 4.9칸 | `maxRadius` |
+| 가장자리 흐린 폭 | 0.3칸(판정선 양쪽으로 절반씩), 화면에서는 3단계 | `edgeSoftness`, 머티리얼 `_BloomEdgeSteps` |
+| 파동 앞머리 띠 | 폭 0.45칸, 4단계, 색은 크림색 | `ringWidth`, 머티리얼 `_BloomRingSteps`, `_BloomRingColor` |
 | 퍼지는 곡선 | 0.4초, ease-out 2.5 | `expandSeconds`, `expandEase` |
 | 줄어드는 곡선 | 0.25초, 퍼짐의 시간 반대 2.0 | `collapseSeconds`, `collapseEase` |
 | 슬라임으로 모임 | 1(0이면 코기 중심 그대로) | `gatherToSlime` |
+| 꺼지기 전 깜빡임(3-54장) | 남은 1초부터, 박자 0.18초 → 0.06초, 어두운 박자에 색 35% | `warnSeconds`, `blinkStartInterval`, `blinkEndInterval`, `blinkDimStrength` |
 
 - **회색 정도:** 탐험형 방(`RoomInfo` 있음)은 `worldGreyscaleBlendInExplorationRoom`(기본 0.9), 없는 기존 맵은 `worldGreyscaleBlendInInnerWorld` 0.5를 쓴다(`Last/` 화면은 그대로). 지역 영구 컬러(`GreyscaleFactorFor`)는 이 값에 곱하는 것이라 그대로다. 코기 스프라이트는 `PlayerInnerWorldColor`가 따로 회색화하는데, 탐험형 방에서는 3-43장에서 0으로 바꿔 월드와 같이 후처리로만 회색이 된다(`Last/`는 0.8 위에 후처리가 한 번 더 걸린다). **씬뷰(와 프리팹, 인스펙터 미리보기)에는 회색화를 걸지 않는다**(2026-11-27, 맵 편집이 불편해서). 게임 뷰만 회색이다. 씬뷰에서도 회색 화면을 보려면 `Assets/Settings/Renderer2D.asset`의 `InnerWorldColorRendererFeature` → `Apply In Scene View`를 켠다.
 - **판정선과 가장자리(`maxRadius`의 뜻이 바뀜):** 사물이 깨어나는 기준은 모두 `amount > 0.5`(`ColorRestoredObject`, `ColorCrystal`, 상자, 코기)라서 판정선은 그라데이션의 한가운데다. 예전에는 `반경 4.5 + 부드러움 0.8÷2 = 4.9칸`이었다. 부드러움만 줄이면 판정선이 안쪽으로 밀려 퍼즐이 어려워지므로, 이제 **`maxRadius`가 판정선 자체**(4.9)이고 부드러움은 그 선의 양쪽에 절반씩 걸린다(매니저에는 안쪽 반경 = 판정선 − 부드러움÷2를 넘긴다). 그래서 **부드러움을 바꿔도 판정선은 움직이지 않는다.** 화면의 가장자리 단계(`_BloomEdgeSteps`, 홀수면 0.5 지점에 단계 경계가 있다)는 그리기만 바꾸고, 판정(`GetBloomAmountAt`)은 매끈한 값을 그대로 쓴다. **맵을 설계할 때의 거리는 4.9칸**이다(가이드에 적혀 있던 4.5는 온전한 색이 끝나는 반경이라 실제 판정 거리보다 0.4칸 짧았다. 가이드를 고쳤다).
@@ -970,6 +971,27 @@ Room Builder로 타일을 지우면 그 자리에 충돌이 남을 때가 있었
 - **확인**: 메뉴를 켜고 `Meadow_C00`을 플레이했다. 시작 프레임에 슬라임 합류, 색 번짐, 거꾸로 발바닥이 켜졌고 어깨 슬라임이 보였다. 플레이 중에 메뉴를 끄면 셋 다 꺼지고, 다시 켜면 돌아왔다. 컴파일 경고는 기존 것뿐이다.
 - 확인하지 않은 것: `Last/` 씬에서 적용되지 않는 것(코드만 확인).
 
+## 3-53. 능력 수치를 플레이 중에 보며 조정: `AbilityTuning` 에셋 (2026-11-29, 실제 에디터에서 확인함)
+
+사용자가 능력 수치를 직접 보면서 맞추고 싶어 했다. 그런데 `PlayerColorBloom`은 프리팹에 없고 `PlayerInput`이 실행 중에 붙여서, 플레이 중에 인스펙터에서 바꿔도 플레이를 끄면 사라졌다(게이지 수치는 시작할 때 한 번만 읽어서 플레이 중에도 반영되지 않았다). 수치를 바꾸려면 코드 기본값을 고쳐야 했다.
+- **에셋** `Assets/Resources/AbilityTuning.asset`(`AbilityTuning`, `Entity/Ability/`): 능력 수치를 모은 ScriptableObject. 지금은 **Color Bloom** 묶음(`ColorBloomTuning`: 반경, 가장자리, 퍼지고 줄어드는 곡선, 슬라임으로 모임, 게이지 4개, 띠, 슬라임 빛) 하나다. 값과 뜻은 3-36장의 표와 인스펙터 툴팁에 있다.
+  - **플레이 중에 인스펙터에서 바꾸면 다음 프레임부터 반영되고, 플레이를 꺼도 값이 남는다**(씬 오브젝트와 달리 에셋은 되돌아가지 않는다). Ctrl+S(또는 File/Save Project)로 디스크에 쓰고, 에셋을 커밋하면 확정된다.
+  - `PlayerColorBloom`은 자기 필드 대신 매 프레임 `AbilityTuning.Current.colorBloom`을 읽는다. 게이지는 `BloomGauge.SetTiming`(새로 추가, 남은 양과 켜짐 상태는 그대로 두고 다음 `Tick`부터 새 값)으로 매 프레임 맞춘다.
+  - 에셋이 없으면 코드 기본값(필드 초기값)으로 동작하고 경고를 한 번 남긴다.
+- **메뉴** `Tools/Corgi/Play Test/Ability Tuning`: 이 에셋을 선택해 인스펙터에 띄운다(없으면 코드 기본값으로 만든다). 플레이 중에도 된다.
+- **새 능력에 조정할 수치가 생기면** `[Serializable]` 묶음 클래스를 하나 만들어 `AbilityTuning`에 필드로 달고, 능력 컴포넌트가 `AbilityTuning.Current`에서 읽게 한다. 거꾸로 발바닥은 지금 조정할 수치가 없다(표시의 깜빡임만 `GravityFlipPad`에 있다).
+- **주의**: 판정 반경(`maxRadius`)을 바꾸면 이미 만든 방의 퍼즐 거리(레벨 가이드의 4.9칸, 수정과 벽의 위치)도 달라진다. 띠와 가장자리의 단계 수, 띠 색은 그대로 머티리얼(`InnerWorldColorRestore.mat`)에 있다(플레이가 이 머티리얼에 런타임 값을 써 넣으므로 플레이 중에는 바꾸지 않는다, 10장).
+- **확인**: 컴파일 경고는 기존 것뿐. `Meadow_C01`을 플레이하며 에셋 값을 인스펙터와 같은 방식(`SerializedObject`)으로 바꿨다: 판정 반경 3, 게이지 1초 → 번짐을 켜자 반경이 0.39초에 3.000에서 멈췄고 게이지가 1초 기준으로 줄었다(0.50초에 0.499). 플레이를 끈 뒤에도 에셋 값이 3, 1로 남아 있었다(그 뒤 4.9, 3.5로 되돌렸다). `BloomGauge.SetTiming`의 새 EditMode 테스트(`SetTiming_KeepsValueAndState_AndAppliesFromNextTick`)는 컴파일되고 같은 단계를 직접 실행해 맞았고, 3-54장 작업 뒤 Test Runner로 EditMode 182개가 모두 통과했다.
+
+## 3-54. 색 번짐이 꺼지기 전 깜빡임 (2026-11-29, 플레이로 박자와 화면을 확인함)
+
+요청(사용자): 번짐이 꺼지기 전에 깜빡이는 연출. 게이지가 다하는 순간을 미리 알 수 없었다.
+- **동작**: 켜져 있는 동안 남은 시간(게이지 × `drainSeconds`)이 `warnSeconds`(1초) 아래로 내려가면, 번짐 원 안의 색이 어두운 박자와 밝은 박자를 번갈아 보인다. 경고에 들어서는 순간 먼저 어두워지고, 한 박자의 길이가 `blinkStartInterval`(0.18초)에서 `blinkEndInterval`(0.06초)로 줄어 끝날수록 빨라진다. 어두운 박자에는 색이 `blinkDimStrength`(0.35)만 남고 가장자리 띠도 같이 어두워진다. 일찍 끄거나 다 써서 꺼진 뒤 줄어드는 동안은 깜빡이지 않는다. 수치는 모두 `AbilityTuning` 에셋의 "꺼지기 전 깜빡임"이다(3-53장).
+- **판정은 그대로**: 깜빡임은 그리기만 바꾼다. `GetBloomAmountAt`(사물이 깨어나는 판정)은 실제로 꺼질 때까지 그대로라서, 깜빡이는 동안 색 발판이 사라지거나 수정이 꺼지지 않는다.
+- **코드**: 박자 계산은 `Corgi.Core`의 `BloomBlink.IsDim`(상태 없이 남은 시간만으로 정한다. 박자 길이가 직선으로 바뀌므로 1/길이를 적분한 값의 짝홀로 판단. 테스트 `BloomBlinkTests` 5개). `PlayerColorBloom`이 그 결과로 세기를 정해 `WorldColorStateManager.SetBloom(..., visualStrength)`에 넘기고, 매니저가 셰이더의 새 속성 `_BloomStrength`(기본 1)에 쓴다. 셰이더는 번짐 마스크와 띠에 이 값을 곱한다. 번짐이 꺼지면 1로 돌아간다. `_BloomStrength`도 플레이가 머티리얼에 써 넣는 값이라 10장의 정리 목록에 더했다.
+- **확인**: 컴파일 경고는 기존 것뿐, 셰이더 오류 없음, EditMode 182개 통과. `Meadow_C01` 플레이(사용자가 바꿔 둔 게이지 5초, 반경 6): 남은 1.000초에 어두워지기 시작해 박자 길이가 0.171 → 0.151 → 0.136 → 0.117 → 0.103 → 0.093 → 0.082 → 0.075 → 0.064초로 줄었고(어두운 박자 5번), 꺼진 뒤 세기 1. 어두운 박자 동안 원 안(코기에서 2칸)의 판정 값은 1 그대로. 같은 프레임을 어두운 박자와 밝은 박자로 찍어 비교했다(어두울 때 원 안의 초록과 문의 주황이 회색 쪽으로 빠지고 띠가 옅어짐).
+- 확인하지 않은 것: 실제 키보드로 해 보며 체감(박자, 어두운 정도), 효과음(깜빡일 때 똑딱 소리 등은 없다), 슬라임 빛도 같이 깜빡이게 할지(지금은 번짐 원만), 색 발판 같은 사물도 같이 깜빡여 곧 사라진다고 알릴지.
+
 ## 4. 확정한 결정
 
 - 슬라임은 어깨 스프라이트가 아니라 **코기 하위 자식 오브젝트**로 둔다(코기 시트를 다시 그리지 않아도 되고, 구멍으로 떨어져 나가는 연출이 가능).
@@ -1039,7 +1061,7 @@ Room Builder로 타일을 지우면 그 자리에 충돌이 남을 때가 있었
 - UnityMCP로 플레이 모드 검증을 할 때: `Application.runInBackground = true`와 `Time.captureDeltaTime = 0.02f`를 임시로 쓰고 끝나면 되돌린다. 플레이를 끈 직후 연결이 잠시 끊기므로 15초쯤 기다린다. 입력은 `OnInputInteract` 같은 메서드를 직접 호출하고, 순간이동은 `transform.position`으로 한다(`rb.position`은 transform에 바로 반영되지 않는다).
 - 도구 호출 사이에 게임 시간이 수십 초 흘러 시간에 따른 값을 놓친다. `execute_code`에서 `EditorApplication.update`에 클로저를 등록해 프레임마다 값을 표집하고 `SessionState.SetString`에 쌓아 다음 호출에서 읽으면 정확한 타임라인을 얻는다(`System.Tuple`은 CodeDom 컴파일러에서 충돌하므로 리스트 두 개로 대신한다). 실제 키 입력은 `InputSystem.QueueStateEvent(Keyboard.current, new KeyboardState(Key.F))` 뒤에 `InputSystem.Update()`. 화면을 찍으려면 `GameTime.Freeze(new object())`로 멈춘 채 `manage_camera screenshot`(끝나면 `GameTime.ResetToNormal()`). `Time.timeScale`을 직접 쓰면 `GameTime`의 기록과 어긋난다.
 - 플레이하면 셰이더가 공유 머티리얼 에셋(`InnerWorldColorRestore.mat`)의 값을 직접 바꿔 `_Spot*`, `_Bloom*`가 에셋에 남는다. 커밋 전에 `_BloomRadius`, `_BloomRing`, `_SpotRadius`를 0으로 되돌린다. 같은 이유로 `ProjectSettings/TimeManager.asset`(고정 시간 간격 서식)도 플레이 뒤에 바뀌어 있을 수 있어서, 둘 다 `git status`로 보고 내 작업이 아니면 `git checkout -- 파일`로 되돌린다.
-- **머티리얼은 디스크만 되돌려서는 부족하다.** 메모리의 에셋이 변경됨(dirty)으로 남아 있어 나중에 프로젝트를 저장하면 플레이 중 값(`_GreyscaleBlend` 0.9 등)이 다시 디스크에 써진다. `git checkout` 뒤에 `execute_code`로 런타임이 덮어쓰는 값(`_GreyscaleBlend` 0.5, `_BloomSoftness` 1, `_Bloom*`, `_Spot*`, `_Restore*`)을 저장소의 값으로 `SetFloat`/`SetVector`하고 `EditorUtility.ClearDirty(mat)`를 부른다(`AssetDatabase.ImportAsset`의 `ForceUpdate`로는 메모리 값이 돌아오지 않았다).
+- **머티리얼은 디스크만 되돌려서는 부족하다.** 메모리의 에셋이 변경됨(dirty)으로 남아 있어 나중에 프로젝트를 저장하면 플레이 중 값(`_GreyscaleBlend` 0.9 등)이 다시 디스크에 써진다. `git checkout` 뒤에 `execute_code`로 런타임이 덮어쓰는 값(`_GreyscaleBlend` 0.5, `_BloomSoftness` 1, `_BloomStrength` 1, `_Bloom*`, `_Spot*`, `_Restore*`)을 저장소의 값으로 `SetFloat`/`SetVector`하고 `EditorUtility.ClearDirty(mat)`를 부른다(`AssetDatabase.ImportAsset`의 `ForceUpdate`로는 메모리 값이 돌아오지 않았다).
 - **프레임마다 값을 표집하는 레코더**(`EditorApplication.update`)는 등록 직후 첫 프레임이 0.3초쯤 늦는다(`execute_code`가 컴파일하는 동안 멈춘다). 시간을 재기 전에 짧은 프레임이 5번쯤 연속으로 지나길 기다린 뒤 시작한다. 판정을 재는 프로브는 코기의 `transform.position`이 아니라 **콜라이더 중심** 기준으로 놓는다(3-36장).
 - **에디터가 이미 플레이 중이면** 사용자가 직접 해 보는 세션일 수 있으니 멈추기 전에 묻는다. 화면을 찍으면(`manage_camera screenshot`) 프로젝트 안 `Assets/Screenshots/`에 저장되므로 끝나면 폴더째 지운다. 번짐을 켠 장면은 `GameTime.Freeze(new object())`로 멈춘 채 `PlayerColorBloom`의 `_radius`, `_ring`을 리플렉션으로 정하면 고정해서 찍을 수 있고, 가이드 그림은 `ExplorationDebugTools` 컴포넌트를 끄고 찍는다.
 - 이 환경에는 PDF를 그림으로 바꾸는 도구(poppler)가 없어서 `Read`로 PDF 쪽을 볼 수 없다. 가이드 PDF는 쪽 수(18쪽)와 중간 HTML(`%TEMP%\corgi_guide_pdf\guide.html`)의 문구로 확인한다. 쪽 사이에서 그림이 잘렸는지는 PDF를 직접 열어 본다.

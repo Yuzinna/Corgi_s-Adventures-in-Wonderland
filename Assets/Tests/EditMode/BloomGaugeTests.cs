@@ -159,4 +159,27 @@ public class BloomGaugeTests
 		Assert.AreEqual(1f, gauge.Value, 0.0001f);
 		Assert.IsFalse(gauge.IsActive);
 	}
+
+	[Test]
+	public void SetTiming_KeepsValueAndState_AndAppliesFromNextTick()
+	{
+		BloomGauge gauge = NewGauge();
+		gauge.TryBegin();
+		gauge.Tick(1.5f);        // 3초 기준으로 0.5 남음
+
+		gauge.SetTiming(1f, 2f, 0f, 0.6f);
+
+		Assert.IsTrue(gauge.IsActive);
+		Assert.AreEqual(0.5f, gauge.Value, 0.0001f);
+
+		gauge.Tick(0.25f);       // 1초 기준으로 0.25 더 줄어듦
+		Assert.AreEqual(0.25f, gauge.Value, 0.0001f);
+
+		gauge.End();
+		Assert.IsFalse(gauge.CanStart);   // 새 임계 0.6
+
+		gauge.Tick(0.8f);        // 지연 0, 2초 기준으로 0.4 참 → 0.65
+		Assert.AreEqual(0.65f, gauge.Value, 0.0001f);
+		Assert.IsTrue(gauge.CanStart);
+	}
 }

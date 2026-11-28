@@ -48,6 +48,7 @@ public class WorldColorStateManager : MonoBehaviour
 	private static readonly int BloomSoftnessId = Shader.PropertyToID("_BloomSoftness");
 	private static readonly int BloomRingId = Shader.PropertyToID("_BloomRing");
 	private static readonly int BloomRingWidthId = Shader.PropertyToID("_BloomRingWidth");
+	private static readonly int BloomStrengthId = Shader.PropertyToID("_BloomStrength");
 
 	// 회색 세계에서도 원래 색을 유지하는 작은 원형 영역(어깨 위 슬라임 동료). 한 번에 하나만 둔다.
 	private Transform _spotTarget;
@@ -60,6 +61,7 @@ public class WorldColorStateManager : MonoBehaviour
 	private float _bloomSoftness = 0.0001f;
 	private float _bloomRing;
 	private float _bloomRingWidth = DefaultBloomRingWidth;
+	private float _bloomStrength = 1f;
 
 	/// <summary>번짐 파동 띠의 기본 폭(월드 유닛). 타일 1칸 = 1.</summary>
 	public const float DefaultBloomRingWidth = 0.45f;
@@ -165,21 +167,24 @@ public class WorldColorStateManager : MonoBehaviour
 	/// 색 번짐 원을 정한다(월드 좌표, 반경과 가장자리 부드러움은 월드 유닛). 번짐을 쓰는 쪽이 켜져 있는 동안 매 프레임 부른다.
 	/// ringStrength(0~1)는 파동 가장자리의 밝은 띠 세기로, 퍼져 나가는 순간에만 크게 준다.
 	/// ringWidth는 띠의 폭(월드 유닛)이고 가장자리 부드러움(softness)과는 따로 정한다. 띠의 색은 머티리얼의 _BloomRingColor.
+	/// visualStrength(0~1)는 화면에 그리는 색(과 띠)의 세기로, 꺼지기 직전의 깜빡임에 쓴다. **그리기만 바꾸고 판정(GetBloomAmountAt)은 그대로다.**
 	/// 씬이 로드되면 초기화된다.
 	/// </summary>
-	public void SetBloom(Vector3 worldCenter, float radius, float softness, float ringStrength = 0f, float ringWidth = DefaultBloomRingWidth)
+	public void SetBloom(Vector3 worldCenter, float radius, float softness, float ringStrength = 0f, float ringWidth = DefaultBloomRingWidth, float visualStrength = 1f)
 	{
 		_bloomCenter = worldCenter;
 		_bloomRadius = Mathf.Max(0f, radius);
 		_bloomSoftness = Mathf.Max(0.0001f, softness);
 		_bloomRing = Mathf.Clamp01(ringStrength);
 		_bloomRingWidth = Mathf.Max(0.01f, ringWidth);
+		_bloomStrength = Mathf.Clamp01(visualStrength);
 	}
 
 	public void ClearBloom()
 	{
 		_bloomRadius = 0f;
 		_bloomRing = 0f;
+		_bloomStrength = 1f;
 	}
 
 	/// <summary>색 번짐 원이 켜져 있는지(반경이 있는지).</summary>
@@ -358,17 +363,20 @@ public class WorldColorStateManager : MonoBehaviour
 		ViewportCircle circle = ViewportCircle.None;
 		float ring = 0f;
 		float ringWidth = 0.0001f;
+		float strength = 1f;
 
 		if (mainCamera != null && IsBloomActive)
 		{
 			circle = ViewportCircle.FromWorld(mainCamera, _bloomCenter, _bloomRadius, _bloomSoftness);
 			ring = _bloomRing;
 			ringWidth = ViewportCircle.LengthFromWorld(mainCamera, _bloomCenter, _bloomRingWidth);
+			strength = _bloomStrength;
 		}
 
 		ApplyCircle(BloomCenterId, BloomRadiusId, BloomSoftnessId, circle);
 		SetMaterialFloat(BloomRingId, ring);
 		SetMaterialFloat(BloomRingWidthId, ringWidth);
+		SetMaterialFloat(BloomStrengthId, strength);
 	}
 
 	private void ApplyColorSpotState(Camera mainCamera)
