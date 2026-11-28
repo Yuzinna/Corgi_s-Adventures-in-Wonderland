@@ -21,8 +21,14 @@ public class RoomBuilderWindow : EditorWindow
 	private bool _parentToSelection;
 	private string _status = string.Empty;
 	[SerializeField] private RoomTilePainter _tiles = new RoomTilePainter();
+	private bool _selectionCheckQueued;
+	private double _lastUndoTime = -10.0;
+	private double _lastSelectionTime;
 
 	private const string TileSection = "타일 칠하기";
+
+	// 되돌리기(Ctrl+Z)는 예전 선택을 되살리기도 한다. 그 직후의 선택 변화는 사람이 고른 것이 아니라서 칠하기 도구를 끄지 않는다.
+	private const double UndoSelectionWindow = 0.25;
 
 	[MenuItem("Tools/Corgi/Room Builder")]
 	public static void Open()
@@ -42,6 +48,8 @@ public class RoomBuilderWindow : EditorWindow
 		}, Repaint);
 		SceneView.duringSceneGui += _tiles.OnSceneGUI;
 		EditorApplication.playModeStateChanged += OnPlayModeChanged;
+		Selection.selectionChanged += OnSelectionChanged;
+		Undo.undoRedoPerformed += OnUndoRedo;
 	}
 
 	private void OnDisable()
@@ -49,6 +57,50 @@ public class RoomBuilderWindow : EditorWindow
 		EditorSceneManagerHooks(false);
 		SceneView.duringSceneGui -= _tiles.OnSceneGUI;
 		EditorApplication.playModeStateChanged -= OnPlayModeChanged;
+		Selection.selectionChanged -= OnSelectionChanged;
+		Undo.undoRedoPerformed -= OnUndoRedo;
+	}
+
+	private void OnUndoRedo()
+	{
+		_lastUndoTime = EditorApplication.timeSinceStartup;
+	}
+
+	// Hierarchy 등에서 씬 오브젝트를 고르면 타일 칠하기 도구를 끈다(고른 오브젝트를 바로 끌어 옮길 수 있게).
+	// 칠하기 도구가 켜져 있으면 Scene 뷰 클릭은 칠하기로 가므로, 도구가 켜진 동안의 선택 변화는 Hierarchy(또는 코드)에서 온 것이다.
+	// 되돌리기와 같은 순간에 일어난 선택 변화인지 알 수 있도록 두 사건의 시각을 적어 두고 한 박자 늦게 판단한다
+	// (선택 변화와 되돌리기 알림 중 어느 쪽이 먼저 오는지에 기대지 않는다).
+	private void OnSelectionChanged()
+	{
+		_lastSelectionTime = EditorApplication.timeSinceStartup;
+		if (!_tiles.IsToolActive || _selectionCheckQueued)
+		{
+			return;
+		}
+
+		_selectionCheckQueued = true;
+		EditorApplication.delayCall += CheckSelectionAfterChange;
+	}
+
+	private void CheckSelectionAfterChange()
+	{
+		if (this == null)
+		{
+			return;
+		}
+
+		_selectionCheckQueued = false;
+		bool fromUndo = System.Math.Abs(_lastSelectionTime - _lastUndoTime) < UndoSelectionWindow;
+		GameObject selected = Selection.activeGameObject;
+		if (fromUndo || !_tiles.IsToolActive || selected == null || EditorUtility.IsPersistent(selected))
+		{
+			return;   // 되돌리기, 이미 꺼짐, 선택 해제, 프로젝트 창의 에셋(프리팹 원본 등)은 그대로 둔다
+		}
+
+		_tiles.TurnOff();
+		SceneView.RepaintAll();
+		_status = "고른 오브젝트: " + selected.name + " (타일 칠하기 도구를 껐습니다)";
+		Repaint();
 	}
 
 	private void OnDestroy()
@@ -203,12 +255,27 @@ public class RoomBuilderWindow : EditorWindow
 	{
 		if (GUILayout.Button(new GUIContent(item.Label, item.Tooltip), GUILayout.Height(22f)))
 		{
-			RoomBuilder.Place place = RoomBuilder.PlaceAtSceneView(_parentToSelection);
-			GameObject created = RoomBuilder.Create(item, place);
-			_status = created != null
-				? "만들었습니다: " + created.name + "\n" + item.Tooltip
-				: "만들지 못했습니다. 콘솔을 확인하세요.";
+			PlaceItem(item);
 		}
+	}
+
+	private void PlaceItem(RoomBuilder.Item item)
+	{
+		RoomBuilder.Place place = RoomBuilder.PlaceAtSceneView(_parentToSelection);
+		GameObject created = RoomBuilder.Create(item, place);
+
+		// 만든 오브젝트를 바로 끌어 옮길 수 있게 타일 칠하기 도구를 끈다(켜져 있으면 Scene 뷰의 클릭과 드래그가 칠하기로 간다).
+		// 다시 칠하려면 도구 버튼이나 타일 섬네일을 누른다.
+		bool stoppedPainting = _tiles.IsToolActive;
+		if (stoppedPainting)
+		{
+			_tiles.TurnOff();
+			SceneView.RepaintAll();
+		}
+
+		_status = created != null
+			? "만들었습니다: " + created.name + (stoppedPainting ? " (타일 칠하기 도구를 껐습니다)" : string.Empty) + "\n" + item.Tooltip
+			: "만들지 못했습니다. 콘솔을 확인하세요.";
 	}
 }
 #endif
