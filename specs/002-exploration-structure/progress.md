@@ -858,7 +858,8 @@
 - **찾은 수**: `Corgi.Core`의 `LostVillagers`(목록 `RescuedFlags`, `Total`, `CountRescued`), 테스트 `LostVillagersTests` 6개. 주민을 더하면 `FlagIds`, `LostVillagers.RescuedFlags`, `LostVillagerSetup.Villagers` 세 곳을 같이 고친다.
 - **쓰는 법**: ① 메뉴 `Corgi/Setup Lost Villagers`(그림 임포트 설정, 프리팹 20개. 다시 실행하면 새로 만들어서 프리팹에서 손으로 고친 대사는 사라진다) ② `Hub_Village`를 열고 `Tools/Corgi/Villagers/Place Hub Villagers`(`HubRoom/Villagers` 아래에 10명, 이미 있으면 건너뜀) → 씬 저장 ③ Room Builder의 **수집 (잃어버린 주민)** 칸에서 숨겨진 길의 바닥 윗면에 놓는다(루트가 발 위치). 주민마다 한 곳에만, 씬 이름을 정한 뒤에 놓는다(`PersistentId`).
 - **확인한 것**: `compile_check.ps1` 통과(런타임 131개), 에디터 스크립트와 EditMode 테스트를 같은 방식으로 따로 컴파일해 통과(테스트를 실행하지는 않았다), 그림 21장을 Retro 원본과 나란히 놓고 확인.
-- 확인하지 않은 것: 두 메뉴 실행(이번 세션은 UnityMCP가 연결되지 않았다), Test Runner 실행, 플레이(말 걸기 → 사라짐 → 알림 → 허브에 나타남), 허브 자리의 실제 화면, 어두운 방에서 주민이 잘 보이는지(그림은 조명을 받고 반짝임은 받지 않는다), 효과음(없음), 숨겨진 길 배치(아직 어느 방에도 없다. `Meadow_Start`의 비밀 방이 첫 후보).
+- 두 메뉴는 사용자가 실행해 프리팹을 커밋했고 허브에도 세웠다(2026-11-28). 숨겨진 길에는 아직 아무도 없다.
+- 확인하지 않은 것: Test Runner 실행, 플레이(말 걸기 → 사라짐 → 알림 → 허브에 나타남), 허브 자리의 실제 화면, 어두운 방에서 주민이 잘 보이는지(그림은 조명을 받고 반짝임은 받지 않는다), 효과음(없음), 숨겨진 길 배치(아직 어느 방에도 없다. `Meadow_Start`의 비밀 방이 첫 후보).
 
 ## 3-45. 타일을 지운 자리에 남는 보이지 않는 벽 (2026-11-28, 저장된 씬 데이터로 원인 확인, 컴파일 확인, 에디터 실행과 플레이는 아직)
 
