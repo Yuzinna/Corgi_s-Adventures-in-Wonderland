@@ -13,7 +13,8 @@ using UnityEngine.Tilemaps;
 /// 보이지 않는 벽이 생겼다(플레이 모드도 저장된 모양을 읽는다). Room Builder 칠하기, Unity 타일 팔레트, Undo/Redo 모두 해당한다.
 ///
 /// 하는 일: 타일이 바뀌면(Tilemap.tilemapTileChanged) 또는 Undo/Redo 뒤에 그 타일맵의 충돌을 다시 만들고
-/// (TilemapColliderRebuild.Rebuild), PrefabUtility.RecordPrefabInstancePropertyModifications로 기록한다. 한 프레임에 모아 한 번만 한다.
+/// (TilemapColliderRebuild.Rebuild, 떼었다 붙이기 포함), PrefabUtility.RecordPrefabInstancePropertyModifications로 기록한다. 한 프레임에 모아 한 번만 한다.
+/// 타일 충돌을 껐다 켜서(enabled) 갱신하지 않는다. 지운 타일의 충돌이 영영 남는다(progress.md 3-51장).
 /// 이미 틀어진 방은 메뉴 Tools/Corgi/Rebuild Tile Colliders(열린 씬) 또는 ... (All World Rooms)로 고친다.
 /// 플레이 중에는 아무것도 하지 않는다(플레이에서는 TilemapColliderRebuild가 방을 불러올 때 맞춘다).
 /// </summary>
@@ -129,17 +130,19 @@ public static class TilemapColliderWatcher
 			return false;
 		}
 
+		// 떼었다 붙여서 다시 만든다(reattach). 이미 틀어진 충돌(예전 Room Builder가 타일 충돌을 껐다 켜서 지운 타일이 남은 것)도 바로잡는다.
 		bool geometryChanged;
 		s_rebuilding = true;
 		try
 		{
-			geometryChanged = TilemapColliderRebuild.Rebuild(tilemapCollider);
+			geometryChanged = TilemapColliderRebuild.Rebuild(tilemapCollider, true);
 		}
 		finally
 		{
 			s_rebuilding = false;
 		}
 
+		s_pending.Remove(map);   // 방금 맞췄으니 다음 프레임에 같은 타일맵을 또 만들지 않는다(Room Builder가 칠한 직후 부를 때).
 		s_signatures[map.GetInstanceID()] = TileSignature(map);
 
 		CompositeCollider2D composite = TilemapColliderRebuild.CompositeOf(tilemapCollider);

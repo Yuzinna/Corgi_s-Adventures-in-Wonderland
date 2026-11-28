@@ -635,20 +635,8 @@ public static class CaveRoomScaffold
 				_wall.CompressBounds();
 				_wall.RefreshAllTiles();
 
-				// 스크립트로 칠한 타일맵은 콜라이더가 안 생길 수 있어서 껐다 켜고 합친 콜라이더를 다시 만든다(progress.md 5장).
-				TilemapCollider2D tilemapCollider = _wall.GetComponent<TilemapCollider2D>();
-				if (tilemapCollider != null)
-				{
-					tilemapCollider.enabled = false;
-					tilemapCollider.enabled = true;
-				}
-
-				CompositeCollider2D composite = _wall.GetComponent<CompositeCollider2D>();
-				if (composite != null)
-				{
-					composite.GenerateGeometry();
-				}
-
+				// 스크립트로 칠한 타일맵의 충돌을 지금 타일에 맞추고 씬에 기록한다. 타일 충돌을 껐다 켜지 않는다(progress.md 3-51장).
+				TilemapColliderWatcher.RebuildAndRecord(_wall);
 				EditorUtility.SetDirty(_wall);
 			}
 		}

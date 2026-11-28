@@ -13,6 +13,7 @@ using UnityEngine.Tilemaps;
 /// - 플레이: RoomInfo가 있는 방(탐험형)을 불러올 때마다 다시 만든다. 저장된 모양이 틀려도 게임에는 영향이 없다.
 ///   RoomInfo가 없는 기존 Last/ 맵은 그대로 둔다.
 /// - 에디터: TilemapColliderWatcher(Editor)가 타일이 바뀌거나 Undo/Redo가 일어나면 다시 만들고 씬에 기록한다.
+/// 타일 충돌을 껐다 켜서(enabled) 갱신하지 않는다. 지운 타일의 충돌이 남는다(Rebuild 설명, progress.md 3-51장).
 /// </summary>
 public static class TilemapColliderRebuild
 {
@@ -58,24 +59,39 @@ public static class TilemapColliderRebuild
 
 	/// <summary>
 	/// 타일맵 충돌 하나를 지금 타일에 맞춘다. 타일 변경을 바로 처리하고, 합친 충돌을 쓰면 합친 모양도 다시 만든다.
-	/// 합친 모양이 바뀌었으면 true(합친 충돌을 쓰지 않거나 꺼져 있으면 false).
+	/// 합친 모양이 바뀌었으면 true(합친 충돌을 쓰지 않거나 꺼져 있으면 false). 처리 전 모양과 비교한다
+	/// (타일 변경을 처리하는 순간 합친 모양이 바로 바뀌기도 해서, 처리 뒤에 재면 고친 방을 "그대로"로 센다).
+	///
+	/// reattach(에디터 전용으로 쓴다): 처리한 뒤 타일 충돌을 합친 충돌에서 잠깐 뗐다가 다시 붙여 한 번 더 만든다.
+	/// TilemapCollider2D를 껐다 켜면(enabled) 그 사이에 지운 타일이 합친 충돌에 영영 남는다. 이 상태는 변경 처리나
+	/// GenerateGeometry를 다시 불러도, 합친 충돌을 껐다 켜도 풀리지 않고 떼었다 붙여야만 풀린다
+	/// (Unity 6000.2.6f2 배치 모드에서 확인, progress.md 3-51장). 그래서 타일 충돌을 껐다 켜서 갱신하지 않는다.
 	/// </summary>
-	public static bool Rebuild(TilemapCollider2D tilemapCollider)
+	public static bool Rebuild(TilemapCollider2D tilemapCollider, bool reattach = false)
 	{
 		if (tilemapCollider == null || !tilemapCollider.isActiveAndEnabled)
 		{
 			return false;
 		}
 
-		tilemapCollider.ProcessTilemapChanges();
 		CompositeCollider2D composite = CompositeOf(tilemapCollider);
+		int before = composite != null ? GeometryHash(composite) : 0;
+		tilemapCollider.ProcessTilemapChanges();
 		if (composite == null)
 		{
 			return false;
 		}
 
-		int before = GeometryHash(composite);
 		composite.GenerateGeometry();
+		if (reattach)
+		{
+			Collider2D.CompositeOperation operation = tilemapCollider.compositeOperation;
+			tilemapCollider.compositeOperation = Collider2D.CompositeOperation.None;
+			tilemapCollider.compositeOperation = operation;
+			tilemapCollider.ProcessTilemapChanges();
+			composite.GenerateGeometry();
+		}
+
 		return GeometryHash(composite) != before;
 	}
 
