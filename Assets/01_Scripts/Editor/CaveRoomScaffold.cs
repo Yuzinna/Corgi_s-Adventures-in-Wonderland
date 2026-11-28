@@ -795,8 +795,7 @@ public static class CaveRoomScaffold
 			so.FindProperty("displayName").stringValue = _displayName;
 			so.FindProperty("respawnMode").enumValueIndex = (int)RespawnMode.Entrance;
 			so.FindProperty("restoredJumpBonus").boolValue = false;
-			// 광장(오두막)과 같은 방에서 우회하지 못하게 막는 것은 방 안의 충돌체로 한다. 능력은 기본 허용.
-			so.FindProperty("allowGravityFlip").boolValue = true;
+			// 광장(오두막)과 같은 방에서 우회하지 못하게 막는 것은 방 안의 충돌체로 한다. 중력 반전은 반전 표시를 놓은 곳에서만 쓴다.
 			so.FindProperty("allowColorBloom").boolValue = true;
 			so.FindProperty("guardRoomBounds").boolValue = true;
 			so.ApplyModifiedPropertiesWithoutUndo();

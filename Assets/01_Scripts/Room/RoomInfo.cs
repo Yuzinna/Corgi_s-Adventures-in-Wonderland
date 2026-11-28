@@ -38,8 +38,8 @@ public class RoomInfo : MonoBehaviour
 	[Tooltip("색이 돌아왔을 때(부유 상태) 점프력 x1.3을 줄지. 탐험형 방에서는 끈다: 색의 효과는 주변 사물이 깨어나는 것(ColorRestoredObject)이다. 기존 퍼즐처럼 점프 보너스가 필요한 방만 켠다.")]
 	[SerializeField] private bool restoredJumpBonus = false;
 
-	[Tooltip("거꾸로 발바닥(중력 반전 능력)을 이 방에서 쓸 수 있는지. 허용해도 반전 표시(GravityFlipPad) 위에서만 쓴다. 퍼즐 방은 끈다. RoomInfo가 없는 기존 맵(Last/)에서는 항상 쓸 수 없다.")]
-	[SerializeField] private bool allowGravityFlip = true;
+	// 거꾸로 발바닥(중력 반전)은 반전 표시(GravityFlipPad) 위에서만 쓰므로 방 단위 허용 설정이 없다(표시를 놓지 않으면 못 쓴다).
+	// 예전 씬에 남은 allowGravityFlip 값은 쓰이지 않고, 씬을 다시 저장할 때 사라진다.
 
 	[Tooltip("색 번짐(슬라임 동료가 코기 주변에 색을 퍼뜨리는 능력)을 이 방에서 쓸 수 있는지. RoomInfo가 없는 기존 맵(Last/)에서는 항상 쓸 수 없다(구멍으로 색을 되찾는 기존 방식 그대로).")]
 	[SerializeField] private bool allowColorBloom = true;
@@ -52,7 +52,6 @@ public class RoomInfo : MonoBehaviour
 	public RoomArea Area => area;
 	public RespawnMode RespawnMode => respawnMode;
 	public bool RestoredJumpBonus => restoredJumpBonus;
-	public bool AllowGravityFlip => allowGravityFlip;
 	public bool AllowColorBloom => allowColorBloom;
 	public bool GuardRoomBounds => guardRoomBounds;
 
@@ -75,19 +74,6 @@ public class RoomInfo : MonoBehaviour
 	private void OnDisable()
 	{
 		Active.Remove(this);
-	}
-
-	/// <summary>
-	/// 지금 방에서 거꾸로 발바닥을 쓸 수 있는지. 매 프레임 불러도 되도록 탐색하지 않고 켜진 RoomInfo 목록을 쓴다.
-	/// RoomInfo가 없는 방(기존 Last/ 맵)은 false.
-	/// </summary>
-	public static bool CurrentAllowsGravityFlip
-	{
-		get
-		{
-			RoomInfo top = Top;
-			return top != null && top.allowGravityFlip;
-		}
 	}
 
 	/// <summary>

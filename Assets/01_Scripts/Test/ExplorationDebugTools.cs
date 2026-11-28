@@ -80,7 +80,7 @@ public class ExplorationDebugTools : MonoBehaviour
 			else
 			{
 				PlayerAbilities.Grant(AbilityIds.GravityFlip);
-				_message = "능력 거꾸로 발바닥: 획득 (Q로 사용)";
+				_message = "능력 거꾸로 발바닥: 획득 (화살표 표시 위에서 E)";
 			}
 		}
 		else if (keyboard.f3Key.wasPressedThisFrame)

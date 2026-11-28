@@ -5,7 +5,6 @@ using UnityEngine.InputSystem;
 public class PlayerInput : MonoBehaviour, Platformer.IPlayerActions
 {
 	private PlayerLogic plLogic;
-	private PlayerAbilities plAbilities;
 	private PlayerColorBloom plBloom;
 	private bool _isCallbackRegistered = false;
 
@@ -13,10 +12,10 @@ public class PlayerInput : MonoBehaviour, Platformer.IPlayerActions
 	{
 		plLogic = GetComponent<PlayerLogic>();
 		// 능력 컴포넌트는 프리팹을 고치지 않도록 여기서 붙인다. 능력이 없으면 아무 일도 하지 않는다.
-		plAbilities = GetComponent<PlayerAbilities>();
-		if (plAbilities == null)
+		// 거꾸로 발바닥은 키가 없고 반전 표시 위에서 E로 쓴다(GravityFlipPadSwitch가 이 컴포넌트를 부른다).
+		if (GetComponent<PlayerAbilities>() == null)
 		{
-			plAbilities = gameObject.AddComponent<PlayerAbilities>();
+			gameObject.AddComponent<PlayerAbilities>();
 		}
 
 		// 색 번짐도 같은 방식으로 붙인다. 슬라임 동료가 합류하기 전, 또는 방이 허용하지 않으면 아무 일도 하지 않는다.
@@ -152,14 +151,6 @@ public class PlayerInput : MonoBehaviour, Platformer.IPlayerActions
 		}
 
 		plLogic.OnInputDropThrough();
-	}
-
-	public void OnAbility(InputAction.CallbackContext context)
-	{
-		if (context.started && plAbilities != null)
-		{
-			plAbilities.OnInputAbility();
-		}
 	}
 
 	/// <summary>색 번짐은 토글이다. 누를 때마다 켜거나 끈다(게이지가 다하면 저절로 꺼진다).</summary>

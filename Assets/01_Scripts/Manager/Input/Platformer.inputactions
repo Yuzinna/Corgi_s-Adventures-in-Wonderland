@@ -61,15 +61,6 @@
                     "initialStateCheck": false
                 },
                 {
-                    "name": "Ability",
-                    "type": "Button",
-                    "id": "94e02809-43c1-48a1-ab1c-5fb22ca69b49",
-                    "expectedControlType": "",
-                    "processors": "",
-                    "interactions": "",
-                    "initialStateCheck": false
-                },
-                {
                     "name": "ColorBloom",
                     "type": "Button",
                     "id": "ff6fb074-1a26-4de7-87cd-3f25215898f8",
@@ -165,17 +156,6 @@
                     "processors": "",
                     "groups": ";Keyboard&Mouse",
                     "action": "Pause",
-                    "isComposite": false,
-                    "isPartOfComposite": false
-                },
-                {
-                    "name": "",
-                    "id": "a3dfd0cc-13af-41e5-9430-aef33b487f2e",
-                    "path": "<Keyboard>/q",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": ";Keyboard&Mouse",
-                    "action": "Ability",
                     "isComposite": false,
                     "isPartOfComposite": false
                 },

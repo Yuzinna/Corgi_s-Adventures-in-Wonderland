@@ -5,7 +5,7 @@ using UnityEngine.UI;
 /// <summary>
 /// 화면에 잠깐 뜨는 안내 문구(토스트)와 능력 안내 줄을 그리는 가벼운 오버레이. 필요할 때 스스로 만들어지고 씬이 바뀌면 사라진다.
 /// 글꼴은 씬의 GameplayHUD가 쓰는 글꼴을 따라가서 한글이 깨지지 않는다(HUD가 없으면 TMP 기본 글꼴).
-/// 사용: HudOverlay.Toast("문구"), HudOverlay.SetAbilityLine("[Q] 거꾸로 발바닥", usable).
+/// 사용: HudOverlay.Toast("문구"), HudOverlay.SetAbilityLine("[F] 색 번짐", usable).
 /// </summary>
 public class HudOverlay : MonoBehaviour
 {

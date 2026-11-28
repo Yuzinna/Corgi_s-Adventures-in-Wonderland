@@ -12,20 +12,25 @@ public enum GravityFlipPadSide
 }
 
 /// <summary>
-/// 반전 표시: 거꾸로 발바닥(중력 반전, Q)은 이 표시 위에 서 있을 때만 쓸 수 있다(능력을 얻었어야 한다).
+/// 반전 표시: 거꾸로 발바닥(중력 반전)은 이 표시 위에 서서 E를 눌러 쓴다(능력을 얻었어야 한다). 다른 곳에서는 쓸 수 없다.
+/// E는 실행 중에 만드는 자식 상호작용 영역(<see cref="GravityFlipPadSwitch"/>, Interactable 레이어의 트리거)이 받는다.
 /// 바닥 표시(<see cref="GravityFlipPadSide.Floor"/>, 파란 위쪽 화살표)는 평소 중력일 때, 천장 표시(<see cref="GravityFlipPadSide.Ceiling"/>,
 /// 주황 아래쪽 화살표)는 뒤집혀 천장에 서 있을 때만 듣는다. 그래서 천장으로 올라가는 곳에는 내려올 천장 표시도 함께 놓는다.
 ///
 /// 표시는 단단한 1칸 블록이다(Ground 레이어). 바닥이나 천장의 타일 한 칸을 지우고 그 자리에 놓거나, 타일 위에 겹쳐 놓는다.
 /// 루트가 칸 가운데라서 바닥 표시는 (x.5, 바닥 윗면 − 0.5), 천장 표시는 (x.5, 천장 아랫면 + 0.5)에 놓는다.
 /// 코기의 몸 가운데가 표시 폭 안에 있고 발(뒤집혔으면 머리 쪽)이 표시 면에 닿아 있으면 "위에 서 있다"로 본다.
-/// 쓸 수 있는 동안에는 그림이 깜빡인다. 판단은 <see cref="PlayerAbilities"/>가 <see cref="FindUnder"/>로 한다.
+/// 쓸 수 있는 동안에는 그림이 깜빡인다. "위에 서 있다"의 판단은 <see cref="PlayerAbilities"/>가 <see cref="FindUnder"/>로 한다.
+/// 표시가 없는 방(허브, 퍼즐 방, 기존 Last/ 맵)에서는 거꾸로 발바닥을 쓸 수 없다. 방 단위 허용 설정은 없다.
 /// </summary>
 [DisallowMultipleComponent]
 public class GravityFlipPad : MonoBehaviour
 {
 	/// <summary>발과 표시 면 사이에 허용하는 거리(칸). 바닥 위에 선 코기는 접촉 여유만큼 떠 있다.</summary>
 	private const float SurfaceTolerance = 0.12f;
+
+	/// <summary>E 상호작용 영역의 높이(칸). 표시 면에서 코기가 서 있는 쪽으로 이만큼 덮는다.</summary>
+	private const float InteractAreaHeight = 1.2f;
 
 	private static readonly List<GravityFlipPad> s_active = new List<GravityFlipPad>();
 
@@ -121,6 +126,39 @@ public class GravityFlipPad : MonoBehaviour
 		{
 			_baseColor = spriteRenderer.color;
 		}
+
+		CreateInteractArea();
+	}
+
+	/// <summary>
+	/// 표시 면의 코기가 서는 쪽(바닥 표시는 위, 천장 표시는 아래)에 E 상호작용 영역을 만든다. 표시 블록은 Ground 레이어라
+	/// E 탐색(Interactable 레이어)에 잡히지 않아서 따로 둔다. 실행 중에만 만들므로 프리팹과 씬에는 저장되지 않는다.
+	/// </summary>
+	private void CreateInteractArea()
+	{
+		Bounds pad = SurfaceBounds();
+		float surfaceY = side == GravityFlipPadSide.Floor ? pad.max.y : pad.min.y;
+		float centerY = surfaceY + (side == GravityFlipPadSide.Floor ? 1f : -1f) * InteractAreaHeight * 0.5f;
+
+		GameObject area = new GameObject("InteractArea");
+		area.transform.SetParent(transform, true);
+		area.transform.position = new Vector3(pad.center.x, centerY, transform.position.z);
+		area.transform.localScale = new Vector3(
+			1f / Mathf.Max(0.0001f, Mathf.Abs(transform.lossyScale.x)),
+			1f / Mathf.Max(0.0001f, Mathf.Abs(transform.lossyScale.y)),
+			1f);
+
+		int layer = LayerMask.NameToLayer(InteractableDefaults.LayerName);
+		if (layer >= 0)
+		{
+			area.layer = layer;
+		}
+
+		BoxCollider2D trigger = area.AddComponent<BoxCollider2D>();
+		trigger.isTrigger = true;
+		trigger.size = new Vector2(pad.size.x, InteractAreaHeight);
+
+		area.AddComponent<GravityFlipPadSwitch>().Bind(this);
 	}
 
 	private void OnEnable()
@@ -149,14 +187,18 @@ public class GravityFlipPad : MonoBehaviour
 		spriteRenderer.color = new Color(_baseColor.r * brightness, _baseColor.g * brightness, _baseColor.b * brightness, _baseColor.a);
 	}
 
+	// 콜라이더의 크기와 오프셋으로 직접 계산한다(Awake 시점이나 꺼진 콜라이더의 bounds는 비어 있을 수 있다). 표시는 회전하지 않는다고 본다.
 	private Bounds SurfaceBounds()
 	{
-		if (surface != null && surface.enabled)
+		Vector3 scale = new Vector3(Mathf.Abs(transform.lossyScale.x), Mathf.Abs(transform.lossyScale.y), 1f);
+		if (surface != null)
 		{
-			return surface.bounds;
+			Vector3 center = surface.transform.TransformPoint(surface.offset);
+			Vector3 lossy = surface.transform.lossyScale;
+			return new Bounds(center, new Vector3(surface.size.x * Mathf.Abs(lossy.x), surface.size.y * Mathf.Abs(lossy.y), 0f));
 		}
 
-		return new Bounds(transform.position, new Vector3(Mathf.Abs(transform.lossyScale.x), Mathf.Abs(transform.lossyScale.y), 0f));
+		return new Bounds(transform.position, new Vector3(scale.x, scale.y, 0f));
 	}
 
 	private void OnDrawGizmosSelected()

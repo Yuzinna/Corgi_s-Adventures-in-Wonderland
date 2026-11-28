@@ -20,7 +20,7 @@ public static class AbilityCatalog
 
 	private static readonly Entry[] Entries =
 	{
-		new Entry(AbilityIds.GravityFlip, "거꾸로 발바닥", "화살표 표시 위에서 [Q]로 중력을 뒤집는다"),
+		new Entry(AbilityIds.GravityFlip, "거꾸로 발바닥", "화살표 표시 위에 서서 E를 누르면 중력을 뒤집는다"),
 		new Entry(AbilityIds.ColorBloom, "색 번짐", "[F]로 색을 번지게 한다"),
 	};
 

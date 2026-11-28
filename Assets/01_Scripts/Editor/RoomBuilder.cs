@@ -150,7 +150,7 @@ public static class RoomBuilder
 		{
 			GameObject info = CreateRoomInfo(origin);
 			Undo.RegisterCreatedObjectUndo(info, "Corgi: RoomInfo");
-			lines.Add("추가: RoomInfo(지역 " + DetectArea(scene) + ", 방 이름 \"" + scene.name + "\") — 방 이름과 능력 허용 값을 확인하세요.");
+			lines.Add("추가: RoomInfo(지역 " + DetectArea(scene) + ", 방 이름 \"" + scene.name + "\") — 방 이름과 색 번짐 허용 값을 확인하세요.");
 		}
 		else
 		{
@@ -212,7 +212,7 @@ public static class RoomBuilder
 		}
 
 		// ---- 방 기본
-		Add(CategoryRoom, "RoomInfo", "방 정보. 지역은 씬이 있는 폴더로 정한다. 방마다 하나 필요하다(없으면 능력과 번짐이 금지된다).", CreateRoomInfo);
+		Add(CategoryRoom, "RoomInfo", "방 정보. 지역은 씬이 있는 폴더로 정한다. 방마다 하나 필요하다(없으면 색 번짐이 금지된다).", CreateRoomInfo);
 		P(CategoryRoom, "시작 지점 (PlayerStart)", "Characters/PlayerStart.prefab", "플레이어가 처음 나타나는 자리(태그 PlayerStart). 바닥 위에 놓는다.");
 
 		// ---- 문과 이동
@@ -233,9 +233,9 @@ public static class RoomBuilder
 		// ---- 아이템과 능력
 		P(CategoryItem, "능력 획득 오브젝트", "Abilities/Ability/AbilityPickup_GravityFlip.prefab", "닿으면 능력을 주고 영구히 사라진다. Ability Id를 고른다. 씬 이름을 정한 뒤에 쓴다.");
 		P(CategoryItem, "반전 표시 (바닥)", "Abilities/GravityFlipPad/GravityFlipPad_Floor.prefab",
-			"거꾸로 발바닥은 이 표시 위에서만 쓴다(평소 중력). 1칸 블록이라 바닥 타일 한 칸을 대신한다. (x.5, 바닥 윗면 − 0.5)에 놓는다. 올라간 천장에는 내려올 천장 표시를 함께 놓는다.");
+			"거꾸로 발바닥은 이 표시 위에 서서 E를 눌러 쓴다(평소 중력, 천장으로 뒤집힌다). 1칸 블록이라 바닥 타일 한 칸을 대신한다. (x.5, 바닥 윗면 − 0.5)에 놓는다. 올라간 천장에는 내려올 천장 표시를 함께 놓는다.");
 		P(CategoryItem, "반전 표시 (천장)", "Abilities/GravityFlipPad/GravityFlipPad_Ceiling.prefab",
-			"뒤집혀 천장에 서 있을 때 이 표시 위에서 Q를 누르면 바닥으로 돌아온다. 천장 타일 한 칸을 대신한다. (x.5, 천장 아랫면 + 0.5)에 놓는다.");
+			"뒤집혀 천장에 서 있을 때 이 표시 위에서 E를 누르면 바닥으로 돌아온다. 천장 타일 한 칸을 대신한다. (x.5, 천장 아랫면 + 0.5)에 놓는다.");
 		Add(CategoryItem, "키 아이템 (KeyItemPickup)", "재료, 열쇠 조각. 닿으면 Grant Flag를 켜고 영구히 사라진다. 그림은 임시다.", CreateKeyItem);
 		Add(CategoryItem, "플래그 아이템 (FlagPickup)", "닿으면 영구히 사라지고 플래그를 켠다(문구 없음). 그림은 임시다.", CreateFlagPickup);
 		Add(CategoryItem, "능력 봉인 구역", "트리거 안에서 능력(중력 반전, 번짐)을 못 쓴다. 퍼즐 방 보호용. 크기를 방에 맞춘다.", CreateAbilityBlockZone);
@@ -330,8 +330,6 @@ public static class RoomBuilder
 		so.FindProperty("displayName").stringValue = scene.name;
 		SetEnum(so.FindProperty("respawnMode"), RespawnMode.Entrance.ToString());
 		so.FindProperty("restoredJumpBonus").boolValue = false;
-		// 허브는 중력을 뒤집으면 꼭대기 바닥을 우회할 수 있어서 끈다. 그 밖의 방은 능력 허용(퍼즐 방은 직접 끈다).
-		so.FindProperty("allowGravityFlip").boolValue = area != RoomArea.Hub;
 		so.FindProperty("allowColorBloom").boolValue = true;
 		so.FindProperty("guardRoomBounds").boolValue = true;
 		so.ApplyModifiedPropertiesWithoutUndo();

@@ -147,15 +147,6 @@ public partial class @Platformer: IInputActionCollection2, IDisposable
                     ""initialStateCheck"": false
                 },
                 {
-                    ""name"": ""Ability"",
-                    ""type"": ""Button"",
-                    ""id"": ""94e02809-43c1-48a1-ab1c-5fb22ca69b49"",
-                    ""expectedControlType"": """",
-                    ""processors"": """",
-                    ""interactions"": """",
-                    ""initialStateCheck"": false
-                },
-                {
                     ""name"": ""ColorBloom"",
                     ""type"": ""Button"",
                     ""id"": ""ff6fb074-1a26-4de7-87cd-3f25215898f8"",
@@ -251,17 +242,6 @@ public partial class @Platformer: IInputActionCollection2, IDisposable
                     ""processors"": """",
                     ""groups"": "";Keyboard&Mouse"",
                     ""action"": ""Pause"",
-                    ""isComposite"": false,
-                    ""isPartOfComposite"": false
-                },
-                {
-                    ""name"": """",
-                    ""id"": ""a3dfd0cc-13af-41e5-9430-aef33b487f2e"",
-                    ""path"": ""<Keyboard>/q"",
-                    ""interactions"": """",
-                    ""processors"": """",
-                    ""groups"": "";Keyboard&Mouse"",
-                    ""action"": ""Ability"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": false
                 },
@@ -886,7 +866,6 @@ public partial class @Platformer: IInputActionCollection2, IDisposable
         m_Player_Restart = m_Player.FindAction("Restart", throwIfNotFound: true);
         m_Player_Drop = m_Player.FindAction("Drop", throwIfNotFound: true);
         m_Player_Pause = m_Player.FindAction("Pause", throwIfNotFound: true);
-        m_Player_Ability = m_Player.FindAction("Ability", throwIfNotFound: true);
         m_Player_ColorBloom = m_Player.FindAction("ColorBloom", throwIfNotFound: true);
         // UI
         m_UI = asset.FindActionMap("UI", throwIfNotFound: true);
@@ -988,7 +967,6 @@ public partial class @Platformer: IInputActionCollection2, IDisposable
     private readonly InputAction m_Player_Restart;
     private readonly InputAction m_Player_Drop;
     private readonly InputAction m_Player_Pause;
-    private readonly InputAction m_Player_Ability;
     private readonly InputAction m_Player_ColorBloom;
     /// <summary>
     /// Provides access to input actions defined in input action map "Player".
@@ -1025,10 +1003,6 @@ public partial class @Platformer: IInputActionCollection2, IDisposable
         /// Provides access to the underlying input action "Player/Pause".
         /// </summary>
         public InputAction @Pause => m_Wrapper.m_Player_Pause;
-        /// <summary>
-        /// Provides access to the underlying input action "Player/Ability".
-        /// </summary>
-        public InputAction @Ability => m_Wrapper.m_Player_Ability;
         /// <summary>
         /// Provides access to the underlying input action "Player/ColorBloom".
         /// </summary>
@@ -1077,9 +1051,6 @@ public partial class @Platformer: IInputActionCollection2, IDisposable
             @Pause.started += instance.OnPause;
             @Pause.performed += instance.OnPause;
             @Pause.canceled += instance.OnPause;
-            @Ability.started += instance.OnAbility;
-            @Ability.performed += instance.OnAbility;
-            @Ability.canceled += instance.OnAbility;
             @ColorBloom.started += instance.OnColorBloom;
             @ColorBloom.performed += instance.OnColorBloom;
             @ColorBloom.canceled += instance.OnColorBloom;
@@ -1112,9 +1083,6 @@ public partial class @Platformer: IInputActionCollection2, IDisposable
             @Pause.started -= instance.OnPause;
             @Pause.performed -= instance.OnPause;
             @Pause.canceled -= instance.OnPause;
-            @Ability.started -= instance.OnAbility;
-            @Ability.performed -= instance.OnAbility;
-            @Ability.canceled -= instance.OnAbility;
             @ColorBloom.started -= instance.OnColorBloom;
             @ColorBloom.performed -= instance.OnColorBloom;
             @ColorBloom.canceled -= instance.OnColorBloom;
@@ -1471,13 +1439,6 @@ public partial class @Platformer: IInputActionCollection2, IDisposable
         /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
         /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
         void OnPause(InputAction.CallbackContext context);
-        /// <summary>
-        /// Method invoked when associated input action "Ability" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
-        /// </summary>
-        /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
-        /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
-        /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
-        void OnAbility(InputAction.CallbackContext context);
         /// <summary>
         /// Method invoked when associated input action "ColorBloom" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
         /// </summary>

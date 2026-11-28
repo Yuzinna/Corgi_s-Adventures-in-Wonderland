@@ -6,11 +6,12 @@ using UnityEngine;
 /// 플레이어 능력. 보유 여부는 <see cref="GameSession.Abilities"/>(저장됨)에 있고, 이 컴포넌트는 "지금 쓸 수 있는가"와 사용을 맡는다.
 /// PlayerInput이 플레이어에 붙여 주므로 프리팹을 고칠 필요가 없다. 능력이 없으면 아무 일도 하지 않는다(기존 맵은 그대로).
 ///
-/// 거꾸로 발바닥(<see cref="AbilityIds.GravityFlip"/>, Q): 중력 방향을 뒤집는다. GravityManager의 수동 스위치와 같은 경로를 쓰므로
-/// 스위치가 방향을 잠그고 있으면 거부된다. 뒤집은 뒤 착지해야 다시 쓸 수 있다.
-/// 반전 표시(<see cref="GravityFlipPad"/>) 위에 서 있을 때만 쓴다: 평소에는 바닥 표시, 뒤집혀 천장에 서 있을 때는 천장 표시.
-/// 다른 곳에서 Q를 누르면 표시 위에서만 쓸 수 있다는 안내가 뜬다. 쓸 수 있는 표시는 깜빡인다.
-/// 방(<see cref="RoomInfo.AllowGravityFlip"/>)이 허용하지 않으면 쓸 수 없다. RoomInfo가 없는 기존 맵은 항상 쓸 수 없다.
+/// 거꾸로 발바닥(<see cref="AbilityIds.GravityFlip"/>): 중력 방향을 뒤집는다. 따로 누르는 키가 없고, 반전 표시(<see cref="GravityFlipPad"/>)
+/// 위에 서서 E를 누르면 표시의 상호작용 영역(<see cref="GravityFlipPadSwitch"/>)이 <see cref="TryUseGravityFlip"/>을 부른다.
+/// 평소에는 바닥 표시, 뒤집혀 천장에 서 있을 때는 천장 표시에서만 듣는다. 쓸 수 있는 표시는 깜빡인다.
+/// 표시가 없는 방(허브, 퍼즐 방, RoomInfo가 없는 기존 맵)에서는 쓸 수 없으므로 방 단위 허용 설정은 없다.
+/// GravityManager의 수동 스위치와 같은 경로를 쓰므로 스위치가 방향을 잠그고 있으면 거부된다. 뒤집은 뒤 착지해야 다시 쓸 수 있고,
+/// 이동이 잠긴 동안(대화, 이벤트 연출 등)에도 쓸 수 없다.
 /// 능력 봉인 구역(<see cref="AbilityBlockZone"/>) 안에서는 쓸 수 없다. 능력으로 뒤집힌 채 봉인 구역에 들어가면 중력을 원래대로 돌린다(갇힘 방지).
 ///
 /// 색 번짐(<see cref="AbilityIds.ColorBloom"/>, F 임시): 슬라임 동료가 합류하면 쓸 수 있다. 사용 자체는 <see cref="PlayerColorBloom"/>이 맡고,
@@ -20,7 +21,6 @@ using UnityEngine;
 public class PlayerAbilities : MonoBehaviour
 {
 	private const float LandingGrace = 0.12f;
-	private const float DeniedToastInterval = 1.5f;
 
 	/// <summary>능력을 새로 얻었을 때(이미 가진 능력은 알리지 않는다).</summary>
 	public static event Action<string> OnAbilityGranted;
@@ -38,7 +38,6 @@ public class PlayerAbilities : MonoBehaviour
 	private bool _applyingFlip;
 	private string _lastLine;
 	private bool _lastUsable;
-	private float _lastDeniedToast = -10f;
 
 	public static bool Has(string abilityId)
 	{
@@ -115,12 +114,6 @@ public class PlayerAbilities : MonoBehaviour
 
 		if (abilityId == AbilityIds.GravityFlip)
 		{
-			// 방이 허용하지 않으면(퍼즐 방, RoomInfo가 없는 기존 맵) 쓸 수 없다.
-			if (!RoomInfo.CurrentAllowsGravityFlip)
-			{
-				return false;
-			}
-
 			// 이동이 잠긴 동안(대화, 이벤트 연출, 운행 중인 엘리베이터 등)에는 뒤집어서 그 자리를 벗어날 수 없다.
 			if (_player != null && _player.IsMovementLocked)
 			{
@@ -205,36 +198,7 @@ public class PlayerAbilities : MonoBehaviour
 		}
 	}
 
-	/// <summary>Q 입력. 지금은 능력이 하나뿐이라 거꾸로 발바닥을 쓴다.</summary>
-	public void OnInputAbility()
-	{
-		if (DialogueBox.IsOpen)
-		{
-			return;
-		}
-
-		// 능력을 가졌는데 방이 허용하지 않으면 이유를 알려 준다(연타해도 문구가 쌓이지 않게 간격을 둔다).
-		if (Has(AbilityIds.GravityFlip) && !RoomInfo.CurrentAllowsGravityFlip
-			&& Time.unscaledTime - _lastDeniedToast >= DeniedToastInterval)
-		{
-			_lastDeniedToast = Time.unscaledTime;
-			HudOverlay.Toast("이곳에서는 " + DisplayName(AbilityIds.GravityFlip) + "을 쓸 수 없다", 1.5f);
-			return;
-		}
-
-		// 표시 밖에서 누르면 표시 위에서만 쓸 수 있다고 알려 준다(이동이 잠긴 동안에는 조용히 무시한다).
-		if (Has(AbilityIds.GravityFlip) && RoomInfo.CurrentAllowsGravityFlip && PadUnderPlayer() == null
-			&& (_player == null || !_player.IsMovementLocked)
-			&& Time.unscaledTime - _lastDeniedToast >= DeniedToastInterval)
-		{
-			_lastDeniedToast = Time.unscaledTime;
-			HudOverlay.Toast(DisplayName(AbilityIds.GravityFlip) + "은 화살표 표시 위에서만 쓸 수 있다", 1.5f);
-			return;
-		}
-
-		TryUseGravityFlip();
-	}
-
+	/// <summary>거꾸로 발바닥을 쓴다(반전 표시의 E가 부른다). 지금 쓸 수 없으면(표시 위가 아니다 등) false.</summary>
 	public bool TryUseGravityFlip()
 	{
 		if (!CanUse(AbilityIds.GravityFlip))
@@ -320,14 +284,9 @@ public class PlayerAbilities : MonoBehaviour
 			Subscribe();
 		}
 
+		// 능력 줄은 키로 쓰는 능력만 보인다. 거꾸로 발바닥은 반전 표시 위에서 E로 쓰므로 줄에 넣지 않는다(표시가 깜빡여 알려 준다).
 		string line = string.Empty;
 		bool usable = false;
-
-		if (Has(AbilityIds.GravityFlip))
-		{
-			line = "[Q] " + DisplayName(AbilityIds.GravityFlip);
-			usable = CanUse(AbilityIds.GravityFlip);
-		}
 
 		if (Has(AbilityIds.ColorBloom))
 		{
