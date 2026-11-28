@@ -19,6 +19,7 @@ Corgi's Adventures in Wonderland 작업 규칙. 세션 시작 때 자동으로 �
 - 중력은 **방향(Normal/Inverse)과 Floating의 독립된 두 축**이다.
   레이저 입력은 `GravityManager`의 락 카운트(방향용, 부유용 각각)로 관리한다.
   락이 걸려 있으면 수동 스위치가 거부된다. 능력도 같은 규칙을 따라야 한다.
+- **거꾸로 발바닥(중력 반전, Q)은 반전 표시(`GravityFlipPad`) 위에서만 쓴다**(능력을 얻었어야 한다). 바닥 표시(파란 위쪽 화살표)는 평소 중력, 천장 표시(주황 아래쪽 화살표)는 뒤집혀 천장에 서 있을 때 듣는다. 천장으로 올려 보내는 곳에는 내려올 천장 표시를 함께 둔다(`progress.md` 3-46장).
 - **슬라임 동료**: 허브에서 합류하면(`FlagIds.CompanionSlimeJoined`) 코기 어깨 위(`PlayerCompanionSlime`)에 붙어 다닌다. 튜토리얼에는 슬라임도 구멍도 없다.
   합류하면 **색 번짐**(`AbilityIds.ColorBloom`, `PlayerColorBloom`)을 쓴다: 한 번 누르면 켜져서(토글) 코기 주변 반경에 색이 번지고 그 안의 사물이 깨어난다.
   게이지 소모형(`BloomGauge`)이라 게이지가 다하면 저절로 꺼진다(다시 누르면 일찍 끔). 어디서나 쓰는 기본 능력이다(구멍 앞에서만 쓰는 게 아니다).

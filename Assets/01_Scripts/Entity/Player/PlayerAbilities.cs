@@ -8,6 +8,8 @@ using UnityEngine;
 ///
 /// 거꾸로 발바닥(<see cref="AbilityIds.GravityFlip"/>, Q): 중력 방향을 뒤집는다. GravityManager의 수동 스위치와 같은 경로를 쓰므로
 /// 스위치가 방향을 잠그고 있으면 거부된다. 뒤집은 뒤 착지해야 다시 쓸 수 있다.
+/// 반전 표시(<see cref="GravityFlipPad"/>) 위에 서 있을 때만 쓴다: 평소에는 바닥 표시, 뒤집혀 천장에 서 있을 때는 천장 표시.
+/// 다른 곳에서 Q를 누르면 표시 위에서만 쓸 수 있다는 안내가 뜬다. 쓸 수 있는 표시는 깜빡인다.
 /// 방(<see cref="RoomInfo.AllowGravityFlip"/>)이 허용하지 않으면 쓸 수 없다. RoomInfo가 없는 기존 맵은 항상 쓸 수 없다.
 /// 능력 봉인 구역(<see cref="AbilityBlockZone"/>) 안에서는 쓸 수 없다. 능력으로 뒤집힌 채 봉인 구역에 들어가면 중력을 원래대로 돌린다(갇힘 방지).
 ///
@@ -25,6 +27,8 @@ public class PlayerAbilities : MonoBehaviour
 
 	private readonly HashSet<AbilityBlockZone> _zones = new HashSet<AbilityBlockZone>();
 	private PlayerLogic _player;
+	private Collider2D _body;
+	private GravityFlipPad _readyPad;
 	private PlayerDeath _death;
 	private PlayerColorBloom _bloom;
 	private GravityManager _subscribedTo;
@@ -124,7 +128,7 @@ public class PlayerAbilities : MonoBehaviour
 			}
 
 			GravityManager gravity = GravityManager.Instance;
-			return gravity != null && !gravity.IsDirectionLocked && !_flipSpent;
+			return gravity != null && !gravity.IsDirectionLocked && !_flipSpent && PadUnderPlayer() != null;
 		}
 
 		if (abilityId == AbilityIds.ColorBloom)
@@ -136,9 +140,23 @@ public class PlayerAbilities : MonoBehaviour
 		return true;
 	}
 
+	/// <summary>코기가 지금 서 있는 반전 표시(중력 방향에 맞는 쪽). 바닥에 서 있지 않거나 표시 위가 아니면 null.</summary>
+	public GravityFlipPad PadUnderPlayer()
+	{
+		if (_body == null || _player == null || !_player.IsGrounded)
+		{
+			return null;
+		}
+
+		GravityManager gravity = GravityManager.Instance;
+		bool inverted = gravity != null && gravity.CurrentDirection == eGravityDirection.Inverse;
+		return GravityFlipPad.FindUnder(_body.bounds, inverted);
+	}
+
 	private void Awake()
 	{
 		_player = GetComponent<PlayerLogic>();
+		_body = GetComponent<Collider2D>();   // PlayerLogic과 같은 몸 콜라이더
 		_death = GetComponent<PlayerDeath>();
 	}
 
@@ -150,6 +168,7 @@ public class PlayerAbilities : MonoBehaviour
 	private void OnDisable()
 	{
 		Unsubscribe();
+		ShowReadyPad(null);
 		_zones.Clear();
 		_lastLine = null;
 		HudOverlay.SetAbilityLine(string.Empty, false);
@@ -162,7 +181,28 @@ public class PlayerAbilities : MonoBehaviour
 			_flipSpent = false;
 		}
 
+		ShowReadyPad(Has(AbilityIds.GravityFlip) && CanUse(AbilityIds.GravityFlip) ? PadUnderPlayer() : null);
 		RefreshLine();
+	}
+
+	// 지금 능력을 쓸 수 있는 표시만 깜빡이게 한다.
+	private void ShowReadyPad(GravityFlipPad pad)
+	{
+		if (pad == _readyPad)
+		{
+			return;
+		}
+
+		if (_readyPad != null)
+		{
+			_readyPad.SetReady(false);
+		}
+
+		_readyPad = pad;
+		if (pad != null)
+		{
+			pad.SetReady(true);
+		}
 	}
 
 	/// <summary>Q 입력. 지금은 능력이 하나뿐이라 거꾸로 발바닥을 쓴다.</summary>
@@ -179,6 +219,16 @@ public class PlayerAbilities : MonoBehaviour
 		{
 			_lastDeniedToast = Time.unscaledTime;
 			HudOverlay.Toast("이곳에서는 " + DisplayName(AbilityIds.GravityFlip) + "을 쓸 수 없다", 1.5f);
+			return;
+		}
+
+		// 표시 밖에서 누르면 표시 위에서만 쓸 수 있다고 알려 준다(이동이 잠긴 동안에는 조용히 무시한다).
+		if (Has(AbilityIds.GravityFlip) && RoomInfo.CurrentAllowsGravityFlip && PadUnderPlayer() == null
+			&& (_player == null || !_player.IsMovementLocked)
+			&& Time.unscaledTime - _lastDeniedToast >= DeniedToastInterval)
+		{
+			_lastDeniedToast = Time.unscaledTime;
+			HudOverlay.Toast(DisplayName(AbilityIds.GravityFlip) + "은 화살표 표시 위에서만 쓸 수 있다", 1.5f);
 			return;
 		}
 

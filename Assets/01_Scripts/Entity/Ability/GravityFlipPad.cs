@@ -1,0 +1,170 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+/// <summary>반전 표시가 어느 면에 붙어 있는지.</summary>
+public enum GravityFlipPadSide
+{
+	/// <summary>바닥의 표시. 평소 중력으로 위에 서 있을 때 쓴다(천장으로 뒤집힌다).</summary>
+	Floor,
+
+	/// <summary>천장의 표시. 뒤집혀서 천장에 서 있을 때 쓴다(바닥으로 돌아온다).</summary>
+	Ceiling,
+}
+
+/// <summary>
+/// 반전 표시: 거꾸로 발바닥(중력 반전, Q)은 이 표시 위에 서 있을 때만 쓸 수 있다(능력을 얻었어야 한다).
+/// 바닥 표시(<see cref="GravityFlipPadSide.Floor"/>, 파란 위쪽 화살표)는 평소 중력일 때, 천장 표시(<see cref="GravityFlipPadSide.Ceiling"/>,
+/// 주황 아래쪽 화살표)는 뒤집혀 천장에 서 있을 때만 듣는다. 그래서 천장으로 올라가는 곳에는 내려올 천장 표시도 함께 놓는다.
+///
+/// 표시는 단단한 1칸 블록이다(Ground 레이어). 바닥이나 천장의 타일 한 칸을 지우고 그 자리에 놓거나, 타일 위에 겹쳐 놓는다.
+/// 루트가 칸 가운데라서 바닥 표시는 (x.5, 바닥 윗면 − 0.5), 천장 표시는 (x.5, 천장 아랫면 + 0.5)에 놓는다.
+/// 코기의 몸 가운데가 표시 폭 안에 있고 발(뒤집혔으면 머리 쪽)이 표시 면에 닿아 있으면 "위에 서 있다"로 본다.
+/// 쓸 수 있는 동안에는 그림이 깜빡인다. 판단은 <see cref="PlayerAbilities"/>가 <see cref="FindUnder"/>로 한다.
+/// </summary>
+[DisallowMultipleComponent]
+public class GravityFlipPad : MonoBehaviour
+{
+	/// <summary>발과 표시 면 사이에 허용하는 거리(칸). 바닥 위에 선 코기는 접촉 여유만큼 떠 있다.</summary>
+	private const float SurfaceTolerance = 0.12f;
+
+	private static readonly List<GravityFlipPad> s_active = new List<GravityFlipPad>();
+
+	[Tooltip("Floor: 바닥 표시(평소 중력에서 씀). Ceiling: 천장 표시(뒤집혀 천장에 서 있을 때 씀).")]
+	[SerializeField] private GravityFlipPadSide side = GravityFlipPadSide.Floor;
+
+	[Tooltip("밟는 면과 폭을 정하는 콜라이더. 비워 두면 이 오브젝트의 BoxCollider2D를 쓴다.")]
+	[SerializeField] private BoxCollider2D surface;
+
+	[Tooltip("쓸 수 있을 때 깜빡일 그림. 비워 두면 이 오브젝트의 SpriteRenderer를 쓴다.")]
+	[SerializeField] private SpriteRenderer spriteRenderer;
+
+	[Tooltip("쓸 수 있을 때 깜빡이는 빠르기(초당 횟수)와 가장 어두울 때의 밝기.")]
+	[SerializeField] private float readyBlinkRate = 3f;
+	[SerializeField, Range(0.3f, 1f)] private float readyDimBrightness = 0.65f;
+
+	private bool _ready;
+	private Color _baseColor = Color.white;
+
+	public GravityFlipPadSide Side => side;
+
+	/// <summary>
+	/// 코기(몸 콜라이더 범위 bodyBounds)가 서 있는 반전 표시. 뒤집혔으면(inverted) 천장 표시만, 아니면 바닥 표시만 본다. 없으면 null.
+	/// </summary>
+	public static GravityFlipPad FindUnder(Bounds bodyBounds, bool inverted)
+	{
+		for (int i = 0; i < s_active.Count; i++)
+		{
+			GravityFlipPad pad = s_active[i];
+			if (pad != null && pad.Supports(bodyBounds, inverted))
+			{
+				return pad;
+			}
+		}
+
+		return null;
+	}
+
+	/// <summary>이 표시가 그 자세(inverted)의 코기를 받쳐 주고 있는지.</summary>
+	public bool Supports(Bounds bodyBounds, bool inverted)
+	{
+		if (inverted != (side == GravityFlipPadSide.Ceiling))
+		{
+			return false;
+		}
+
+		Bounds pad = SurfaceBounds();
+		float surfaceY = side == GravityFlipPadSide.Floor ? pad.max.y : pad.min.y;
+		float feetY = inverted ? bodyBounds.max.y : bodyBounds.min.y;
+		if (Mathf.Abs(feetY - surfaceY) > SurfaceTolerance)
+		{
+			return false;
+		}
+
+		float x = bodyBounds.center.x;
+		return x >= pad.min.x && x <= pad.max.x;
+	}
+
+	/// <summary>지금 이 표시에서 능력을 쓸 수 있는지 보여 준다(깜빡임). PlayerAbilities가 부른다.</summary>
+	public void SetReady(bool ready)
+	{
+		if (_ready == ready)
+		{
+			return;
+		}
+
+		_ready = ready;
+		if (!ready && spriteRenderer != null)
+		{
+			spriteRenderer.color = _baseColor;
+		}
+	}
+
+	private void Reset()
+	{
+		surface = GetComponent<BoxCollider2D>();
+		spriteRenderer = GetComponent<SpriteRenderer>();
+	}
+
+	private void Awake()
+	{
+		if (surface == null)
+		{
+			surface = GetComponent<BoxCollider2D>();
+		}
+
+		if (spriteRenderer == null)
+		{
+			spriteRenderer = GetComponent<SpriteRenderer>();
+		}
+
+		if (spriteRenderer != null)
+		{
+			_baseColor = spriteRenderer.color;
+		}
+	}
+
+	private void OnEnable()
+	{
+		if (!s_active.Contains(this))
+		{
+			s_active.Add(this);
+		}
+	}
+
+	private void OnDisable()
+	{
+		s_active.Remove(this);
+		SetReady(false);
+	}
+
+	private void Update()
+	{
+		if (!_ready || spriteRenderer == null)
+		{
+			return;
+		}
+
+		float wave = Mathf.Sin(Time.time * readyBlinkRate * 2f * Mathf.PI) * 0.5f + 0.5f;
+		float brightness = Mathf.Lerp(readyDimBrightness, 1f, wave);
+		spriteRenderer.color = new Color(_baseColor.r * brightness, _baseColor.g * brightness, _baseColor.b * brightness, _baseColor.a);
+	}
+
+	private Bounds SurfaceBounds()
+	{
+		if (surface != null && surface.enabled)
+		{
+			return surface.bounds;
+		}
+
+		return new Bounds(transform.position, new Vector3(Mathf.Abs(transform.lossyScale.x), Mathf.Abs(transform.lossyScale.y), 0f));
+	}
+
+	private void OnDrawGizmosSelected()
+	{
+		Bounds pad = SurfaceBounds();
+		float y = side == GravityFlipPadSide.Floor ? pad.max.y : pad.min.y;
+		Gizmos.color = side == GravityFlipPadSide.Floor ? new Color(0.3f, 0.8f, 1f) : new Color(1f, 0.5f, 0.2f);
+		Gizmos.DrawLine(new Vector3(pad.min.x, y, 0f), new Vector3(pad.max.x, y, 0f));
+		Gizmos.DrawWireCube(pad.center, pad.size);
+	}
+}

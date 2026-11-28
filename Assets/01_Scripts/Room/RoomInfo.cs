@@ -38,7 +38,7 @@ public class RoomInfo : MonoBehaviour
 	[Tooltip("색이 돌아왔을 때(부유 상태) 점프력 x1.3을 줄지. 탐험형 방에서는 끈다: 색의 효과는 주변 사물이 깨어나는 것(ColorRestoredObject)이다. 기존 퍼즐처럼 점프 보너스가 필요한 방만 켠다.")]
 	[SerializeField] private bool restoredJumpBonus = false;
 
-	[Tooltip("거꾸로 발바닥(중력 반전 능력)을 이 방에서 쓸 수 있는지. 퍼즐 방은 끈다. RoomInfo가 없는 기존 맵(Last/)에서는 항상 쓸 수 없다.")]
+	[Tooltip("거꾸로 발바닥(중력 반전 능력)을 이 방에서 쓸 수 있는지. 허용해도 반전 표시(GravityFlipPad) 위에서만 쓴다. 퍼즐 방은 끈다. RoomInfo가 없는 기존 맵(Last/)에서는 항상 쓸 수 없다.")]
 	[SerializeField] private bool allowGravityFlip = true;
 
 	[Tooltip("색 번짐(슬라임 동료가 코기 주변에 색을 퍼뜨리는 능력)을 이 방에서 쓸 수 있는지. RoomInfo가 없는 기존 맵(Last/)에서는 항상 쓸 수 없다(구멍으로 색을 되찾는 기존 방식 그대로).")]
