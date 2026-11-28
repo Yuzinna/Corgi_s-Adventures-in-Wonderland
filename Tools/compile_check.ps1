@@ -9,6 +9,9 @@
 # How it works: Corgi.Core (asmdef) is compiled first, then every other runtime script is compiled
 # against it, the Unity engine modules and the package assemblies in the MAIN checkout's
 # Library\ScriptAssemblies (so the main checkout must have been opened in Unity at least once).
+# The compiler arguments go through a response file (.rsp in %TEMP%\corgi_compile_check): with all
+# the references and sources on the command line it grew past the Windows limit and failed with
+# "The filename or extension is too long".
 # NOTE: keep this file ASCII-only. Windows PowerShell 5.1 reads BOM-less files as ANSI and garbles
 # non-ASCII comments, which can swallow the code on the same line.
 
@@ -38,13 +41,22 @@ New-Item -ItemType Directory -Force $tmp | Out-Null
 $engineRefs = @(Join-Path $data 'NetStandard\ref\2.1.0\netstandard.dll')
 $engineRefs += Get-ChildItem (Join-Path $data 'Managed\UnityEngine') -Filter *.dll | ForEach-Object { $_.FullName }
 
+# Runs csc with the arguments in a response file and returns its exit code. /noconfig stays on the
+# command line because csc ignores it inside a response file (warning CS2023).
+function Invoke-Csc([string[]]$cscArgs, [string]$name) {
+    $rsp = Join-Path $tmp "$name.rsp"
+    ($cscArgs | ForEach-Object { '"' + $_ + '"' }) | Set-Content -Encoding UTF8 $rsp
+    & $dotnet $csc /noconfig "@$rsp" | Out-Host
+    return $LASTEXITCODE
+}
+
 # --- 1) Corgi.Core ------------------------------------------------------------------------------
 $coreSrc = @(Get-ChildItem (Join-Path $repo 'Assets\01_Scripts\Core') -Recurse -Filter *.cs | ForEach-Object { $_.FullName })
 $coreOut = Join-Path $tmp 'core.dll'
-$coreArgs = @($csc, '/target:library', '/langversion:9', '/nostdlib', '/noconfig', '/nologo', '/nullable-', '/warn:0', "/out:$coreOut") + ($engineRefs | ForEach-Object { "/r:$_" }) + $coreSrc
-& $dotnet @coreArgs
-"core exit=$LASTEXITCODE (sources: $($coreSrc.Count))"
-if ($LASTEXITCODE -ne 0) { exit 1 }
+$coreArgs = @('/target:library', '/langversion:9', '/nostdlib', '/nologo', '/nullable-', '/warn:0', "/out:$coreOut") + ($engineRefs | ForEach-Object { "/r:$_" }) + $coreSrc
+$coreExit = Invoke-Csc $coreArgs 'core'
+"core exit=$coreExit (sources: $($coreSrc.Count))"
+if ($coreExit -ne 0) { exit 1 }
 
 # --- 2) everything else (Assembly-CSharp equivalent) ---------------------------------------------
 $refs = $engineRefs + @($coreOut)
@@ -60,7 +72,7 @@ if (Test-Path $setup) { $src += $setup }
 "runtime sources: $($src.Count)"
 
 $out = Join-Path $tmp 'check.dll'
-$args2 = @($csc, '/target:library', '/langversion:9', '/nostdlib', '/noconfig', '/nologo', '/nullable-', '/warn:0', '/define:UNITY_2022_1_OR_NEWER;UNITY_EDITOR', "/out:$out") + ($refs | ForEach-Object { "/r:$_" }) + $src
-& $dotnet @args2
-"exit=$LASTEXITCODE"
-exit $LASTEXITCODE
+$args2 = @('/target:library', '/langversion:9', '/nostdlib', '/nologo', '/nullable-', '/warn:0', '/define:UNITY_2022_1_OR_NEWER;UNITY_EDITOR', "/out:$out") + ($refs | ForEach-Object { "/r:$_" }) + $src
+$checkExit = Invoke-Csc $args2 'check'
+"exit=$checkExit"
+exit $checkExit
