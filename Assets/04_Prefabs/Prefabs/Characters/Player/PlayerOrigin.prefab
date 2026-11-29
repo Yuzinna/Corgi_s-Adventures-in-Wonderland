@@ -269,7 +269,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerLogic
   moveSpeed: 5
-  _baseJumpForce: 9
+  _baseJumpForce: 12
   floatingJumpMultiplier: 1.3
   gravityChangeJumpLockDuration: 0.15
   interactLayer:
@@ -655,6 +655,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerInnerWorldColor
   defaultGreyscaleBlend: 0.8
+  explorationRoomGreyscaleBlend: 0
   targetRenderer: {fileID: 4850384010702046446}
 --- !u!1 &7383255000596795554
 GameObject:

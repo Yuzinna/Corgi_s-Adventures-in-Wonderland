@@ -5254,7 +5254,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RailSaw
   length: 4
-  speed: 3
+  speed: 5
   endPause: 0.4
   startPhase: 0
   startReversed: 0
