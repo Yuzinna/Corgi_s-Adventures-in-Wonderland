@@ -13,22 +13,22 @@ Corgi's Adventures in Wonderland 작업 규칙. 세션 시작 때 자동으로 �
 ## 2. 핵심 개념 (코드를 읽기 전에 알아야 할 것)
 
 - **"Floating"은 저중력이 아니다.** 큐브를 밀 수 있게 하는 모드다. 스위치로 켜면 제한시간 타이머가 돈다(`SwitchLogic.floatingDuration`: `FloatingSwitch.prefab`은 40초, 다른 구멍 프리팹은 20초. 40초는 `Last/` 맵이 쓰는 값이라 바꾸기 전에 영향을 확인한다).
-  OFF일 때 큐브는 X축이 고정된다. 켜져 있으면 월드 색 복원이 함께 일어나고, 색이 필요한 사물(`ColorRestoredObject`)이 깨어난다.
+  OFF일 때 큐브는 X축이 고정된다(`Last/`와 퍼즐 방. 탐험형 방은 `RoomInfo.cubesAlwaysPushable`(기본 켬)로 언제나 밀린다, `progress.md` 3-62장). 켜져 있으면 월드 색 복원이 함께 일어나고, 색이 필요한 사물(`ColorRestoredObject`)이 깨어난다.
   점프력 ×1.3은 `RoomInfo`가 없는 기존 맵(`Last/`)에만 남아 있다. 탐험형 방은 `RoomInfo.restoredJumpBonus`(기본 꺼짐)로 정한다.
-  위험물(전기벽, 쿵쿵이, 불꽃)은 색과 무관하게 항상 작동한다.
+  위험물(전기벽, 쿵쿵이, 불꽃)은 색과 무관하게 항상 작동한다. 단 단단한 색 사물(회색 벽, 색 발판)은 상자처럼 전기벽과 가시덩굴의 빔을 막는다(`progress.md` 3-61장).
 - 중력은 **방향(Normal/Inverse)과 Floating의 독립된 두 축**이다.
   레이저 입력은 `GravityManager`의 락 카운트(방향용, 부유용 각각)로 관리한다.
   락이 걸려 있으면 수동 스위치가 거부된다. 능력도 같은 규칙을 따라야 한다.
 - **거꾸로 발바닥(중력 반전)은 반전 표시(`GravityFlipPad`) 위에 서서 E를 눌러 쓴다**(능력을 얻었어야 한다, 전용 키 없음). 바닥 표시(파란 위쪽 화살표)는 평소 중력, 천장 표시(주황 아래쪽 화살표)는 뒤집혀 천장에 서 있을 때 듣는다. 천장으로 올려 보내는 곳에는 내려올 천장 표시를 함께 둔다. 표시를 놓지 않은 방(허브, 퍼즐 방)에서는 쓸 수 없으므로 방 단위 허용 설정은 없다(`progress.md` 3-46, 3-49장).
 - **슬라임 동료**: 허브에서 합류하면(`FlagIds.CompanionSlimeJoined`) 코기 어깨 위(`PlayerCompanionSlime`)에 붙어 다닌다. 튜토리얼에는 슬라임도 구멍도 없다.
   합류하면 **색 번짐**(`AbilityIds.ColorBloom`, `PlayerColorBloom`)을 쓴다: 한 번 누르면 켜져서(토글) 코기 주변 반경에 색이 번지고 그 안의 사물이 깨어난다.
-  게이지 소모형(`BloomGauge`)이라 게이지가 다하면 저절로 꺼진다(다시 누르면 일찍 끔). 어디서나 쓰는 기본 능력이다(구멍 앞에서만 쓰는 게 아니다).
+  켤 때마다 가득 찬 게이지(`BloomGauge`)가 다하면 저절로 꺼지고(다시 누르면 일찍 끔) 충전은 없다. **방마다 켤 수 있는 횟수가 정해져 있다**(`BloomCharges`, `RoomInfo.colorBloomUses`, 기본은 `AbilityTuning`의 3회): 다 쓰면 R이나 죽음으로 방을 다시 시작해야 차고, 이 방에서 처음 닿은 체크포인트에서도 찬다(`progress.md` 3-59장). 어디서나 쓰는 기본 능력이다(구멍 앞에서만 쓰는 게 아니다).
   `RoomInfo`가 없는 기존 맵(`Last/`)에서는 번짐이 금지이고, 구멍(Floating Switch) 20초 복원과 슬라임이 구멍을 막는 연출이 그대로 동작한다.
   **새 맵의 구멍은 챕터 최종 목표(색이 빠져나가는 틈)로만 쓴다.** 구멍을 능력 발동 조건으로 쓰지 않는다.
   구멍에 `SwitchLogic.requiredFlagId`를 쓸 때는 이 플래그를 넣어 합류 전에는 눌리지 않게 한다.
 - **색이 닿았는지는 위치로 판단한다**: `WorldColorStateManager.GetRestoreAmountAt(worldPos)`. 번짐 원과 화면 전체 복원(구멍, 엔딩) 중 큰 값이다.
   새 "색에 반응하는 사물"은 전역 값(`ColorRestoreAmount`) 대신 이 위치 조회를 쓴다.
-  번짐 판정선은 `AbilityTuning` 에셋의 색 번짐 `maxRadius`(4.9칸)이고 가장자리 부드러움은 그 선의 양쪽에 걸린다(부드러움을 바꿔도 판정선은 움직이지 않는다). 거리는 코기의 콜라이더 중심 기준이다. 탐험형 방의 회색 정도는 0.9, `Last/`는 0.5다(`progress.md` 3-36장).
+  번짐 판정선은 `AbilityTuning` 에셋의 색 번짐 `maxRadius`(4칸)이고 가장자리 부드러움은 그 선의 양쪽에 걸린다(부드러움을 바꿔도 판정선은 움직이지 않는다). 거리는 코기의 콜라이더 중심 기준이다. 탐험형 방의 회색 정도는 0.9, `Last/`는 0.5다(`progress.md` 3-36장).
 - **지역 영구 컬러**: 챕터 끝 틈(`RiftPlug`)을 막아 `area_*_restored`가 켜지면 그 지역의 방은 영구적으로 컬러로 보이고(`RoomInfo.GreyscaleFactorFor`), 허브는 되찾은 지역 수만큼 밝아진다.
   보이는 색일 뿐이라 퍼즐 판정은 그대로 번짐과 `GetRestoreAmountAt` 기준이다.
 - 위험물은 전부 `PlayerDeath.Die()`로, 씬 리로드는 `StageRestartManager`로 모인다.
@@ -41,10 +41,11 @@ Corgi's Adventures in Wonderland 작업 규칙. 세션 시작 때 자동으로 �
   - 문자열 리터럴을 직접 쓰지 않는다. `FlagId` 또는 `const` 모음으로 관리한다.
 - **영구 / 초기화 구분**
   - 영구: 키 아이템, 능력, 보상 문(`ClearDoor`), 지름길 문, 퍼즐 방의 "해결됨" 플래그.
-  - 방에 다시 들어오면 초기화: 퍼즐 방의 블록 위치, 스위치 상태, 퍼즐용 `DoorKey`.
+  - **방 기억(장치만, 모든 탐험형 방 자동)**: 레버, 엘리베이터 위치, 래치 수정은 문으로 나갔다 와도 그대로다(`RoomDeviceMemory`, progress.md 3-65장). 문으로 나갈 때와 세이브 포인트에서 기록하고, 죽거나 R을 누르면 기록한 상태(보통 들어올 때)로 돌아간다. 새 "상태가 있는 장치"는 `IRememberedDevice`를 구현한다.
+  - 방에 다시 들어오면 초기화: 상자 위치, 위험물, 무너지는 바닥, Hold 수정, 퍼즐용 `DoorKey`.
 - 저장은 **세이브 포인트에서만** 한다(JSON). 플레이 중 상태는 메모리(`GameSession`)에만 두고, 세이브 포인트에서 디스크에 쓴다.
 - 방 이동은 `RoomExit` / `RoomEntrance`와 `SceneTransitionManager.LoadRoom(scene, entranceId)`로 한다.
-  죽으면 그 방에 마지막으로 들어온 입구에서 부활하고 방 상태는 초기화된다.
+  죽으면 그 방에 마지막으로 들어온 입구에서 부활하고 방 상태는 들어올 때로 돌아간다(장치는 방 기억대로).
   기존 퍼즐 맵을 복제한 방은 보상 문(`ClearDoor`)에 `PuzzleRoomLink`를 붙이고(`nextSceneName` 대신), 해결은 영구 플래그 `FlagIds.PuzzleSolved(씬 이름)`로 남긴다(progress.md 3-28장).
 - 능력은 `PlayerAbilities`로 처리한다. 기존 퍼즐 방은 `AbilityBlockZone`(봉인 구역)으로 보호해서 퍼즐이 깨지지 않게 한다.
 - **공통 코드를 먼저 쓴다(복사하지 않는다):** 플레이어를 죽이는 위험물은 `PlayerKill.TryKill`, `IPowerable` 대상 목록은 `PowerTargets`,
@@ -109,6 +110,8 @@ M7에서 삭제할 것들이다. **새로 늘리지 않는다.**
   아래 줄이 이 파일을 세션 시작 때 자동으로 가져온다. 내용이 보이지 않으면 직접 읽는다.
 
 @specs/002-exploration-structure/progress.md
+
+- `specs/002-exploration-structure/progress-archive.md` — 2026-11-29까지의 `progress.md` 원문(같은 장 번호). 측정값, 확인 과정, 시행착오를 찾아볼 때만 직접 읽는다. 자동으로 불러오지 않는다.
 
 - `specs/002-exploration-structure/design.md` — 기준 설계. 마일스톤 M1~M7이 있다.
   "기존 코드 영향" 표에 빠진 점: 씬에서 `ClearDoor`를 직접 찾아 쓰는 호출처 6곳
