@@ -209,6 +209,11 @@ public static class StageValidator
 			{
 				Add(RoomIssueSeverity.Warning, "RoomInfo가 없습니다. 기존 맵처럼 동작해서 능력과 색 번짐이 금지되고 방 이름, BGM이 폴백을 씁니다.");
 			}
+
+			if (scan.IsPuzzleRoom && scan.CubesAlwaysPushable)
+			{
+				Add(RoomIssueSeverity.Warning, "퍼즐 방(PuzzleRoomLink)인데 RoomInfo의 Cubes Always Pushable이 켜져 있습니다. 기존 퍼즐 맵은 구멍을 누른 동안만 상자가 밀려야 풀리므로 끕니다.");
+			}
 		}
 
 		if (!string.IsNullOrEmpty(scan.Name) && catalog.AssetPathsByName.TryGetValue(scan.Name, out List<string> sameName) && sameName.Count > 1)
@@ -530,6 +535,8 @@ public static class StageValidator
 		public string Name;
 		public string Path;
 		public bool HasRoomInfo;
+		public bool CubesAlwaysPushable;
+		public bool IsPuzzleRoom;
 		public bool HasPlayerStart;
 		public readonly List<EntranceData> Entrances = new List<EntranceData>();
 		public readonly List<ExitData> Exits = new List<ExitData>();
@@ -636,9 +643,16 @@ public static class StageValidator
 			{
 				GameObject root = roots[r];
 
-				if (root.GetComponentInChildren<RoomInfo>(true) != null)
+				RoomInfo info = root.GetComponentInChildren<RoomInfo>(true);
+				if (info != null)
 				{
 					scan.HasRoomInfo = true;
+					scan.CubesAlwaysPushable |= info.CubesAlwaysPushable;
+				}
+
+				if (root.GetComponentInChildren<PuzzleRoomLink>(true) != null)
+				{
+					scan.IsPuzzleRoom = true;
 				}
 
 				foreach (RoomEntrance entrance in root.GetComponentsInChildren<RoomEntrance>(true))

@@ -1,0 +1,19 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b7c20aa75c15b84468bd53fcb33d9e3a, type: 3}
+  m_Name: KeyDoor_CaveHut
+  m_EditorClassIdentifier: Assembly-CSharp::KeyDoorDefinition
+  id: cave_hut
+  keyCount: 3
+  displayName: "\uAC07\uD78C \uC774\uC758 \uC624\uB450\uB9C9 \uBB38"
+  keyName: "\uC624\uB450\uB9C9 \uC5F4\uC1E0"
+  doorScene: Cave_C03

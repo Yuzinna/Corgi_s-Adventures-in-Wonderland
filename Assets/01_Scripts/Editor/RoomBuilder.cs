@@ -32,13 +32,18 @@ public static class RoomBuilder
 	public const string CategoryCollect = "수집 (잃어버린 주민)";
 	public const string CategoryHazard = "위험물";
 	public const string CategoryColor = "색 번짐 사물";
-	public const string CategoryPuzzle = "퍼즐 장치 (기존)";
+	// 퍼즐 장치는 출처로 나눈다: 탐험형 전환 중에 새로 만든 것 / 원래 있던 것을 고쳐서 탐험형 방에서 다르게 쓰는 것 / 원래 있던 그대로인 것.
+	// "고쳐 쓰는 것"은 동작이나 쓰는 법이 바뀐 것만 넣는다(내부 정리만 한 것은 "기존 그대로"). 설명 끝에 바뀐 점을 적는다.
+	public const string CategoryPuzzleNew = "퍼즐 장치 (새로 만든 것)";
+	public const string CategoryPuzzleChanged = "퍼즐 장치 (기존을 고쳐 쓰는 것)";
+	public const string CategoryPuzzleLegacy = "퍼즐 장치 (기존 그대로)";
 	public const string CategoryDecor = "꾸미기";
 
 	/// <summary>버튼을 보여 주는 순서.</summary>
 	public static readonly string[] Categories =
 	{
-		CategoryRoom, CategoryDoor, CategoryDialogue, CategoryItem, CategoryCollect, CategoryHazard, CategoryColor, CategoryPuzzle, CategoryDecor,
+		CategoryRoom, CategoryDoor, CategoryDialogue, CategoryItem, CategoryCollect, CategoryHazard, CategoryColor,
+		CategoryPuzzleNew, CategoryPuzzleChanged, CategoryPuzzleLegacy, CategoryDecor,
 	};
 
 	/// <summary>어디에 만들지. Parent가 null이면 씬 맨 위에 만든다.</summary>
@@ -216,9 +221,9 @@ public static class RoomBuilder
 		P(CategoryRoom, "시작 지점 (PlayerStart)", "Characters/PlayerStart.prefab", "플레이어가 처음 나타나는 자리(태그 PlayerStart). 바닥 위에 놓는다.");
 
 		// ---- 문과 이동
-		P(CategoryDoor, "열린 문 (OpenDoor)", "Doors/ClearDoor/OpenDoor.prefab", "항상 열려 있는 방 연결문. RoomExit의 Target Scene을 채우고, 자식 Entrance의 Entrance Id는 from_{출발 씬 이름}으로 적는다. 바닥 윗면 + 1.5에 놓는다.");
-		P(CategoryDoor, "조건부 문 (GatedDoor)", "Doors/ClearDoor/GatedDoor.prefab", "플래그가 켜져야 열리는 문. Target Scene과 Required Flag Id(목록에서 선택), Locked Message를 채운다.");
-		P(CategoryDoor, "열쇠 문 (KeyDoor)", "Doors/KeyDoor/KeyDoor.prefab", "챕터 곳곳의 열쇠를 모두 모으면 열리는 문. Definition에 문 정의(Create/Corgi/Key Door)를 넣고 Target Scene을 채운다. 바닥 윗면에 놓는다(2 x 3칸).");
+		Add(CategoryDoor, "열린 문 (OpenDoor)", "항상 열려 있는 방 연결문. 자식 Entrance의 Entrance Id는 {방 코드}_{다음 번호}(예: C05_4)로 자동으로 들어간다. RoomExit의 Target Scene과 Target Entrance Id(짝 문의 입구 ID)를 채운다. 바닥 윗면 + 1.5에 놓는다.", place => CreateDoor(place, "Doors/ClearDoor/OpenDoor.prefab"));
+		Add(CategoryDoor, "조건부 문 (GatedDoor)", "플래그가 켜져야 열리는 문. 입구 ID는 열린 문처럼 자동으로 들어간다. Target Scene, Target Entrance Id, Required Flag Id(목록에서 선택), Locked Message를 채운다.", place => CreateDoor(place, "Doors/ClearDoor/GatedDoor.prefab"));
+		Add(CategoryDoor, "열쇠 문 (KeyDoor)", "챕터 곳곳의 열쇠를 모두 모으면 열리는 문. 입구 ID는 열린 문처럼 자동으로 들어간다. Definition에 문 정의(Create/Corgi/Key Door)를 넣고 Target Scene, Target Entrance Id를 채운다. 바닥 윗면에 놓는다(2 x 3칸).", place => CreateDoor(place, "Doors/KeyDoor/KeyDoor.prefab"));
 		Add(CategoryDoor, "가장자리 통로 (EdgeTrigger)", "닿으면 바로 다른 방으로 가는 통로(화면 가장자리용). Target Scene을 채운다.", CreateEdgePassage);
 		Add(CategoryDoor, "세이브 포인트 (RoomSavePoint)", "E로 저장하는 곳. 입구 ID는 save_{씬}_{a,b,..}로 자동으로 정한다.", place => CreateSavePoint(place, false));
 		Add(CategoryDoor, "체크포인트 (자동)", "닿기만 해도 죽었을 때 그 자리에서 시작한다(저장은 안 된다). 긴 방의 중간에 놓는다.", place => CreateSavePoint(place, true));
@@ -278,28 +283,32 @@ public static class RoomBuilder
 		P(CategoryColor, "꽃 점프대 (ColorBouncePad)", "Puzzle/ColorProps/ColorBouncePad.prefab", "색이 닿으면 피어난다. 위에 점프로 올라서면 약 3.3칸 높이로 튕긴다.");
 		P(CategoryColor, "색 조명 (ColorLamp)", "Puzzle/ColorProps/ColorLamp.prefab", "색이 닿으면 서서히 켜지는 조명.");
 
-		// ---- 퍼즐 장치(기존)
+		// ---- 퍼즐 장치 (새로 만든 것)
+		P(CategoryPuzzleNew, "엘리베이터 (Elevator)", "Puzzle/Elevator/Elevator.prefab", "레버를 당긴 뒤에는 올라서기만 하면 반대쪽 층으로 간다. 루트를 통로 가운데(x.5), 아래층 바닥 윗면에 놓고 Travel Height = 위층 − 아래층 높이. 아래층에 폭 3, 깊이 1 홈, 위층에 폭 3 구멍을 낸다.");
+		P(CategoryPuzzleNew, "엘리베이터 레버", "Puzzle/Elevator/ElevatorLever.prefab", "한 번만 당기는 레버. Targets에 엘리베이터를 끌어 놓는다. 영구로 남기려면 On Flag Id를 채운다. 바닥 윗면 + 1에 놓는다(2칸 높이).");
+		P(CategoryPuzzleNew, "쇠창살 문 (IronGate)", "Puzzle/IronGate/IronGate.prefab", "레버를 당기면 창살이 천장 덮개 속으로 올라가 열리고, 다시 당기면 쾅 닫힌다. 닫혀 있으면 코기, 상자, 레이저를 막는다. 루트를 통로 칸 가운데(x.5), 바닥 윗면에 놓고 Height = 천장까지의 높이.");
+		P(CategoryPuzzleNew, "쇠창살 문 레버", "Puzzle/IronGate/IronGateLever.prefab", "당길 때마다 문을 열고 닫는 레버. Targets에 쇠창살 문을 끌어 놓는다. 열린 채로 두려면 One Way를 켠다. 바닥 윗면 + 1에 놓는다(2칸 높이).");
+
+		// ---- 퍼즐 장치 (기존을 고쳐 쓰는 것)
+		P(CategoryPuzzleChanged, "상자 (중력 반전 영향 받음)", "Puzzle/Cube/inverseOnCube.prefab", "밀 수 있는 상자. 평소엔 X 고정이라 안 밀린다. 바뀐 점: 탐험형 방에서는 구멍이 열렸을 때뿐 아니라 색 번짐 반경 안에서도 밀리고, 0.3칸 이하의 낮은 턱은 저절로 올라간다.");
+		P(CategoryPuzzleChanged, "상자 (반전 무시)", "Puzzle/Cube/InverseOffcube.prefab", "중력이 뒤집혀도 안 뒤집히는 상자. 바뀐 점은 위 상자와 같다(번짐 반경 안에서 밀림, 낮은 턱 보정).");
+		P(CategoryPuzzleChanged, "구멍 (FloatingSwitch)", "Puzzle/Switch/FloatingSwitch.prefab", "40초 구멍. 바뀐 점: Required Flag Id(companion_slime_joined를 넣는다)가 켜져야 눌리고, 누르면 어깨의 슬라임이 날아가 막는다. 기존 맵을 복제한 퍼즐 방에서만 쓴다(새 방의 챕터 끝 틈은 '아이템과 능력'의 RiftPlug). 40초 값은 바꾸지 않는다.");
+		P(CategoryPuzzleChanged, "열쇠 문 (ClearDoor)", "Doors/ClearDoor/ClearDoor.prefab", "옛 열쇠(DoorKey)를 모으면 열리는 문. 바뀐 점: 다음 씬으로 넘기는 대신 PuzzleRoomLink를 붙여 퍼즐 방의 보상 문으로 쓴다(풀면 puzzle_{씬}_solved가 켜져 다시 와도 열려 있다). Next Scene Name은 비워 둔다. 챕터 열쇠 문은 '문과 이동'의 KeyDoor.");
+
+		// ---- 퍼즐 장치 (기존 그대로)
 		for (int width = 1; width <= 7; width++)
 		{
-			P(CategoryPuzzle, "일방향 발판 폭 " + width, "Puzzle/platform/platform" + width + ".prefab", "아래에서는 통과하고 위에서 착지한다. S로 내려간다. platform3은 윗면 = 루트 y + 0.23.");
+			P(CategoryPuzzleLegacy, "일방향 발판 폭 " + width, "Puzzle/platform/platform" + width + ".prefab", "아래에서는 통과하고 위에서 착지한다. S로 내려간다. platform3은 윗면 = 루트 y + 0.23.");
 		}
 
-		P(CategoryPuzzle, "상자 (중력 반전 영향 받음)", "Puzzle/Cube/inverseOnCube.prefab", "밀 수 있는 상자. 평소엔 X 고정, 구멍이나 번짐 반경 안에서만 민다.");
-		P(CategoryPuzzle, "상자 (반전 무시)", "Puzzle/Cube/InverseOffcube.prefab", "중력이 뒤집혀도 안 뒤집히는 상자.");
-		P(CategoryPuzzle, "중력 스위치", "Puzzle/Switch/InverseSwitch.prefab", "중력 방향을 바꾸는 스위치.");
-		P(CategoryPuzzle, "중력 스위치 (천장용)", "Puzzle/Switch/Inverted Inverse Switch.prefab", "천장에 붙이는 중력 스위치.");
-		P(CategoryPuzzle, "구멍 (FloatingSwitch)", "Puzzle/Switch/FloatingSwitch.prefab", "40초 구멍. 퍼즐 방에서만 쓰고 Required Flag Id에 companion_slime_joined를 넣는다. 40초 값은 바꾸지 않는다.");
-		P(CategoryPuzzle, "엘리베이터 (Elevator)", "Puzzle/Elevator/Elevator.prefab", "레버를 당긴 뒤에는 올라서기만 하면 반대쪽 층으로 간다. 루트를 통로 가운데(x.5), 아래층 바닥 윗면에 놓고 Travel Height = 위층 − 아래층 높이. 아래층에 폭 3, 깊이 1 홈, 위층에 폭 3 구멍을 낸다.");
-		P(CategoryPuzzle, "엘리베이터 레버", "Puzzle/Elevator/ElevatorLever.prefab", "한 번만 당기는 레버. Targets에 엘리베이터를 끌어 놓는다. 영구로 남기려면 On Flag Id를 채운다. 바닥 윗면 + 1에 놓는다(2칸 높이).");
-		P(CategoryPuzzle, "쇠창살 문 (IronGate)", "Puzzle/IronGate/IronGate.prefab", "레버를 당기면 창살이 천장 덮개 속으로 올라가 열리고, 다시 당기면 쾅 닫힌다. 닫혀 있으면 코기, 상자, 레이저를 막는다. 루트를 통로 칸 가운데(x.5), 바닥 윗면에 놓고 Height = 천장까지의 높이.");
-		P(CategoryPuzzle, "쇠창살 문 레버", "Puzzle/IronGate/IronGateLever.prefab", "당길 때마다 문을 열고 닫는 레버. Targets에 쇠창살 문을 끌어 놓는다. 열린 채로 두려면 One Way를 켠다. 바닥 윗면 + 1에 놓는다(2칸 높이).");
-		P(CategoryPuzzle, "컨베이어 (Belt)", "Puzzle/Belt/Belt.prefab", "코기와 상자를 옮긴다. 방향은 놓고 플레이로 확인한다.");
-		P(CategoryPuzzle, "왕복 블록 (MovingBlockSet)", "Puzzle/MovingBlock/MovingBlockSet.prefab", "StartPoint~EndPoint 사이를 계속 왕복한다. 스위치로 끌 수 없다.");
-		P(CategoryPuzzle, "포탈 쌍 (PortalGroup)", "Puzzle/Teleport/이걸사용/PortalGroup.prefab", "파랑 ↔ 주황 한 쌍.");
-		P(CategoryPuzzle, "레이저 + 스위치", "Hazards/PowerSupply/Lazer/이걸 사용/LaserGroup.prefab", "바닥 스위치를 밟으면 레이저가 켜진다.");
-		P(CategoryPuzzle, "거울 + 버튼", "Hazards/PowerSupply/Mirror/MirrorGroup.prefab", "버튼을 밟으면 거울이 돈다.");
-		P(CategoryPuzzle, "열쇠 문 (ClearDoor)", "Doors/ClearDoor/ClearDoor.prefab", "열쇠를 모으면 열리는 옛 문. 탐험형에서는 PuzzleRoomLink를 붙여 쓰고 Next Scene Name은 비워 둔다.");
-		P(CategoryPuzzle, "열쇠 (DoorKey)", "Doors/Key/DoorKey.prefab", "옛 열쇠. 열쇠 문이 개수를 센다.");
+		P(CategoryPuzzleLegacy, "중력 스위치", "Puzzle/Switch/InverseSwitch.prefab", "중력 방향을 바꾸는 스위치.");
+		P(CategoryPuzzleLegacy, "중력 스위치 (천장용)", "Puzzle/Switch/Inverted Inverse Switch.prefab", "천장에 붙이는 중력 스위치.");
+		P(CategoryPuzzleLegacy, "컨베이어 (Belt)", "Puzzle/Belt/Belt.prefab", "코기와 상자를 옮긴다. 방향은 놓고 플레이로 확인한다.");
+		P(CategoryPuzzleLegacy, "왕복 블록 (MovingBlockSet)", "Puzzle/MovingBlock/MovingBlockSet.prefab", "StartPoint~EndPoint 사이를 계속 왕복한다. 스위치로 끌 수 없다.");
+		P(CategoryPuzzleLegacy, "포탈 쌍 (PortalGroup)", "Puzzle/Teleport/이걸사용/PortalGroup.prefab", "파랑 ↔ 주황 한 쌍.");
+		P(CategoryPuzzleLegacy, "레이저 + 스위치", "Hazards/PowerSupply/Lazer/이걸 사용/LaserGroup.prefab", "바닥 스위치를 밟으면 레이저가 켜진다.");
+		P(CategoryPuzzleLegacy, "거울 + 버튼", "Hazards/PowerSupply/Mirror/MirrorGroup.prefab", "버튼을 밟으면 거울이 돈다.");
+		P(CategoryPuzzleLegacy, "열쇠 (DoorKey)", "Doors/Key/DoorKey.prefab", "옛 열쇠. 열쇠 문(ClearDoor, '기존을 고쳐 쓰는 것' 칸)이 개수를 센다. 방에 다시 들어오면 처음 자리로 돌아온다.");
 
 		// ---- 꾸미기
 		P(CategoryDecor, "횃불 (Torch)", "World/Torch/Torch.prefab", "조명이 있는 횃불.");
@@ -350,6 +359,30 @@ public static class RoomBuilder
 		SetEnum(so.FindProperty("type"), RoomExitType.EdgeTrigger.ToString());
 		so.FindProperty("fadeDuration").floatValue = 0.25f;
 		so.ApplyModifiedPropertiesWithoutUndo();
+		return go;
+	}
+
+	/// <summary>문 프리팹을 놓고 자식 Entrance에 이 방의 다음 문 입구 ID({방 코드}_{번호})를 넣는다.</summary>
+	private static GameObject CreateDoor(Place place, string path)
+	{
+		GameObject go = SpawnPrefab(PrefabRoot + path, place);
+		if (go == null)
+		{
+			return null;
+		}
+
+		RoomEntrance entrance = go.GetComponentInChildren<RoomEntrance>(true);
+		if (entrance == null)
+		{
+			Debug.LogWarning(Tag + go.name + "에 Entrance(RoomEntrance)가 없어 입구 ID를 넣지 못했습니다.");
+			return go;
+		}
+
+		string id = NextDoorId(go.scene, go);
+		SerializedObject so = new SerializedObject(entrance);
+		so.FindProperty("entranceId").stringValue = id;
+		so.ApplyModifiedPropertiesWithoutUndo();
+		Debug.Log(Tag + go.name + "의 입구 ID: " + id + " (짝 문의 Target Entrance Id에 이 값을 적는다)", go);
 		return go;
 	}
 
@@ -636,6 +669,47 @@ public static class RoomBuilder
 		{
 			array.GetArrayElementAtIndex(i).stringValue = values[i];
 		}
+	}
+
+	/// <summary>
+	/// 문 입구 ID의 방 코드. 씬 이름에서 지역 이름(첫 '_' 앞)을 뺀 부분이다(Meadow_C05 → C05). '_'가 없으면 씬 이름 그대로.
+	/// 공백과 '-'는 '_'로 바꾼다. 저장하지 않은 새 씬은 이름이 비어 있어 "Room"을 쓴다.
+	/// </summary>
+	private static string DoorRoomCode(string sceneName)
+	{
+		if (string.IsNullOrEmpty(sceneName))
+		{
+			return "Room";
+		}
+
+		int underscore = sceneName.IndexOf('_');
+		string code = underscore >= 0 && underscore < sceneName.Length - 1 ? sceneName.Substring(underscore + 1) : sceneName;
+		return code.Replace(' ', '_').Replace('-', '_');
+	}
+
+	/// <summary>
+	/// {방 코드}_{번호} 중 이 씬의 다음 번호(이미 쓴 가장 큰 번호 + 1). 지운 문의 번호는 다시 쓰지 않는다(다른 방의 문이 아직 그 ID를 가리키고 있을 수 있다).
+	/// 번호 규칙은 level-design-guide.md "문과 입구"(progress.md 3-63장).
+	/// </summary>
+	private static string NextDoorId(Scene scene, GameObject exclude)
+	{
+		string prefix = DoorRoomCode(scene.name) + "_";
+		int max = 0;
+		foreach (RoomEntrance entrance in UnityEngine.Object.FindObjectsByType<RoomEntrance>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+		{
+			if (entrance.gameObject.scene != scene || entrance.transform.IsChildOf(exclude.transform))
+			{
+				continue;
+			}
+
+			string id = entrance.EntranceId;
+			if (id != null && id.StartsWith(prefix, StringComparison.Ordinal) && int.TryParse(id.Substring(prefix.Length), out int number) && number > max)
+			{
+				max = number;
+			}
+		}
+
+		return prefix + (max + 1);
 	}
 
 	/// <summary>save_{씬 이름}_{a, b, c, ...} 중 이 씬에서 아직 안 쓴 첫 ID.</summary>

@@ -298,6 +298,60 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/00_Scenes/World/_Test/Test_KeyDoorB.unity
     guid: 7b935dc09ed6e5a42bc37220bba12d8c
+  - enabled: 1
+    path: Assets/00_Scenes/World/01_Meadow/Meadow_C02.unity
+    guid: 183a408bc1517324387746f94a1e5a3a
+  - enabled: 1
+    path: Assets/00_Scenes/World/01_Meadow/Meadow_C03.unity
+    guid: ecce9d98d2167eb46b1dfed562f2c550
+  - enabled: 1
+    path: Assets/00_Scenes/World/01_Meadow/Meadow_C04.unity
+    guid: a148c5ecf66fa77469958baf97709a2d
+  - enabled: 1
+    path: Assets/00_Scenes/World/01_Meadow/Meadow_C05.unity
+    guid: e8d9359848bef9b42a70b2b0b33913f0
+  - enabled: 1
+    path: Assets/00_Scenes/World/02_Cave/Cave_C04.unity
+    guid: b17e609f8e5146b44b6d9b857cc96634
+  - enabled: 1
+    path: Assets/00_Scenes/World/02_Cave/Cave_C05.unity
+    guid: 5e0cdefee9fbbd44ca82b189565e596d
+  - enabled: 1
+    path: Assets/00_Scenes/World/03_PinkMountain/PinkMountain_C02.unity
+    guid: 502e3d96493bc0a43a4b2418dd0baf77
+  - enabled: 1
+    path: Assets/00_Scenes/World/03_PinkMountain/PinkMountain_C03.unity
+    guid: a956c4564c0cca34d90b385265f3a3e4
+  - enabled: 1
+    path: Assets/00_Scenes/World/03_PinkMountain/PinkMountain_C04.unity
+    guid: 5a4121454fdf6154e910c88e950097dc
+  - enabled: 1
+    path: Assets/00_Scenes/World/03_PinkMountain/PinkMountain_C05.unity
+    guid: 03d6c861fcca5ca4b8ed642ae61c70c9
+  - enabled: 1
+    path: Assets/00_Scenes/World/03_PinkMountain/PinkMountain_C06.unity
+    guid: d5585c1a3f6e90e4dbc32aa8bb378f8c
+  - enabled: 1
+    path: Assets/00_Scenes/World/03_PinkMountain/PinkMountain_C07.unity
+    guid: 95da6fa82e9ac1c47ae7b6e74302bf0e
+  - enabled: 1
+    path: Assets/00_Scenes/World/03_PinkMountain/PinkMountain_Ability.unity
+    guid: 8d029191e875ec147ac2fcce1eba5f73
+  - enabled: 1
+    path: Assets/00_Scenes/World/03_PinkMountain/PinkMountain_Rift.unity
+    guid: 01b1fd5d8744b104581b32a4f636274d
+  - enabled: 1
+    path: Assets/00_Scenes/World/04_Final/Final_C02.unity
+    guid: 1b1e81ad53c44c44594ce302d9bbce3f
+  - enabled: 1
+    path: Assets/00_Scenes/World/04_Final/Final_C03.unity
+    guid: 1793a95eb6048ec449afdadbc1ac4fb9
+  - enabled: 1
+    path: Assets/00_Scenes/World/04_Final/Final_C04.unity
+    guid: 4356f64549249ce4bb974e061edfc14c
+  - enabled: 1
+    path: Assets/00_Scenes/World/04_Final/Final_C05.unity
+    guid: f6f76ffe6589d0644a7a477a64fb5bb5
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
   m_UseUCBPForAssetBundles: 0
