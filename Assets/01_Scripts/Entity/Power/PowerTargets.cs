@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
-/// 전원 신호를 보내는 쪽(PowerSwitch, ColorCrystal)이 공통으로 쓰는 "IPowerable 대상 목록" 처리.
+/// 전원 신호를 보내는 쪽(PowerSwitch, ColorCrystal, PressurePlate)이 공통으로 쓰는 "IPowerable 대상 목록" 처리.
 /// 인스펙터는 인터페이스를 끌어다 놓을 수 없어서 대상 목록이 List&lt;MonoBehaviour&gt;로 직렬화돼 있다.
 /// 신호를 보내는 일과 목록 검증을 한곳에 두어, 새 신호원이 생겨도 같은 코드를 복사하지 않게 한다.
 /// </summary>

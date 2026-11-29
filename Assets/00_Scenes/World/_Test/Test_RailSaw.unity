@@ -491,6 +491,10 @@ MonoBehaviour:
   respawnMode: 0
   displayName: "\uB808\uC77C \uD1B1\uB0A0 \uD655\uC778"
   restoredJumpBonus: 0
+  allowColorBloom: 1
+  colorBloomUses: -1
+  cubesAlwaysPushable: 1
+  guardRoomBounds: 1
 --- !u!4 &661341182
 Transform:
   m_ObjectHideFlags: 0
@@ -860,6 +864,22 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 1012200744942838786, guid: 33db5a8dfb7da8e4f8dc283ed4a9ae84, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -1.375
+      objectReference: {fileID: 0}
+    - target: {fileID: 2520110663830858215, guid: 33db5a8dfb7da8e4f8dc283ed4a9ae84, type: 3}
+      propertyPath: m_FlipX
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2525746565611889052, guid: 33db5a8dfb7da8e4f8dc283ed4a9ae84, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 2871844249812669164, guid: 33db5a8dfb7da8e4f8dc283ed4a9ae84, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 5.375
+      objectReference: {fileID: 0}
     - target: {fileID: 3750770377412175779, guid: 33db5a8dfb7da8e4f8dc283ed4a9ae84, type: 3}
       propertyPath: m_Name
       value: RailSaw_Cave_SwitchDemo
@@ -870,7 +890,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4664577178809159271, guid: 33db5a8dfb7da8e4f8dc283ed4a9ae84, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0.75
+      value: 1.5
       objectReference: {fileID: 0}
     - target: {fileID: 4664577178809159271, guid: 33db5a8dfb7da8e4f8dc283ed4a9ae84, type: 3}
       propertyPath: m_LocalPosition.z
@@ -903,6 +923,10 @@ PrefabInstance:
     - target: {fileID: 4664577178809159271, guid: 33db5a8dfb7da8e4f8dc283ed4a9ae84, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4747096214849830810, guid: 33db5a8dfb7da8e4f8dc283ed4a9ae84, type: 3}
+      propertyPath: m_Size.x
+      value: 7
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -938,7 +962,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 632977038433882888, guid: cc9abdc46be01e349a832d13bb9e7e80, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 6.625
+      value: 7.375
       objectReference: {fileID: 0}
     - target: {fileID: 667501972442259846, guid: cc9abdc46be01e349a832d13bb9e7e80, type: 3}
       propertyPath: m_LocalPosition.x
@@ -946,7 +970,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1708682882477390983, guid: cc9abdc46be01e349a832d13bb9e7e80, type: 3}
       propertyPath: m_Size.x
-      value: 7.5
+      value: 9
       objectReference: {fileID: 0}
     - target: {fileID: 1919987956974583289, guid: cc9abdc46be01e349a832d13bb9e7e80, type: 3}
       propertyPath: m_LocalPosition.x
@@ -954,7 +978,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1919987956974583289, guid: cc9abdc46be01e349a832d13bb9e7e80, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0.75
+      value: 1.5
       objectReference: {fileID: 0}
     - target: {fileID: 1919987956974583289, guid: cc9abdc46be01e349a832d13bb9e7e80, type: 3}
       propertyPath: m_LocalPosition.z
@@ -991,6 +1015,14 @@ PrefabInstance:
     - target: {fileID: 6159996784223414416, guid: cc9abdc46be01e349a832d13bb9e7e80, type: 3}
       propertyPath: m_Name
       value: RailSaw_Mountain_Vertical
+      objectReference: {fileID: 0}
+    - target: {fileID: 6333188240108872089, guid: cc9abdc46be01e349a832d13bb9e7e80, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -1.375
+      objectReference: {fileID: 0}
+    - target: {fileID: 7593998192901669323, guid: cc9abdc46be01e349a832d13bb9e7e80, type: 3}
+      propertyPath: m_FlipX
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 8938518773135586446, guid: cc9abdc46be01e349a832d13bb9e7e80, type: 3}
       propertyPath: m_LocalPosition.x

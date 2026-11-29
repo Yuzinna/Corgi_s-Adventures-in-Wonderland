@@ -12,19 +12,23 @@ using UnityEngine;
 ///
 /// 레일 모양은 두 가지다.
 /// - 직선(기본): 로컬 X축이 레일 방향이다. 톱날 중심은 로컬 0(시작)과 로컬 length(끝) 사이를 왕복한다.
-///   세로 레일은 오브젝트를 90도 돌리면 된다. 레일은 양끝으로 0.75칸(톱날 반지름)씩 더 그려진다.
+///   세로 레일은 오브젝트를 90도 돌리면 된다. 레일은 양끝으로 톱날 반지름(0.75칸 x bladeScale)씩 더 그려진다.
 /// - 경로(ㄱ자, ㅁ자 등): points에 꼭짓점을 2개 이상 적으면 그 점들을 잇는 레일을 따라 움직인다(length는 무시).
 ///   열린 경로는 끝에서 잠깐 멈췄다가 되돌아오고, closed를 켜면 마지막 점이 첫 점과 이어져 멈추지 않고 계속 돈다.
 ///   직각(수평/수직) 모서리에는 모서리 레일 그림이 붙는다. 한 구간은 1칸 이상으로 둔다. 씬에서 점을 끌어 옮길 수 있다.
 ///   경로 레일 그림은 실행 중과 에디터 미리보기에서 자동으로 만들어지는 자식(PathVisuals)이며 씬에는 저장되지 않는다.
 ///
-/// 스케일은 1을 권장한다. 스프라이트는 Tools/sprite_gen/make_rail_saw.py가 만든다. 프리팹은 메뉴 Corgi/Setup Rail Saw로 만든다.
+/// 크기는 오브젝트 스케일이 아니라 bladeScale로 바꾼다(그림, 죽는 반경, 상자 감지 반경, 레일 끝 여유가 함께 커지고 레일 굵기는 그대로).
+/// 동굴과 분홍 산맥 톱날은 2(지름 3칸)다: 죽는 범위 꼭대기가 레일을 놓은 면에서 2.74칸이라 코기의 점프 정점(점프력 12에서 약 2.33칸)보다 높아
+/// 같은 면에서는 점프로 넘을 수 없고, 면에 판 1칸 홈에 숨어 지나 보낸다. 칼날 중심은 면에서 1.5칸 떨어진 곳에 둔다.
+/// 1(초원 가시 열매)은 지름 1.5칸이라 점프로 넘는다. 오브젝트 스케일은 1을 권장한다.
+/// 스프라이트는 Tools/sprite_gen/make_rail_saw.py가 만든다. 프리팹은 메뉴 Corgi/Setup Rail Saw로 만든다.
 /// </summary>
 [ExecuteAlways]
 public class RailSaw : MonoBehaviour, IPowerable
 {
-	private const float CapOffset = 0.625f;
-	private const float RailOverhang = 0.75f;
+	private const float BaseBladeRadius = 0.75f;   // 배율 1일 때 그림 반지름. 레일이 양끝으로 이만큼 더 그려진다.
+	private const float CapInset = 0.125f;         // 끝 막이는 그림 가장자리에서 이만큼 안쪽에 놓는다.
 	private const string VisualsName = "PathVisuals";
 
 	[Header("움직임")]
@@ -57,11 +61,15 @@ public class RailSaw : MonoBehaviour, IPowerable
 	[Tooltip("시작할 때 켜져 있는지. PowerSwitch가 연결돼 있으면 스위치의 시작 상태가 덮어쓴다.")]
 	[SerializeField] private bool startPowered = true;
 
+	[Header("크기")]
+	[Tooltip("톱날 크기 배율. 그림, 죽는 반경, 상자 감지 반경, 레일 끝 여유가 함께 커진다. 동굴과 분홍 산맥은 2(지름 3칸, 점프로 못 넘음), 초원 가시 열매는 1(지름 1.5칸, 점프로 넘음). 칼날 중심은 레일을 놓은 면에서 0.75 x 배율만큼 떨어뜨린다.")]
+	[SerializeField, Min(0.5f)] private float bladeScale = 1f;
+
 	[Header("판정")]
-	[Tooltip("죽는 반경(유닛). 그림(반지름 0.75)보다 조금 작게 두어 아슬아슬하게 피할 수 있게 한다.")]
+	[Tooltip("배율 1일 때 죽는 반경(유닛). 그림(반지름 0.75)보다 조금 작게 두어 아슬아슬하게 피할 수 있게 한다. 실제 값은 x bladeScale.")]
 	[SerializeField] private float killRadius = 0.62f;
 
-	[Tooltip("상자를 감지하는 반경(유닛). 그림 크기와 같게 둔다.")]
+	[Tooltip("배율 1일 때 상자를 감지하는 반경(유닛). 그림 크기와 같게 둔다. 실제 값은 x bladeScale.")]
 	[SerializeField] private float blockRadius = 0.75f;
 
 	[SerializeField] private string blockerTag = "Cube";
@@ -113,6 +121,16 @@ public class RailSaw : MonoBehaviour, IPowerable
 
 	public bool IsPowered => _powered;
 	public bool IsBlocked => _blocked;
+
+	/// <summary>톱날 크기 배율(bladeScale).</summary>
+	public float BladeScale => bladeScale;
+
+	/// <summary>실제 죽는 반경(로컬 유닛, 오브젝트 스케일 제외).</summary>
+	public float KillRadius => killRadius * bladeScale;
+
+	private float BlockRadius => blockRadius * bladeScale;
+	private float BladeRadius => BaseBladeRadius * bladeScale;
+	private float CapOffset => BladeRadius - CapInset;
 
 	/// <summary>레일 전체 길이(유닛). 직선이면 length, 경로면 구간 길이의 합(닫힌 경로는 한 바퀴).</summary>
 	public float Length
@@ -387,7 +405,7 @@ public class RailSaw : MonoBehaviour, IPowerable
 		Vector2 origin = transform.TransformPoint(PointAt(_distance, seg));
 		Vector2 direction = transform.TransformDirection(TangentOf(seg)) * _direction;
 
-		int count = Physics2D.CircleCast(origin, blockRadius, direction, _blockFilter, _castHits, step + 0.02f);
+		int count = Physics2D.CircleCast(origin, BlockRadius, direction, _blockFilter, _castHits, step + 0.02f);
 		float nearest = float.MaxValue;
 		for (int i = 0; i < count; i++)
 		{
@@ -445,7 +463,7 @@ public class RailSaw : MonoBehaviour, IPowerable
 			return;
 		}
 
-		int count = Physics2D.OverlapCircle(blade.transform.position, killRadius * Mathf.Abs(transform.lossyScale.x), _killFilter, _overlaps);
+		int count = Physics2D.OverlapCircle(blade.transform.position, KillRadius * Mathf.Abs(transform.lossyScale.x), _killFilter, _overlaps);
 		for (int i = 0; i < count; i++)
 		{
 			Collider2D other = _overlaps[i];
@@ -472,7 +490,7 @@ public class RailSaw : MonoBehaviour, IPowerable
 			// 이동 방향 쪽 가장자리가 상자에 닿는 지점.
 			int seg = SegmentIndex(_distance, _direction);
 			Vector3 moveDirection = transform.TransformDirection(TangentOf(seg)) * _direction;
-			Vector3 contact = blade.transform.position + moveDirection * blockRadius;
+			Vector3 contact = blade.transform.position + moveDirection * BlockRadius;
 			sparks.transform.position = contact;
 			if (_blocked && !sparks.isPlaying)
 			{
@@ -530,6 +548,7 @@ public class RailSaw : MonoBehaviour, IPowerable
 	{
 		length = Mathf.Max(0.5f, length);
 		BuildPath();
+		ApplyBladeScale();
 
 		if (_isPath)
 		{
@@ -555,6 +574,21 @@ public class RailSaw : MonoBehaviour, IPowerable
 		}
 	}
 
+	/// <summary>톱날 그림을 배율에 맞춘다. 같은 값이면 건드리지 않는다(에디터에서 씬이 괜히 수정됨으로 바뀌지 않게).</summary>
+	private void ApplyBladeScale()
+	{
+		if (blade == null)
+		{
+			return;
+		}
+
+		Vector3 scale = new Vector3(bladeScale, bladeScale, 1f);
+		if (blade.transform.localScale != scale)
+		{
+			blade.transform.localScale = scale;
+		}
+	}
+
 	private void SetStraightPartsVisible(bool visible)
 	{
 		if (rail != null && rail.enabled != visible) rail.enabled = visible;
@@ -568,7 +602,7 @@ public class RailSaw : MonoBehaviour, IPowerable
 		{
 			rail.drawMode = SpriteDrawMode.Tiled;
 			rail.tileMode = SpriteTileMode.Continuous;
-			rail.size = new Vector2(length + 2f * RailOverhang, 1f);
+			rail.size = new Vector2(length + 2f * BladeRadius, 1f);
 			rail.transform.localPosition = new Vector3(length * 0.5f, 0f, 0f);
 		}
 
@@ -630,7 +664,7 @@ public class RailSaw : MonoBehaviour, IPowerable
 			float trimEnd = 0f;
 			if (!_closedPath && i == 0)
 			{
-				trimStart = -RailOverhang;
+				trimStart = -BladeRadius;
 			}
 			else if (haveCorners && CornerIndex(i, out _) >= 0)
 			{
@@ -639,7 +673,7 @@ public class RailSaw : MonoBehaviour, IPowerable
 
 			if (!_closedPath && i == segments - 1)
 			{
-				trimEnd = -RailOverhang;
+				trimEnd = -BladeRadius;
 			}
 			else if (haveCorners && CornerIndex(i + 1, out _) >= 0)
 			{
@@ -817,7 +851,7 @@ public class RailSaw : MonoBehaviour, IPowerable
 				Gizmos.DrawLine(transform.TransformPoint(_path[i - 1]), world);
 			}
 
-			Gizmos.DrawWireSphere(world, killRadius);
+			Gizmos.DrawWireSphere(world, KillRadius);
 		}
 	}
 }

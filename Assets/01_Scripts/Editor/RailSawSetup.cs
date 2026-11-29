@@ -6,6 +6,7 @@ using UnityEngine;
 /// 스프라이트는 Tools/sprite_gen/make_rail_saw.py가 만든 Assets/02_Resources/Sprites/Props/RailSaw/*.png를 쓴다.
 /// 프리팹은 Assets/04_Prefabs/Prefabs/Hazards/RailSaw/ 에 만든다. 직선(RailSaw_*)과 경로형 예시(RailSawPath_*: 닫힌 ㅁ자) 두 종류다.
 /// 다시 실행하면 프리팹을 처음부터 다시 만든다(프리팹에 손으로 한 수정은 사라진다). 씬에 놓은 인스턴스는 연결이 유지된다.
+/// 크기 배율(RailSaw.bladeScale)은 팔레트마다 정한다: 동굴, 분홍 산맥은 2(지름 3칸, 점프로 못 넘음), 초원 가시 열매는 1.
 /// </summary>
 public static class RailSawSetup
 {
@@ -21,13 +22,14 @@ public static class RailSawSetup
 		public string prefabName;
 		public Color sparkA;
 		public Color sparkB;
+		public float bladeScale;    // RailSaw.bladeScale
 	}
 
 	private static readonly Skin[] Skins =
 	{
-		new Skin { key = "meadow", prefabName = "RailSaw_Meadow", sparkA = new Color(0.96f, 0.91f, 0.63f), sparkB = new Color(0.61f, 0.82f, 0.35f) },
-		new Skin { key = "cave", prefabName = "RailSaw_Cave", sparkA = new Color(0.85f, 0.96f, 1f), sparkB = new Color(0.5f, 0.77f, 1f) },
-		new Skin { key = "mountain", prefabName = "RailSaw_Mountain", sparkA = new Color(1f, 0.82f, 0.48f), sparkB = new Color(1f, 0.48f, 0.54f) },
+		new Skin { key = "meadow", prefabName = "RailSaw_Meadow", sparkA = new Color(0.96f, 0.91f, 0.63f), sparkB = new Color(0.61f, 0.82f, 0.35f), bladeScale = 1f },
+		new Skin { key = "cave", prefabName = "RailSaw_Cave", sparkA = new Color(0.85f, 0.96f, 1f), sparkB = new Color(0.5f, 0.77f, 1f), bladeScale = 2f },
+		new Skin { key = "mountain", prefabName = "RailSaw_Mountain", sparkA = new Color(1f, 0.82f, 0.48f), sparkB = new Color(1f, 0.48f, 0.54f), bladeScale = 2f },
 	};
 
 	[MenuItem("Corgi/Setup Rail Saw")]
@@ -101,6 +103,8 @@ public static class RailSawSetup
 			so.FindProperty("sparks").objectReferenceValue = sparks;
 			so.FindProperty("loopSource").objectReferenceValue = loop;
 			so.FindProperty("jamLoopSfx").objectReferenceValue = loopClip;
+			so.FindProperty("bladeScale").floatValue = skin.bladeScale;
+			blade.transform.localScale = new Vector3(skin.bladeScale, skin.bladeScale, 1f);
 			SerializedProperty cornerArray = so.FindProperty("cornerSprites");
 			cornerArray.arraySize = corners.Length;
 			for (int i = 0; i < corners.Length; i++)

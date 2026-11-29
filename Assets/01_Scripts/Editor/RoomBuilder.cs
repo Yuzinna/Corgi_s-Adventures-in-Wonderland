@@ -262,9 +262,9 @@ public static class RoomBuilder
 		P(CategoryHazard, "전원 스위치 (PowerSwitch)", "Hazards/ElectricWall/PowerSwitch.prefab", "E로 켜고 끄는 레버. Targets에 전기벽, 톱날을 끌어 놓는다.");
 		P(CategoryHazard, "가시덩굴 벽 (초원, ThornBarrier)", "Hazards/ThornBarrier/ThornBarrier.prefab", "초원용 전기벽. 동작은 전기벽과 같다(Length, 상자로 막기, 전원). 세로로 쓰려면 90도 회전.");
 		P(CategoryHazard, "나무 레버 (초원, WoodLever)", "Hazards/ThornBarrier/WoodLever.prefab", "초원용 전원 스위치. E로 켜고 끈다. Targets에 가시덩굴 벽, 톱날(가시 열매)을 끌어 놓는다.");
-		P(CategoryHazard, "톱날 (초원, 가시 열매)", "Hazards/RailSaw/RailSaw_Meadow.prefab", "레일 톱날(가시 열매 그림). 상자가 막으면 멈춘다. 바닥에 올리려면 중심을 바닥 윗면 + 0.75에 둔다.");
-		P(CategoryHazard, "톱날 (동굴)", "Hazards/RailSaw/RailSaw_Cave.prefab", "레일 톱날(동굴 그림).");
-		P(CategoryHazard, "톱날 (산맥)", "Hazards/RailSaw/RailSaw_Mountain.prefab", "레일 톱날(분홍 산맥 그림).");
+		P(CategoryHazard, "톱날 (초원, 가시 열매)", "Hazards/RailSaw/RailSaw_Meadow.prefab", "레일 톱날(가시 열매 그림, 지름 1.5칸이라 점프로 넘는다). 상자가 막으면 멈춘다. 바닥에 올리려면 중심을 바닥 윗면 + 0.75에 둔다.");
+		P(CategoryHazard, "톱날 (동굴)", "Hazards/RailSaw/RailSaw_Cave.prefab", "레일 톱날(동굴 그림). 지름 3칸이라 점프로 못 넘고 면에 판 1칸 홈에 숨어 피한다. 중심을 바닥 윗면 + 1.5(천장은 − 1.5)에 둔다.");
+		P(CategoryHazard, "톱날 (산맥)", "Hazards/RailSaw/RailSaw_Mountain.prefab", "레일 톱날(분홍 산맥 그림). 동굴 톱날과 같은 크기(지름 3칸, 중심은 면 ± 1.5).");
 		P(CategoryHazard, "경로 톱날 (초원)", "Hazards/RailSaw/path/RailSawPath_Meadow.prefab", "꺾이는 경로 톱날(ㅁ자 예시). 건널 수 있는 틈이 생길 수 있으니 막는 용도로는 직선 레일을 권한다.");
 		P(CategoryHazard, "경로 톱날 (동굴)", "Hazards/RailSaw/path/RailSawPath_Cave.prefab", "꺾이는 경로 톱날(동굴 그림).");
 		P(CategoryHazard, "경로 톱날 (산맥)", "Hazards/RailSaw/path/RailSawPath_Mountain.prefab", "꺾이는 경로 톱날(산맥 그림).");
@@ -288,6 +288,7 @@ public static class RoomBuilder
 		P(CategoryPuzzleNew, "엘리베이터 레버", "Puzzle/Elevator/ElevatorLever.prefab", "한 번만 당기는 레버. Targets에 엘리베이터를 끌어 놓는다. 영구로 남기려면 On Flag Id를 채운다. 바닥 윗면 + 1에 놓는다(2칸 높이).");
 		P(CategoryPuzzleNew, "쇠창살 문 (IronGate)", "Puzzle/IronGate/IronGate.prefab", "레버를 당기면 창살이 천장 덮개 속으로 올라가 열리고, 다시 당기면 쾅 닫힌다. 닫혀 있으면 코기, 상자, 레이저를 막는다. 루트를 통로 칸 가운데(x.5), 바닥 윗면에 놓고 Height = 천장까지의 높이.");
 		P(CategoryPuzzleNew, "쇠창살 문 레버", "Puzzle/IronGate/IronGateLever.prefab", "당길 때마다 문을 열고 닫는 레버. Targets에 쇠창살 문을 끌어 놓는다. 열린 채로 두려면 One Way를 켠다. 바닥 윗면 + 1에 놓는다(2칸 높이).");
+		Add(CategoryPuzzleNew, "발판 스위치 (PressurePlate)", "상자(기본은 코기도)가 올라가 있는 동안만 눌려 Targets에 신호를 보낸다. 기본은 눌린 동안 대상의 전원을 끈다(톱날, 전기벽, 가시덩굴, 쿵쿵이가 멈춤). 문이나 쇠창살을 여는 데 쓰려면 Power While Pressed를 켠다. 상자만 누르게 하려면 Player Can Press를 끈다. 폭 2칸, 충돌체 없음. 놓으면 x를 정수(두 칸의 경계)로 맞추고 Scene 뷰 가운데 바로 아래 바닥 윗면에 붙는다(바닥이 없으면 그 자리). 천장에는 직접 180도 돌려 놓는다.", CreatePressurePlate);
 
 		// ---- 퍼즐 장치 (기존을 고쳐 쓰는 것)
 		P(CategoryPuzzleChanged, "상자 (중력 반전 영향 받음)", "Puzzle/Cube/inverseOnCube.prefab", "밀 수 있는 상자. 평소엔 X 고정이라 안 밀린다. 바뀐 점: 탐험형 방에서는 구멍이 열렸을 때뿐 아니라 색 번짐 반경 안에서도 밀리고, 0.3칸 이하의 낮은 턱은 저절로 올라간다.");
@@ -551,6 +552,109 @@ public static class RoomBuilder
 		GameObject go = (GameObject)PrefabUtility.InstantiatePrefab(prefab, SceneManager.GetActiveScene());
 		Position(go, place);
 		return go;
+	}
+
+	/// <summary>
+	/// 발판 스위치. 판은 폭 2칸이라 x를 정수(두 칸의 경계)로 맞추고, 놓는 자리 바로 아래 지형 타일의 윗면에 붙인다
+	/// (판이 덮는 두 칸 중 한쪽이라도 아래가 막혀 있으면 바닥으로 친다. 시작 자리가 바닥 타일 속이면 3칸 안의 윗면, 더 두꺼운 벽 속이면 벽 밖으로 내려간 뒤 찾는다).
+	/// 바닥을 못 찾으면(아래 30칸 안에 없음) 0.5칸 단위 자리 그대로 둔다.
+	/// </summary>
+	private static GameObject CreatePressurePlate(Place place)
+	{
+		Vector3 position = place.Position;
+		position.x = Mathf.Round(position.x);
+		bool onFloor = TryFindFloorTop(position.x, position.y, out float floorTop);
+		if (onFloor)
+		{
+			position.y = floorTop;
+		}
+
+		GameObject go = SpawnPrefab(PrefabRoot + "Puzzle/PressurePlate/PressurePlate.prefab", new Place { Position = position, Parent = place.Parent });
+		if (go != null)
+		{
+			Debug.Log(Tag + (onFloor
+				? $"발판 스위치를 바닥 윗면 ({position.x}, {position.y})에 놓았습니다. Targets에 멈출 장애물을 끌어 놓으세요."
+				: $"발판 스위치: 아래에서 바닥을 찾지 못해 ({position.x}, {position.y})에 놓았습니다. 바닥 윗면으로 옮기세요."), go);
+		}
+
+		return go;
+	}
+
+	/// <summary>
+	/// 정수 x(두 칸의 경계) 바로 아래, 활성 씬의 충돌 타일맵(트리거가 아닌 TilemapCollider2D)에서 바닥 윗면을 찾는다.
+	/// 판이 덮는 왼쪽 칸(x−1)과 오른쪽 칸(x) 중 하나라도 타일이 있으면 막힌 칸으로 친다.
+	/// </summary>
+	private static bool TryFindFloorTop(float x, float y, out float floorTop)
+	{
+		floorTop = y;
+		var maps = new List<UnityEngine.Tilemaps.Tilemap>();
+		foreach (GameObject root in SceneManager.GetActiveScene().GetRootGameObjects())
+		{
+			foreach (UnityEngine.Tilemaps.TilemapCollider2D col in root.GetComponentsInChildren<UnityEngine.Tilemaps.TilemapCollider2D>(true))
+			{
+				if (!col.isTrigger && col.TryGetComponent(out UnityEngine.Tilemaps.Tilemap map))
+				{
+					maps.Add(map);
+				}
+			}
+		}
+
+		if (maps.Count == 0)
+		{
+			return false;
+		}
+
+		UnityEngine.Tilemaps.Tilemap reference = maps[0];
+		Vector3Int start = reference.WorldToCell(new Vector3(x + 0.5f, y + 0.01f, 0f));   // 오른쪽 칸
+		bool Solid(int cy)
+		{
+			foreach (UnityEngine.Tilemaps.Tilemap map in maps)
+			{
+				if (map.HasTile(new Vector3Int(start.x, cy, 0)) || map.HasTile(new Vector3Int(start.x - 1, cy, 0)))
+				{
+					return true;
+				}
+			}
+
+			return false;
+		}
+
+		int cell = start.y;
+		int limit = cell - 30;
+		if (Solid(cell))
+		{
+			// 바닥 타일 속에서 시작했으면(바닥선을 보며 놓을 때) 3칸 안의 윗면에 놓는다.
+			int up = cell;
+			while (up < cell + 3 && Solid(up))
+			{
+				up++;
+			}
+
+			if (!Solid(up))
+			{
+				floorTop = reference.CellToWorld(new Vector3Int(start.x, up, 0)).y;
+				return true;
+			}
+
+			// 두꺼운 벽이나 천장 덩어리 속이면 그 밖으로 내려간 뒤 아래 바닥을 찾는다.
+			while (cell > limit && Solid(cell))
+			{
+				cell--;
+			}
+		}
+
+		while (cell > limit && !Solid(cell - 1))
+		{
+			cell--;
+		}
+
+		if (cell <= limit)
+		{
+			return false;
+		}
+
+		floorTop = reference.CellToWorld(new Vector3Int(start.x, cell, 0)).y;
+		return true;
 	}
 
 	private static GameObject NewObject(string name, Place place)

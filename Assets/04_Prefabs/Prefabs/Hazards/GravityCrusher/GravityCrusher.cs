@@ -1,9 +1,14 @@
 ﻿using UnityEngine;
 using Unity.Cinemachine;
 
+/// <summary>
+/// 쿵쿵이. 중력 방향으로 detectRange 안에 코기가 오면 내리찍고(벽 너머로도 감지, 단단한 것에 막힘) 천천히 제자리로 돌아간다.
+/// 전원을 받는 장치(IPowerable)라 레버나 발판 스위치(PressurePlate)로 끌 수 있다. 꺼지면 어두워지고 새로 찍지 않는다
+/// (찍는 중이었으면 끝까지 찍고 돌아간다). 기본은 켜짐이라 연결하지 않은 쿵쿵이는 예전과 같다.
+/// </summary>
 [RequireComponent(typeof(Rigidbody2D))]
 [RequireComponent(typeof(BoxCollider2D))]
-public class GravityCrusher : MonoBehaviour
+public class GravityCrusher : MonoBehaviour, IPowerable
 {
 	[Header("쿵쿵이 세팅")]
 	public float smashSpeed = 20f;
@@ -30,7 +35,33 @@ public class GravityCrusher : MonoBehaviour
 	private bool _isSmashing = false;
 	private bool _isReturning = false;
 
+	[Header("전원")]
+	[Tooltip("시작할 때 켜져 있는지. 꺼져 있으면 코기가 밑에 와도 찍지 않는다. 레버나 발판 스위치가 연결돼 있으면 그쪽의 시작 신호가 덮어쓴다.")]
+	[SerializeField] private bool startPowered = true;
+
+	[Tooltip("전원이 꺼졌을 때 그림 색에 곱할 값.")]
+	[SerializeField] private Color offTint = new Color(0.55f, 0.55f, 0.6f, 1f);
+
+	private bool _powered = true;
+
 	private CinemachineImpulseSource _impulseSource;
+
+	/// <summary>전원이 켜져 있는지(꺼지면 새로 찍지 않는다).</summary>
+	public bool IsPowered => _powered;
+
+	public void SetPowered(bool powered)
+	{
+		_powered = powered;
+		ApplyTint();
+	}
+
+	private void ApplyTint()
+	{
+		if (_spriteRenderer != null)
+		{
+			_spriteRenderer.color = _powered ? Color.white : offTint;
+		}
+	}
 
 	private void Awake()
 	{
@@ -47,6 +78,9 @@ public class GravityCrusher : MonoBehaviour
 
 		_rb.bodyType = RigidbodyType2D.Kinematic;
 		_startPos = transform.position;
+
+		_powered = startPowered;
+		ApplyTint();
 	}
 
 	/// <summary>내리찍는 방향. 중력이 정상이면 아래, 반전이면 위. GravityManager가 없는 씬에서는 정상 중력으로 본다.</summary>
@@ -65,6 +99,11 @@ public class GravityCrusher : MonoBehaviour
 
 		if (!_isSmashing && !_isReturning)
 		{
+			if (!_powered)
+			{
+				return;
+			}
+
 			Debug.DrawRay(transform.position, smashDirection * detectRange, Color.red);
 			RaycastHit2D hit = Physics2D.Raycast(transform.position, smashDirection, detectRange, detectLayer);
 

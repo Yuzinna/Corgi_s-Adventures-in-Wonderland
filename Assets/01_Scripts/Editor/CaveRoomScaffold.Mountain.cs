@@ -151,10 +151,10 @@ public static partial class CaveRoomScaffold
 	}
 
 	/// <summary>
-	/// PinkMountain_C04 윗길 3(윗길 끝). 바닥이 모두 용암(x 6..41)이라 뒤집어 천장(y=10)으로 간다. 천장에 매달린 쿵쿵이(x 11, 28)는
-	/// 뒤집히면 천장으로 찍어 움직이지 않아 넘어가는 턱이 되고, 기둥 위의 쿵쿵이(x 18, 33)는 뒤집힌 코기에게 위로 찍는다(멈추지 말고 달린다).
-	/// 천장 구멍(x 22..24, 위에 전기)은 번짐 발판으로 건넌다. 천장 표시(x=43)로 봉화 턱(윗면 3)에 내려와 봉화를 켜고 문(→ C07)으로 내려간다.
-	/// 정상에서 문으로 들어오면 봉화 턱에 못 오른다.
+	/// PinkMountain_C04 윗길 3(윗길 끝). 바닥이 모두 용암(x 6..41)이라 뒤집어 천장(y=10)으로 간다. 천장에 매달린 쿵쿵이(x 11, 31)는
+	/// 뒤집히면 천장으로 찍어 움직이지 않아 넘어가는 턱이 되고, 기둥 위의 쿵쿵이(x 18, 36)는 뒤집힌 코기에게 위로 찍는다(멈추지 말고 달린다).
+	/// 천장 구멍(x 22..27, 위에 전기)은 번짐 발판 둘로 건넌다(6칸: 점프는 가로 약 4칸이라 발판 없이는 못 건넌다).
+	/// 천장 표시(x=43)로 봉화 턱(윗면 3)에 내려와 봉화를 켜고 문(→ C07)으로 내려간다. 정상에서 문으로 들어오면 봉화 턱(3칸)에 못 오른다.
 	/// </summary>
 	private static void BuildMountainC04(Ctx c)
 	{
@@ -169,12 +169,13 @@ public static partial class CaveRoomScaffold
 		c.Crusher("Hang_1", 11f, 10f);
 		c.Fill(17, 0, 2, 2);
 		c.Crusher("Floor_1", 18f, 2f, true);
-		c.Carve(22, 10, 3, 2);
-		c.Barrier("GapBarrier", 21.5f, 11.5f, 0f, 4f);
-		c.ColorPlatform("GapBridge", 23.5f, 10.5f);
-		c.Crusher("Hang_2", 28f, 10f);
-		c.Fill(32, 0, 2, 2);
-		c.Crusher("Floor_2", 33f, 2f, true);
+		c.Carve(22, 10, 6, 2);        // 천장 구멍 x 22..27(점프로 못 건너게 5칸 이상)
+		c.Barrier("GapBarrier", 21.5f, 11.5f, 0f, 7f);
+		c.ColorPlatform("GapBridge_1", 23.5f, 10.5f);
+		c.ColorPlatform("GapBridge_2", 26.5f, 10.5f);
+		c.Crusher("Hang_2", 31f, 10f);
+		c.Fill(35, 0, 2, 2);
+		c.Crusher("Floor_2", 36f, 2f, true);
 
 		c.Fill(42, 0, 3, 3);          // 봉화 턱 x 42..44, 윗면 3
 		c.FlipPad("CeilingPad_Down", 43, 10, true);
@@ -211,8 +212,9 @@ public static partial class CaveRoomScaffold
 	}
 
 	/// <summary>
-	/// PinkMountain_C06 아랫길 2(아랫길 끝). 낮은 굴(x 12..45, 천장 y=3)의 쿵쿵이 셋을 상자를 앞세워 지나는데, 가운데 용암 구덩이(x 21..26, 2칸 깊이)는
-	/// 번짐 발판(용암보다 한 칸 위)으로만 상자를 밀고 건넌다. 굴 끝의 상자를 디딤돌로 봉화 턱(x 46..47, 윗면 2)에 올라 봉화를 켜고 문(→ C07)으로 내려간다.
+	/// PinkMountain_C06 아랫길 2(아랫길 끝). 낮은 굴(x 12..44, 천장 y=3)의 쿵쿵이 셋을 상자를 앞세워 지나는데, 가운데 용암 구덩이(x 21..26, 2칸 깊이)는
+	/// 번짐 발판(용암보다 한 칸 위)으로만 상자를 밀고 건넌다. 굴 밖(x=45)까지 민 상자를 디딤돌로 봉화 턱(x 46..47, 윗면 3)에 올라 봉화를 켜고 문(→ C07)으로 내려간다.
+	/// 턱은 점프 정점(약 2.3칸)보다 높아 상자 없이는 못 오르고(정상에서 들어와도 못 켠다), 상자 위(1칸)에서는 오른다. x=45 위가 트여 있어야 상자 위에서 뛸 수 있다.
 	/// 시작 쪽에 가로대 문(→ C03).
 	/// </summary>
 	private static void BuildMountainC06(Ctx c)
@@ -224,7 +226,7 @@ public static partial class CaveRoomScaffold
 		c.Checkpoint("Checkpoint_A", 5.5f, 0f, "save_pinkmountain_c06_a");
 
 		c.Cube("Cube_Shield", 10.5f, 0f, false);
-		c.Fill(12, 3, 34, 11);        // 낮은 굴 천장 x 12..45, y=3
+		c.Fill(12, 3, 33, 11);        // 낮은 굴 천장 x 12..44, y=3(x=45는 상자 디딤돌 자리라 위를 비운다)
 		c.Crusher("Crusher_1", 17f, 3f);
 		c.Carve(21, -1, 6, 1);        // 구덩이 x 21..26
 		c.Lava(21, -2, 6, 1);         // 용암은 한 칸 아래(발판 위에 서도 닿지 않게)
@@ -233,8 +235,8 @@ public static partial class CaveRoomScaffold
 		c.Crusher("Crusher_2", 31f, 3f);
 		c.Crusher("Crusher_3", 38f, 3f);
 
-		c.Fill(46, 0, 2, 2);          // 봉화 턱 x 46..47, 윗면 2(상자를 디딤돌로)
-		c.Lever("LowerBeacon", 46.5f, 2f, FlagIds.DoorPinkMountainLowerBeaconLit);
+		c.Fill(46, 0, 2, 3);          // 봉화 턱 x 46..47, 윗면 3(상자를 디딤돌로. 상자 없이는 점프로 못 오른다)
+		c.Lever("LowerBeacon", 46.5f, 3f, FlagIds.DoorPinkMountainLowerBeaconLit);
 		c.Door("Door_ToC07", 50.5f, 0f, "PinkMountain_C07", "C07_2", null, null, "C06_3");
 
 		c.Sign("Sign_Bridge", 9.5f, 0f, "(임시) 상자를 앞세우고, 용암 위에서는 빛으로 다리를 놓아라.");
@@ -399,7 +401,7 @@ public static partial class CaveRoomScaffold
 
 	/// <summary>
 	/// Final_C02 되짚는 길: 초원(번짐). A(x 6..34): 번짐 발판 구덩이(x 8..18) → 수정 문(x=24) → 매달린 회색 벽 함정(x=29).
-	/// B(x 36..63, 바닥 용암 x 41..63): 꽃 둘로 턱 둘(윗면 3, 6)을 오르고 번짐 발판(x 54..56)을 건너 끝 턱(윗면 6)의 문(→ C03).
+	/// B(x 36..63, 바닥 용암 x 41..63): 꽃 둘로 턱 둘(윗면 3, 6)을 오르고 번짐 발판 둘(x 54..59, 6칸 틈이라 점프로는 못 건넘)을 건너 끝 턱(윗면 6)의 문(→ C03).
 	/// </summary>
 	private static void BuildFinalC02(Ctx c)
 	{
@@ -425,8 +427,9 @@ public static partial class CaveRoomScaffold
 		c.Fill(42, 1, 7, 2);          // 턱 1 x 42..48, 윗면 3
 		c.BouncePad("B_Bounce_2", 45.5f, 3f);
 		c.Fill(48, 4, 6, 2);          // 턱 2 x 48..53, 윗면 6
-		c.ColorPlatform("B_Bridge", 55.5f, 5.5f);   // x 54..56, 윗면 6
-		c.Fill(57, 4, 7, 2);          // 끝 턱 x 57..63, 윗면 6
+		c.ColorPlatform("B_Bridge_1", 55.5f, 5.5f);   // x 54..56, 윗면 6
+		c.ColorPlatform("B_Bridge_2", 58.5f, 5.5f);   // x 57..59
+		c.Fill(60, 4, 4, 2);          // 끝 턱 x 60..63, 윗면 6
 		c.Door("Door_ToC03", 61.5f, 6f, "Final_C03", "C03_1", null, null, "C02_2");
 		c.Sign("Sign_C02", 6f, 0f, "(임시) 초원의 빛을 되짚는다.");
 	}
@@ -467,7 +470,7 @@ public static partial class CaveRoomScaffold
 		c.Carve(51, 10, 1, 1);
 		c.Fill(52, 9, 1, 1);
 		c.Barrier("B_Barrier", 51.5f, 11.5f, -90f, 12f);
-		c.Saw("B_Saw", 55.5f, 9.25f, 7f);
+		c.Saw("B_Saw", 56f, 8.5f, 6f);
 		c.Carve(58, 10, 2, 1);
 		c.FlipPad("B_CeilingPad_Down", 67, 10, true);
 		c.Door("Door_ToC04", 70.5f, 0f, "Final_C04", "C04_1", null, null, "C03_2");

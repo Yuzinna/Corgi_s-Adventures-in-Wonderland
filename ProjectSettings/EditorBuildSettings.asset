@@ -352,6 +352,9 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/00_Scenes/World/04_Final/Final_C05.unity
     guid: f6f76ffe6589d0644a7a477a64fb5bb5
+  - enabled: 1
+    path: Assets/00_Scenes/World/_Test/Test_PressurePlate.unity
+    guid: 81b39f53675a7a64b8bd43d2e69d4534
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
   m_UseUCBPForAssetBundles: 0

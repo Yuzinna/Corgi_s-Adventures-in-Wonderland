@@ -509,8 +509,8 @@ public static partial class CaveRoomScaffold
 		c.Checkpoint("Checkpoint_Roof", 22.5f, 19f, "save_cave_c02_a");
 		c.Checkpoint("Checkpoint_Street", 26.5f, 4f, "save_cave_c02_b");
 
-		// 윗길: 지붕 3 위를 오가는 톱날(x 33.5..41.5). 지붕 윗면의 홈(x 37..38)에 숨어 지나 보낸다(시험장 시험 3의 천장 톱날을 바로 선 채 배운다).
-		c.Saw("RoofSaw", 33.5f, 18.75f, 8f);
+		// 윗길: 지붕 3 위를 오가는 톱날(x 34..41). 지붕 윗면의 홈(x 37..38)에 숨어 지나 보낸다(시험장 시험 3의 천장 톱날을 바로 선 채 배운다).
+		c.Saw("RoofSaw", 34f, 19.5f, 7f);
 		c.Carve(37, 17, 2, 1);
 
 		// 아랫길: 거리를 막은 회색 벽(x=34)은 번짐으로 지운다. 그 뒤에 매달린 회색 벽(x=40, y 6..8)이 지붕 3 밑에서 내려오는 전기를 막고 있어서
@@ -608,12 +608,12 @@ public static partial class CaveRoomScaffold
 		c.Checkpoint("Checkpoint_D", 3.5f, 0f, "save_cave_c04_d");
 
 		// 선반 2(윗면 24): 바닥에 누운 전기(x 15..24, 턱 x=14·25가 기둥 받침)를 선반 1 밑면(y=30)을 거꾸로 걸어 건넌다.
-		// 밑면을 오가는 톱날(x 17.5..23.5)은 밑면의 움푹한 곳(x 20..21)에 숨어 보낸다. 반전 표시 x=26 → 내려오는 표시 x=13.
+		// 밑면을 오가는 톱날(x 18..23)은 밑면의 움푹한 곳(x 20..21)에 숨어 보낸다. 반전 표시 x=26 → 내려오는 표시 x=13.
 		c.Fill(14, 24, 1, 1);
 		c.Fill(25, 24, 1, 1);
 		c.Barrier("Ledge2_FloorBarrier", 14.5f, 24.5f, 0f, 11f);
 		c.FlipPad("Ledge2_FloorPad", 26, 23, false);
-		c.Saw("Ledge2_CeilingSaw", 17.5f, 29.25f, 6f);
+		c.Saw("Ledge2_CeilingSaw", 18f, 28.5f, 5f);
 		c.Carve(20, 30, 2, 1);
 		c.FlipPad("Ledge2_CeilingPad_Down", 13, 30, true);
 
@@ -625,8 +625,8 @@ public static partial class CaveRoomScaffold
 		global::PoweredGate ledgeGate = c.PoweredGate("Ledge3_Gate", 21.5f, 17.5f);
 		c.Crystal("Ledge3_Crystal", 19.5f, 16.5f, false, ledgeGate);
 
-		// 선반 4(윗면 8): 톱날(x 13.5..23.5)을 선반 윗면의 홈(x 17..18)에 숨어 지나 보낸다.
-		c.Saw("Ledge4_Saw", 13.5f, 8.75f, 10f);
+		// 선반 4(윗면 8): 톱날(x 14..23)을 선반 윗면의 홈(x 17..18)에 숨어 지나 보낸다.
+		c.Saw("Ledge4_Saw", 14f, 9.5f, 9f);
 		c.Carve(17, 7, 2, 1);
 
 		// 바닥: 바닥 구덩이(x 15..19, 1칸 깊이, 안에 전기)는 상자째 못 넘는다. 뒤집어 선반 4 밑면(y=6)으로 상자를 밀어
@@ -784,8 +784,8 @@ public static partial class CaveRoomScaffold
 		c.Barrier("Upper_ShaftBarrier", 15.5f, 16.5f, 0f, 5f);
 		c.ColorPlatform("Upper_Shield", 16.5f, 16.5f, 90f);
 
-		// 바닥: 톱날(x 13.5..25.5)을 바닥의 홈 둘(x 17..18, 22..23)에 숨어 지나 보내며 열쇠(x=27)와 레버로 간다.
-		c.Saw("Floor_Saw", 13.5f, 0.75f, 12f);
+		// 바닥: 톱날(x 14..25)을 바닥의 홈 둘(x 17..18, 22..23)에 숨어 지나 보내며 열쇠(x=27)와 레버로 간다.
+		c.Saw("Floor_Saw", 14f, 1.5f, 11f);
 		c.Carve(17, -1, 2, 1);
 		c.Carve(22, -1, 2, 1);
 
@@ -812,7 +812,7 @@ public static partial class CaveRoomScaffold
 	///   갱도 위 전기(y=1.5)를 세로 색 발판이 끊는 동안 떨어진다. 번짐 3회가 딱 맞다(구덩이와 문을 한 번에 하면 1회 남는다).
 	/// - 시험 3 "상자를 천장 홈까지"(x 72..106): 뒤집어 천장에서 상자를 밀고, 번짐으로 나타나는 발판으로 천장 구멍(x 81..83, 위에 전기)을
 	///   건너 천장 홈(x=87, 바로 뒤 천장 턱 x=88에 막혀 빠진다)에 끼우면 천장~바닥 전기가 끊긴다. 바닥의 턱(x=79)이 바닥으로 미는 것을 막는다.
-	///   천장 톱날(x 91.5..98.5)은 천장의 움푹한 곳(x 94..95)에 숨어 지나 보내고, 천장 표시(x=103)로 내려온다.
+	///   천장 톱날(x 92..98)은 천장의 움푹한 곳(x 94..95)에 숨어 지나 보내고, 천장 표시(x=103)로 내려온다.
 	/// </summary>
 	private static void BuildAbility(Ctx c)
 	{
@@ -878,7 +878,7 @@ public static partial class CaveRoomScaffold
 		c.Carve(87, 10, 1, 1);                         // 상자 홈
 		c.Fill(88, 9, 1, 1);                           // 홈 바로 뒤 천장 턱: 민 상자가 홈 위에서 멈춰 빠진다(1칸 홈은 그냥 미끄러져 건넌다)
 		c.Barrier("T3_Barrier", 87.5f, 11.5f, -90f, 12f); // 홈 위 기둥 → 바닥, x=87 전체
-		c.Saw("T3_Saw", 91.5f, 9.25f, 7f);             // 천장을 따라 x 91.5..98.5
+		c.Saw("T3_Saw", 92f, 8.5f, 6f);               // 천장을 따라 x 92..98
 		c.Carve(94, 10, 2, 1);                         // 톱날을 피하는 천장의 움푹한 곳
 		c.FlipPad("T3_CeilingPad_Down", 103, 10, true);
 		c.Torch(76.5f, 4.2f);
@@ -897,7 +897,7 @@ public static partial class CaveRoomScaffold
 	/// <summary>
 	/// Cave_Rift: 챕터 끝. 복습 구간 셋 + 틈(area_cave_restored를 켠다) + 막은 뒤 열리는 허브 지름길 문. 구간 사이마다 체크포인트.
 	/// 천장은 x 0..64에서 y=8(틈 둘레는 높게 둔다). 구덩이는 모두 1칸 깊이이고 안에 전기가 누워 있다.
-	/// - R1(x 8..21): 구덩이(x 10..19)를 천장으로 건넌다. 천장 톱날(x 11.5..18.5)은 천장의 움푹한 곳(x 14..15)에 숨어 보낸다.
+	/// - R1(x 8..21): 구덩이(x 10..19)를 천장으로 건넌다. 천장 톱날(x 12..18)은 천장의 움푹한 곳(x 14..15)에 숨어 보낸다.
 	/// - R2(x 25..45): 번짐 발판 구덩이(x 26..36) → 매달린 회색 벽(x=41, y 2..4)이 천장 전기를 막고 있다(번짐을 끄고 지난다).
 	/// - R3(x 49..63): 구덩이(x 50..60)를 무너지는 디딤돌 둘(3칸, 틈은 1·2·2칸)로 건넌다. 멈추면 떨어진다(2칸 디딤돌은 가장자리에 걸려 너무 가혹했다).
 	/// 챕터 2 능력이 정해지면 SLOT_AbilityUse 자리에 그 능력을 쓰는 구간을 더한다.
@@ -914,7 +914,7 @@ public static partial class CaveRoomScaffold
 		c.FlipPad("R1_CeilingPad_Back", 6, 8, true);
 		c.Carve(10, -1, 10, 1);
 		c.Barrier("R1_PitBarrier", 9.5f, -0.5f, 0f, 11f);
-		c.Saw("R1_CeilingSaw", 11.5f, 7.25f, 7f);
+		c.Saw("R1_CeilingSaw", 12f, 6.5f, 6f);
 		c.Carve(14, 8, 2, 1);
 		c.FlipPad("R1_CeilingPad_Down", 21, 8, true);
 		c.Checkpoint("Checkpoint_A", 23.5f, 0f, "save_cave_rift_a");
@@ -1704,7 +1704,11 @@ public static partial class CaveRoomScaffold
 			return barrier;
 		}
 
-		/// <summary>동굴 레일 톱날. start는 레일 시작(칼날 중심), length만큼 오른쪽(angle 0)으로 왕복한다.</summary>
+		/// <summary>
+		/// 동굴 레일 톱날(지름 3칸, bladeScale 2). start는 레일 시작(칼날 중심), length만큼 오른쪽(angle 0)으로 왕복한다.
+		/// 칼날 중심은 바닥 윗면 + 1.5(천장 톱날은 천장 밑면 − 1.5)에 둔다. 죽는 범위가 면에서 0.26~2.74칸이라
+		/// 점프(정점 약 2.33칸)로는 못 넘고 면에 판 1칸 홈에 숨어 지나 보낸다. 죽는 범위는 레일 양끝에서 1.24칸씩 더 나간다.
+		/// </summary>
 		public void Saw(string name, float startX, float startY, float length)
 		{
 			GameObject go = Place(CaveSawPath, name, _hazards, new Vector2(startX, startY));

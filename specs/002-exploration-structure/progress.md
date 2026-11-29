@@ -38,7 +38,7 @@
 
 **3-10 색 번짐** — 슬라임 합류 후 F(임시 키)로 토글, 켤 때마다 가득 찬 게이지(`BloomGauge`)가 다하면 꺼진다. 방마다 횟수 제한(3-59장). 위치 조회 `WorldColorStateManager.GetRestoreAmountAt`, 사물 `ColorRestoredObject`(`ColorOnly` 발판 / `GrayOnly` 벽), 번짐 안의 상자도 밀린다(탐험형 방은 3-62장부터 상자가 언제나 밀리므로 퍼즐 방에서만 의미가 있다). `RoomInfo.allowColorBloom`이 꺼진 방, 봉인 구역, `RoomInfo` 없는 방(`Last/`)에서는 못 쓴다. 구멍은 능력 조건이 아니라 챕터 최종 목표(3-20장). 시험 씬 `Test_ColorBloom`. 수치는 3-36장. 남음: 실제 맵에서 밸런스와 키 확정, 효과음, HUD 게이지 그림.
 
-**3-11 번짐에 반응하는 사물** — `ColorCrystal`(기본 Hold, 켜 두고 타는 장치만 Latch), `PoweredGate`, `PoweredMover`, `ColorBouncePad`(점프로 올라서야 튕김, 정점 약 3.3칸), `ColorLight`. 프리팹 `Puzzle/ColorProps/`(메뉴 `Corgi/Setup Color Props`). 수정의 `Targets`에 대상을 넣고, 문과 이동 발판은 `Start Powered`를 끄고, 수정이 켜지면 꺼져야 하는 대상(전기벽)은 `Invert Signal`. 수정은 0.4초 받아야 켜지고 0.3초 뒤 꺼진다. 일반 점프 정점은 약 1.3~1.4칸이라 **1칸 단차까지만** 넘는다. 시험 씬 `Test_ColorProps`.
+**3-11 번짐에 반응하는 사물** — `ColorCrystal`(기본 Hold, 켜 두고 타는 장치만 Latch), `PoweredGate`, `PoweredMover`, `ColorBouncePad`(점프로 올라서야 튕김, 정점 약 3.3칸), `ColorLight`. 프리팹 `Puzzle/ColorProps/`(메뉴 `Corgi/Setup Color Props`). 수정의 `Targets`에 대상을 넣고, 문과 이동 발판은 `Start Powered`를 끄고, 수정이 켜지면 꺼져야 하는 대상(전기벽)은 `Invert Signal`. 수정은 0.4초 받아야 켜지고 0.3초 뒤 꺼진다. 일반 점프 정점은 약 2.3칸이라(점프력 12, 3-70장) **2칸 단차까지** 오른다. 시험 씬 `Test_ColorProps`.
 
 **3-32 이벤트 관리** — 플래그 필드에 `[FlagId(FlagRole.Requires/Forbids/Sets)]`(인스펙터 드롭다운, 목록에 없으면 경고), 메뉴 `Tools/Corgi/Flags/Report` → `flag-report.md`(켜는 곳/읽는 곳, 오타 추천). `StoryEvent` + 자식 `StoryStep`(하이어라키 순서): `DialogueStep`, `ToastStep`, `SetFlagStep`, `GrantAbilityStep`, `WaitStep`, `ActivateStep`, `UnityEventStep`, `VanishStep`, `VillagerCountToastStep`, `ShowImageStep`, `CameraPanStep`. 트리거 Interact/Enter/FlagOn/RoomStart/Manual, `once = Persistent`. **끝까지 실행했을 때만 기록**하므로 단계는 여러 번 실행돼도 안전해야 한다. Interact가 아닌 이벤트는 Interactable 레이어에 두지 않는다. 시험 씬 `Test_StoryEvent`. 알려진 경고: `area_pinkmountain_restored`는 켜는 곳이 없다(분홍 산맥 틈 방이 아직 없어서). 기존 `SlimeMeeting`, `RiftPlug`, `AbilityPickup`, `NpcDialogue`는 그대로 둔다.
 
@@ -181,6 +181,15 @@
 
 **3-69 최종 지역 5방(되짚기)** (2026-11-30, C02·C05를 봇으로 지나 봄) — 같은 파일. 입구(C01, 쿵쿵이 + 회색 벽 문, "돌아올 수 없다") → C02 초원(번짐 다리, 수정 문, 회색 벽 함정, 꽃 둘과 번짐 발판) → C03 동굴(동굴 시험장 시험 1·3과 같은 모양) → C04 산맥(산맥 시험장 시험 1·2와 같은 모양 + 쿵쿵이 달리기) → C05 마지막 방(다리와 함정 → 거꾸로 상자 방패 + 홈, 끝에 `SLOT_Ending`). 앞으로만 간다. `ChapterSkeletons`의 산맥·최종 정의는 지웠다(지금 만들 방 없음).
 
+**3-70 점프력 12와 큰 톱날** (2026-11-30, 봇으로 확인함) — 사용자가 `PlayerOrigin`의 `_baseJumpForce`를 9 → 12로 올렸다(정점 1.29 → 2.33칸, 가로 3.0 → 약 4.1칸). 톱날을 점프로 넘지 않게 `RailSaw.bladeScale`(그림, 죽는 반경, 상자 감지, 레일 끝 여유를 함께 키움)을 더해 동굴·산맥 프리팹을 2(지름 3칸, 죽는 범위가 면에서 0.26~2.74칸)로 했다. 초원 가시 열매는 1 그대로(점프로 넘는다. 키울지는 사용자가 정한다).
+- 동굴 계열 톱날 7개(`Cave_C02`, `C04` 둘, `P03`, `Ability`, `Rift`, `Final_C03`)는 칼날 중심을 면 ± 1.5로 옮기고 레일을 양끝 0.5칸씩 줄였다(죽는 범위 끝은 전과 0.12칸 차이). 봇: 제자리·달려들며 26가지 타이밍 모두 닿음(바꾸기 전 크기는 9가지에서 넘었다), 홈 8곳은 한 왕복 내내 안전.
+- 점프가 높아져 뚫린 곳 셋을 고쳤다(`RebuildChapterRoom`으로 다시 짓고 나머지 오브젝트·타일이 그대로인지 비교, 봇으로 확인): `PinkMountain_C06` 봉화 턱 2 → 3칸(상자 자리 x=45 위의 굴 천장을 비움. 상자 없이는 못 올라 정상에서 들어와도 못 켠다), `PinkMountain_C04` 천장 구멍 3 → 6칸(발판 둘, 뒤 쿵쿵이 둘을 3칸씩 밂), `Final_C02` 끝 틈 3 → 6칸(발판 둘). 새 기준(가이드 4장): 코기를 막는 턱 3칸 이상(상자가 닿으면 4칸), 다리 없이 못 건너야 하는 틈 5칸 이상.
+- 남은 것: 산맥 시험장 시험 2와 `Final_C04` B는 시험 1의 상자를 끌고 오면 상자 + 점프로 첫 턱(3칸)을 꽃 없이 오를 수 있다(확인 안 함). 초원 방과 허브는 점검하지 않았다. 경로형 `RailSaw/path/RailSawPath_Cave/_Mountain`도 2로 맞췄다(산맥 것은 `Test_PathHazards`에만 있고 그 자리는 다시 보지 않았다).
+
+**3-71 발판 스위치** (2026-11-30, 봇으로 확인함) — `PressurePlate`(`Entity/Power/`): 상자("Cube" 태그, 기본은 코기도)가 올라가 있는 동안만 눌려 `Targets`(`PowerTargets`)에 신호를 보낸다. 기본은 눌린 동안 전원 끔(톱날·전기벽·쿵쿵이 멈춤), `Power While Pressed`면 눌린 동안 전원 켬(문, 쇠창살), `Player Can Press`를 끄면 상자만. 폭 2칸, 바닥에 묻힌 판이라 충돌체가 없고(판 위 0.4칸 영역을 센다, 뗄 때 0.1초 여유) 천장은 180도. 방 기억은 하지 않는다. 쿵쿵이(`GravityCrusher`)를 `IPowerable`로 만들었다(꺼지면 어둡고 새로 찍지 않음, 기본 켬이라 `Last/`는 그대로).
+- 그림 `make_pressure_plate.py`(32x6, 피벗은 바닥 윗면 선), 프리팹 메뉴 `Corgi/Setup Pressure Plate`(`Puzzle/PressurePlate/`), Room Builder "퍼즐 장치 (새로 만든 것)"(놓으면 x를 정수로, y를 Scene 뷰 가운데 아래 지형 타일 윗면으로 맞춘다. 바닥 타일 속이면 3칸 안의 윗면), 시험 씬 `Test_PressurePlate`(빌드 등록, 방 검사 통과).
+- 봇: 상자를 밀어 올리면 톱날 정지(칼날 이동 0)·전기벽 꺼짐·쿵쿵이 꺼짐(제자리 그대로) 후 지나가도 죽지 않음, 코기만 올라서도 눌리고 내려오면 되돌아옴, 상자 전용 발판은 코기로 안 눌리고 상자로 쇠창살이 4칸 다 열림, 천장 발판(180도)은 뒤집힌 코기와 따르는 상자로 눌림. 미확인: 실제 키보드, 실제 방에는 아직 없음.
+
 ## 5. 장치, 장애물, 그림
 
 **3-2 전기벽과 전원 스위치** — `ElectricBarrier`(빔 길이 자유, 상자의 가까운 가장자리에서 정확히 끊김)와 `PowerSwitch`(E 레버, `targets`에 `IPowerable`). 옛 `ElectricWall`은 `Last/`용으로 남긴다. **위험물(전기벽, 쿵쿵이, 불꽃)은 색과 무관하게 항상 작동.** 메뉴 `Corgi/Setup Electric Barrier`, 시험 씬 `Test_ElectricBarrier`. `targets` 칸에 오브젝트를 끌어 놓으면 Unity가 첫 컴포넌트(쇠창살은 `CinemachineImpulseSource`)를 넣어 연결이 안 되던 것을, 같은 오브젝트의 `IPowerable` 컴포넌트로 바꿔 넣고 프리팹 인스턴스 덮어쓰기에 기록하게 고쳤다(`PowerTargets.Validate`, 2026-11-29).
@@ -189,7 +198,7 @@
 
 **3-4 색 복원의 효과** — 색은 "세계의 도움이 되는 것이 깨어나는 것". 점프 보너스는 `RoomInfo.restoredJumpBonus`(탐험형 기본 꺼짐, `RoomInfo` 없는 `Last/`는 x1.3).
 
-**3-5 / 3-6 톱날과 경로형 장애물** — `RailSaw`: 왕복, 상자가 막으면 멈춤(멈춰도 위험), `PowerSwitch`로 끔. 프리팹 `RailSaw_Meadow/_Cave/_Mountain`(반지름 0.75라 바닥에서 0.75 위에), `points`/`closed`로 ㄱ자, ㅁ자. `ElectricBarrierPath`는 구간마다 따로 막힌다. 경로 그림은 저장되지 않는 자식(`DontSave`)이라 에디터에서 늦게 나타날 수 있다. 시험 씬 `Test_RailSaw`, `Test_PathHazards`.
+**3-5 / 3-6 톱날과 경로형 장애물** — `RailSaw`: 왕복, 상자가 막으면 멈춤(멈춰도 위험), `PowerSwitch`로 끔. 프리팹 `RailSaw_Meadow/_Cave/_Mountain`(크기는 `bladeScale`: 초원 1은 반지름 0.75라 바닥 + 0.75, 동굴·산맥 2는 반지름 1.5라 바닥 + 1.5, 3-70장), `points`/`closed`로 ㄱ자, ㅁ자. `ElectricBarrierPath`는 구간마다 따로 막힌다. 경로 그림은 저장되지 않는 자식(`DontSave`)이라 에디터에서 늦게 나타날 수 있다. 시험 씬 `Test_RailSaw`, `Test_PathHazards`.
 
 **3-30 균열 바닥** — `CrumblingFloor`: 올라서면 0.5초 뒤 무너짐(`Width`, `Cancel If Left`, `Respawn Seconds`, `Trigger By Cube`). 홀수 폭은 x.5에 놓는다. 아래에 바닥이나 `KillTilemap`을 둔다(없으면 `RoomBoundsGuard`가 부활). 시험 씬 `Test_CrumblingFloor`. 동굴에서는 `C01` 입구(낙하), `C02` 지붕과 거리 끝에 있다(3-64장).
 
@@ -279,6 +288,7 @@
 - 에디터 창이 비활성이면 플레이가 멈춘다(`Application.runInBackground=false`). 자동 검증할 때만 문제다.
 - 씬 이름 `Meadow_Start`는 이름 규칙(`{지역}_{종류}{번호}`)의 예외다.
 - EditMode 테스트를 MCP로 돌리면 Test Runner가 **저장 안 된 열린 씬을 저장한다**. 테스트 전에 열린 씬이 수정됨(*)인지 본다.
+- 일부 방(`Cave_Ability`, `Cave_C04`)은 저장할 때마다 아무도 참조하지 않는 빈 `Mesh`가 씬 파일에 하나씩 늘어난다(원인 미확인, 동작에는 무해). 3-70장에서 새로 늘어난 것만 지웠다.
 - 플레이하면 셰이더가 `InnerWorldColorRestore.mat`의 값을 바꿔 둔다(14장).
 
 ## 10. 열린 결정
@@ -309,7 +319,7 @@
 
 ## 13. 아직 커밋되지 않은 것 (2026-11-30)
 
-3-57장부터 3-69장까지와 사용자의 초원 작업은 2026-11-30에 커밋했다. 초원은 설계 중인 상태 그대로 따로 "WIP" 커밋으로 올렸다(사용자 씬과 Claude 작업이 섞인 `Meadow_C00`, `Meadow_Start 2`, `Meadow_Ability`도 여기). 남은 것:
+3-57장부터 3-71장까지와 사용자의 초원 작업은 2026-11-30에 커밋했다. 초원은 설계 중인 상태 그대로 따로 "WIP" 커밋으로 올렸다(사용자 씬과 Claude 작업이 섞인 `Meadow_C00`, `Meadow_Start 2`, `Meadow_Ability`도 여기). 남은 것:
 - 원인을 모르는 것: `Assets/Resources.meta`의 폴더 GUID 변경(폴더를 GUID로 참조하는 곳이 없으면 무해), `UniversalRenderPipelineGlobalSettings.asset`(Unity가 다시 쓴 것으로 보임), `ProjectSettings.asset`(줄바꿈만).
 - **사용자가 지운 것으로 보이는 파일**(Claude가 지운 기록이 없다. 올릴지는 사용자가 정한다): `02_Resources/texture/UITexture/`, `texture/synopsis/`(시놉시스 씬이 쓰는지 확인 필요), `_Recovery/`, `GameMain.zip`, `TextMesh Pro/Lato-Black SDF`, `PlatformLogic.cs`, `PressureButton/`, `Entry/GameInit.cs`, `SimpleInteractable.cs`, `ppt`의 맵 둘.
 - 커밋하지 않는 것: `Template.scenetemplate`(Unity가 의존성 순서를 바꾼다), `ElectricBarrier.prefab`(줄바꿈만 다름), 사용자의 기존 작업(`map1-1.unity`, `ppt`, `.gitignore`, `Dontdestroy.cs`, `Packages`, 지운 `Test`/`StarBoundMapsOrigin` 폴더), `.claude/`, `.vscode/`, 발표 자료 `.pptx`, `Unity.VisualScripting.Generated/`, `.slnx`.
