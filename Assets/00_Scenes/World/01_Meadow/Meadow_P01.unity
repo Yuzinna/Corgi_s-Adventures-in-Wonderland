@@ -56448,8 +56448,9 @@ MonoBehaviour:
   respawnMode: 0
   displayName: "\uCD08\uC6D0 \uD37C\uC990 1"
   restoredJumpBonus: 1
-  allowGravityFlip: 0
   allowColorBloom: 0
+  colorBloomUses: -1
+  cubesAlwaysPushable: 0
   guardRoomBounds: 1
 --- !u!1 &2094232898
 GameObject:

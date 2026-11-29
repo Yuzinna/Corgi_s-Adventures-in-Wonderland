@@ -10,7 +10,7 @@ using UnityEngine;
 [RequireComponent(typeof(PersistentId))]
 public class KeyItemPickup : MonoBehaviour
 {
-	[Tooltip("획득 시 켤 플래그 ID. FlagIds의 상수 값을 쓴다(예: FlagIds.ItemCavePartA).")]
+	[Tooltip("획득 시 켤 플래그 ID. FlagIds의 상수 값을 쓴다. 여러 방에 흩어진 것을 모두 모아 문을 여는 열쇠라면 이것 대신 열쇠 문(KeyDoor, KeyDoorKey)을 쓴다.")]
 	[FlagId(FlagRole.Sets)] [SerializeField] private string grantFlag;
 
 	[Tooltip("획득 때 화면에 보일 문구. 비워 두면 아이템 이름으로 자동으로 만든다.")]

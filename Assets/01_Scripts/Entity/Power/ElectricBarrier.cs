@@ -11,6 +11,8 @@
 ///
 /// 로컬 X축이 빔 방향이다. 세로 벽은 오브젝트를 90도 돌리면 된다. 스케일은 1을 권장한다.
 /// 시작 기둥 중심이 로컬 0, 끝 기둥 중심이 로컬 length다. 상자는 "Cube" 태그의 비트리거 콜라이더로 찾는다.
+/// 단단한 색 사물(ColorRestoredObject: 회색 벽, 색 발판, 꽃 점프대)도 상자처럼 막는다. 회색 벽은 번짐이 닿으면 사라져 빔이 다시 뻗고,
+/// 색 발판은 번짐이 닿는 동안만 단단해져 빔을 막는다(사라진 색 사물은 콜라이더가 꺼져 있어 잡히지 않는다).
 /// 스프라이트는 Tools/sprite_gen/make_electric_barrier.py가 만든다. 프리팹은 메뉴 Corgi/Setup Electric Barrier로 만든다.
 /// </summary>
 [RequireComponent(typeof(BoxCollider2D))]
@@ -30,6 +32,7 @@ public class ElectricBarrier : MonoBehaviour, IPowerable
 	[SerializeField] private bool startPowered = true;
 
 	[Header("막는 물체")]
+	[Tooltip("빔을 막는 물체의 태그(상자). 이 태그가 아니어도 단단한 색 사물(회색 벽, 색 발판)은 항상 막는다.")]
 	[SerializeField] private string blockerTag = "Cube";
 	[SerializeField] private LayerMask blockerMask = ~0;
 
@@ -162,7 +165,7 @@ public class ElectricBarrier : MonoBehaviour, IPowerable
 		UpdateLoop();
 	}
 
-	/// <summary>빔 영역 안의 상자를 찾아, 상자의 가까운 가장자리까지를 빔 길이로 정한다.</summary>
+	/// <summary>빔 영역 안의 상자(와 단단한 색 사물)를 찾아, 가장 가까운 것의 가까운 가장자리까지를 빔 길이로 정한다.</summary>
 	private void Measure()
 	{
 		float start = BeamStart;
@@ -176,7 +179,7 @@ public class ElectricBarrier : MonoBehaviour, IPowerable
 		for (int i = 0; i < count; i++)
 		{
 			Collider2D hit = _hits[i];
-			if (hit == null || !hit.CompareTag(blockerTag))
+			if (hit == null || !IsBlocker(hit))
 			{
 				continue;
 			}
@@ -186,6 +189,18 @@ public class ElectricBarrier : MonoBehaviour, IPowerable
 
 		_blocked = blockX < end - 0.001f;
 		_beamLength = Mathf.Clamp(Mathf.Min(blockX, end) - start, 0f, end - start);
+	}
+
+	/// <summary>상자이거나 지금 단단한 색 사물이면 빔을 막는다.</summary>
+	private bool IsBlocker(Collider2D hit)
+	{
+		if (hit.CompareTag(blockerTag))
+		{
+			return true;
+		}
+
+		ColorRestoredObject colorObject = hit.GetComponentInParent<ColorRestoredObject>();
+		return colorObject != null && colorObject.IsSolid;
 	}
 
 	/// <summary>월드 바운즈의 네 모서리를 벽 로컬로 옮겨 가장 작은 X(시작 기둥에 가까운 쪽)를 구한다.</summary>

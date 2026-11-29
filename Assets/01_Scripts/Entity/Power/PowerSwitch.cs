@@ -3,11 +3,14 @@ using UnityEngine;
 
 /// <summary>
 /// 전원 스위치(레버). E로 켜고 끈다. 연결된 IPowerable(전기벽 등)에 신호를 보낸다.
-/// 상호작용 레이어(Interactable)에 두고 트리거 콜라이더를 붙인다. 방 상태는 입장할 때마다 초기화되므로 저장하지 않는다.
+/// 상호작용 레이어(Interactable)에 두고 트리거 콜라이더를 붙인다.
+/// 탐험형 방에서는 문으로 나갔다 와도 당긴 상태를 기억한다(<see cref="RoomDeviceMemory"/>, 설정 없음). 죽거나 R을 누르면 들어올 때의 상태로 돌아간다.
 /// 불꽃(SurfaceCrawler)이 닿아도 눌린다(IFireActivatable).
 ///
-/// 한 번만 켜지는 레버(<see cref="oneWay"/>, 엘리베이터 레버 같은 지름길 장치): 켠 뒤로는 끌 수 없고 E 대상에서도 빠진다.
-/// <see cref="onFlagId"/>를 채우면 켜는 순간 그 플래그를 켜서(영구) 방에 다시 들어와도 켜진 채로 시작한다.
+/// 한 번만 당기는 레버(<see cref="oneWay"/>, 엘리베이터 레버나 덩굴을 걷는 레버 같은 지름길 장치): 처음 상태(<see cref="startOn"/>)에서 한 번 당기면
+/// 되돌릴 수 없고 E 대상에서도 빠진다. 켜진 채 시작하는 레버(덩굴을 끄는 레버)도, 꺼진 채 시작하는 레버(엘리베이터를 켜는 레버)도 같다.
+/// <see cref="onFlagId"/>를 채우면 당기는 순간 그 플래그를 켜서(영구, 죽어도 남는다) 방에 다시 들어와도 당겨진 채로 시작한다.
+/// 다른 방의 문이나 쇠창살이 이 레버를 따라야 할 때 쓴다(같은 방 안의 상태는 방 기억이 맡는다).
 ///
 /// 카메라 연출(<see cref="focusCamera"/>): 코기가 E로 당기면 카메라가 작동시킨 대상(켜져 있는 것만)으로 옮겨 가 클로즈업하고,
 /// 도착한 순간 대상에 신호를 보내 작동하는 모습을 보여 준 뒤 돌아온다(<see cref="CameraFocusShot"/>). 레버 그림과 소리는 바로 바뀐다.
@@ -15,7 +18,7 @@ using UnityEngine;
 /// WoodLever, ElevatorLever, IronGateLever는 이 프리팹의 변형이라 모두 같다.
 /// </summary>
 [RequireComponent(typeof(Collider2D))]
-public class PowerSwitch : MonoBehaviour, IInteractable, IFireActivatable
+public class PowerSwitch : MonoBehaviour, IInteractable, IFireActivatable, IRememberedDevice
 {
 	[Header("연결")]
 	[Tooltip("신호를 받을 장치. IPowerable을 구현한 컴포넌트(예: ElectricBarrier)를 끌어다 놓는다.")]
@@ -27,11 +30,11 @@ public class PowerSwitch : MonoBehaviour, IInteractable, IFireActivatable
 	[Tooltip("켜면 신호를 뒤집는다: 스위치 켜짐 = 대상 꺼짐. 평소에는 끈다.")]
 	[SerializeField] private bool invertSignal;
 
-	[Header("한 번만 켜지는 레버")]
-	[Tooltip("켜면 한 번 켠 뒤로는 끌 수 없다(엘리베이터 레버 같은 지름길 장치). 켜진 뒤에는 E로 고를 수 없다.")]
+	[Header("한 번만 당기는 레버")]
+	[Tooltip("켜면 처음 상태(Start On)에서 한 번 당긴 뒤로는 되돌릴 수 없다(엘리베이터를 켜는 레버, 덩굴을 끄는 레버 같은 지름길 장치). 당긴 뒤에는 E로 고를 수 없다.")]
 	[SerializeField] private bool oneWay;
 
-	[Tooltip("한 번만 켜지는 레버일 때만 쓴다. 켜는 순간 이 플래그를 켜고(영구), 방에 들어올 때 이 플래그가 켜져 있으면 처음부터 켜진 채로 시작한다. 비워 두면 방에 들어올 때마다 처음 상태다.")]
+	[Tooltip("한 번만 당기는 레버일 때만 쓴다. 당기는 순간 이 플래그를 켜고(영구), 방에 들어올 때 이 플래그가 켜져 있으면 처음부터 당겨진 채로 시작한다. 방을 나갔다 와도 덩굴이 꺼져 있거나 엘리베이터가 켜져 있어야 하면 채운다. 비워 두면 방에 들어올 때마다 처음 상태다.")]
 	[FlagId(FlagRole.Sets)]
 	[SerializeField] private string onFlagId;
 
@@ -64,8 +67,13 @@ public class PowerSwitch : MonoBehaviour, IInteractable, IFireActivatable
 	private float _nextAllowedTime;
 	private bool _focusedOnce;
 	private bool _focusing;
+	private bool _awoken;
+	private bool _remembered;
 
 	public bool IsOn => _isOn;
+
+	/// <inheritdoc/>
+	public bool IsChangedFromStart => _awoken ? _isOn != startOn : _remembered;
 
 	private void Reset()
 	{
@@ -78,13 +86,30 @@ public class PowerSwitch : MonoBehaviour, IInteractable, IFireActivatable
 
 	private void Awake()
 	{
-		_isOn = startOn || (UsesFlag && GameFlags.Has(onFlagId));
+		// 플래그가 켜져 있거나 방 기억이 있으면 지난 방문에 당긴 채로 나간 레버다.
+		_isOn = (UsesFlag && GameFlags.Has(onFlagId)) || _remembered ? !startOn : startOn;
+		_awoken = true;
 		ApplyVisual();
 		ApplyInteractable();
 	}
 
-	/// <summary>한 번만 켜지는 레버이고 이미 켜져 있다(더는 바꿀 수 없다).</summary>
-	public bool IsLatched => oneWay && _isOn;
+	/// <inheritdoc/>
+	public void RestoreRemembered(bool changed)
+	{
+		_remembered = changed;
+		if (!_awoken || !changed || _isOn != startOn)
+		{
+			return;
+		}
+
+		// Start(시작 신호) 전이라 대상에는 Start가 바뀐 상태를 보낸다.
+		_isOn = !startOn;
+		ApplyVisual();
+		ApplyInteractable();
+	}
+
+	/// <summary>한 번만 당기는 레버이고 이미 당겼다(처음 상태와 다르다, 더는 바꿀 수 없다).</summary>
+	public bool IsLatched => oneWay && _isOn != startOn;
 
 	private bool UsesFlag => oneWay && !string.IsNullOrEmpty(onFlagId);
 
@@ -144,7 +169,7 @@ public class PowerSwitch : MonoBehaviour, IInteractable, IFireActivatable
 		}
 	}
 
-	/// <summary>불꽃이 닿으면 눌린다(켜져 있으면 끄고, 꺼져 있으면 켠다). 한 번만 켜지는 레버가 이미 켜져 있으면 무시한다.</summary>
+	/// <summary>불꽃이 닿으면 눌린다(켜져 있으면 끄고, 꺼져 있으면 켠다). 한 번만 당기는 레버를 이미 당겼으면 무시한다.</summary>
 	public bool CanBeActivatedByFire => !IsLatched;
 
 	public void ActivateByFire()
@@ -172,7 +197,7 @@ public class PowerSwitch : MonoBehaviour, IInteractable, IFireActivatable
 			SendSignal();
 		}
 
-		if (_isOn && UsesFlag)
+		if (IsLatched && UsesFlag)
 		{
 			GameFlags.Set(onFlagId);
 		}
@@ -185,7 +210,7 @@ public class PowerSwitch : MonoBehaviour, IInteractable, IFireActivatable
 		}
 	}
 
-	/// <summary>한 번만 켜지는 레버가 켜지면 트리거를 꺼서 E(가장 가까운 대상)와 불꽃의 대상에서 뺀다.</summary>
+	/// <summary>한 번만 당기는 레버를 당기면 트리거를 꺼서 E(가장 가까운 대상)와 불꽃의 대상에서 뺀다.</summary>
 	private void ApplyInteractable()
 	{
 		if (!IsLatched)

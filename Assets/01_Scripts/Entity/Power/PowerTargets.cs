@@ -26,7 +26,11 @@ public static class PowerTargets
 		}
 	}
 
-	/// <summary>IPowerable이 아닌 대상을 경고하고 목록에서 비운다. OnValidate에서 부른다.</summary>
+	/// <summary>
+	/// IPowerable이 아닌 대상을 고치거나 비운다. OnValidate에서 부른다.
+	/// 오브젝트를 칸에 끌어다 놓으면 Unity는 그 오브젝트의 첫 번째 컴포넌트를 넣는다(쇠창살 루트는 CinemachineImpulseSource가 IronGate보다 앞이다).
+	/// 그래서 같은 오브젝트에 IPowerable 컴포넌트가 있으면 그것으로 바꿔 넣고, 없을 때만 경고하고 비운다.
+	/// </summary>
 	public static void Validate(List<MonoBehaviour> targets, Object owner)
 	{
 		if (targets == null)
@@ -34,13 +38,51 @@ public static class PowerTargets
 			return;
 		}
 
+		bool changed = false;
 		for (int i = 0; i < targets.Count; i++)
 		{
-			if (targets[i] != null && !(targets[i] is IPowerable))
+			if (targets[i] == null || targets[i] is IPowerable)
 			{
-				Debug.LogWarning($"[{owner.GetType().Name}] '{targets[i].name}'의 {targets[i].GetType().Name}은 IPowerable이 아니라 연결할 수 없습니다.", owner);
-				targets[i] = null;
+				continue;
+			}
+
+			MonoBehaviour powerable = FindPowerable(targets[i].gameObject);
+			if (powerable == null)
+			{
+				Debug.LogWarning($"[{owner.GetType().Name}] '{targets[i].name}'에는 IPowerable 컴포넌트가 없어 연결할 수 없습니다.", owner);
+			}
+
+			targets[i] = powerable;
+			changed = true;
+		}
+
+#if UNITY_EDITOR
+		// OnValidate에서 바꾼 값은 프리팹 인스턴스(레버는 대개 프리팹)의 덮어쓰기에 기록되지 않아 저장하면 옛값이 남는다.
+		// 불러오는 중일 수도 있어 OnValidate 안에서 바로 하지 않고 다음 에디터 틱에 기록한다.
+		if (changed && owner != null && UnityEditor.PrefabUtility.IsPartOfPrefabInstance(owner))
+		{
+			UnityEditor.EditorApplication.delayCall += () =>
+			{
+				if (owner != null)
+				{
+					UnityEditor.PrefabUtility.RecordPrefabInstancePropertyModifications(owner);
+				}
+			};
+		}
+#endif
+	}
+
+	private static MonoBehaviour FindPowerable(GameObject go)
+	{
+		MonoBehaviour[] behaviours = go.GetComponents<MonoBehaviour>();
+		for (int i = 0; i < behaviours.Length; i++)
+		{
+			if (behaviours[i] is IPowerable)
+			{
+				return behaviours[i];
 			}
 		}
+
+		return null;
 	}
 }

@@ -296,7 +296,7 @@ public class PlayerAbilities : MonoBehaviour
 			}
 
 			line += (line.Length > 0 ? "    " : string.Empty) + "[F] " + DisplayName(AbilityIds.ColorBloom) + BloomGaugeText();
-			usable |= CanUse(AbilityIds.ColorBloom);
+			usable |= CanUse(AbilityIds.ColorBloom) && (_bloom == null || _bloom.IsActive || _bloom.HasCharge);
 		}
 
 		if (line == _lastLine && usable == _lastUsable)
@@ -309,7 +309,10 @@ public class PlayerAbilities : MonoBehaviour
 		HudOverlay.SetAbilityLine(line, usable);
 	}
 
-	/// <summary>능력 줄에 붙이는 색 번짐 게이지(임시 표시. 글꼴에 없는 문자를 피해 ASCII만 쓴다).</summary>
+	/// <summary>
+	/// 능력 줄에 붙이는 색 번짐의 남은 횟수와 게이지(임시 표시. 글꼴에 없는 문자를 피해 ASCII만 쓴다).
+	/// 예) " 2/3 [||||....]". 횟수가 무제한인 방은 횟수를 쓰지 않는다. 게이지는 켜져 있으면 남은 시간, 꺼져 있으면 켤 수 있을 때 가득, 다 썼으면 빈 칸.
+	/// </summary>
 	private string BloomGaugeText()
 	{
 		if (_bloom == null)
@@ -317,8 +320,9 @@ public class PlayerAbilities : MonoBehaviour
 			return string.Empty;
 		}
 
+		string count = _bloom.IsUnlimited ? string.Empty : " " + _bloom.ChargesRemaining + "/" + _bloom.ChargesMax;
 		const int cells = 8;
 		int filled = Mathf.Clamp(Mathf.RoundToInt(_bloom.Gauge01 * cells), 0, cells);
-		return " [" + new string('|', filled) + new string('.', cells - filled) + "]";
+		return count + " [" + new string('|', filled) + new string('.', cells - filled) + "]";
 	}
 }

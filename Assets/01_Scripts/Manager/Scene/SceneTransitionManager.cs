@@ -115,6 +115,9 @@ public class SceneTransitionManager : MonoBehaviour
 		yield return Fade(fadeCanvasGroup != null ? fadeCanvasGroup.alpha : 0f, 1f, roomFadeDuration);
 		transitionRoutine = null;
 		nextFadeInDuration = roomFadeDuration;
+
+		// 문으로 나가는 방의 장치(레버, 엘리베이터, 래치 수정) 상태를 기억한다. 다시 들어오면 그대로 놓인다.
+		RoomDeviceMemory.CaptureAll();
 		SceneManager.LoadScene(targetSceneName);
 	}
 

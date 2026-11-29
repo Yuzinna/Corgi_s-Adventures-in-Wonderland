@@ -1,9 +1,14 @@
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 /// <summary>
 /// 색 번짐(<see cref="AbilityIds.ColorBloom"/>): 한 번 누르면 켜져서 코기 주변 반경에 색이 돌아오고, 그 안의 사물이 깨어난다(토글).
-/// 슬라임 동료가 합류하면 쓸 수 있고(<see cref="PlayerAbilities.Has"/>), 게이지(<see cref="BloomGauge"/>)가 다하면 저절로 꺼진다.
+/// 슬라임 동료가 합류하면 쓸 수 있고(<see cref="PlayerAbilities.Has"/>), 켤 때마다 가득 찬 게이지(<see cref="BloomGauge"/>)가 다하면 저절로 꺼진다.
 /// 다시 누르면 일찍 끌 수 있다. 꺼지면 반경이 다시 줄어들고 사물이 흐려진다.
+///
+/// - **방마다 켤 수 있는 횟수가 정해져 있다**(<see cref="BloomCharges"/>, RoomInfo의 Color Bloom Uses, 기본은 AbilityTuning의 Uses Per Room).
+///   켤 때마다 1회를 쓰고 충전은 없다. 다 쓰면 R(다시 시작)이나 죽어서 방을 다시 불러와야 차고, 이 방에서 처음 닿은 체크포인트에서도 찬다(<see cref="TouchCheckpoint"/>).
+///   남은 횟수는 HUD 능력 줄에 보이고, 다 쓰면 슬라임 빛이 작아진 채로 남는다.
 ///
 /// - 반경은 0에서 최대까지 퍼져 나가므로 색이 파동처럼 번지고, 파동이 닿은 뒤에야 사물이 깨어난다(<see cref="WorldColorStateManager.GetRestoreAmountAt"/>).
 /// - 남은 양은 슬라임 빛(색 유지 원)의 크기로 보여 준다(<see cref="PlayerCompanionSlime.GlowScale"/>).
@@ -22,6 +27,8 @@ public class PlayerColorBloom : MonoBehaviour
 	private const float RingFadeSpeed = 6f;
 
 	private BloomGauge _gauge;
+	private BloomCharges _charges;
+	private bool _chargesDirty = true;
 	private PlayerAbilities _abilities;
 	private PlayerCompanionSlime _slime;
 	private Collider2D _collider;
@@ -29,11 +36,53 @@ public class PlayerColorBloom : MonoBehaviour
 	private float _ring;
 	private float _lastDeniedToast = -10f;
 
-	/// <summary>남은 양(0~1).</summary>
-	public float Gauge01 => _gauge != null ? _gauge.Value : 1f;
+	/// <summary>
+	/// HUD 게이지 칸(0~1). 켜져 있으면 이번 번짐의 남은 시간, 꺼져 있으면 다음에 켤 수 있으면 1(가득 찬 채로 시작하므로), 이 방의 횟수를 다 썼으면 0.
+	/// </summary>
+	public float Gauge01
+	{
+		get
+		{
+			if (_gauge == null)
+			{
+				return 1f;
+			}
+
+			return _gauge.IsActive ? _gauge.Value : (HasCharge ? 1f : 0f);
+		}
+	}
 
 	/// <summary>번짐이 켜져 있는지(켰고 게이지가 남아 있다).</summary>
 	public bool IsActive => _gauge != null && _gauge.IsActive;
+
+	/// <summary>이 방에서 켤 수 있는 횟수가 남아 있는지(무제한이면 항상 true).</summary>
+	public bool HasCharge => Charges.HasCharge;
+
+	/// <summary>이 방의 횟수가 무제한인지(RoomInfo의 Color Bloom Uses가 0).</summary>
+	public bool IsUnlimited => Charges.IsUnlimited;
+
+	/// <summary>이 방에서 남은 횟수. 무제한이면 0.</summary>
+	public int ChargesRemaining => Charges.Remaining;
+
+	/// <summary>이 방의 횟수. 무제한이면 0.</summary>
+	public int ChargesMax => Charges.Max;
+
+	/// <summary>이 방의 횟수. 방에 들어온 뒤(또는 다시 불러온 뒤) 처음 필요할 때 RoomInfo에서 정한다.</summary>
+	private BloomCharges Charges
+	{
+		get
+		{
+			if (_charges == null || _chargesDirty)
+			{
+				RoomInfo room = RoomInfo.Current;
+				int uses = BloomCharges.Resolve(room != null ? room.ColorBloomUses : BloomCharges.UseDefault, Tuning.usesPerRoom);
+				_charges = new BloomCharges(uses);
+				_chargesDirty = false;
+			}
+
+			return _charges;
+		}
+	}
 
 	/// <summary>지금 퍼져 있는 반경(월드 유닛). 꺼진 뒤 줄어드는 동안에도 0보다 크다.</summary>
 	public float Radius => _radius;
@@ -49,12 +98,24 @@ public class PlayerColorBloom : MonoBehaviour
 	{
 		_abilities = GetComponent<PlayerAbilities>();
 		_collider = GetComponent<Collider2D>();
-		ColorBloomTuning tuning = Tuning;
-		_gauge = new BloomGauge(tuning.drainSeconds, tuning.rechargeSeconds, tuning.rechargeDelay, tuning.restartThreshold);
+		_gauge = new BloomGauge(Tuning.drainSeconds);
+	}
+
+	private void OnEnable()
+	{
+		// 방을 새로 불러오면(방 이동, R, 죽음) 그 방의 횟수로 다시 채운다. 플레이어가 씬마다 새로 생겨도, 남아 있어도 같다.
+		_chargesDirty = true;
+		SceneManager.sceneLoaded += OnSceneLoaded;
+	}
+
+	private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+	{
+		_chargesDirty = true;
 	}
 
 	private void OnDisable()
 	{
+		SceneManager.sceneLoaded -= OnSceneLoaded;
 		_radius = 0f;
 		_ring = 0f;
 		_gauge?.Reset();
@@ -76,10 +137,10 @@ public class PlayerColorBloom : MonoBehaviour
 		}
 
 		ColorBloomTuning tuning = Tuning;
-		_gauge.SetTiming(tuning.drainSeconds, tuning.rechargeSeconds, tuning.rechargeDelay, tuning.restartThreshold);
+		_gauge.SetDrainSeconds(tuning.drainSeconds);
 		_gauge.Tick(Time.deltaTime);
 		UpdateRadius(Time.deltaTime, tuning);
-		SetSlimeGlow(Mathf.Lerp(tuning.minGlowScale, 1f, _gauge.Value));
+		SetSlimeGlow(Mathf.Lerp(tuning.minGlowScale, 1f, Gauge01));
 	}
 
 	/// <summary>번짐 키를 눌렀을 때(Input: started). 꺼져 있으면 켜고, 켜져 있으면 끈다(토글).</summary>
@@ -99,19 +160,45 @@ public class PlayerColorBloom : MonoBehaviour
 		// 능력은 있는데 방이 허용하지 않으면 이유를 알려 준다(연타해도 문구가 쌓이지 않게 간격을 둔다).
 		if (!RoomInfo.CurrentAllowsColorBloom)
 		{
-			if (Time.unscaledTime - _lastDeniedToast >= DeniedToastInterval)
-			{
-				_lastDeniedToast = Time.unscaledTime;
-				HudOverlay.Toast("이곳에서는 " + PlayerAbilities.DisplayName(AbilityIds.ColorBloom) + "을 쓸 수 없다", 1.5f);
-			}
-
+			ToastDenied("이곳에서는 " + PlayerAbilities.DisplayName(AbilityIds.ColorBloom) + "을 쓸 수 없다");
 			return;
 		}
 
-		if (CanUse())
+		if (!CanUse())
 		{
-			_gauge.TryBegin();
+			return;
 		}
+
+		if (!Charges.HasCharge)
+		{
+			ToastDenied("이 방에서는 " + PlayerAbilities.DisplayName(AbilityIds.ColorBloom) + "을 다 썼다. R로 다시 시작하면 다시 찬다");
+			return;
+		}
+
+		if (_gauge.TryBegin())
+		{
+			Charges.TryUse();
+		}
+	}
+
+	/// <summary>
+	/// 체크포인트(<see cref="RoomCheckpoint"/>)에 닿았을 때. 이 방에서 처음 닿은 체크포인트면 횟수를 다시 채운다.
+	/// refill이 false면(이미 마지막 입구인 체크포인트, 곧 부활한 자리) 닿음만 기록한다. 실제로 횟수가 늘었으면 true.
+	/// </summary>
+	public bool TouchCheckpoint(string checkpointId, bool refill)
+	{
+		return Charges.TouchCheckpoint(checkpointId, refill);
+	}
+
+	private void ToastDenied(string message)
+	{
+		if (Time.unscaledTime - _lastDeniedToast < DeniedToastInterval)
+		{
+			return;
+		}
+
+		_lastDeniedToast = Time.unscaledTime;
+		HudOverlay.Toast(message, 1.5f);
 	}
 
 	private bool CanUse()

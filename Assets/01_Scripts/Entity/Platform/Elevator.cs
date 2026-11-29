@@ -19,13 +19,14 @@ using UnityEngine.Rendering.Universal;
 /// - 길이 막히면(내려가는 자리에 상자가 있다, 탄 것이 천장이나 구멍 가장자리에 걸린다) 그 자리에서 기다렸다가 비키면 다시 간다(끼임 방지).
 ///   기다리는 동안에는 벽을 치워서, 막은 것을 치우러 내릴 수 있다(갇히지 않게). 다시 출발할 때 아직 타고 있으면 다시 세운다.
 /// - 레버의 카메라 연출(<see cref="CameraFocusShot"/>)은 바닥판 쪽을 보여 준다(<see cref="ICameraFocusTarget"/>).
-/// - 방에 들어올 때마다 처음 끝(<see cref="startAtTop"/>)에서 시작한다. 전원은 레버의 플래그로 남긴다.
+/// - 방에 처음 들어오면 처음 끝(<see cref="startAtTop"/>)에서 시작하고, 문으로 나갔다 오면 나갈 때 있던 끝에서 시작한다(<see cref="RoomDeviceMemory"/>).
+///   죽거나 R을 누르면 들어올 때의 끝으로 돌아간다. 다른 방의 레버로 켜는 전원은 레버의 플래그(<see cref="poweredByFlag"/>)로 남긴다.
 ///
 /// 놓는 법: 루트를 통로 가운데, 아래층 바닥 윗면에 놓는다(바닥판 3칸이라 x는 칸 중심 x.5). 바닥판은 1칸 두께이고 윗면이 바닥과 같은 높이라서
 /// 아래층 바닥에 폭 3칸, 깊이 1칸의 홈을, 위층 바닥에 폭 3칸의 구멍을 낸다. <see cref="travelHeight"/> = 위층 바닥 윗면 − 아래층 바닥 윗면(정수).
 /// <see cref="pulleyHeight"/>는 도르래가 천장에 닿도록 맞춘다. 호출 발판은 x만 옮긴다(y는 층 높이에 자동으로 맞춘다).
 /// </summary>
-public class Elevator : MonoBehaviour, IPowerable, ICameraFocusTarget
+public class Elevator : MonoBehaviour, IPowerable, ICameraFocusTarget, IRememberedDevice
 {
 	[Header("이동")]
 	[Tooltip("아래 끝에서 위 끝까지의 높이(칸). 위층 바닥 윗면 − 아래층 바닥 윗면.")]
@@ -142,6 +143,7 @@ public class Elevator : MonoBehaviour, IPowerable, ICameraFocusTarget
 	private int _pulleyFrame;
 	private BoxCollider2D[] _guards;
 	private bool _riderAboard;
+	private bool _remembered;
 
 	/// <summary>전원이 들어와 있다(신호 또는 플래그).</summary>
 	public bool IsPowered => _signal || (!string.IsNullOrEmpty(poweredByFlag) && GameFlags.Has(poweredByFlag));
@@ -178,6 +180,14 @@ public class Elevator : MonoBehaviour, IPowerable, ICameraFocusTarget
 
 	private float StartPosition => startAtTop ? travelHeight : 0f;
 
+	private ElevatorEnd StartEnd => startAtTop ? ElevatorEnd.Top : ElevatorEnd.Bottom;
+
+	/// <summary>멈춰 있으면 서 있는 끝, 움직이는 중이면 가는 끝.</summary>
+	private ElevatorEnd CurrentEnd => _ride.Phase == ElevatorPhase.Moving ? _ride.Target : _ride.RestingEnd;
+
+	/// <inheritdoc/>
+	public bool IsChangedFromStart => _ride != null ? CurrentEnd != StartEnd : _remembered;
+
 	/// <summary>그 끝의 바닥 윗면 높이(월드 y).</summary>
 	public float EndWorldY(ElevatorEnd end)
 	{
@@ -190,9 +200,7 @@ public class Elevator : MonoBehaviour, IPowerable, ICameraFocusTarget
 	{
 		_base = transform.position;
 		_signal = startPowered;
-		_ride = new ElevatorRide(travelHeight, maxSpeed, acceleration, departDelay, startAtTop ? ElevatorEnd.Top : ElevatorEnd.Bottom);
-		_ride.Departed += HandleDeparted;
-		_ride.Arrived += HandleArrived;
+		CreateRide(_remembered ? ElevatorRide.Other(StartEnd) : StartEnd);
 
 		GetComponentsInChildren(true, _plates);
 
@@ -200,8 +208,7 @@ public class Elevator : MonoBehaviour, IPowerable, ICameraFocusTarget
 		{
 			car.bodyType = RigidbodyType2D.Kinematic;
 			car.interpolation = RigidbodyInterpolation2D.Interpolate;
-			car.transform.position = new Vector3(_base.x, _base.y + _ride.Position, car.transform.position.z);
-			car.position = car.transform.position;
+			PlaceCar();
 		}
 
 		if (carRenderer != null)
@@ -223,11 +230,56 @@ public class Elevator : MonoBehaviour, IPowerable, ICameraFocusTarget
 
 	private void OnDestroy()
 	{
+		ReleaseRide();
+	}
+
+	/// <inheritdoc/>
+	public void RestoreRemembered(bool changed)
+	{
+		_remembered = changed;
+		if (_ride == null)
+		{
+			return; // 아직 Awake 전이다. Awake가 반영한다.
+		}
+
+		ElevatorEnd end = changed ? ElevatorRide.Other(StartEnd) : StartEnd;
+		if (_ride.Phase == ElevatorPhase.Idle && _ride.RestingEnd == end)
+		{
+			return;
+		}
+
+		// Start 전(첫 물리 프레임 전)이라 움직이지 않고 그 끝에 바로 놓는다.
+		ReleaseRide();
+		CreateRide(end);
+		PlaceCar();
+		UpdateChains();
+	}
+
+	private void CreateRide(ElevatorEnd end)
+	{
+		_ride = new ElevatorRide(travelHeight, maxSpeed, acceleration, departDelay, end);
+		_ride.Departed += HandleDeparted;
+		_ride.Arrived += HandleArrived;
+	}
+
+	private void ReleaseRide()
+	{
 		if (_ride != null)
 		{
 			_ride.Departed -= HandleDeparted;
 			_ride.Arrived -= HandleArrived;
 		}
+	}
+
+	private void PlaceCar()
+	{
+		if (car == null)
+		{
+			return;
+		}
+
+		car.transform.position = new Vector3(_base.x, _base.y + _ride.Position, car.transform.position.z);
+		car.position = car.transform.position;
 	}
 
 	private void OnDisable()

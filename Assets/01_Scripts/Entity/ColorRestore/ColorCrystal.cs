@@ -9,13 +9,14 @@ using UnityEngine.Rendering.Universal;
 ///
 /// - <see cref="CrystalMode.Hold"/>(기본): 번짐이 닿아 있는 동안만 켜진다. 번짐이 끝나면 꺼지므로 게이지 시간 안에 지나가야 하는 구간용.
 ///   **문(PoweredGate)을 여는 수정은 Hold로 둔다**(빛이 닿아 있는 동안만 열리고 아니면 닫힌다). 그래서 수정은 문에서 번짐 반경(4.9칸) 안에 놓는다.
-/// - <see cref="CrystalMode.Latch"/>: 한 번 켜지면 방을 나갈 때까지 유지한다. 승강 발판처럼 켜 두고 타는 장치용.
+/// - <see cref="CrystalMode.Latch"/>: 한 번 켜지면 계속 켜져 있다. 승강 발판처럼 켜 두고 타는 장치용.
+///   탐험형 방에서는 켜진 채로 문으로 나갔다 와도 켜져 있다(<see cref="RoomDeviceMemory"/>). 죽거나 R을 누르면 들어올 때의 상태로 돌아간다.
 /// - 신호는 켜짐 = 전원 공급이다. 전기벽처럼 "켜지면 꺼져야" 하는 대상은 <see cref="invertSignal"/>을 켠다.
 ///
-/// 방 상태는 입장할 때마다 초기화되므로 저장하지 않는다(PowerSwitch와 같다). 구멍으로 색이 돌아온 전체 복원에도 반응한다.
+/// Hold 수정은 기억하지 않는다(방에 들어올 때마다 꺼져 있다). 구멍으로 색이 돌아온 전체 복원에도 반응한다.
 /// 위험물 자체는 색과 무관하게 항상 작동한다: 이 수정은 "전원 신호"를 보낼 뿐이고, 위험물이 전원을 받는 장치로 만들어져 있을 때만 영향을 준다.
 /// </summary>
-public class ColorCrystal : MonoBehaviour
+public class ColorCrystal : MonoBehaviour, IRememberedDevice
 {
 	public enum CrystalMode
 	{
@@ -63,12 +64,17 @@ public class ColorCrystal : MonoBehaviour
 
 	private float _charge;   // 0~1 색이 차오른 정도
 	private bool _lit;
+	private bool _awoken;
+	private bool _remembered;
 
 	/// <summary>지금 켜져 있는지(색이 다 차올랐는지).</summary>
 	public bool IsLit => _lit;
 
 	/// <summary>색이 차오른 정도(0~1). 표시용.</summary>
 	public float Charge => _charge;
+
+	/// <inheritdoc/>
+	public bool IsChangedFromStart => _awoken ? mode == CrystalMode.Latch && _lit : _remembered;
 
 	private void Awake()
 	{
@@ -77,7 +83,36 @@ public class ColorCrystal : MonoBehaviour
 			spriteRenderer = GetComponent<SpriteRenderer>();
 		}
 
+		_awoken = true;
+		if (_remembered)
+		{
+			LightUpRemembered();
+		}
+
 		ApplyVisual();
+	}
+
+	/// <inheritdoc/>
+	public void RestoreRemembered(bool changed)
+	{
+		_remembered = changed;
+		if (_awoken && changed)
+		{
+			LightUpRemembered();
+			ApplyVisual();
+		}
+	}
+
+	// 켜진 채로 나갔던 래치 수정을 켜 둔다. 신호는 Start가 보낸다(Start 전에 불린다).
+	private void LightUpRemembered()
+	{
+		if (mode != CrystalMode.Latch)
+		{
+			return;
+		}
+
+		_lit = true;
+		_charge = 1f;
 	}
 
 	private void Start()

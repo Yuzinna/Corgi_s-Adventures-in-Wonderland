@@ -71,18 +71,12 @@ public class ColorBloomTuning
 	[Tooltip("번짐이 줄어드는 동안(그리고 막 퍼지기 시작할 때) 파동의 중심이 슬라임 쪽으로 모이는 정도(0~1). 0이면 항상 코기 중심. 반경이 작을 때만 크게 움직여서 큰 사물의 판정은 거의 달라지지 않는다.")]
 	[Range(0f, 1f)] public float gatherToSlime = 1f;
 
-	[Header("게이지")]
-	[Tooltip("켜져 있을 때 가득 찬 게이지가 바닥나는 시간(초). 이 시간이 지나면 저절로 꺼진다.")]
+	[Header("횟수와 지속 시간")]
+	[Tooltip("한 방에서 색 번짐을 켤 수 있는 기본 횟수. 방마다 RoomInfo의 Color Bloom Uses로 바꾼다(-1이면 이 값을 쓴다). 0이면 무제한. 다 쓰면 R(다시 시작)이나 죽어서 방을 다시 시작해야 다시 찬다. 이 방에서 처음 닿은 체크포인트에서도 찬다.")]
+	[Min(0)] public int usesPerRoom = 3;
+
+	[Tooltip("한 번 켰을 때 색이 퍼져 있는 시간(초). 켤 때마다 가득 찬 채로 시작하고 이 시간이 지나면 저절로 꺼진다(충전 없음). 일찍 끄면 남은 시간은 버려지고 1회가 쓰인다.")]
 	[Min(0.1f)] public float drainSeconds = 3.5f;
-
-	[Tooltip("꺼져 있을 때 빈 게이지가 가득 차는 시간(초).")]
-	[Min(0.1f)] public float rechargeSeconds = 6f;
-
-	[Tooltip("꺼진 뒤 충전이 시작되기까지 기다리는 시간(초). 켰다 껐다 반복해도 이득이 없게 한다.")]
-	[Min(0f)] public float rechargeDelay = 0.35f;
-
-	[Tooltip("꺼진 뒤 다시 켜는 데 필요한 최소 게이지(0~1). 바닥에서 깜빡거리는 연타를 막는다.")]
-	[Range(0f, 1f)] public float restartThreshold = 0.25f;
 
 	[Header("연출")]
 	[Tooltip("번짐이 퍼져 있는 동안 가장자리 띠의 세기(0~1). 퍼져 나가는 순간에는 항상 1이다.")]
@@ -91,7 +85,7 @@ public class ColorBloomTuning
 	[Tooltip("가장자리 띠의 폭(월드 유닛, 타일 1칸 = 1). 가장자리 부드러움과는 따로 정한다. 색은 InnerWorldColorRestore 머티리얼의 Bloom Ring Color, 단계 수는 Bloom Ring Steps.")]
 	[Min(0.05f)] public float ringWidth = WorldColorStateManager.DefaultBloomRingWidth;
 
-	[Tooltip("게이지가 비었을 때 슬라임 빛 반경의 최소 배율(0~1). 0이면 완전히 사라진다.")]
+	[Tooltip("슬라임 빛 반경의 최소 배율(0~1). 켜져 있는 동안 남은 시간만큼 빛이 이 배율까지 줄고, 이 방의 횟수를 다 쓰면 이 배율로 남는다. 0이면 완전히 사라진다.")]
 	[Range(0f, 1f)] public float minGlowScale = 0.4f;
 
 	[Header("꺼지기 전 깜빡임")]

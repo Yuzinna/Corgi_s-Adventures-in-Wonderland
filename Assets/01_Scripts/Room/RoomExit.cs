@@ -20,7 +20,7 @@ public class RoomExit : MonoBehaviour, IInteractable, IInteractionGate
 	[Tooltip("이동할 방의 씬 이름. 빌드 설정에 등록돼 있어야 한다.")]
 	[SerializeField] private string targetScene;
 
-	[Tooltip("도착할 방에 있는 RoomEntrance의 ID. 비워 두면 \"from_{이 방의 씬 이름}\" 입구로 간다. 같은 방으로 가는 출구가 둘 이상일 때만 직접 적는다.")]
+	[Tooltip("도착할 방에 있는 RoomEntrance의 ID. 짝 문의 입구 ID(\"{방 코드}_{번호}\", 예: C05_2)를 직접 적는다. 비워 두면 \"from_{이 방의 씬 이름}\" 입구로 간다(옛 규칙).")]
 	[SerializeField] private string targetEntranceId;
 
 	[SerializeField] private RoomExitType type = RoomExitType.EdgeTrigger;

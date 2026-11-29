@@ -79,7 +79,8 @@ public class GravityObjectLogic : MonoBehaviour
 	private void SyncGravityState()
 	{
 		eGravityDirection targetDir = GravityManager.Instance.CurrentDirection;
-		bool targetPushable = GravityManager.Instance.IsFloatingEnabled || IsInsideColorBloom();
+		// 탐험형 방은 상자를 언제나 밀 수 있다(RoomInfo.cubesAlwaysPushable). 퍼즐 방과 Last/ 맵은 구멍(Floating)이나 번짐 안에서만.
+		bool targetPushable = RoomInfo.CurrentCubesAlwaysPushable || GravityManager.Instance.IsFloatingEnabled || IsInsideColorBloom();
 
 		if (ignoreInverseGravity) targetDir = eGravityDirection.Normal;
 

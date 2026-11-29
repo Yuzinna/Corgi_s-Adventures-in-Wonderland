@@ -25,22 +25,43 @@ public static class FlagIds
 	public const string NpcBlanketGreeted = "npc_blanket_greeted";
 	public const string NpcBlanketHintGiven = "npc_blanket_hint_given";
 
-	// 동굴(챕터 2) 구출 퀘스트. 재료 3개(재료 방 P01~P03)를 모으면 오두막이 열리고, 갇힌 이와 대화하면 구출된다.
-	// 형식은 {분류}_{대상}_{상태}다. 이 값들은 Cave 방 틀(CaveRoomScaffold)이 쓴다.
+	// 동굴(챕터 2, 수직 우물형). 광장 둘레 재료 방(P01~P03)의 열쇠 3개로 오두막 열쇠 문(정의 cave_hut, 플래그는 KeyDoorKeyCollected/KeyDoorOpen)을 열고,
+	// 오두막 안의 갇힌 이를 구하면 갱도로 내려간다. 형식은 {분류}_{대상}_{상태}다. 이 값들은 Cave 방 틀(CaveRoomScaffold)이 쓴다.
 
-	/// <summary>동굴 재료 A를 얻었다(재료 방 Cave_P01).</summary>
-	public const string ItemCavePartA = "item_cave_part_a_collected";
-
-	/// <summary>동굴 재료 B를 얻었다(재료 방 Cave_P02).</summary>
-	public const string ItemCavePartB = "item_cave_part_b_collected";
-
-	/// <summary>동굴 재료 C를 얻었다(재료 방 Cave_P03).</summary>
-	public const string ItemCavePartC = "item_cave_part_c_collected";
-
-	/// <summary>광장(Cave_C03)의 빗장을 풀어 야영지(Cave_C01)로 가는 지름길이 열렸다. 영구.</summary>
+	/// <summary>광장(Cave_C03)의 빗장을 풀어 동굴 입구(Cave_C01) 위층으로 가는 지름길이 양쪽에서 열렸다. 영구.</summary>
 	public const string DoorCaveShortcutOpen = "door_cave_shortcut_open";
 
-	/// <summary>갇힌 이를 구했다. 능력 방(Cave_Ability)으로 가는 문을 여는 조건이다. 영구.</summary>
+	/// <summary>우물 바닥(Cave_C05)의 레버를 당겨 승강기가 움직이고, 동굴 입구(Cave_C01) 위층의 승강기 문이 열렸다. 영구 지름길.</summary>
+	public const string DoorCaveWellShortcutOpen = "door_cave_well_shortcut_open";
+
+	/// <summary>재료 방 C(Cave_P03) 바닥의 레버를 당겨 쇠창살과 광장(Cave_C03) 쪽 문의 빗장이 열렸다. 처음에는 거리(Cave_C02)의 구덩이로만 들어간다. 영구.</summary>
+	public const string DoorCaveP03GateOpen = "door_cave_p03_gate_open";
+
+	/// <summary>초원 고리 1의 끝(캠프 Meadow_C00 왼쪽 위 굴)에서 레버를 당겨 캠프로 내려가는 엘리베이터가 움직인다. 영구 지름길.</summary>
+	public const string DoorMeadowLoop1Open = "door_meadow_loop1_open";
+
+	/// <summary>초원 고리 2의 끝(캠프 Meadow_C00 오른쪽 창살 굴)에서 레버를 당겨 쇠창살이 열렸다. 영구 지름길.</summary>
+	public const string DoorMeadowLoop2Open = "door_meadow_loop2_open";
+
+	/// <summary>Meadow_C05 위층 가시 우리의 레버를 당겨 오른쪽 문의 쇠창살 하나(와 위층 출구 창살)가 열렸다. 두 층은 방 안에서 이어지지 않으므로 영구.</summary>
+	public const string DoorMeadowC05UpperGateOpen = "door_meadow_c05_upper_gate_open";
+
+	/// <summary>Meadow_C05 아래층 끝의 레버를 당겨 오른쪽 문의 쇠창살 하나가 열렸다. 두 층은 방 안에서 이어지지 않으므로 영구.</summary>
+	public const string DoorMeadowC05LowerGateOpen = "door_meadow_c05_lower_gate_open";
+
+	// 분홍 산맥(챕터 3, 두 길과 가로대). 두 길 끝의 봉화(레버)를 모두 켜야 정상(PinkMountain_C07)의 쇠창살 둘이 열려 능력 방으로 간다.
+	// 이 값들은 산맥 방 틀(CaveRoomScaffold.Mountain)이 쓴다.
+
+	/// <summary>윗길 끝(PinkMountain_C04)의 봉화 레버를 당겼다. 정상의 윗길 쇠창살이 열린다. 영구.</summary>
+	public const string DoorPinkMountainUpperBeaconLit = "door_pinkmountain_upper_beacon_lit";
+
+	/// <summary>아랫길 끝(PinkMountain_C06)의 봉화 레버를 당겼다. 정상의 아랫길 쇠창살이 열린다. 영구.</summary>
+	public const string DoorPinkMountainLowerBeaconLit = "door_pinkmountain_lower_beacon_lit";
+
+	/// <summary>정상(PinkMountain_C07)의 레버로 산기슭(C01)으로 내려가는 지름길 문이 양쪽에서 열렸다(한 길을 마치고 다른 길로 가는 길). 영구.</summary>
+	public const string DoorPinkMountainSummitShortcutOpen = "door_pinkmountain_summit_shortcut_open";
+
+	/// <summary>오두막(갱도 Cave_C04 왼쪽 위) 안의 갇힌 이와 대화해 구했다. 오두막 뒷문(쇠창살)이 열려 갱도로 내려간다. 영구.</summary>
 	public const string NpcCaveCaptiveFreed = "npc_cave_captive_freed";
 
 	// 잃어버린 주민(수집 요소). 숨겨진 길에서 찾아 말을 걸면 고맙다고 하고 허브 마을로 돌아간다. 형식은 npc_{이름}_rescued다.

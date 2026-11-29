@@ -13,21 +13,19 @@ MonoBehaviour:
   m_Name: AbilityTuning
   m_EditorClassIdentifier: Assembly-CSharp::AbilityTuning
   colorBloom:
-    maxRadius: 4.9
+    maxRadius: 4
     edgeSoftness: 0.3
     expandSeconds: 0.4
     expandEase: 2.5
     collapseSeconds: 0.25
     collapseEase: 2
     gatherToSlime: 1
-    drainSeconds: 3.5
-    rechargeSeconds: 6
-    rechargeDelay: 0.35
-    restartThreshold: 0.25
+    usesPerRoom: 3
+    drainSeconds: 5
     steadyRing: 0.3
     ringWidth: 0.45
     minGlowScale: 0.4
-    warnSeconds: 1
+    warnSeconds: 1.75
     blinkStartInterval: 0.18
     blinkEndInterval: 0.06
     blinkDimStrength: 0.35

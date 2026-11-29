@@ -44,6 +44,12 @@ public class RoomInfo : MonoBehaviour
 	[Tooltip("색 번짐(슬라임 동료가 코기 주변에 색을 퍼뜨리는 능력)을 이 방에서 쓸 수 있는지. RoomInfo가 없는 기존 맵(Last/)에서는 항상 쓸 수 없다(구멍으로 색을 되찾는 기존 방식 그대로).")]
 	[SerializeField] private bool allowColorBloom = true;
 
+	[Tooltip("이 방에서 색 번짐을 켤 수 있는 횟수. -1이면 기본값(AbilityTuning의 Uses Per Room, 3회), 0이면 무제한. 일찍 꺼도 1회가 쓰인다. 다 쓰면 R(다시 시작)이나 죽어서 방을 다시 시작해야 다시 차고, 이 방에서 처음 닿은 체크포인트에서도 찬다. 퍼즐을 푸는 데 필요한 횟수에 맞춘다.")]
+	[Min(-1)] [SerializeField] private int colorBloomUses = BloomCharges.UseDefault;
+
+	[Tooltip("상자를 색 없이도 언제나 밀 수 있는지(반중력을 받는 상자와 받지 않는 상자 모두). 탐험형 방은 켠다. 기존 퍼즐 맵을 복제한 퍼즐 방(PuzzleRoomLink가 있는 방)은 끈다: 구멍(Floating Switch)이 켜진 동안이나 번짐 안에서만 밀리는 원래 규칙으로 풀리는 퍼즐이다. RoomInfo가 없는 기존 맵(Last/)은 항상 원래 규칙이다.")]
+	[SerializeField] private bool cubesAlwaysPushable = true;
+
 	[Tooltip("카메라 경계(CameraBoundary)에서 멀리 벗어나 오래 머물면 입구에서 부활시킨다(능력으로 맵 밖에 나가 갇히는 것을 막는 안전장치). 경계를 쓰지 않는 방이면 아무 일도 하지 않는다.")]
 	[SerializeField] private bool guardRoomBounds = true;
 
@@ -53,6 +59,10 @@ public class RoomInfo : MonoBehaviour
 	public RespawnMode RespawnMode => respawnMode;
 	public bool RestoredJumpBonus => restoredJumpBonus;
 	public bool AllowColorBloom => allowColorBloom;
+
+	/// <summary>횟수 칸의 값 그대로(-1 기본값, 0 무제한). 실제 횟수는 <see cref="BloomCharges.Resolve"/>로 바꾼다.</summary>
+	public int ColorBloomUses => colorBloomUses;
+	public bool CubesAlwaysPushable => cubesAlwaysPushable;
 	public bool GuardRoomBounds => guardRoomBounds;
 
 	private void Awake()
@@ -91,6 +101,16 @@ public class RoomInfo : MonoBehaviour
 
 	/// <summary>탐험형 방(RoomInfo가 있는 씬)인지. 기존 Last/ 맵은 false. 매 프레임 불러도 된다.</summary>
 	public static bool HasActiveRoom => Top != null;
+
+	/// <summary>지금 방에서 상자를 색 없이도 밀 수 있는지. RoomInfo가 없는 방(기존 Last/ 맵)은 false. 매 프레임 불러도 된다.</summary>
+	public static bool CurrentCubesAlwaysPushable
+	{
+		get
+		{
+			RoomInfo top = Top;
+			return top != null && top.cubesAlwaysPushable;
+		}
+	}
 
 	/// <summary>켜져 있는 RoomInfo 중 가장 나중에 켜진 것. 없으면 null. 탐색하지 않으므로 매 프레임 불러도 된다.</summary>
 	private static RoomInfo Top
