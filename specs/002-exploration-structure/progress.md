@@ -395,7 +395,7 @@
 
 ## 13. 아직 커밋되지 않은 것 (2026-12-01)
 
-3-57장부터 3-81장까지(챕터 2·3 능력 정리 포함), 사용자의 초원 작업, 분홍 산맥 9방은 커밋했다. 초원과 분홍 산맥 씬은 설계 중인 상태 그대로 따로 "WIP" 커밋으로 올렸다(사용자 씬과 Claude 작업이 섞인 `Meadow_C00`, `Meadow_Start 2`, `Meadow_Ability`, 그리고 사용자가 배치와 카메라(크기 7, 경계)를 고친 분홍 산맥 방에 Claude의 문 봉화(C04, C06)와 봉화 문(C07)이 함께 들어 있다). 남은 것:
+3-57장부터 3-85장까지(챕터 2·3 능력 정리 포함), 사용자의 초원 작업, 분홍 산맥 9방은 커밋했다(3-82·3-83장은 `3ee83d6`, 3-84·3-85장은 `50a2e10`. `Hub_Village`에는 그 전부터 있던 사용자의 허브 수정이, `PinkMountain_C04`에는 사용자가 저장한 판이 함께 들어갔다). 초원과 분홍 산맥 씬은 설계 중인 상태 그대로 따로 "WIP" 커밋으로 올렸다(사용자 씬과 Claude 작업이 섞인 `Meadow_C00`, `Meadow_Start 2`, `Meadow_Ability`, 그리고 사용자가 배치와 카메라(크기 7, 경계)를 고친 분홍 산맥 방에 Claude의 문 봉화(C04, C06)와 봉화 문(C07)이 함께 들어 있다). 남은 것:
 - 사용자가 만들고 있는 동굴 방: `Cave_C01`~`C05`, `Cave_P01`~`P03`, `Cave_Rift`. **`Cave_P03`에는 동굴 색 발판 교체(3-73장, `Upper_Shield`)도 들어 있다**(교체 뒤 사용자가 그 씬을 고쳐 저장해서 따로 떼지 않았다). 사용자가 이 방을 커밋할 때 함께 올라간다. `Cave_Rift`의 `SLOT_AbilityUse` 삭제(8장)는 커밋한 판에 그것만 따로 넣었다(작업 폴더의 사용자 판에도 이미 지워져 있다).
 - `Test_PressurePlate.unity`: 씬을 바꿀 때 저장된 카메라 위치, 타일 캐시 차이뿐이다.
 - 원인을 모르는 것: `Assets/Resources.meta`의 폴더 GUID 변경(폴더를 GUID로 참조하는 곳이 없으면 무해), `UniversalRenderPipelineGlobalSettings.asset`(Unity가 다시 쓴 것으로 보임), `ProjectSettings.asset`(줄바꿈만).
@@ -403,9 +403,8 @@
 - 커밋하지 않는 것: `Template.scenetemplate`(Unity가 의존성 순서를 바꾼다), `ElectricBarrier.prefab`(줄바꿈만 다름), 사용자의 기존 작업(`map1-1.unity`, `ppt`, `.gitignore`, `Dontdestroy.cs`, `Packages`, 지운 `Test`/`StarBoundMapsOrigin` 폴더), `.claude/`, `.vscode/`, 발표 자료 `.pptx`, `Unity.VisualScripting.Generated/`, `.slnx`.
 - `InnerWorldColorRestore.mat`은 올리지 않았다: 커밋된 파일이 맞는 값(테두리 색 (1, 0.93, 0.7), 단계 수는 셰이더 기본 4·3)이고, 작업 폴더의 차이는 플레이 중 저장된 실행 값(회색 0.9, 슬라임 빛 자리)이다. 테두리 값만 0이 아니면 무해하다(14장).
 - 시험 씬 `Test_RoomA/B`에는 `RoomInfo`와 `RoomSavePoint`가 저장돼 있지 않다(세이브 포인트 부활을 다시 검증하려면 직접 배치).
-- 3-85장(메인 메뉴: `Menu_Title`, `UI/Title/`, 설정과 키, 그림, 테스트, 빌드 설정 0번)도 커밋하지 않았다. `EditorBuildSettings.asset`에는 사용자의 `Cave_RiftPlug` 등록도 함께 있다.
-- 3-84장(허브의 색과 엔딩: 새 스크립트와 셰이더, `Hub_Village`, `flag-report.md`)도 커밋하지 않았다. `Hub_Village`에는 이 작업 전부터 있던 사용자의 고친 내용이 함께 있다. 사용자가 새로 만든 `Cave_RiftPlug`, `PinkMountain_RiftPlug`(빌드 설정에 `Cave_RiftPlug` 등록)도 그대로 두었다.
-- 3-82장(`SurfaceCrawler.cs`, 가이드)과 3-83장(`PinkMountain_C04`, `CaveRoomScaffold`)은 아직 커밋하지 않았다. 분홍 산맥 `C01`·`C02`·`C03`·`C06`·`C07`은 WIP 커밋 뒤 사용자가 다시 고쳐 저장한 것이고(Claude가 고치지 않음), `C04`는 사용자가 저장한 판 위에 3-83장을 더했다.
+- 사용자가 새로 만든 `Cave_RiftPlug`, `PinkMountain_RiftPlug`와 빌드 설정의 `Cave_RiftPlug` 등록(빌드 설정 중 `Menu_Title` 0번만 커밋했다), `KeyDoor_PinkMountainSummit`의 봉화 수 3(사용자 변경).
+- 분홍 산맥 `C01`·`C02`·`C03`·`C06`·`C07`·`Rift`, 초원 `Meadow_Ability`·`Meadow_Rift`·`Meadow_Start 2`는 커밋 뒤 사용자가 다시 고쳐 저장한 것이다(Claude가 고치지 않음). `C02`의 세이브 포인트 `save_pinkmountain_c02_a`가 빠져 있어 그곳을 가리키는 세이브로 이어하면 방의 시작 위치에서 나타난다.
 
 ## 14. 작업 방법 메모
 
