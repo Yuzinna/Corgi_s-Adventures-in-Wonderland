@@ -1,6 +1,15 @@
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 
+/// <summary>
+/// 레이저(빛줄기) 한 토막. 앞으로 빔을 쏘아 처음 닿는 것에서 멈추고, 거울에서는 꺾인 다음 토막을, 포탈에서는 반대편 포탈에서 이어지는 토막을 만든다.
+/// 빔을 받는 대상(<see cref="ILaserTarget"/>: 옛 반중력 스위치, 빛 받이, 봉화)에 닿으면 알린다. 코기는 막지도 다치지도 않는다.
+/// 탐험형 방(RoomInfo가 있는 방)에서는 ① 표지판, 레버, 문 같은 상호작용 트리거를 지나간다(거울, 포탈, 스위치, 빔을 받는 대상과 단단한 것에서만 멈춘다)
+/// ② 색이 닿지 않은 포탈은 빔을 넘기지 않는다(<see cref="Portal.IsColorReady"/>, 사람이 지나가는 규칙과 같다)
+/// ③ 빔을 받는 대상은 자식 콜라이더에 맞아도 찾는다. RoomInfo가 없는 기존 맵(Last/)은 예전 그대로다.
+/// 새 방에서는 빛 대포(<see cref="LaserEmitter"/>)가 켜고 끈다. 옛 바닥 스위치(<see cref="LaserSwitch"/>)는 Last/ 맵용이다.
+/// </summary>
 public class Laser : MonoBehaviour
 {
 	[Header("이펙트")]
@@ -31,8 +40,12 @@ public class Laser : MonoBehaviour
 
 	// [추가] 레이저 꺼짐 시퀀스 확인 변수
 	private bool isTurningOff = false;
-	// [추가] 현재 레이저가 닿고 있는 스위치 정보를 저장
-	private SwitchLogic currentSwitch;
+	// [추가] 현재 레이저가 닿고 있는 대상(옛 스위치, 빛 받이, 봉화)
+	private ILaserTarget currentSwitch;
+
+	// 탐험형 방에서 빔이 지나는 것을 모두 모아 멈출 것을 고르는 데 쓴다(매번 새로 만들지 않는다).
+	private readonly List<RaycastHit2D> beamHits = new List<RaycastHit2D>(16);
+	private ContactFilter2D beamFilter;
 
 	private void Awake()
 	{
@@ -65,6 +78,9 @@ public class Laser : MonoBehaviour
 		// 반드시 Pushable도 함께 검사해 큐브 외형에 맞춰 차단되게 합니다.
 		hitLayers = LayerMask.GetMask("Ground", "Mirror", "Interactable", "Portal", "Pushable");
 		pushableMask = LayerMask.GetMask("Pushable");
+		beamFilter = new ContactFilter2D();
+		beamFilter.SetLayerMask(hitLayers);
+		beamFilter.useTriggers = true;
 		// [수정 1순위 추가!] 내 몸(자식 오브젝트)에 매달려 있는 파티클 시스템을 자동으로 찾아서 할당!
 		hitSpark = GetComponentInChildren<ParticleSystem>();
 	}
@@ -88,9 +104,7 @@ public class Laser : MonoBehaviour
 
 		// 포대와 큐브가 겹쳐 시작점이 큐브 안에 있는 경우도 즉시 차단합니다.
 		bool isBlockedAtSource = sourceOverlappingCube != null;
-		RaycastHit2D ray = isBlockedAtSource
-			? default
-			: Physics2D.BoxCast(transform.position, castSize, transform.eulerAngles.z, transform.right, maxDist, hitLayers);
+		RaycastHit2D ray = isBlockedAtSource ? default : CastBeam(castSize);
 		Collider2D hitCollider = isBlockedAtSource ? sourceOverlappingCube : ray.collider;
 		Vector2 hitPoint = isBlockedAtSource ? transform.position : ray.point;
 		float dist = hitCollider != null ? ray.distance : maxDist;
@@ -101,7 +115,7 @@ public class Laser : MonoBehaviour
 		bc.size = new Vector2(dist, bc.size.y);
 		bc.offset = new Vector2(dist / 2f, bc.offset.y);
 
-		SwitchLogic hitSwitch = null; // 이번 프레임에 찾은 스위치
+		ILaserTarget hitSwitch = null; // 이번 프레임에 찾은 대상(스위치, 빛 받이, 봉화)
 
 		// 무언가에 맞았을 때
 		if (hitCollider != null)
@@ -143,8 +157,8 @@ public class Laser : MonoBehaviour
 				// 들어온 포탈의 스크립트 가져오기
 				Portal inPortal = hitCollider.GetComponent<Portal>();
 
-				// 연결된 반대편 포탈이 있다면?
-				if (inPortal != null && inPortal.linkedPortal != null)
+				// 연결된 반대편 포탈이 있고, 탐험형 방이면 들어가는 포탈에 색이 닿아 있다면?
+				if (inPortal != null && inPortal.linkedPortal != null && inPortal.IsColorReady)
 				{
 					if (bounce < maxBounce)
 					{
@@ -162,18 +176,28 @@ public class Laser : MonoBehaviour
 						nextLaser.transform.right = transform.right;
 					}
 				}
+				else if (nextLaser != null)
+				{
+					// 색이 없는(또는 짝이 없는) 포탈은 벽처럼 빔을 멈춘다.
+					nextLaser.gameObject.SetActive(false);
+				}
 			}
 			// 2. 스위치에 맞았을 때
 			else if (hitCollider.CompareTag("Switch"))
 			{
 				if (nextLaser != null) nextLaser.gameObject.SetActive(false); // 다음 레이저는 끈다
 
-				hitSwitch = hitCollider.GetComponent<SwitchLogic>();
+				hitSwitch = hitCollider.GetComponent<ILaserTarget>();
 			}
-			// 3. 벽이나 다른 물체에 맞았을 때
+			// 3. 벽이나 다른 물체에 맞았을 때(탐험형 방에서는 빛 받이, 봉화도 여기서 찾는다)
 			else
 			{
 				if (nextLaser != null) nextLaser.gameObject.SetActive(false); // 다음 레이저는 끈다
+
+				if (RoomInfo.Current != null)
+				{
+					hitSwitch = hitCollider.GetComponentInParent<ILaserTarget>();
+				}
 			}
 		}
 		// 허공일 때
@@ -188,19 +212,19 @@ public class Laser : MonoBehaviour
 		// --- 스위치 작동 제어 로직 ---
 		//if (hitSwitch != currentSwitch)
 		//{
-		//	if (currentSwitch != null) currentSwitch.SetLaserPower(false);
+		//	if (IsAlive(currentSwitch)) currentSwitch.SetLaserPower(false);
 		//	currentSwitch = hitSwitch;
-		//	if (currentSwitch != null) currentSwitch.SetLaserPower(true);
+		//	if (IsAlive(currentSwitch)) currentSwitch.SetLaserPower(true);
 		//}
 		
 		if (hitSwitch != currentSwitch)
 		{
 			// 1. 레이저가 스위치에서 떨어져서 꺼질 때!
-			if (currentSwitch != null)
+			if (IsAlive(currentSwitch))
 			{
 				// 도대체 누가 레이저를 막았는지(또는 허공인지) 이름을 알아냅니다.
 				string culprit = hitCollider != null ? hitCollider.gameObject.name : "허공(아무것도 없음)";
-				LogLink(false, currentSwitch.name, culprit);
+				LogLink(false, NameOf(currentSwitch), culprit);
 
 				currentSwitch.SetLaserPower(false);
 			}
@@ -208,12 +232,66 @@ public class Laser : MonoBehaviour
 			currentSwitch = hitSwitch;
 
 			// 2. 레이저가 스위치에 닿아서 켜질 때!
-			if (currentSwitch != null)
+			if (IsAlive(currentSwitch))
 			{
-				LogLink(true, currentSwitch.name, null);
+				LogLink(true, NameOf(currentSwitch), null);
 				currentSwitch.SetLaserPower(true);
 			}
 		}
+	}
+
+	/// <summary>
+	/// 빔이 처음 멈출 곳을 찾는다. 기존 맵(Last/)은 예전처럼 처음 닿은 것(상호작용 트리거 포함)에서 멈춘다.
+	/// 탐험형 방은 지나는 것을 모두 모아 단단한 것과 빔에 반응하는 트리거(<see cref="StopsBeam"/>) 중 가장 가까운 것에서 멈춘다.
+	/// </summary>
+	private RaycastHit2D CastBeam(Vector2 castSize)
+	{
+		if (RoomInfo.Current == null)
+		{
+			return Physics2D.BoxCast(transform.position, castSize, transform.eulerAngles.z, transform.right, maxDist, hitLayers);
+		}
+
+		int count = Physics2D.BoxCast(transform.position, castSize, transform.eulerAngles.z, transform.right, beamFilter, beamHits, maxDist);
+		RaycastHit2D best = default;
+		for (int i = 0; i < count; i++)
+		{
+			RaycastHit2D hit = beamHits[i];
+			if (hit.collider == null || !StopsBeam(hit.collider))
+			{
+				continue;
+			}
+
+			if (best.collider == null || hit.distance < best.distance)
+			{
+				best = hit;
+			}
+		}
+
+		return best;
+	}
+
+	// 인터페이스로 들고 있는 대상은 Unity의 null 비교가 안 걸리므로, 씬을 바꾸며 지워진 대상을 따로 거른다.
+	private static bool IsAlive(ILaserTarget target)
+	{
+		Object unityObject = target as Object;
+		return unityObject != null || (target != null && !(target is Object));
+	}
+
+	private static string NameOf(ILaserTarget target)
+	{
+		Component component = target as Component;
+		return component != null ? component.name : "?";
+	}
+
+	/// <summary>탐험형 방에서 빔이 멈추는 콜라이더: 단단한 것, 또는 거울·포탈·스위치·빔을 받는 대상의 트리거. 표지판, 레버, 문 같은 다른 트리거는 지나간다.</summary>
+	private static bool StopsBeam(Collider2D col)
+	{
+		if (!col.isTrigger)
+		{
+			return true;
+		}
+
+		return col.CompareTag("Mirror") || col.CompareTag("Portal") || col.CompareTag("Switch") || col.GetComponentInParent<ILaserTarget>() != null;
 	}
 
 	public void TurnOffSequence()
@@ -229,7 +307,7 @@ public class Laser : MonoBehaviour
 		bc.enabled = false;   // 3. 충돌체 끄기
 
 		// [추가] 레이저 꺼질 때, 닿아있던 스위치도 꺼지도록 처리!
-		if (currentSwitch != null)
+		if (IsAlive(currentSwitch))
 		{
 			currentSwitch.SetLaserPower(false);
 			currentSwitch = null;
@@ -269,7 +347,7 @@ public class Laser : MonoBehaviour
 	private void OnDisable()
 	{
 		// 1. 레이저 끄기 전 닿아있던 스위치가 있다면 끈다!
-		if (currentSwitch != null)
+		if (IsAlive(currentSwitch))
 		{
 			currentSwitch.SetLaserPower(false);
 			currentSwitch = null;

@@ -67,6 +67,7 @@ public static partial class CaveRoomScaffold
 	private const string FixedCubePath = PrefabRoot + "Puzzle/Cube/InverseOffcube.prefab";
 	private const string BarrierPath = PrefabRoot + "Hazards/ElectricWall/ElectricBarrier.prefab";
 	private const string CaveSawPath = PrefabRoot + "Hazards/RailSaw/RailSaw_Cave.prefab";
+	private const string MountainSawPath = PrefabRoot + "Hazards/RailSaw/RailSaw_Mountain.prefab";
 	private const string ColorPlatformPath = PrefabRoot + "Puzzle/ColorProps/ColorPlatform.prefab";
 	private const string CaveColorPlatformPath = PrefabRoot + "Puzzle/ColorProps/ColorPlatform_Cave.prefab";
 	private const string GrayWallPath = PrefabRoot + "Puzzle/ColorProps/GrayWall.prefab";
@@ -75,6 +76,8 @@ public static partial class CaveRoomScaffold
 	private const string PoweredMoverPath = PrefabRoot + "Puzzle/ColorProps/PoweredMover.prefab";
 	private const string BouncePadPath = PrefabRoot + "Puzzle/ColorProps/ColorBouncePad.prefab";
 	private const string CrusherPath = PrefabRoot + "Hazards/GravityCrusher/Crusher.prefab";
+	private const string FireballPath = PrefabRoot + "Hazards/FireBall/VolcanoFlame.prefab";
+	private const string PressurePlatePath = PrefabRoot + "Puzzle/PressurePlate/PressurePlate.prefab";
 	private const string LavaTilePath = "Assets/02_Resources/Tilemap/Lava/LavaPool.asset";
 	private const string RiftPlugFolder = PrefabRoot + "World/Rift";
 	private const string RiftPlugPath = RiftPlugFolder + "/RiftPlug.prefab";
@@ -801,7 +804,8 @@ public static partial class CaveRoomScaffold
 
 	/// <summary>
 	/// Cave_Ability: 챕터 2의 시험장(progress.md 3-66장). 지금까지 배운 것(거꾸로 발바닥, 색 번짐, 두 종류의 상자, 전기벽, 톱날)을
-	/// 섞은 시험 셋을 지나면 능력 자리(SLOT_AbilityPickup)와 틈으로 가는 문이 있다. 앞으로만 가는 방이다(돌아가는 길은 틈 방의 허브 지름길).
+	/// 섞은 시험 셋을 지나면 틈으로 가는 문이 있다. 앞으로만 가는 방이다(돌아가는 길은 틈 방의 허브 지름길).
+	/// 챕터 2는 능력을 주지 않는다(능력은 거꾸로 발바닥과 색 번짐 둘뿐, progress.md 8장). 이름의 Ability는 문과 빌드 설정 때문에 그대로 둔다.
 	/// 천장은 모두 y=10(위로 4칸 두께)이다. 홈은 그 첫 줄(y=10)을 비워 만들고, 반전 표시는 타일 위에 겹친다(FlipPad).
 	///
 	/// - 시험 1 "상자는 함께 떨어진다"(x 9..33): 천장 기둥에서 바닥까지 내려오는 전기(x=24)는 천장에 붙은 상자만 끝까지 막는다.
@@ -823,7 +827,7 @@ public static partial class CaveRoomScaffold
 		c.Spawn(5.5f, 0f);
 		c.Door("Door_ToC05", 3.5f, 0f, "Cave_C05", "C05_3", null, null, "Ability_1");
 		c.SavePoint("Bonfire", 7.5f, 0f, "save_cave_ability");
-		c.Sign("Sign_Intro", 1.5f, 0f, "(임시) 동굴 끝의 시험장. 시험 셋을 지나면 새 힘이 기다린다. 한번 들어가면 되돌아올 수 없다.");
+		c.Sign("Sign_Intro", 1.5f, 0f, "(임시) 동굴 끝의 시험장. 시험 셋을 지나면 동굴의 틈이다. 한번 들어가면 되돌아올 수 없다.");
 		c.Torch(5.5f, 3.2f);
 
 		// ---- 시험 1: 상자는 함께 떨어진다 (x 9..33)
@@ -886,10 +890,8 @@ public static partial class CaveRoomScaffold
 		c.Torch(86.5f, 4.2f);
 		c.Torch(96.5f, 4.2f);
 
-		// ---- 능력 자리와 틈으로 가는 문
+		// ---- 틈으로 가는 문
 		c.Carve(107, 10, 9, 3);                        // 높은 알코브
-		c.Sign("Sign_Ability", 108.5f, 0f, "(임시) 챕터 2 능력을 얻는 자리. 능력이 정해지면 SLOT_AbilityPickup에 놓는다.");
-		c.Slot("SLOT_AbilityPickup", 110.5f, 1.5f);
 		c.Door("Door_ToRift", 113.5f, 0f, "Cave_Rift", "Rift_1", null, null, "Ability_2");
 		c.Torch(110.5f, 6.2f);
 		c.Mineral(107.5f, 0f);
@@ -901,7 +903,6 @@ public static partial class CaveRoomScaffold
 	/// - R1(x 8..21): 구덩이(x 10..19)를 천장으로 건넌다. 천장 톱날(x 12..18)은 천장의 움푹한 곳(x 14..15)에 숨어 보낸다.
 	/// - R2(x 25..45): 번짐 발판 구덩이(x 26..36) → 매달린 회색 벽(x=41, y 2..4)이 천장 전기를 막고 있다(번짐을 끄고 지난다).
 	/// - R3(x 49..63): 구덩이(x 50..60)를 무너지는 디딤돌 둘(3칸, 틈은 1·2·2칸)로 건넌다. 멈추면 떨어진다(2칸 디딤돌은 가장자리에 걸려 너무 가혹했다).
-	/// 챕터 2 능력이 정해지면 SLOT_AbilityUse 자리에 그 능력을 쓰는 구간을 더한다.
 	/// </summary>
 	private static void BuildRift(Ctx c)
 	{
@@ -936,7 +937,6 @@ public static partial class CaveRoomScaffold
 		c.CrumblingFloor("R3_Stone_1", 52.5f, 0f, 3);   // x 51..53
 		c.CrumblingFloor("R3_Stone_2", 57.5f, 0f, 3);   // x 56..58 (사이 2칸, 끝 2칸)
 		c.Checkpoint("Checkpoint_C", 64.5f, 0f, "save_cave_rift_c");
-		c.Slot("SLOT_AbilityUse", 67.5f, 1f);
 
 		c.RiftPlug(72.5f, FlagIds.AreaCaveRestored);
 		c.Door("Door_ToHub_Shortcut", 77.5f, 0f, "Hub_Village", "from_Meadow_Start 2", FlagIds.AreaCaveRestored, "아직 열리지 않는다", "Rift_2");
@@ -1072,12 +1072,16 @@ public static partial class CaveRoomScaffold
 		/// <summary>색 발판을 동굴 그림(ColorPlatform_Cave)으로 놓을지. 동굴 방은 기본으로 켜지고, 동굴을 되짚는 방(Final_C03)은 직접 켠다.</summary>
 		public bool UseCaveColorPlatform;
 
+		/// <summary>레일 톱날을 산맥 그림(RailSaw_Mountain)으로 놓을지. 분홍 산맥 방은 기본으로 켜지고, 산맥을 되짚는 방(Final_C04)은 직접 켠다(크기와 동작은 동굴 톱날과 같다).</summary>
+		public bool UseMountainSaw;
+
 		public Ctx(string sceneName, Scene scene, RoomStyle style)
 		{
 			_sceneName = sceneName;
 			Scene = scene;
 			_style = style;
 			UseCaveColorPlatform = style != null && style.Area == RoomArea.Cave;
+			UseMountainSaw = style != null && style.Area == RoomArea.PinkMountain;
 		}
 
 		public string SceneName => _sceneName;
@@ -1710,13 +1714,13 @@ public static partial class CaveRoomScaffold
 		}
 
 		/// <summary>
-		/// 동굴 레일 톱날(지름 3칸, bladeScale 2). start는 레일 시작(칼날 중심), length만큼 오른쪽(angle 0)으로 왕복한다.
+		/// 동굴(또는 산맥, <see cref="UseMountainSaw"/>) 레일 톱날(지름 3칸, bladeScale 2). start는 레일 시작(칼날 중심), length만큼 오른쪽(angle 0)으로 왕복한다.
 		/// 칼날 중심은 바닥 윗면 + 1.5(천장 톱날은 천장 밑면 − 1.5)에 둔다. 죽는 범위가 면에서 0.26~2.74칸이라
-		/// 점프(정점 약 2.33칸)로는 못 넘고 면에 판 1칸 홈에 숨어 지나 보낸다. 죽는 범위는 레일 양끝에서 1.24칸씩 더 나간다.
+		/// 점프(정점 약 2.33칸)로는 못 넘고 면에 판 1칸 홈에 숨어 지나 보낸다. 죽는 범위는 칼날 중심에서 1.24칸(레일 양끝에서도 그만큼 더 나간다).
 		/// </summary>
 		public void Saw(string name, float startX, float startY, float length)
 		{
-			GameObject go = Place(CaveSawPath, name, _hazards, new Vector2(startX, startY));
+			GameObject go = Place(UseMountainSaw ? MountainSawPath : CaveSawPath, name, _hazards, new Vector2(startX, startY));
 			if (go == null)
 			{
 				return;
@@ -1800,7 +1804,8 @@ public static partial class CaveRoomScaffold
 		}
 
 		/// <summary>
-		/// 쿵쿵이(2 x 1). 중력 방향으로 그 줄에 코기가 들어오면 벽을 뚫고 감지해 초당 20칸으로 내리찍고, 단단한 것(바닥, 상자)에 닿으면 천천히 돌아간다.
+		/// 쿵쿵이(2 x 1). 중력 방향으로 밑(폭 1.53칸)에 코기가 보이면 0.2초 안에 닿게 내리찍고, 단단한 것(바닥, 상자)에 닿으면 천천히 돌아간다.
+		/// 상자 없이는 못 지나간다(달리기, 꾀기 금지, progress.md 3-75장): 쿵쿵이마다 상자를 앞세워 밀고 지나가게 만든다.
 		/// 천장에 매달 때는 ceilingBottom(천장 아랫면)을 주면 윗면이 천장에 붙는다. 바닥에 놓으면(floor=true) 뒤집힌 코기에게 위로 찍는다.
 		/// </summary>
 		public void Crusher(string name, float x, float surfaceY, bool onFloor = false)
@@ -1853,6 +1858,163 @@ public static partial class CaveRoomScaffold
 			}
 
 			so.ApplyModifiedPropertiesWithoutUndo();
+		}
+
+		// ---- 불꽃과 빛 장치(분홍 산맥, progress.md 3-76장)
+
+		/// <summary>
+		/// 불꽃(VolcanoFlame). 지형과 상자의 겉면을 따라 돈다(clockwise면 윗면에서 오른쪽으로). 겉면에서 0.5칸 떨어진 곳(윗면이면 윗면 + 0.5)에 놓는다.
+		/// 바닥과 이어진 겉면에 놓으면 방 전체를 돌므로 떠 있는 바위(다른 지형에서 2칸 이상 떨어진)에 놓는다. 닿은 레버를 켜고 끄고, 봉화를 켠다.
+		/// 한 바퀴 시간 = (바위 둘레 + π) / speed. 띠(불꽃이 지나는 곳)는 바위 겉면에서 1칸이다.
+		/// </summary>
+		public void Fireball(string name, float x, float y, bool clockwise, float speed = 5f)
+		{
+			GameObject go = Place(FireballPath, name, _hazards, new Vector2(x, y));
+			if (go == null)
+			{
+				return;
+			}
+
+			SurfaceCrawler crawler = go.GetComponent<SurfaceCrawler>();
+			SerializedObject so = new SerializedObject(crawler);
+			so.FindProperty("moveClockwise").boolValue = clockwise;
+			so.FindProperty("speed").floatValue = speed;
+			so.ApplyModifiedPropertiesWithoutUndo();
+		}
+
+		/// <summary>
+		/// 불꽃이 치는 레버(IronGateLever 프리팹, 당길 때마다 켜고 끈다). center는 레버 그림 가운데(2칸 높이): 바위 윗면에 세우면 (x, 윗면 + 1),
+		/// 바위 밑면에 거꾸로 매달면 angle 180으로 (x, 밑면 − 1). 불꽃이 한 바퀴 돌 때마다 한 번 쳐서 대상이 번갈아 켜지고 꺼진다(박자 장치).
+		/// </summary>
+		public PowerSwitch FireLever(string name, float x, float centerY, float angle, bool startOn, MonoBehaviour target)
+		{
+			GameObject go = Place(IronGateLeverPath, name, _puzzle, new Vector2(x, centerY), angle);
+			if (go == null)
+			{
+				return null;
+			}
+
+			PowerSwitch lever = go.GetComponent<PowerSwitch>();
+			SerializedObject so = new SerializedObject(lever);
+			so.FindProperty("oneWay").boolValue = false;
+			so.FindProperty("startOn").boolValue = startOn;
+			so.FindProperty("onFlagId").stringValue = string.Empty;
+			so.FindProperty("focusCamera").boolValue = false;
+			SetTargets(so.FindProperty("targets"), target);
+			so.ApplyModifiedPropertiesWithoutUndo();
+			return lever;
+		}
+
+		/// <summary>
+		/// 발판 스위치(2칸 폭). x는 두 칸의 경계(정수), surface는 바닥 윗면(천장이면 천장 밑면, ceiling = true로 180도).
+		/// powerWhilePressed면 눌린 동안 대상에 전원을 넣고(빛 대포, 문, 봉화 내리기), 아니면 끈다. playerCanPress를 끄면 상자만 누른다.
+		/// </summary>
+		public global::PressurePlate PressurePlate(string name, float x, float surface, bool ceiling, bool powerWhilePressed, bool playerCanPress, params MonoBehaviour[] targets)
+		{
+			GameObject go = Place(PressurePlatePath, name, _puzzle, new Vector2(x, surface), ceiling ? 180f : 0f);
+			if (go == null)
+			{
+				return null;
+			}
+
+			global::PressurePlate plate = go.GetComponent<global::PressurePlate>();
+			SerializedObject so = new SerializedObject(plate);
+			so.FindProperty("powerWhilePressed").boolValue = powerWhilePressed;
+			so.FindProperty("playerCanPress").boolValue = playerCanPress;
+			SetTargets(so.FindProperty("targets"), targets);
+			so.ApplyModifiedPropertiesWithoutUndo();
+			return plate;
+		}
+
+		/// <summary>
+		/// 빛 대포(1칸 단단한 블록). cell은 블록 칸(왼쪽 아래), angle은 쏘는 방향(0 오른쪽, 90 위, 180 왼쪽, -90 아래).
+		/// 빛줄기는 블록 앞면에서 시작해 칸 가운데 줄(cell + 0.5)을 지난다. startPowered를 끄고 발판이나 레버의 대상으로 넣어 켠다.
+		/// </summary>
+		public LaserEmitter LightEmitter(string name, int cellX, int cellY, float angle, bool startPowered)
+		{
+			GameObject go = Place(LightBeamSetup.EmitterPath, name, _puzzle, new Vector2(cellX + 0.5f, cellY + 0.5f), angle);
+			if (go == null)
+			{
+				return null;
+			}
+
+			LaserEmitter emitter = go.GetComponent<LaserEmitter>();
+			SerializedObject so = new SerializedObject(emitter);
+			so.FindProperty("startPowered").boolValue = startPowered;
+			so.ApplyModifiedPropertiesWithoutUndo();
+			return emitter;
+		}
+
+		/// <summary>빛 받이(1칸 단단한 블록). latch면 한 번 닿으면 계속 켜짐(방 기억), invert면 닿는 동안 대상을 끈다.</summary>
+		public LaserReceiver LightReceiver(string name, int cellX, int cellY, bool latch, bool invert, params MonoBehaviour[] targets)
+		{
+			GameObject go = Place(LightBeamSetup.ReceiverPath, name, _puzzle, new Vector2(cellX + 0.5f, cellY + 0.5f));
+			if (go == null)
+			{
+				return null;
+			}
+
+			LaserReceiver receiver = go.GetComponent<LaserReceiver>();
+			SerializedObject so = new SerializedObject(receiver);
+			so.FindProperty("latch").boolValue = latch;
+			so.FindProperty("invertSignal").boolValue = invert;
+			SetTargets(so.FindProperty("targets"), targets);
+			so.ApplyModifiedPropertiesWithoutUndo();
+			return receiver;
+		}
+
+		/// <summary>서 있는 봉화. 루트는 바닥 윗면(그림 아래 가운데). 트리거(받침부터 불길까지)는 바닥 + 0.05 ~ 1.35라 바닥 + 0.5 높이의 빛줄기가 닿는다. 불이나 빛이 닿으면 litFlag를 켠다.</summary>
+		public Beacon Beacon(string name, float x, float floorTop, string litFlag, string toast)
+		{
+			GameObject go = Place(LightBeamSetup.BeaconPath, name, _puzzle, new Vector2(x, floorTop));
+			return go != null ? SetupBeacon(go, litFlag, toast, 0f, 0f) : null;
+		}
+
+		/// <summary>
+		/// 매달린 봉화. center는 바구니 가운데(트리거는 center − 0.48 ~ + 0.38). 사슬은 바구니 위 chainLength칸(천장에 닿게).
+		/// lowerDistance > 0이면 발판이나 레버의 대상으로 넣어 전원이 들어온 동안 그만큼 내려온다.
+		/// </summary>
+		public Beacon HangingBeacon(string name, float x, float centerY, string litFlag, string toast, float chainLength, float lowerDistance)
+		{
+			GameObject go = Place(LightBeamSetup.HangingBeaconPath, name, _puzzle, new Vector2(x, centerY));
+			return go != null ? SetupBeacon(go, litFlag, toast, chainLength, lowerDistance) : null;
+		}
+
+		private global::Beacon SetupBeacon(GameObject go, string litFlag, string toast, float chainLength, float lowerDistance)
+		{
+			global::Beacon beacon = go.GetComponent<global::Beacon>();
+			SerializedObject so = new SerializedObject(beacon);
+			so.FindProperty("litFlagId").stringValue = litFlag ?? string.Empty;
+			so.FindProperty("litToast").stringValue = toast ?? string.Empty;
+			if (chainLength > 0f)
+			{
+				so.FindProperty("chainLength").floatValue = chainLength;
+			}
+
+			so.FindProperty("lowerDistance").floatValue = lowerDistance;
+			so.ApplyModifiedPropertiesWithoutUndo();
+			InvokeLayout(beacon, "ApplyLayout");
+			return beacon;
+		}
+
+		private static void SetTargets(SerializedProperty list, params MonoBehaviour[] targets)
+		{
+			list.arraySize = 0;
+			if (targets == null)
+			{
+				return;
+			}
+
+			foreach (MonoBehaviour target in targets)
+			{
+				if (target == null)
+				{
+					continue;
+				}
+
+				list.arraySize++;
+				list.GetArrayElementAtIndex(list.arraySize - 1).objectReferenceValue = target;
+			}
 		}
 
 		private GameObject Place(string path, string name, Transform parent, Vector2 position, float angle = 0f)

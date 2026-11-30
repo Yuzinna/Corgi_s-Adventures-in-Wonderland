@@ -1,0 +1,178 @@
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.Events;
+
+/// <summary>
+/// 빛 받이. 빛줄기(<see cref="Laser"/>)가 닿아 있는 동안 연결된 <see cref="IPowerable"/>(Targets)에 전원을 넣는다.
+/// 빛 대포(<see cref="LaserEmitter"/>)에서 받이까지 빔이 이어져야 문, 쇠창살, 엘리베이터, 이동 발판이 움직인다.
+/// 빔은 상자, 쇠창살, 회색 벽, 나타난 색 발판에 막히고 거울에서 꺾인다.
+///
+/// - Hold(기본): 빔이 닿는 동안만 켜진다. 떨어지면 <see cref="releaseDelay"/> 뒤 꺼진다.
+/// - <see cref="latch"/>: 한 번 닿으면 계속 켜져 있다. 탐험형 방에서는 문으로 나갔다 와도 켜진 채다(방 기억, <see cref="IRememberedDevice"/>).
+///   엘리베이터처럼 한 번 연결해 두고 쓰는 장치에 쓴다.
+/// - <see cref="invertSignal"/>: 빔이 닿으면 대상을 끈다(전기벽, 톱날, 쿵쿵이를 멈춘다).
+///
+/// 루트는 1칸 단단한 블록(Ground)이라 벽, 바닥, 천장에 붙여 놓는다. 빔은 어느 면에 닿아도 된다.
+/// 그림은 Tools/sprite_gen/make_light_beam.py, 프리팹은 메뉴 Corgi/Setup Light Beam Devices.
+/// </summary>
+public class LaserReceiver : MonoBehaviour, ILaserTarget, IRememberedDevice
+{
+	[Header("연결")]
+	[Tooltip("신호를 받을 장치. IPowerable을 구현한 컴포넌트(PoweredGate, IronGate, Elevator, PoweredMover, ElectricBarrier 등)를 끌어다 놓는다.")]
+	[SerializeField] private List<MonoBehaviour> targets = new List<MonoBehaviour>();
+
+	[Tooltip("켜면 신호를 뒤집는다: 빔이 닿으면 대상의 전원을 끈다(전기벽, 톱날을 멈출 때).")]
+	[SerializeField] private bool invertSignal;
+
+	[Tooltip("켜면 한 번 빔이 닿은 뒤로 계속 켜져 있다(문으로 나갔다 와도). 끄면 닿는 동안만.")]
+	[SerializeField] private bool latch;
+
+	[Tooltip("빔이 떨어진 뒤 꺼질 때까지의 시간(초). 상자를 밀며 빔이 흔들릴 때 신호가 깜빡이지 않게 한다.")]
+	[SerializeField, Min(0f)] private float releaseDelay = 0.15f;
+
+	[Header("표시")]
+	[SerializeField] private SpriteRenderer spriteRenderer;
+	[SerializeField] private Sprite spriteOff;
+	[SerializeField] private Sprite spriteOn;
+
+	[Header("소리")]
+	[SerializeField] private AudioClip onSfx;
+	[SerializeField] private AudioClip offSfx;
+
+	[Header("이벤트")]
+	[Tooltip("켜지거나 꺼질 때 호출된다(연출 연결용). 인자는 켜짐 여부.")]
+	[SerializeField] private UnityEvent<bool> onStateChanged = new UnityEvent<bool>();
+
+	private int _beams;
+	private bool _lit;
+	private float _lastBeamTime = float.NegativeInfinity;
+	private bool _awoken;
+	private bool _remembered;
+
+	/// <summary>지금 켜져 있는지.</summary>
+	public bool IsLit => _lit;
+
+	/// <inheritdoc/>
+	public bool IsChangedFromStart => _awoken ? latch && _lit : _remembered;
+
+	private void Awake()
+	{
+		if (spriteRenderer == null)
+		{
+			spriteRenderer = GetComponent<SpriteRenderer>();
+		}
+
+		_awoken = true;
+		if (_remembered && latch)
+		{
+			_lit = true;
+		}
+
+		ApplyVisual();
+	}
+
+	/// <inheritdoc/>
+	public void RestoreRemembered(bool changed)
+	{
+		_remembered = changed;
+		if (_awoken && changed && latch)
+		{
+			_lit = true;
+			ApplyVisual();
+		}
+	}
+
+	private void Start()
+	{
+		// 대상의 Awake가 모두 끝난 뒤 시작 신호를 보낸다.
+		SendSignal();
+	}
+
+	/// <inheritdoc/>
+	public void SetLaserPower(bool powerOn)
+	{
+		_beams = Mathf.Max(0, _beams + (powerOn ? 1 : -1));
+		if (powerOn)
+		{
+			_lastBeamTime = Time.time;
+			SetLit(true);
+		}
+	}
+
+	private void Update()
+	{
+		if (!_lit || latch)
+		{
+			return;
+		}
+
+		if (_beams > 0)
+		{
+			_lastBeamTime = Time.time;
+			return;
+		}
+
+		if (Time.time - _lastBeamTime >= releaseDelay)
+		{
+			SetLit(false);
+		}
+	}
+
+	private void SetLit(bool lit)
+	{
+		if (_lit == lit)
+		{
+			return;
+		}
+
+		_lit = lit;
+		SendSignal();
+		ApplyVisual();
+		PlaySfx(lit ? onSfx : offSfx);
+		onStateChanged.Invoke(lit);
+	}
+
+	private void SendSignal()
+	{
+		PowerTargets.Send(targets, _lit != invertSignal);
+	}
+
+	private void ApplyVisual()
+	{
+		if (spriteRenderer == null)
+		{
+			return;
+		}
+
+		Sprite sprite = _lit ? spriteOn : spriteOff;
+		if (sprite != null && spriteRenderer.sprite != sprite)
+		{
+			spriteRenderer.sprite = sprite;
+		}
+	}
+
+	private static void PlaySfx(AudioClip clip)
+	{
+		if (clip != null && SfxManager.Instance != null)
+		{
+			SfxManager.Instance.PlaySfx(clip);
+		}
+	}
+
+	private void OnValidate()
+	{
+		PowerTargets.Validate(targets, this);
+	}
+
+	private void OnDrawGizmos()
+	{
+		Gizmos.color = new Color(1f, 0.85f, 0.3f, 0.9f);
+		for (int i = 0; i < targets.Count; i++)
+		{
+			if (targets[i] != null)
+			{
+				Gizmos.DrawLine(transform.position, targets[i].transform.position);
+			}
+		}
+	}
+}

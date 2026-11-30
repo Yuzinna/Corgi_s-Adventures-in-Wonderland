@@ -271,7 +271,7 @@ public static class RoomBuilder
 		P(CategoryHazard, "균열 바닥 (CrumblingFloor)", "Puzzle/CrumblingFloor/CrumblingFloor.prefab", "올라서면 0.5초 뒤 무너진다. Width로 폭. 홀수 폭은 칸 중심(x.5), 짝수 폭은 칸 경계에 놓는다.");
 		P(CategoryHazard, "쿵쿵이 (Crusher)", "Hazards/GravityCrusher/Crusher.prefab", "코기를 감지하면 중력 방향으로 내리찍는다(기존).");
 		P(CategoryHazard, "바위 스포너 (RockSpawner)", "Hazards/Rock/RockSpawner.prefab", "트리거에 들어가면 바위를 굴린다(기존).");
-		P(CategoryHazard, "불꽃 (VolcanoFlame)", "Hazards/FireBall/VolcanoFlame.prefab", "벽을 따라 도는 불꽃. 스위치(Inverse, PowerSwitch)를 눌러 준다(기존).");
+		P(CategoryHazard, "불꽃 (VolcanoFlame)", "Hazards/FireBall/VolcanoFlame.prefab", "지형과 상자의 겉면을 따라 도는 불꽃. 닿으면 죽는다. 닿을 때마다 레버(PowerSwitch, 쇠창살 레버)를 켜고 끄고(박자 장치), 봉화를 켠다. 떠 있는 바위(다른 지형에서 2칸 이상)에 놓는다: 바닥과 이어진 겉면은 방 전체를 돈다. 바위 윗면 + 0.5에 놓으면 윗면을 따라 시계 방향으로 돈다. 띠는 바위에서 1칸.");
 		P(CategoryHazard, "구형 전기벽 (ElectricWall)", "Hazards/ElectricWall/ElectricWall.prefab", "구형. 새 방에서는 위의 전기벽(ElectricBarrier)을 쓴다.");
 
 		// ---- 색 번짐 사물
@@ -289,6 +289,10 @@ public static class RoomBuilder
 		P(CategoryPuzzleNew, "엘리베이터 레버", "Puzzle/Elevator/ElevatorLever.prefab", "한 번만 당기는 레버. Targets에 엘리베이터를 끌어 놓는다. 영구로 남기려면 On Flag Id를 채운다. 바닥 윗면 + 1에 놓는다(2칸 높이).");
 		P(CategoryPuzzleNew, "쇠창살 문 (IronGate)", "Puzzle/IronGate/IronGate.prefab", "레버를 당기면 창살이 천장 덮개 속으로 올라가 열리고, 다시 당기면 쾅 닫힌다. 닫혀 있으면 코기, 상자, 레이저를 막는다. 루트를 통로 칸 가운데(x.5), 바닥 윗면에 놓고 Height = 천장까지의 높이.");
 		P(CategoryPuzzleNew, "쇠창살 문 레버", "Puzzle/IronGate/IronGateLever.prefab", "당길 때마다 문을 열고 닫는 레버. Targets에 쇠창살 문을 끌어 놓는다. 열린 채로 두려면 One Way를 켠다. 바닥 윗면 + 1에 놓는다(2칸 높이).");
+		P(CategoryPuzzleNew, "빛 대포 (LightEmitter)", "Puzzle/LightBeam/LightEmitter.prefab", "전원이 들어온 동안 오른쪽(회전으로 방향을 정함)으로 금색 빛줄기를 쏜다. 1칸 단단한 블록이라 벽이나 천장에 붙인다. 레버나 발판(Power While Pressed)의 Targets에 넣어 켜고, 연결하지 않으면 Start Powered대로 계속 쏜다. 빛줄기는 코기를 다치게 하지 않고, 지형·상자·쇠창살·회색 벽·나타난 색 발판에서 멈추며 표지판 같은 트리거는 지나간다.");
+		P(CategoryPuzzleNew, "빛 받이 (LightReceiver)", "Puzzle/LightBeam/LightReceiver.prefab", "빛줄기가 닿는 동안 Targets(문, 쇠창살, 엘리베이터, 이동 발판, 전기벽)에 전원을 넣는다. Latch면 한 번 닿은 뒤 계속 켜진다(방 기억). Invert Signal이면 닿는 동안 대상을 끈다. 1칸 단단한 블록.");
+		P(CategoryPuzzleNew, "봉화 (Beacon)", "Puzzle/LightBeam/Beacon.prefab", "불꽃이나 빛줄기가 닿으면 타오르고 Lit Flag Id를 켠다(영구). 코기는 E로 켤 수 없다(살펴보면 안내 문구). 바닥 윗면에 놓는다.");
+		P(CategoryPuzzleNew, "매달린 봉화 (Beacon_Hanging)", "Puzzle/LightBeam/Beacon_Hanging.prefab", "사슬에 매달린 봉화. Lower Distance를 주고 발판이나 레버의 Targets에 넣으면 전원이 들어온 동안 그만큼 내려온다(불꽃 길까지 내리는 장치). Chain Length로 사슬을 천장까지 늘인다.");
 		Add(CategoryPuzzleNew, "발판 스위치 (PressurePlate)", "상자(기본은 코기도)가 올라가 있는 동안만 눌려 Targets에 신호를 보낸다. 기본은 눌린 동안 대상의 전원을 끈다(톱날, 전기벽, 가시덩굴, 쿵쿵이가 멈춤). 문이나 쇠창살을 여는 데 쓰려면 Power While Pressed를 켠다. 상자만 누르게 하려면 Player Can Press를 끈다. 폭 2칸, 충돌체 없음. 놓으면 x를 정수(두 칸의 경계)로 맞추고 Scene 뷰 가운데 바로 아래 바닥 윗면에 붙는다(바닥이 없으면 그 자리). 천장에는 직접 180도 돌려 놓는다.", CreatePressurePlate);
 
 		// ---- 퍼즐 장치 (기존을 고쳐 쓰는 것)
@@ -308,7 +312,7 @@ public static class RoomBuilder
 		P(CategoryPuzzleLegacy, "컨베이어 (Belt)", "Puzzle/Belt/Belt.prefab", "코기와 상자를 옮긴다. 방향은 놓고 플레이로 확인한다.");
 		P(CategoryPuzzleLegacy, "왕복 블록 (MovingBlockSet)", "Puzzle/MovingBlock/MovingBlockSet.prefab", "StartPoint~EndPoint 사이를 계속 왕복한다. 스위치로 끌 수 없다.");
 		P(CategoryPuzzleLegacy, "포탈 쌍 (PortalGroup)", "Puzzle/Teleport/이걸사용/PortalGroup.prefab", "파랑 ↔ 주황 한 쌍.");
-		P(CategoryPuzzleLegacy, "레이저 + 스위치", "Hazards/PowerSupply/Lazer/이걸 사용/LaserGroup.prefab", "바닥 스위치를 밟으면 레이저가 켜진다.");
+		P(CategoryPuzzleLegacy, "레이저 + 스위치", "Hazards/PowerSupply/Lazer/이걸 사용/LaserGroup.prefab", "바닥 스위치를 밟으면 레이저가 켜진다. 옛 반중력 스위치용이라 새 방에서는 '새로 만든 것'의 빛 대포와 빛 받이를 쓴다.");
 		P(CategoryPuzzleLegacy, "거울 + 버튼", "Hazards/PowerSupply/Mirror/MirrorGroup.prefab", "버튼을 밟으면 거울이 돈다.");
 		P(CategoryPuzzleLegacy, "열쇠 (DoorKey)", "Doors/Key/DoorKey.prefab", "옛 열쇠. 열쇠 문(ClearDoor, '기존을 고쳐 쓰는 것' 칸)이 개수를 센다. 방에 다시 들어오면 처음 자리로 돌아온다.");
 

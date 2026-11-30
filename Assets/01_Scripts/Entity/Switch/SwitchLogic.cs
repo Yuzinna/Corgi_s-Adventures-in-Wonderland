@@ -14,7 +14,7 @@ public enum eSwitchOrientation
 	Inverted
 }
 
-public class SwitchLogic : MonoBehaviour, IInteractable, IInteractionGate, IFireActivatable
+public class SwitchLogic : MonoBehaviour, IInteractable, IInteractionGate, IFireActivatable, ILaserTarget
 {
 	[Header("스위치 종류")]
 	[SerializeField] public eSwitch switchType;

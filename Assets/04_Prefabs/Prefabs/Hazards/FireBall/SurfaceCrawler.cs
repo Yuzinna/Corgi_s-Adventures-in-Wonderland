@@ -1,6 +1,13 @@
 ﻿using System.Collections.Generic;
 using UnityEngine;
 
+/// <summary>
+/// 불꽃. 지형(Ground)과 상자(Pushable)의 겉면을 한 방향으로 따라 돈다. 코기에 닿으면 죽이고,
+/// 불로 누를 수 있는 것(<see cref="IFireActivatable"/>: 레버 PowerSwitch, 옛 반중력 스위치, 봉화 Beacon)에 닿을 때마다 한 번씩 누른다(레버는 켜고 끄기를 번갈아).
+/// 떠 있는 바위처럼 닫힌 겉면을 돌게 놓는다(바닥에 붙은 겉면은 방 전체를 돈다).
+/// 탐험형 방(RoomInfo가 있는 방)에서는 타던 면이 사라져(상자가 밀려나거나 회색 벽이 사라져) <see cref="lostRespawnSeconds"/> 동안 아무 면도 못 찾으면
+/// 처음 자리에서 다시 시작한다(허공으로 날아가 방을 떠돌지 않게). RoomInfo가 없는 기존 맵(Last/)은 예전 그대로다.
+/// </summary>
 [RequireComponent(typeof(Collider2D))]
 public class SurfaceCrawler : MonoBehaviour
 {
@@ -35,6 +42,15 @@ public class SurfaceCrawler : MonoBehaviour
 	private List<IFireActivatable> _activeSwitches = new List<IFireActivatable>();
 
 	public AudioClip killSfx;
+
+	[Header("길을 잃었을 때 (탐험형 방)")]
+	[Tooltip("탐험형 방에서 이 시간(초) 동안 따라갈 면을 못 찾으면 처음 자리에서 다시 시작한다.")]
+	public float lostRespawnSeconds = 0.4f;
+
+	private Vector3 _homePosition;
+	private Quaternion _homeRotation;
+	private float _lostTime;
+
 	private void Awake()
 	{
 		//Collider는 트리거로 작동해야 플레이어와 겹쳤을 때 죽일 수 있음
@@ -47,6 +63,8 @@ public class SurfaceCrawler : MonoBehaviour
 		_rotationRef.rotation = transform.rotation;
 
 		_targetRotation = _rotationRef.rotation;
+		_homePosition = transform.position;
+		_homeRotation = _rotationRef.rotation;
 	}
 
 	private void FixedUpdate()
@@ -62,6 +80,7 @@ public class SurfaceCrawler : MonoBehaviour
 	{
 		_rayOrigin = transform.position;
 		Vector2 forwardDir = moveClockwise ? _rotationRef.right : -_rotationRef.right;
+		bool foundSurface = true;
 
 		RaycastHit2D forwardHit = Physics2D.Raycast(_rayOrigin, forwardDir, forwardRayLength, surfaceLayer);
 		Debug.DrawRay(_rayOrigin, forwardDir * forwardRayLength, Color.red);
@@ -106,7 +125,22 @@ public class SurfaceCrawler : MonoBehaviour
 				if (!foundNewGround)
 				{
 					_rotationRef.rotation = originalRot;
+					foundSurface = false;
 				}
+			}
+		}
+
+		if (foundSurface)
+		{
+			_lostTime = 0f;
+		}
+		else if (RoomInfo.Current != null && _moveDirection != Vector2.zero)
+		{
+			_lostTime += Time.fixedDeltaTime;
+			if (_lostTime >= lostRespawnSeconds)
+			{
+				RespawnAtHome();
+				return;
 			}
 		}
 
@@ -199,6 +233,22 @@ public class SurfaceCrawler : MonoBehaviour
 			}
 		}
 	}
+	/// <summary>따라가던 면을 잃었다. 처음 자리와 방향으로 돌아가 다시 면을 찾는다(탐험형 방만).</summary>
+	private void RespawnAtHome()
+	{
+		_lostTime = 0f;
+		_moveDirection = Vector2.zero;
+		transform.position = _homePosition;
+		_rotationRef.rotation = _homeRotation;
+		_targetRotation = _homeRotation;
+		if (modelTransform != null)
+		{
+			modelTransform.rotation = _homeRotation;
+		}
+
+		_activeSwitches.Clear();
+	}
+
 	private void KillAndRespawnPlayer(GameObject player)
 	{
 		PlayerKill.TryKill(player, killSfx);
