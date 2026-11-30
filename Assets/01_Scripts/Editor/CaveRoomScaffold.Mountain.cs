@@ -65,6 +65,8 @@ public static partial class CaveRoomScaffold
 	/// 시험 씬 Test_LightAndFire(World/_Test)를 이 틀로 다시 만든다(.meta 유지). 빛 대포·빛 받이·봉화·불꽃 박자·매달린 봉화를 한 방에서 해 본다.
 	/// A 빛줄기를 막는 상자를 구덩이에 떨어뜨려 받이 → 쇠창살, B 상자를 발판에 → 빛 대포 → 봉화, C 불꽃이 바위 위 레버를 쳐 쇠창살이 박자에 맞춰 열고 닫힘,
 	/// D 발판을 밟으면 매달린 봉화가 내려와 바위를 도는 불꽃에 닿음.
+	/// 거울과 불꽃 길(분홍 산맥 다시 짜기): E 회전 거울을 E로 돌려 빛을 위로 꺾어 받이 → 쇠창살, F 거울 상자를 턱까지 밀어 빛을 받이로 꺾음,
+	/// G 높은 턱의 상자를 떠 있는 바위 위로 떨어뜨리면 불꽃 길이 1칸 높아져 그 높이의 매달린 봉화에 닿음, H 불꽃이 바위 위 회전 거울을 지날 때마다 돌려 받이가 번갈아 켜짐.
 	/// </summary>
 	public static bool BuildLightFireTestRoom()
 	{
@@ -83,7 +85,7 @@ public static partial class CaveRoomScaffold
 
 	private static void BuildLightFireTest(Ctx c)
 	{
-		c.Setup(80, 16, "빛과 불 시험");
+		c.Setup(146, 16, "빛과 불 시험");
 		c.Spawn(5.5f, 0f);
 
 		// A: 빛줄기(바닥 + 0.5)를 막는 상자를 구덩이(x 12..13)에 떨어뜨리면 받이에 닿아 쇠창살이 열린다. 표지판 트리거는 빛줄기가 지나간다.
@@ -113,6 +115,38 @@ public static partial class CaveRoomScaffold
 		c.Fireball("D_Fire", 68.5f, 4.5f, true);
 		global::Beacon hanging = c.HangingBeacon("D_Beacon", 70f, 6.3f, null, "(시험) 매달린 봉화가 타올랐다", 9.25f, 1.5f);
 		c.PressurePlate("D_Plate", 64f, 0f, false, true, true, hanging);
+
+		// E: 회전 거울(x=86, '\')이 빛을 바닥으로 꺾는다. 거울 앞에서 E를 누르면 '/'가 되어 위의 받이(x=86, y=6)로 꺾여 쇠창살이 열린다.
+		c.LightEmitter("E_Emitter", 81, 0, 0f, true);
+		c.RotatingMirror("E_Mirror", 86, 0, false, true, false);
+		c.Fill(89, 4, 3, 12);
+		global::IronGate gateE = c.IronGate("E_Gate", 90.5f, 0f, 4, null);
+		c.LightReceiver("E_Receiver", 86, 6, false, false, gateE);
+
+		// F: 거울 상자('/')가 빛을 위로 꺾는다. 턱(x=105)까지 밀면 꺾인 빛이 받이(x=104, y=7)에 닿아 쇠창살이 열린다.
+		c.LightEmitter("F_Emitter", 96, 0, 0f, true);
+		c.MirrorCube("F_Cube", 99.5f, 0f, false, true);
+		c.Fill(105, 0, 1, 1);
+		c.Fill(108, 4, 3, 12);
+		global::IronGate gateF = c.IronGate("F_Gate", 109.5f, 0f, 4, null);
+		c.LightReceiver("F_Receiver", 104, 7, false, false, gateF);
+
+		// G: 떠 있는 바위(x 120..123, y=2) 위를 도는 불꽃은 바위 윗면 + 1까지만 닿는다. 높은 턱(x 114..120, 윗면 7)의 상자를 밀어 떨어뜨려
+		// 바위 위에 얹으면 불꽃 길이 상자를 넘어가며 1칸 높아져 매달린 봉화(트리거 바닥 4.52)에 닿는다.
+		c.Fill(120, 2, 4, 1);
+		c.Fireball("G_Fire", 120.5f, 3.5f, true);
+		c.Fill(114, 6, 7, 1);
+		c.Cube("G_Cube", 118.5f, 7f, false);
+		c.HangingBeacon("G_Beacon", 121.5f, 5f, null, "(시험) 상자를 넘은 불꽃이 봉화를 켰다", 10.55f, 0f);
+
+		// H: 불꽃이 바위(x 132..135, y=3) 윗면의 회전 거울(x=134)을 지날 때마다 돌린다. '/'일 때만 빛(y=4.5)이 받이(x=134, y=8)로 꺾여 쇠창살이 열린다.
+		c.Fill(132, 3, 4, 1);
+		c.Fireball("H_Fire", 132.5f, 4.5f, true);
+		c.LightEmitter("H_Emitter", 128, 4, 0f, true);
+		c.RotatingMirror("H_Mirror", 134, 4, true, false, true);
+		c.Fill(139, 4, 3, 12);
+		global::IronGate gateH = c.IronGate("H_Gate", 140.5f, 0f, 4, null);
+		c.LightReceiver("H_Receiver", 134, 8, false, false, gateH);
 	}
 
 	private static Action<Ctx> ChapterRoomBuilder(string sceneName)
@@ -167,66 +201,67 @@ public static partial class CaveRoomScaffold
 	}
 
 	/// <summary>
-	/// PinkMountain_C02 윗길 1. 용암 바닥 위 기둥(x 11..13, 16..21)을 건너 꽃 점프대 셋으로 오른다: 기둥 B의 꽃 → 가운데 턱(윗면 4, 가로대 문 → C05)
-	/// → 턱 끝의 꽃 → 턱 C(윗면 7) → 꽃 → 꼭대기 턱(윗면 10, 문 → C03). 꽃마다 번짐이 필요하다(빨리 하면 한 번에 둘). 가운데 턱의 체크포인트에서 번짐이 다시 찬다.
+	/// PinkMountain_C02 윗길 1: 빛을 처음 잇는 방(progress.md 3-77장). 들어오는 선반(x 0..8, 윗면 1) 끝의 빛 대포(x=0)가 쏘는 빛(y 1.5)을 상자(x=7)가 막고 있다.
+	/// 상자를 선반 끝에서 바닥(x 9..11, 윗면 0)으로 밀어 떨어뜨리면 빛이 상자 위로 용암(x 12..39)을 건너 가운데 턱 밑의 받이(x=22, y=1)에 닿고,
+	/// 받이가 이동 발판(윗면 3, x 13..21 왕복)을 움직인다. 떨어진 상자를 디딤돌로 발판에 올라 가운데 턱(x 22..27, 윗면 4, 가로대 문 → C05)으로 건너간다. 그 위로는 꽃 점프대 둘(조연, 번짐)로 턱 C(윗면 7)와 꼭대기 턱(윗면 10, 문 → C03)에 오른다.
+	/// 가운데 턱의 체크포인트에서 번짐이 다시 찬다.
 	/// </summary>
 	private static void BuildMountainC02(Ctx c)
 	{
 		c.Setup(40, 18, "윗길 1");
-		c.Spawn(5.5f, 0f);
-		c.Door("Door_ToC01", 3.5f, 0f, "PinkMountain_C01", "C01_3", null, null, "C02_1");
-		c.Lava(10, -1, 30, 1);        // 용암 바닥 x 10..39
+		c.Fill(0, 0, 9, 1);           // 들어오는 선반 x 0..8, 윗면 1
+		c.Spawn(5.5f, 1f);
+		c.Door("Door_ToC01", 3.5f, 1f, "PinkMountain_C01", "C01_3", null, null, "C02_1");
+		c.Lava(12, -1, 28, 1);        // 용암 바닥 x 12..39
 
-		// 꽃은 꽃 윗면 + 3.3까지 튕긴다. 턱마다 그보다 1.3칸 낮게 두고, 꽃 뒤에 2칸 이상 발판을 남겨
-		// 꽃에 올라서다 지나쳐도 용암에 빠지지 않게 한다(튕긴 뒤에만 용암 위를 난다).
-		c.Fill(11, 0, 3, 1);          // 기둥 A x 11..13, 윗면 1
-		c.Fill(16, 0, 6, 1);          // 기둥 B x 16..21, 윗면 1
-		c.BouncePad("Bounce_1", 18.5f, 1f);
+		// 빛 잇기: 상자를 선반에서 떨어뜨리면 빛이 받이에 닿아 이동 발판이 움직인다. 떨어진 상자는 발판에 오르는 디딤돌이다.
+		c.LightEmitter("Emitter_Shelf", 0, 1, 0f, true);
+		c.Cube("Cube_Block", 7.5f, 1f, false);
 		c.Fill(22, 2, 6, 2);          // 가운데 턱 x 22..27, 윗면 4
+		global::PoweredMover mover = c.Mover("Mover", 14.5f, 2.5f, 5f, 0f, 2f);
+		c.LightReceiver("Receiver_Ledge", 22, 1, false, false, mover);
 		c.Door("Door_ToC05", 23.5f, 4f, "PinkMountain_C05", "C05_2", null, null, "C02_2");
 		c.Checkpoint("Checkpoint_A", 22.5f, 4f, "save_pinkmountain_c02_a");
+
+		// 꽃 둘(조연): 꽃은 꽃 윗면 + 3.3까지 튕긴다. 꽃 뒤에 2칸 이상 발판을 남겨 지나쳐도 용암에 빠지지 않게 한다.
 		c.BouncePad("Bounce_2", 25.5f, 4f);
 		c.Fill(28, 5, 5, 2);          // 턱 C x 28..32, 윗면 7
 		c.BouncePad("Bounce_3", 30.5f, 7f);
 		c.Fill(33, 8, 7, 2);          // 꼭대기 턱 x 33..39, 윗면 10
 		c.Door("Door_ToC03", 37.5f, 10f, "PinkMountain_C03", "C03_1", null, null, "C02_3");
 
-		c.Sign("Sign_Climb", 7.5f, 0f, "(임시) 꽃을 피워 오르자. 빛은 세 번, 가운데 턱에서 다시 찬다.");
+		c.Sign("Sign_Light", 6f, 1f, "(임시) 빛줄기는 다치지 않는다. 상자가 빛을 막고 있다.\n빛이 받이에 닿으면 발판이 움직인다.");
+		c.Sign("Sign_Climb", 26.5f, 4f, "(임시) 꽃을 피워 오르자.");
 	}
 
 	/// <summary>
-	/// PinkMountain_C03 윗길 2. 낮은 굴(x 8..31, 천장 y=3)에 쿵쿵이 셋(x 14, 20, 26)이 매달려 있어 달려도 못 피한다(바닥까지 1칸).
-	/// 상자를 앞세워 밀면 쿵쿵이가 상자 위에서 멈추고(상자가 코기보다 높다) 그 밑을 지난다.
-	/// 굴 끝에서 그 상자를 발판(x 32..33, 상자 전용)에 올리면 굴 바깥 벽의 빛 대포(x=32, y=7)가 꼭대기 턱 밑의 빛 받이(x=36, y=7)를 비추고,
-	/// 받이(한 번 닿으면 계속, 방 기억)가 승강기(높이 10)를 켜 위의 문(→ C04)으로 간다. 빛 장치를 처음 배우는 방이다(progress.md 3-76장).
-	/// 굴 끝에 가로대 문(→ C06). 가로대로 들어오면 상자가 굴 반대편에 있어 받이를 켜기 전에는 위로 못 간다.
+	/// PinkMountain_C03 윗길 2: 회전 거울(progress.md 3-77장). 왼쪽 선반(x 0..3, 윗면 7) 위의 빛 대포가 오른쪽으로 쏘는 빛(y 7.5)을
+	/// 높은 거울(x=10, y=7, 바닥 레버 x=8로 돌림)이 아래로, 바닥 거울(x=10, E)이 오른쪽으로, 바닥 거울(x=33, E)이 위로 꺾어
+	/// 꼭대기 턱 밑의 받이(x=33, y=7, 한 번 닿으면 계속, 방 기억)에 닿게 하면 승강기(높이 10)가 켜져 위의 문(→ C04)으로 간다.
+	/// 세 거울은 처음에 모두 엇나가 있다. 가로대 문(→ C06, x=34.5)으로 들어와도 같은 거울을 돌려 올라간다.
 	/// </summary>
 	private static void BuildMountainC03(Ctx c)
 	{
 		c.Setup(44, 14, "윗길 2");
-		c.Spawn(4.5f, 0f);
+		c.Spawn(5.5f, 0f);
 		c.Door("Door_ToC02", 2.5f, 0f, "PinkMountain_C02", "C02_3", null, null, "C03_1");
 
-		c.Cube("Cube_Shield", 7.5f, 0f, false);
-		c.Fill(8, 3, 24, 11);         // 낮은 굴 천장 x 8..31, y=3
-		c.Crusher("Crusher_1", 14f, 3f);
-		c.Crusher("Crusher_2", 20f, 3f);
-		c.Crusher("Crusher_3", 26f, 3f);
+		c.Fill(0, 6, 4, 1);           // 선반 x 0..3(밑면 6, 윗면 7)
+		c.LightEmitter("Emitter", 3, 7, 0f, true);
+		global::RotatingMirror high = c.RotatingMirror("Mirror_High", 10, 7, true, false, false);   // '/': 위로 엇나감. 레버로 '\'(아래)
+		c.GateLever("Lever_High", 8.5f, 0f, high, false, null);
+		c.RotatingMirror("Mirror_Low", 10, 0, true, true, false);   // '/': 왼쪽으로 엇나감. E로 '\'(오른쪽)
+		c.RotatingMirror("Mirror_Lift", 33, 0, false, true, false); // '\': 바닥으로 엇나감. E로 '/'(위)
 
 		c.Door("Door_ToC06", 34.5f, 0f, "PinkMountain_C06", "C06_2", null, null, "C03_2");
-		c.Fill(36, 8, 8, 2);          // 꼭대기 턱 x 36..43, 윗면 10
+		c.Fill(33, 8, 11, 2);         // 꼭대기 턱 x 33..43, 윗면 10
 		c.Carve(37, 8, 3, 2);         // 승강기 구멍
 		c.Carve(37, -1, 3, 1);        // 승강기 홈
 		Elevator lift = c.Elevator("Lift", 38.5f, 0f, 10, null, 35.5f, 36.5f);
+		c.LightReceiver("LiftReceiver", 33, 7, true, false, lift);
 		c.Door("Door_ToC04", 41.5f, 10f, "PinkMountain_C04", "C04_1", null, null, "C03_3");
 
-		// 빛 장치: 상자 → 발판 → 빛 대포(굴 바깥 벽, 빛줄기 y=7.5) → 빛 받이(꼭대기 턱 밑, 래치) → 승강기
-		c.LightReceiver("LiftReceiver", 36, 7, true, false, lift);
-		LaserEmitter emitter = c.LightEmitter("LiftEmitter", 32, 7, 0f, false);
-		c.PressurePlate("LiftPlate", 33f, 0f, false, true, false, emitter);
-
-		c.Sign("Sign_Shield", 5.5f, 0f, "(임시) 쿵쿵이는 단단한 것에 닿으면 멈춘다. 상자를 앞세워라.");
-		c.Sign("Sign_Light", 36.5f, 0f, "(임시) 상자를 발판에 올리면 빛 대포가 쏜다.\n빛이 받이에 닿으면 승강기가 움직인다.");
+		c.Sign("Sign_Mirror", 6.5f, 0f, "(임시) 거울 앞에서 E를 누르면 돈다. 높은 거울은 레버로 돌린다.\n빛을 받이까지 이으면 승강기가 움직인다.");
 	}
 
 	/// <summary>
@@ -234,8 +269,9 @@ public static partial class CaveRoomScaffold
 	/// 기둥 위의 쿵쿵이(x 18, 36)는 뒤집힌 코기에게 위로 찍으므로 천장에서 상자를 앞세워 민다(상자 없이는 못 지나간다).
 	/// 천장 구멍(x 22..27, 위에 전기)은 번짐 발판 둘로 상자째 건넌다(6칸: 점프는 가로 약 4칸이라 발판 없이는 못 건넌다).
 	/// 천장에 매달린 쿵쿵이는 상자를 밀고 넘을 수 없는 턱이 돼서 두지 않는다.
-	/// 끝에서 상자를 천장 발판(x 39..40, 상자 전용)에 올리면 오른쪽 벽의 빛 대포(x=47, y=3)가 왼쪽으로 쏴 봉화 턱(윗면 3)의 봉화를 켠다(윗길 봉화, progress.md 3-76장).
-	/// 천장 표시(x=43)로 봉화 턱에 내려와 문(→ C07)으로 내려간다. 정상에서 문으로 들어오면 천장으로 올라갈 상자가 없어 봉화를 못 켠다.
+	/// 상자는 거울 상자('\')다(progress.md 3-77장). 왼쪽 빛 대포(x=1, y=9)가 천장 줄(y 9.5)로 쏘는 빛이 천장의 거울 상자에서 아래로 꺾인다.
+	/// 끝에서 거울 상자를 천장 턱(x=44)까지 밀면 꺾인 빛이 봉화 턱(x 40..44, 윗면 3)의 봉화(x=43.5)에 닿아 켜진다(윗길 봉화).
+	/// 천장 표시(x=41)로 봉화 턱에 내려와 문(→ C07)으로 내려간다. 정상에서 문으로 들어오면 봉화 턱(3칸)에 못 올라 봉화를 못 켠다.
 	/// </summary>
 	private static void BuildMountainC04(Ctx c)
 	{
@@ -243,11 +279,12 @@ public static partial class CaveRoomScaffold
 		c.Fill(0, 10, 48, 4);         // 천장 y=10
 		c.Spawn(3.5f, 0f);
 		c.Door("Door_ToC03", 1.5f, 0f, "PinkMountain_C03", "C03_3", null, null, "C04_1");
-		c.Lava(6, -1, 36, 1);         // 용암 바닥 x 6..41
+		c.Lava(6, -1, 34, 1);         // 용암 바닥 x 6..39
 
 		c.FlipPad("FloorPad", 4, -1, false);
 		c.FlipPad("CeilingPad_Back", 2, 10, true);
-		c.Cube("Cube_Shield", 5.5f, 0f, true);   // 반전 표시 옆. 함께 천장으로 올라간다
+		c.MirrorCube("Cube_Mirror", 5.5f, 0f, true, false);   // 반전 표시 옆. 함께 천장으로 올라간다. 오른쪽으로 오는 빛을 아래로 꺾는다
+		c.LightEmitter("BeaconEmitter", 1, 9, 0f, true);       // 천장 줄(y 9.5)을 오른쪽으로 쏜다
 		c.Fill(17, 0, 2, 2);
 		c.Crusher("Floor_1", 18f, 2f, true);
 		c.Carve(22, 10, 6, 2);        // 천장 구멍 x 22..27(점프로 못 건너게 5칸 이상)
@@ -257,23 +294,25 @@ public static partial class CaveRoomScaffold
 		c.Fill(35, 0, 2, 2);
 		c.Crusher("Floor_2", 36f, 2f, true);
 
-		c.Fill(42, 0, 3, 3);          // 봉화 턱 x 42..44, 윗면 3
-		c.FlipPad("CeilingPad_Down", 43, 10, true);
+		c.Fill(40, 0, 5, 3);          // 봉화 턱 x 40..44, 윗면 3
+		c.Fill(44, 9, 1, 1);          // 천장 턱: 천장에서 민 거울 상자가 x=43.5(봉화 위)에서 멈춘다
+		c.FlipPad("CeilingPad_Down", 41, 10, true);
 		c.Beacon("UpperBeacon", 43.5f, 3f, FlagIds.DoorPinkMountainUpperBeaconLit, "윗길의 봉화가 타올랐다");
-		LaserEmitter emitter = c.LightEmitter("BeaconEmitter", 47, 3, 180f, false);
-		c.PressurePlate("BeaconPlate", 40f, 10f, true, true, false, emitter);
 		c.Door("Door_ToC07", 46.5f, 0f, "PinkMountain_C07", "C07_1", null, null, "C04_2");
 
 		c.Sign("Sign_Run", 5f, 0f, "(임시) 바닥은 용암. 쿵쿵이도 상자도 중력을 따른다.");
-		c.Sign("Sign_Beacon", 42.5f, 3f, "(임시) 윗길의 봉화. 손으로는 켤 수 없다.\n천장 발판에 상자를 올리면 빛 대포가 봉화를 비춘다.");
+		c.Sign("Sign_Beacon", 42.5f, 3f, "(임시) 윗길의 봉화. 손으로는 켤 수 없다.\n천장의 거울 상자를 끝까지 밀면 빛이 봉화로 꺾인다.");
 	}
 
 	/// <summary>
-	/// PinkMountain_C05 아랫길 1. 천장 y=7의 용암 굴. 쿵쿵이 셋(x 15, 24, 37) 밑에 상자가 하나씩 놓여 있어 그 상자를 밀며 지나고, 사이사이 용암 구덩이(2칸)를 뛰어넘는다.
-	/// 문이 양끝과 가운데(가로대 → C02 가운데 턱)에 있어 어느 쪽에서 와도 지나가게 상자를 쿵쿵이 바로 밑에 둔다.
-	/// 구덩이는 쿵쿵이 밑을 벗어날 만큼만 민 상자가 빠지지 않게 쿵쿵이 밑 가장자리에서 2칸 이상 떨어뜨렸다.
-	/// 끝(x 44..56)은 불꽃을 처음 보는 곳이다: 떠 있는 바위(x 46..48, y 2..3)를 도는 불꽃이 바위 위 레버를 칠 때마다 쇠창살(x=53)이 열렸다 닫힌다(박자, progress.md 3-76장).
-	/// 불꽃의 띠는 바닥 + 1부터라 걸어서는 바위 밑을 지나지만 뛰면 닿는다.
+	/// PinkMountain_C05 아랫길 1: 불꽃을 배우는 용암 굴(천장 y=7, progress.md 3-77장). 불꽃은 떠 있는 바위 둘레를 돌고 띠는 바위 겉면에서 1칸이다.
+	/// 바위 밑면을 바닥 + 3에 두어 띠는 바닥 + 2부터라 걸으면 안 닿고 뛰면 닿는다. 왼쪽부터:
+	/// - S1(바위 x 9..13): 불꽃 밑을 걸어서 지난다.
+	/// - S2(바위 x 18..23, 밑에 용암 구덩이 x 20..21): 불꽃이 밑면을 지나지 않을 때 뛰어넘는다.
+	/// - 가운데 체크포인트와 가로대 문(→ C02 가운데 턱).
+	/// - S3(바위 x 35..38): 불꽃이 바위 위 레버를 칠 때마다 쇠창살(x=41)이 열렸다 닫힌다(박자, 한 바퀴 약 2.6초).
+	/// - S4(바위 x 46..50, 밑에 구덩이 x 47..48): 박자 쇠창살(x=54)이 열린 동안, 불꽃이 밑면에 없을 때 구덩이를 뛴다(한 바퀴 약 3초).
+	/// 양끝과 가운데에 문이 있어 어느 쪽에서 와도 같은 구간을 거꾸로 지난다. 쿵쿵이와 상자는 없다.
 	/// </summary>
 	private static void BuildMountainC05(Ctx c)
 	{
@@ -282,226 +321,270 @@ public static partial class CaveRoomScaffold
 		c.Spawn(5.5f, 0f);
 		c.Door("Door_ToC01", 3.5f, 0f, "PinkMountain_C01", "C01_2", null, null, "C05_1");
 
-		c.Lava(10, -1, 2, 1);
-		c.Crusher("Crusher_1", 15f, 7f);
-		c.Cube("Cube_1", 15f, 0f, false);
-		c.Lava(19, -1, 2, 1);
-		c.Crusher("Crusher_2", 24f, 7f);
-		c.Cube("Cube_2", 24f, 0f, false);
+		// S1: 불꽃 밑을 걸어서 지난다
+		c.Fill(9, 3, 5, 1);           // 바위 x 9..13(밑면 3, 윗면 4)
+		c.Fireball("Fire_Walk", 9.5f, 4.5f, true);
+
+		// S2: 불꽃이 밑면을 떠났을 때 바위 밑 구덩이를 뛰어넘는다
+		c.Fill(18, 3, 6, 1);          // 바위 x 18..23
+		c.Lava(20, -1, 2, 1);         // 구덩이 x 20..21
+		c.Fireball("Fire_Jump", 18.5f, 4.5f, true);
+
 		c.Checkpoint("Checkpoint_A", 27.5f, 0f, "save_pinkmountain_c05_a");
 		c.Door("Door_ToC02", 30.5f, 0f, "PinkMountain_C02", "C02_2", null, null, "C05_2");
-		c.Lava(32, -1, 2, 1);
-		c.Crusher("Crusher_3", 37f, 7f);
-		c.Cube("Cube_3", 37f, 0f, false);
-		c.Lava(41, -1, 2, 1);
 
-		// 불꽃 박자: 바위 위 레버를 한 바퀴(약 2.6초)마다 쳐서 쇠창살이 열렸다 닫힌다.
-		c.Fill(46, 2, 3, 2);          // 떠 있는 바위 x 46..48, y 2..3(밑면 2, 윗면 4)
-		c.Fireball("Fire_Metronome", 46.5f, 4.5f, true);
-		global::IronGate gate = c.IronGate("FireGate", 53.5f, 0f, 7, null);
-		c.FireLever("FireLever", 47.5f, 5f, 0f, false, gate);
+		// S3: 박자 쇠창살
+		c.Fill(35, 3, 4, 1);          // 바위 x 35..38
+		c.Fireball("Fire_Gate1", 35.5f, 4.5f, true);
+		global::IronGate gate1 = c.IronGate("FireGate_1", 41.5f, 0f, 7, null);
+		c.FireLever("FireLever_1", 37.5f, 5f, 0f, false, gate1);
+
+		// S4: 박자 쇠창살 앞, 불꽃이 도는 바위 밑의 구덩이
+		c.Fill(46, 3, 5, 1);          // 바위 x 46..50
+		c.Lava(47, -1, 2, 1);         // 구덩이 x 47..48
+		c.Fireball("Fire_Gate2", 46.5f, 4.5f, true);
+		global::IronGate gate2 = c.IronGate("FireGate_2", 54.5f, 0f, 7, null);
+		c.FireLever("FireLever_2", 49.5f, 5f, 0f, false, gate2);
 		c.Door("Door_ToC06", 57.5f, 0f, "PinkMountain_C06", "C06_1", null, null, "C05_3");
 
-		c.Sign("Sign_Tunnel", 7.5f, 0f, "(임시) 쿵쿵이 밑의 상자를 밀며 지나가라. 발밑의 용암도 조심.");
-		c.Sign("Sign_Fire", 44.5f, 0f, "(임시) 불꽃이 레버를 칠 때마다 창살이 열리고 닫힌다.\n불꽃 밑에서는 뛰지 마라.");
+		c.Sign("Sign_Walk", 7.5f, 0f, "(임시) 불꽃은 바위 둘레를 돈다.\n바위 밑은 걸어서 지나가고, 뛰면 닿는다.");
+		c.Sign("Sign_Jump", 16.5f, 0f, "(임시) 불꽃이 바위 밑을 지나지 않을 때 뛰어라.");
+		c.Sign("Sign_Gate", 33.5f, 0f, "(임시) 불꽃이 레버를 칠 때마다 창살이 열리고 닫힌다.");
 	}
 
 	/// <summary>
-	/// PinkMountain_C06 아랫길 2(아랫길 끝). 낮은 굴(x 12..44, 천장 y=3)의 쿵쿵이 셋을 상자를 앞세워 지나는데, 가운데 용암 구덩이(x 21..26, 2칸 깊이)는
-	/// 번짐 발판(용암보다 한 칸 위)으로만 상자를 밀고 건넌다.
-	/// 굴 밖(x 45..)에서 그 상자를 발판(x 47..48, 상자 전용)에 올리면 매달린 봉화가 1.5칸 내려와, 떠 있는 바위(x 50..53, y=4)를 도는 불꽃에 닿아 타오른다(아랫길 봉화, progress.md 3-76장).
-	/// 봉화는 손으로 켤 수 없고, 정상에서 문(x=57)으로 들어오면 상자가 굴 반대편에 있어 못 켠다.
-	/// 시작 쪽에 가로대 문(→ C03).
+	/// PinkMountain_C06 아랫길 2(아랫길 끝, progress.md 3-77장). 불꽃은 상자 겉면도 타서 떠 있는 바위에 상자를 얹으면 불꽃 길이 1칸 높아진다.
+	/// - 앞 구간: 계단(윗면 2, 4)과 기둥(x 14..15, 윗면 6)으로 다리(x 16..29, 윗면 7)에 오른다. 다리의 구멍(x 21..22)으로 상자를 밀어 떨어뜨리면
+	///   밑의 바위(x 20..23, 밑면 2, 윗면 3)에 얹히고, 상자를 넘는 불꽃이 구멍 밑에 매달린 화로(x=22.5, 트리거 바닥 4.52)를 켜 쇠창살(x=38)을 연다.
+	///   다리는 바위에서 3칸 위라 높아진 불꽃(윗면 + 2)이 닿지 않는다. 다리 밑(바위가 있는 구덩이)은 떨어지면 못 나온다. 다리 끝 계단(윗면 5, 3, 1)으로 내려간다.
+	/// - 뒤 구간(바닥은 용암 x 44..61): 반전 표시(x=40)로 반전을 따르는 상자와 함께 천장(y=10)으로 올라가 상자를 천장 턱(x=54)까지 밀고,
+	///   돌아와 천장 표시(x=46)에서 내려오면 코기는 기둥(x 46..47, 윗면 2)에, 상자는 용암 위 바위(x 51..53, 밑면 3, 윗면 4)에 떨어진다.
+	///   상자를 넘는 불꽃이 매달린 봉화(x=52.5, 트리거 바닥 5.52)를 켠다(아랫길 봉화). 기둥의 반전 표시로 다시 천장에 올라 오른쪽 벽 옆 천장 표시(x=69)에서 문(→ C07) 쪽에 내려간다.
+	/// 정상에서 문으로 들어오면 오른쪽 바닥에 반전 표시가 없고 용암(8칸 이상)을 못 건너 봉화를 못 켠다. 시작 쪽에 가로대 문(→ C03).
 	/// </summary>
 	private static void BuildMountainC06(Ctx c)
 	{
-		c.Setup(60, 14, "아랫길 2");
+		c.Setup(70, 14, "아랫길 2");
+		c.Fill(0, 10, 70, 4);         // 천장 y=10
 		c.Spawn(4.5f, 0f);
 		c.Door("Door_ToC05", 2.5f, 0f, "PinkMountain_C05", "C05_3", null, null, "C06_1");
 		c.Door("Door_ToC03", 7.5f, 0f, "PinkMountain_C03", "C03_2", null, null, "C06_2");
 		c.Checkpoint("Checkpoint_A", 5.5f, 0f, "save_pinkmountain_c06_a");
 
-		c.Cube("Cube_Shield", 10.5f, 0f, false);
-		c.Fill(12, 3, 33, 11);        // 낮은 굴 천장 x 12..44, y=3
-		c.Crusher("Crusher_1", 17f, 3f);
-		c.Carve(21, -1, 6, 1);        // 구덩이 x 21..26
-		c.Lava(21, -2, 6, 1);         // 용암은 한 칸 아래(발판 위에 서도 닿지 않게)
-		c.ColorPlatform("Bridge_1", 22.5f, -0.5f);
-		c.ColorPlatform("Bridge_2", 25.5f, -0.5f);
-		c.Crusher("Crusher_2", 31f, 3f);
-		c.Crusher("Crusher_3", 38f, 3f);
+		// 앞 구간: 다리 구멍으로 상자를 떨어뜨려 바위에 얹는다 → 높아진 불꽃이 화로를 켠다 → 쇠창살
+		c.Fill(10, 0, 2, 2);          // 계단 윗면 2
+		c.Fill(12, 0, 2, 4);          // 계단 윗면 4
+		c.Fill(14, 0, 2, 6);          // 기둥 윗면 6
+		c.Fill(16, 6, 14, 1);         // 다리 x 16..29(밑면 6, 윗면 7)
+		c.Carve(21, 6, 2, 1);         // 다리 구멍 x 21..22
+		c.Fill(30, 0, 2, 5);          // 내려가는 계단 윗면 5
+		c.Fill(32, 0, 2, 3);          // 윗면 3
+		c.Fill(34, 0, 2, 1);          // 윗면 1
+		c.Cube("Cube_Bridge", 18.5f, 7f, false);
+		c.Fill(20, 2, 4, 1);          // 바위 x 20..23(밑면 2, 윗면 3)
+		c.Fireball("Fire_Bridge", 20.5f, 3.5f, true);
+		global::IronGate gate = c.IronGate("Gate_Brazier", 38.5f, 0f, 10, null);
+		global::Beacon brazier = c.HangingBeacon("Brazier", 22.5f, 5f, null, null, 4.55f, 0f);
+		c.BeaconTargets(brazier, gate);
 
-		// 아랫길 봉화: 상자 → 발판 → 매달린 봉화가 내려와 바위를 도는 불꽃에 닿는다.
-		c.Fill(50, 4, 4, 1);          // 떠 있는 바위 x 50..53, y=4(밑면 4, 윗면 5)
-		c.Fireball("Fire_Beacon", 50.5f, 5.5f, true);
-		global::Beacon beacon = c.HangingBeacon("LowerBeacon", 52f, 7.3f, FlagIds.DoorPinkMountainLowerBeaconLit, "아랫길의 봉화가 타올랐다", 6.25f, 1.5f);
-		c.PressurePlate("BeaconPlate", 48f, 0f, false, true, false, beacon);
-		c.Door("Door_ToC07", 57.5f, 0f, "PinkMountain_C07", "C07_2", null, null, "C06_3");
+		// 뒤 구간: 천장으로 상자를 옮겨 용암 위 바위에 떨어뜨린다 → 높아진 불꽃이 아랫길 봉화를 켠다
+		c.Checkpoint("Checkpoint_B", 39.5f, 0f, "save_pinkmountain_c06_b");
+		c.FlipPad("FloorPad", 40, -1, false);
+		c.Cube("Cube_Flip", 42.5f, 0f, true);
+		c.Lava(44, -1, 2, 1);         // 용암 x 44..45
+		c.Fill(46, -1, 2, 3);         // 기둥 x 46..47(윗면 2)
+		c.FlipPad("PillarPad", 47, 1, false);
+		c.FlipPad("CeilingPad_Pillar", 46, 10, true);
+		c.Lava(48, -1, 14, 1);        // 용암 x 48..61
+		c.Fill(51, 3, 3, 1);          // 바위 x 51..53(밑면 3, 윗면 4)
+		c.Fireball("Fire_Beacon", 51.5f, 4.5f, true);
+		c.Fill(54, 9, 1, 1);          // 천장 턱: 천장에서 민 상자가 x=53.5(바위 위)에서 멈춘다
+		c.HangingBeacon("LowerBeacon", 52.5f, 6f, FlagIds.DoorPinkMountainLowerBeaconLit, "아랫길의 봉화가 타올랐다", 3.55f, 0f);
+		c.FlipPad("CeilingPad_Exit", 69, 10, true);   // 오른쪽 벽 옆: 천장을 걷다 벽에 막힌 자리
+		c.Door("Door_ToC07", 67.5f, 0f, "PinkMountain_C07", "C07_2", null, null, "C06_3");
 
-		c.Sign("Sign_Bridge", 9.5f, 0f, "(임시) 상자를 앞세우고, 용암 위에서는 빛으로 다리를 놓아라.");
-		c.Sign("Sign_Beacon", 46.5f, 0f, "(임시) 아랫길의 봉화는 손으로 켤 수 없다.\n상자를 발판에 올려 봉화를 불꽃까지 내려라.");
+		c.Sign("Sign_Box", 9f, 0f, "(임시) 불꽃은 상자 겉면도 탄다.\n상자를 바위에 얹으면 불꽃이 그만큼 높이 지나간다.");
+		c.Sign("Sign_Beacon", 36.5f, 0f, "(임시) 아랫길의 봉화는 불꽃이 닿아야 탄다.\n천장에서 상자를 바위 위로 옮기고 내려와라.");
 	}
 
 	/// <summary>
 	/// PinkMountain_C07 정상. 윗길(C04)과 아랫길(C06) 문, 화톳불, 산기슭으로 내려가는 지름길 레버와 문,
-	/// 봉화 쇠창살 둘(윗길/아랫길 봉화 플래그로 열림) 너머의 능력 방 문.
+	/// 봉화 쇠창살 둘(윗길/아랫길 봉화 플래그로 열림) 너머에 불꽃과 빛을 섞는 맛보기(progress.md 3-77장): 떠 있는 바위(x 41..44, 밑면 3)를 도는 불꽃이
+	/// 바위 위 회전 거울(x=43)을 지날 때마다 돌려, 빛 대포(x=36, y=4)의 빛이 '/'일 때만 위의 받이(x=43, y=9)로 꺾여 쇠창살(x=48)이 열린다(약 2.6초마다).
+	/// 그 너머에 시험장 문.
 	/// </summary>
 	private static void BuildMountainC07(Ctx c)
 	{
-		c.Setup(40, 16, "정상");
+		c.Setup(52, 16, "정상");
 		c.Spawn(6.5f, 0f);
 		c.Door("Door_ToC04", 3.5f, 0f, "PinkMountain_C04", "C04_2", null, null, "C07_1");
 		c.Door("Door_ToC06", 8.5f, 0f, "PinkMountain_C06", "C06_3", null, null, "C07_2");
 		c.SavePoint("Bonfire", 12.5f, 0f, "save_pinkmountain_c07");
-
 		c.Lever("ShortcutLever", 16.5f, 0f, FlagIds.DoorPinkMountainSummitShortcutOpen);
 		c.Door("Door_Shortcut_ToC01", 19.5f, 0f, "PinkMountain_C01", "C01_4", FlagIds.DoorPinkMountainSummitShortcutOpen, "레버를 당기면 열릴 것 같다.", "C07_4");
 
 		c.Fill(26, 4, 10, 12);        // 쇠창살 위 천장 x 26..35, y=4
 		c.IronGate("UpperBeaconGate", 28.5f, 0f, 4, FlagIds.DoorPinkMountainUpperBeaconLit);
 		c.IronGate("LowerBeaconGate", 32.5f, 0f, 4, FlagIds.DoorPinkMountainLowerBeaconLit);
-		c.Door("Door_ToAbility", 37.5f, 0f, "PinkMountain_Ability", "Ability_1", null, null, "C07_3");
+
+		// 섞기 맛보기: 불꽃이 거울을 돌리고, 거울이 '/'일 때만 빛이 받이에 닿아 쇠창살이 열린다.
+		c.LightEmitter("MixEmitter", 36, 4, 0f, true);
+		c.Fill(41, 3, 4, 1);          // 떠 있는 바위 x 41..44(밑면 3, 윗면 4)
+		c.Fireball("MixFire", 41.5f, 4.5f, true);
+		c.RotatingMirror("MixMirror", 43, 4, true, false, true);
+		c.Fill(43, 10, 1, 6);         // 받이를 매단 기둥
+		c.Fill(46, 6, 6, 10);         // 쇠창살 위 천장 x 46..51, y=6
+		global::IronGate mixGate = c.IronGate("MixGate", 48.5f, 0f, 6, null);
+		c.LightReceiver("MixReceiver", 43, 9, false, false, mixGate);
+		c.Door("Door_ToAbility", 50.5f, 0f, "PinkMountain_Ability", "Ability_1", null, null, "C07_3");
 
 		c.Sign("Sign_Summit", 22.5f, 0f, "(임시) 정상. 두 쇠창살은 윗길과 아랫길의 봉화로 열린다.\n레버를 당기면 산기슭으로 바로 내려가는 길이 열린다.");
+		c.Sign("Sign_Mix", 38.5f, 0f, "(임시) 불꽃이 거울을 돌린다. 빛이 받이에 닿는 동안 창살이 열린다.");
 	}
 
 	/// <summary>
-	/// PinkMountain_Ability: 챕터 3의 시험장. 시험마다 체크포인트(번짐 다시 참). 앞으로만 가는 방이다(돌아가는 길은 틈 방의 허브 지름길).
-	/// - 시험 1 "거꾸로 상자 방패"(x 0..37, 천장 y=8, 바닥 용암): 반전을 따르는 상자와 함께 뒤집어 천장에서 상자를 앞세워 민다.
-	///   기둥 위 쿵쿵이(x 16, 23, 30)는 천장까지 2칸뿐이라 달려도 못 피하고, 앞의 상자에 막힌다. 천장 표시(x=36)로 내려온다.
-	/// - 시험 2 "톱날을 피해 튕겨라"(x 33..61, 천장 y=10): 꽃 점프대(x 43, 50) 위를 톱날이 가로로 오간다(<see cref="FlowerSaws"/>).
-	///   서 있을 때는 닿지 않고 튕겨 오르는 길에만 걸리므로, 톱날이 멀어질 때 꽃을 밟아 위 턱(윗면 3, 6)으로 오른다.
-	///   (처음에는 쿵쿵이를 꾀어 지나는 시험이었는데, 쿵쿵이는 상자 없이는 못 지나가게 바뀌어서 톱날로 바꿨다. progress.md 3-75장)
-	/// - 시험 3 "모두"(x 61..96, 천장 y=8, 바닥 용암): 뒤집어 상자를 천장으로 민다. 기둥 쿵쿵이(x 71, 83)는 상자로 막고,
-	///   천장 구멍(x 75..77, 위에 전기)은 번짐 발판으로 상자째 건너고, 홈(x=88, 뒤 턱 x=89)에 끼워 천장~용암 전기를 끊고, x=93에서 내려온다.
-	/// - 시험 4 "불꽃 박자로 빛을 이어라"(x 97..126, 천장 y=9, progress.md 3-76장): 바닥 빛 대포(x=99)의 빛줄기(바닥 + 0.5)를 막는 상자를
-	///   구덩이(x 105..106)에 떨어뜨리고, 떠 있는 바위(x 111..113, y=3)를 도는 불꽃이 바위 위 레버를 칠 때마다 빛 대포가 켜지고 꺼진다.
-	///   빛이 받이(x=116)에 닿는 동안만 쇠창살(x=118)이 열리므로 박자를 맞춰 지난다. 바위 밑은 걸어서 지나고 뛰면 불꽃에 닿는다.
+	/// PinkMountain_Ability: 챕터 3의 시험장(불꽃과 빛, progress.md 3-77장). 시험마다 체크포인트(번짐 다시 참). 앞으로만 가는 방이다(돌아가는 길은 틈 방의 허브 지름길).
+	/// - 시험 1 "거울 상자와 반전"(x 0..41, 천장 y=8, 바닥 용암 x 10..32): 반전을 따르는 거울 상자('\')와 함께 뒤집어 천장에서 상자를 앞세워 민다(기둥 위 쿵쿵이 x 16, 23, 30을 막는다).
+	///   왼쪽 빛 대포(x=1, y=7)의 빛(y 7.5)이 천장의 거울 상자에서 아래로 꺾인다. 천장 턱(x=36)까지 밀면 바닥에 묻힌 받이(x=35, 한 번 닿으면 계속)에 닿아 쇠창살(x=40)이 열린다. 천장 표시(x=33)로 내려온다.
+	/// - 시험 2 "불꽃 길과 빛"(x 42..75, 천장 y=12): 계단과 기둥으로 다리(x 50..59, 윗면 7)에 올라 구멍(x 54..55)으로 상자를 떨어뜨리면 바위(x 53..56, 윗면 3)를 도는 불꽃이 상자를 넘어
+	///   화로(x=55)를 켜고, 화로가 빛 대포(x=67)를 켠다. 바닥 거울(x=71)을 E로 돌려 빛을 위의 받이(x=71, y=6)로 꺾으면 쇠창살(x=74)이 열린다.
+	/// - 시험 3 "번짐과 빛"(x 76..99, 천장 y=8): 빛 대포(x=76, y=3)와 받이(x=88, 한 번 닿으면 계속) 사이를 회색 벽(x=82.5)이 막고 있다. 번짐으로 벽을 지우면 빛이 닿아 쇠창살(x=90)이 열린다.
+	///   그 너머는 빛(x=92 → 받이 x=98, y 2.5)이 닿는 동안 켜져 있는 전기벽(x=96.5). 번짐을 켜면 나타나는 세운 색 발판(x=95)이 빛을 가려 전기벽이 꺼지는 동안 지나간다.
+	/// - 시험 4 "불꽃 박자로 빛을 이어라"(x 100..129, 천장 y=9, progress.md 3-76장): 바닥 빛 대포(x=102)의 빛줄기를 막는 상자를 구덩이(x 108..109)에 떨어뜨리고,
+	///   떠 있는 바위(x 114..116, y=3)를 도는 불꽃이 바위 위 레버를 칠 때마다 빛 대포가 켜지고 꺼진다. 빛이 받이(x=119)에 닿는 동안만 쇠창살(x=121)이 열린다.
 	/// 끝에 틈 문. 챕터 3은 능력을 주지 않는다(능력은 거꾸로 발바닥과 색 번짐 둘뿐, progress.md 8장).
 	/// </summary>
 	private static void BuildMountainAbility(Ctx c)
 	{
-		const int width = 127;
+		const int width = 130;
 		c.Setup(width, 16, "산맥 끝 (시험장)");
 		c.Spawn(4.5f, 0f);
 		c.Door("Door_ToC07", 2.5f, 0f, "PinkMountain_C07", "C07_3", null, null, "Ability_1");
 		c.Sign("Sign_Intro", 1f, 0f, "(임시) 산맥 끝의 시험장. 한번 들어가면 되돌아올 수 없다.");
 
-		// ---- 시험 1: 거꾸로 상자 방패
-		// 천장 y=8 (x 0..41). 내려오는 표시(x=36) 뒤로 천장을 몇 칸 더 둬서 지나쳐도 천장 위에 남는다(바로 끊기면 높은 천장으로 떨어져 갇힌다).
+		// ---- 시험 1: 거울 상자와 반전 (천장 y=8, x 0..41)
 		c.Fill(0, 8, 42, 8);
 		c.Lava(10, -1, 23, 1);        // 용암 x 10..32
 		c.FlipPad("T1_FloorPad", 5, -1, false);
 		c.FlipPad("T1_CeilingPad_Back", 3, 8, true);
-		c.Cube("T1_Cube", 7.5f, 0f, true);
+		c.MirrorCube("T1_Cube", 7.5f, 0f, true, false);
+		c.LightEmitter("T1_Emitter", 1, 7, 0f, true);   // 천장 줄(y 7.5)을 오른쪽으로 쏜다
 		foreach (int x in new[] { 15, 22, 29 })
 		{
 			c.Fill(x, 0, 2, 4);       // 기둥 윗면 4
 			c.Crusher("T1_Crusher_" + x, x + 1f, 4f, true);
 		}
 
-		c.FlipPad("T1_CeilingPad_Down", 36, 8, true);
-		c.Sign("Sign_T1", 8.5f, 0f, "첫째 시험. 쿵쿵이도 상자도 중력을 따른다.");
+		c.Fill(36, 7, 1, 1);          // 천장 턱: 천장에서 민 거울 상자가 x=35.5에서 멈춘다
+		c.FlipPad("T1_CeilingPad_Down", 33, 8, true);
+		global::IronGate t1Gate = c.IronGate("T1_Gate", 40.5f, 0f, 8, null);
+		c.Carve(35, -1, 1, 1);
+		c.LightReceiver("T1_Receiver", 35, -1, true, false, t1Gate);   // 바닥에 묻힌 받이(윗면 0)
+		c.Sign("Sign_T1", 8.5f, 0f, "첫째 시험. 거울 상자를 천장 끝까지 지켜라.\n빛이 받이에 닿으면 창살이 열린다.");
 
-		// ---- 시험 2: 톱날을 피해 튕겨라 (바닥 x 33..47, 윗면 0)
-		c.Checkpoint("Checkpoint_T2", 38.5f, 0f, "save_pinkmountain_ability_t2");
-		c.Fill(38, 10, 33, 6);        // 천장 y=10 (x 38..70)
-		c.Lava(48, -1, 13, 1);        // 턱 아래 용암 x 48..60
-		c.BouncePad("T2_Bounce_A", 43.5f, 0f);
-		c.Fill(46, 1, 7, 2);          // 턱 1 x 46..52, 윗면 3
-		c.BouncePad("T2_Bounce_B", 49.5f, 3f);
-		c.Fill(52, 4, 9, 2);          // 턱 2 x 52..60, 윗면 6(꽃 B에서 2.5칸)
-		FlowerSaws(c, "T2_Saw_A", 43.5f, 0f, 46f);
-		FlowerSaws(c, "T2_Saw_B", 49.5f, 3f, 52f);
-		c.Sign("Sign_T2", 35.5f, 0f, "둘째 시험. 톱날이 멀어질 때 꽃을 밟아라.");
+		// ---- 시험 2: 불꽃 길과 빛 (천장 y=12, x 42..75)
+		c.Checkpoint("Checkpoint_T2", 42.5f, 0f, "save_pinkmountain_ability_t2");
+		c.Fill(42, 12, 34, 4);
+		c.Fill(44, 0, 2, 2);          // 계단 윗면 2
+		c.Fill(46, 0, 2, 4);          // 계단 윗면 4
+		c.Fill(48, 0, 2, 6);          // 기둥 윗면 6
+		c.Fill(50, 6, 10, 1);         // 다리 x 50..59(밑면 6, 윗면 7)
+		c.Carve(54, 6, 2, 1);         // 다리 구멍 x 54..55
+		c.Fill(60, 0, 2, 5);          // 내려가는 계단 윗면 5
+		c.Fill(62, 0, 2, 3);          // 윗면 3
+		c.Fill(64, 0, 2, 1);          // 윗면 1
+		c.Cube("T2_Cube", 51.5f, 7f, false);
+		c.Fill(53, 2, 4, 1);          // 바위 x 53..56(밑면 2, 윗면 3), 다리와 3칸
+		c.Fireball("T2_Fire", 53.5f, 3.5f, true);
+		LaserEmitter t2Emitter = c.LightEmitter("T2_Emitter", 67, 0, 0f, false);
+		global::Beacon t2Brazier = c.HangingBeacon("T2_Brazier", 55f, 5f, null, null, 6.55f, 0f);
+		c.BeaconTargets(t2Brazier, t2Emitter);
+		c.RotatingMirror("T2_Mirror", 71, 0, false, true, false);   // '\': 바닥으로 엇나감. E로 '/'(위)
+		c.Fill(71, 7, 1, 5);          // 받이를 매단 기둥
+		global::IronGate t2Gate = c.IronGate("T2_Gate", 74.5f, 0f, 12, null);
+		c.LightReceiver("T2_Receiver", 71, 6, true, false, t2Gate);
+		c.Sign("Sign_T2", 43.5f, 0f, "둘째 시험. 화로가 빛 대포를 켠다.");
 
-		// ---- 시험 3: 모두 (바닥 x 61..66, 용암 x 67..90, 끝 단 x 91..96)
-		c.Checkpoint("Checkpoint_T3", 63.5f, 0f, "save_pinkmountain_ability_t3");
-		c.Fill(61, 8, 36, 8);         // 천장 y=8 (x 61..96, 내려오는 표시 x=93 뒤로 3칸 더)
-		c.Lava(67, -1, 24, 1);
-		c.FlipPad("T3_FloorPad", 62, -1, false);
-		c.FlipPad("T3_CeilingPad_Back", 61, 8, true);
-		c.Cube("T3_Cube", 64.5f, 0f, true);
-		c.Fill(70, 0, 2, 4);
-		c.Crusher("T3_Crusher_1", 71f, 4f, true);
-		c.Carve(75, 8, 3, 2);         // 천장 구멍 x 75..77
-		c.Barrier("T3_HoleBarrier", 74.5f, 9.5f, 0f, 4f);
-		c.ColorPlatform("T3_Bridge", 76.5f, 8.5f);
-		c.Fill(81, 0, 2, 4);
-		c.Crusher("T3_Crusher_2", 82f, 4f, true);
-		c.Carve(88, 8, 1, 1);         // 상자 홈
-		c.Fill(89, 7, 1, 1);          // 홈 뒤 천장 턱
-		c.Barrier("T3_Barrier", 88.5f, 9.5f, -90f, 10f);
-		c.FlipPad("T3_CeilingPad_Down", 93, 8, true);
-		c.Sign("Sign_T3", 65.5f, 0f, "셋째 시험. 상자를 끝까지 지켜라.");
+		// ---- 시험 3: 번짐과 빛 (천장 y=8, x 76..99)
+		c.Checkpoint("Checkpoint_T3", 76.5f, 0f, "save_pinkmountain_ability_t3");
+		c.Fill(76, 8, 24, 8);
+		c.Fill(76, 4, 1, 4);          // 빛 대포를 매단 기둥
+		c.LightEmitter("T3_Emitter", 76, 3, 0f, true);
+		c.GrayWall("T3_GrayWall", 82.5f, 3.5f);
+		c.Fill(88, 4, 1, 4);          // 받이를 매단 기둥
+		global::IronGate t3Gate = c.IronGate("T3_Gate", 90.5f, 0f, 8, null);
+		c.LightReceiver("T3_Receiver", 88, 3, true, false, t3Gate);
+		c.Fill(92, 3, 1, 5);
+		c.LightEmitter("T3_ShieldEmitter", 92, 2, 0f, true);   // 빛 y 2.5: 세운 색 발판이 낮아 번짐(코기 둘레 4칸)이 오래 닿는다
+		c.ColorPlatform("T3_Shield", 95f, 2.5f, 90f);   // 번짐 동안만 나타나 빛을 가린다(밑으로 코기가 지나간다)
+		global::ElectricBarrier t3Barrier = c.Barrier("T3_Barrier", 96.5f, -0.5f, 90f, 9f);
+		c.Fill(98, 3, 1, 5);
+		c.LightReceiver("T3_ShieldReceiver", 98, 2, false, false, t3Barrier);
+		c.Sign("Sign_T3", 78.5f, 0f, "셋째 시험. 회색 벽은 빛을 막는다. 색 발판도 나타나면 빛을 막는다.");
 
-		// ---- 시험 4: 불꽃 박자로 빛을 이어라 (x 97..126, 천장 y=9)
-		c.Checkpoint("Checkpoint_T4", 97.5f, 0f, "save_pinkmountain_ability_t4");
-		c.Fill(97, 9, 30, 7);         // 천장 y=9 (x 97..126)
-		LaserEmitter t4Emitter = c.LightEmitter("T4_Emitter", 99, 0, 0f, false);
-		c.Cube("T4_Cube", 102.5f, 0f, false);
-		c.Carve(105, -1, 2, 1);       // 상자를 떨어뜨릴 구덩이(빛줄기 밑으로)
-		c.Fill(111, 3, 3, 1);         // 떠 있는 바위 x 111..113, y=3(밑면 3, 윗면 4). 구덩이에서 뛰어나와 내려선 뒤에 바위 밑을 지나게 2칸 띄운다
-		c.Fireball("T4_Fire", 111.5f, 4.5f, true);
-		c.FireLever("T4_Lever", 112.5f, 5f, 0f, false, t4Emitter);
-		global::IronGate t4Gate = c.IronGate("T4_Gate", 118.5f, 0f, 9, null);
-		c.LightReceiver("T4_Receiver", 116, 0, false, false, t4Gate);
-		c.Sign("Sign_T4", 100.5f, 0f, "넷째 시험. 불꽃이 빛 대포를 켜고 끈다.\n빛이 받이에 닿는 동안 창살이 열린다.");
+		// ---- 시험 4: 불꽃 박자로 빛을 이어라 (x 100..129, 천장 y=9)
+		c.Checkpoint("Checkpoint_T4", 100.5f, 0f, "save_pinkmountain_ability_t4");
+		c.Fill(100, 9, 30, 7);        // 천장 y=9 (x 100..129)
+		LaserEmitter t4Emitter = c.LightEmitter("T4_Emitter", 102, 0, 0f, false);
+		c.Cube("T4_Cube", 105.5f, 0f, false);
+		c.Carve(108, -1, 2, 1);       // 상자를 떨어뜨릴 구덩이(빛줄기 밑으로)
+		c.Fill(114, 3, 3, 1);         // 떠 있는 바위 x 114..116, y=3(밑면 3, 윗면 4)
+		c.Fireball("T4_Fire", 114.5f, 4.5f, true);
+		c.FireLever("T4_Lever", 115.5f, 5f, 0f, false, t4Emitter);
+		global::IronGate t4Gate = c.IronGate("T4_Gate", 121.5f, 0f, 9, null);
+		c.LightReceiver("T4_Receiver", 119, 0, false, false, t4Gate);
+		c.Sign("Sign_T4", 103.5f, 0f, "넷째 시험. 불꽃이 빛 대포를 켜고 끈다.\n빛이 받이에 닿는 동안 창살이 열린다.");
 
 		// ---- 틈 문
-		c.Door("Door_ToRift", 124.5f, 0f, "PinkMountain_Rift", "Rift_1", null, null, "Ability_2");
+		c.Door("Door_ToRift", 127.5f, 0f, "PinkMountain_Rift", "Rift_1", null, null, "Ability_2");
 	}
 
 	/// <summary>
-	/// PinkMountain_Rift: 챕터 3 끝. 복습 구간 넷 + 틈(area_pinkmountain_restored) + 막은 뒤 열리는 허브 지름길(→ 허브 from_PinkMountain_C01).
-	/// - R1(x 6..24, 천장 y=7): 상자를 앞세워 쿵쿵이 둘 밑을 지나고 용암 구덩이를 뛰어넘는다. - R2(x 25..45): 꽃으로 턱 둘을 오르는데 둘째 꽃 위를 톱날이 오간다.
-	/// - R3(x 46..64, 천장 y=3): 상자를 앞세워 쿵쿵이 굴을 지난다.
-	/// - R4(x 68..88, 천장 y=8, progress.md 3-76장): 빛 대포(x=73, 선반 밑)가 쏘는 빛이 받이(x=84)에 닿는 동안 전기벽(x=86)이 켜져 있다.
-	///   선반(x 68..73, 윗면 2) 위의 상자를 밀어 떨어뜨려 빛줄기를 가리면 전기벽이 꺼진다. 선반 위 바위(x 69..71, y=5)를 도는 불꽃 때문에 선반에서는 뛰면 안 된다.
+	/// PinkMountain_Rift: 챕터 3 끝. 불꽃과 빛 복습 구간 셋 + 틈(area_pinkmountain_restored) + 막은 뒤 열리는 허브 지름길(→ 허브 from_PinkMountain_C01). progress.md 3-77장.
+	/// - R1(x 6..30, 천장 y=7): 불꽃이 도는 바위(x 10..14) 밑의 용암 구덩이(x 11..12)를 불꽃이 밑면에 없을 때 뛰고, 불꽃이 레버를 칠 때마다 열리는 쇠창살(x=26)을 지난다.
+	/// - R2(x 31..52, 천장 y=7): 바닥 빛 대포(x=32)의 빛을 거울 상자('/', x=35)가 위로 꺾는다. 턱(x=45)까지 밀면 꺾인 빛이 받이(x=44, y=6)에 닿아 쇠창살(x=49)이 열린다.
+	/// - R3(x 53..73, 천장 y=8, 3-76장의 R4): 빛 대포(x=58, 선반 밑)가 쏘는 빛이 받이(x=69)에 닿는 동안 전기벽(x=71)이 켜져 있다.
+	///   선반(x 53..58, 윗면 2) 위의 상자를 밀어 떨어뜨려 빛줄기를 가리면 전기벽이 꺼진다. 선반 위 바위(x 54..56, y=5)를 도는 불꽃 때문에 선반에서는 뛰면 안 된다.
 	/// </summary>
 	private static void BuildMountainRift(Ctx c)
 	{
-		c.Setup(100, 14, "분홍 산맥의 틈");
+		c.Setup(92, 14, "분홍 산맥의 틈");
 		c.Spawn(4.5f, 0f);
 		c.Door("Door_ToAbility", 2.5f, 0f, "PinkMountain_Ability", "Ability_2", null, null, "Rift_1");
 
-		// R1: 상자를 앞세워 쿵쿵이 둘을 지나고(상자가 지나는 길에는 구덩이가 없다) 끝의 구덩이를 뛰어넘는다.
-		c.Fill(6, 7, 19, 7);          // 천장 y=7 (x 6..24)
-		c.Cube("R1_Cube", 8.5f, 0f, false);
-		c.Crusher("R1_Crusher_1", 13f, 7f);
-		c.Crusher("R1_Crusher_2", 19f, 7f);
-		c.Lava(22, -1, 2, 1);
-		c.Checkpoint("Checkpoint_A", 25.5f, 0f, "save_pinkmountain_rift_a");
+		// R1: 불꽃 밑 구덩이와 박자 쇠창살
+		c.Fill(6, 7, 25, 7);          // 천장 y=7 (x 6..30)
+		c.Fill(10, 3, 5, 1);          // 바위 x 10..14(밑면 3)
+		c.Lava(11, -1, 2, 1);         // 구덩이 x 11..12
+		c.Fireball("R1_Fire_Pit", 10.5f, 4.5f, true);
+		c.Fill(19, 3, 4, 1);          // 바위 x 19..22
+		c.Fireball("R1_Fire_Gate", 19.5f, 4.5f, true);
+		global::IronGate r1Gate = c.IronGate("R1_Gate", 26.5f, 0f, 7, null);
+		c.FireLever("R1_Lever", 21.5f, 5f, 0f, false, r1Gate);
+		c.Checkpoint("Checkpoint_A", 29.5f, 0f, "save_pinkmountain_rift_a");
 
-		// R2
-		c.BouncePad("R2_Bounce_A", 28.5f, 0f);
-		c.Lava(32, -1, 14, 1);        // x 32..45
-		c.Fill(31, 1, 7, 2);          // 턱 1 x 31..37, 윗면 3
-		c.BouncePad("R2_Bounce_B", 34.5f, 3f);
-		c.Fill(37, 4, 9, 2);          // 턱 2 x 37..45, 윗면 6(꽃 B에서 2.5칸)
-		FlowerSaws(c, "R2_Saw", 34.5f, 3f, 37f);
-		c.Checkpoint("Checkpoint_B", 48.5f, 0f, "save_pinkmountain_rift_b");
+		// R2: 거울 상자로 빛을 위로 꺾는다
+		c.Fill(31, 7, 22, 7);         // 천장 y=7 (x 31..52)
+		c.LightEmitter("R2_Emitter", 32, 0, 0f, true);
+		c.MirrorCube("R2_Cube", 35.5f, 0f, false, true);
+		c.Fill(45, 0, 1, 1);          // 턱: 거울 상자가 x=44.5에서 멈춘다
+		global::IronGate r2Gate = c.IronGate("R2_Gate", 49.5f, 0f, 7, null);
+		c.LightReceiver("R2_Receiver", 44, 6, false, false, r2Gate);
+		c.Checkpoint("Checkpoint_B", 51.5f, 0f, "save_pinkmountain_rift_b");
 
-		// R3
-		c.Cube("R3_Cube", 50.5f, 0f, false);
-		c.Fill(52, 3, 13, 11);        // 낮은 굴 천장 x 52..64, y=3
-		c.Crusher("R3_Crusher_1", 56f, 3f);
-		c.Crusher("R3_Crusher_2", 61f, 3f);
-		c.Checkpoint("Checkpoint_C", 66.5f, 0f, "save_pinkmountain_rift_c");
+		// R3: 상자로 빛을 가려 전기벽을 끈다(받이에 빛이 닿는 동안 전기벽이 켜진다).
+		c.Fill(53, 8, 21, 6);         // 천장 y=8 (x 53..73)
+		c.Fill(53, 1, 6, 1);          // 선반 x 53..58, y=1(밑면 1, 윗면 2). 밑으로 코기가 지나간다
+		c.Cube("R3_Cube", 55.5f, 2f, false);
+		c.Fill(54, 5, 3, 1);          // 떠 있는 바위 x 54..56, y=5(밑면 5, 윗면 6). 선반에서 뛰면 불꽃에 닿는다
+		c.Fireball("R3_Fire", 54.5f, 6.5f, true);
+		c.LightEmitter("R3_Emitter", 58, 0, 0f, true);
+		global::ElectricBarrier r3Barrier = c.Barrier("R3_Barrier", 71.5f, -0.5f, 90f, 9f);
+		c.LightReceiver("R3_Receiver", 69, 0, false, false, r3Barrier);
+		c.Checkpoint("Checkpoint_C", 74.5f, 0f, "save_pinkmountain_rift_c");
 
-		// R4: 상자로 빛을 가려 전기벽을 끈다(받이에 빛이 닿는 동안 전기벽이 켜진다).
-		c.Fill(68, 8, 21, 6);         // 천장 y=8 (x 68..88)
-		c.Fill(68, 1, 6, 1);          // 선반 x 68..73, y=1(밑면 1, 윗면 2). 밑으로 코기가 지나간다
-		c.Cube("R4_Cube", 70.5f, 2f, false);
-		c.Fill(69, 5, 3, 1);          // 떠 있는 바위 x 69..71, y=5(밑면 5, 윗면 6). 선반에서 뛰면 불꽃에 닿는다
-		c.Fireball("R4_Fire", 69.5f, 6.5f, true);
-		c.LightEmitter("R4_Emitter", 73, 0, 0f, true);
-		global::ElectricBarrier r4Barrier = c.Barrier("R4_Barrier", 86.5f, -0.5f, 90f, 9f);
-		c.LightReceiver("R4_Receiver", 84, 0, false, false, r4Barrier);
-		c.Checkpoint("Checkpoint_D", 89.5f, 0f, "save_pinkmountain_rift_d");
-
-		c.RiftPlug(92.5f, FlagIds.AreaPinkMountainRestored);
-		c.Door("Door_ToHub_Shortcut", 97.5f, 0f, "Hub_Village", "from_PinkMountain_C01", FlagIds.AreaPinkMountainRestored, "아직 열리지 않는다", "Rift_2");
+		c.RiftPlug(82.5f, FlagIds.AreaPinkMountainRestored);
+		c.Door("Door_ToHub_Shortcut", 88.5f, 0f, "Hub_Village", "from_PinkMountain_C01", FlagIds.AreaPinkMountainRestored, "아직 열리지 않는다", "Rift_2");
 		c.Sign("Sign_Rift", 1f, 0f, "(임시) 분홍 산맥의 틈. 배운 것을 모두 써서 건너라.");
 	}
 

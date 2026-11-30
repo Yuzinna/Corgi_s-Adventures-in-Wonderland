@@ -4,6 +4,8 @@ Generates the pixel art for the light-beam devices and the beacon (분홍 산맥
   - light beam (빛줄기, Laser): a warm gold beam, tiled along x. Gold so it never reads as the cyan electric barrier.
   - light receiver (빛 받이, LaserReceiver): an iron frame holding a pink crystal that turns gold while a beam hits it.
   - beacon (봉화, Beacon): an iron brazier with logs. Standing (on a tripod) and hanging (basket + chain).
+  - mirrors (LaserMirror): the rotating mirror (회전 거울) is an iron ring that stays put plus a silver plate drawn as '/'
+    that the game turns 90 degrees at a time; the mirror cube (거울 상자) gets a thinner '/' plate laid over the cube sprite.
 Pure Python (no Pillow), re-uses the Canvas / PNG writer of make_color_props.py.
 16 px per unit, hard pixels, light from the upper left. Iron and brass match the pressure plate and the iron gate.
 
@@ -14,6 +16,9 @@ Output (transparent PNGs) in <output_dir>:
   beacon_unlit.png, beacon_lit_0..2.png               16x24  pivot bottom-centre (stands on the floor top)
   beacon_hang_unlit.png, beacon_hang_lit_0..2.png     16x16  pivot centre (basket; the chain hangs above it)
   beacon_chain.png                                    16x16  pivot centre, tiles along y
+  mirror_frame.png                                    16x16  pivot centre (rotating mirror ring, does not turn)
+  mirror_plate.png                                    16x16  pivot centre ('/' plate; rotated -90 for '')
+  mirror_cube_plate.png                               16x16  pivot centre ('/' plate over a cube, inside its 1 px rim)
 
 Usage:  python -B make_light_beam.py <output_dir> [preview_png]
   preview_png (optional) is a 4x sheet of every sprite; keep it outside Assets/.
@@ -50,6 +55,10 @@ WOOD_HI = (0xA8, 0x6A, 0x3C, 255)
 WOOD = (0x7A, 0x46, 0x26, 255)
 WOOD_DARK = (0x4A, 0x28, 0x18, 255)
 ASH = (0x5C, 0x52, 0x58, 255)
+
+SILVER_WHITE = (0xF6, 0xFB, 0xFF, 255)  # mirror glass: cold silver so it reads apart from the gold beam
+SILVER = (0xB4, 0xC8, 0xD6, 255)
+SILVER_DARK = (0x6A, 0x80, 0x92, 255)
 
 FIRE_WHITE = (0xFF, 0xF4, 0xC8, 255)
 FIRE_YELLOW = (0xFF, 0xD2, 0x3C, 255)
@@ -270,6 +279,59 @@ def make_chain():
 
 # ------------------------------------------------------------------ preview / main
 
+# ------------------------------------------------------------------ mirrors
+
+def make_mirror_frame():
+    """Iron ring (outer radius 8, inner 6) with brass bolts at the four diagonals and a dark back plate inside."""
+    c = Canvas(16, 16)
+    cx = cy = 7.5
+    for y in range(16):
+        for x in range(16):
+            d = ((x - cx) ** 2 + (y - cy) ** 2) ** 0.5
+            if d > 7.9:
+                continue
+            if d > 7.0:
+                c.set(x, y, OUT)
+            elif d > 6.0:
+                lit = (x - cx) + (y - cy) < 0          # light from the upper left
+                c.set(x, y, IRON_HI if lit else IRON_DARK)
+            elif d > 5.3:
+                c.set(x, y, OUT)
+            else:
+                c.set(x, y, IRON_DEEP)
+    for x, y in ((2, 2), (13, 2), (2, 13), (13, 13)):
+        c.set(x, y, BRASS)
+    c.set(2, 2, BRASS_HI)
+    return c
+
+
+def diagonal_plate(c, lo, hi, bands):
+    """'/' plate: pixels where x + y falls in the bands (outer outline, glass rows...), clipped to [lo, hi]."""
+    base = 15
+    for y in range(lo, hi + 1):
+        for x in range(lo, hi + 1):
+            k = x + y - base
+            if k in bands:
+                c.set(x, y, bands[k])
+
+
+def make_mirror_plate():
+    c = Canvas(16, 16)
+    diagonal_plate(c, 1, 14, {-2: OUT, -1: SILVER_WHITE, 0: SILVER, 1: SILVER_DARK, 2: OUT})
+    # brass end caps and the centre pivot
+    for x, y in ((1, 13), (2, 14), (1, 14), (13, 1), (14, 2), (14, 1)):
+        c.set(x, y, BRASS_DARK)
+    c.set(7, 8, BRASS)
+    c.set(8, 7, BRASS_HI)
+    return c
+
+
+def make_mirror_cube_plate():
+    c = Canvas(16, 16)
+    diagonal_plate(c, 2, 13, {-1: OUT, 0: SILVER_WHITE, 1: SILVER, 2: OUT})
+    return c
+
+
 def preview(path, sprites):
     scale = 4
     gap = 4
@@ -313,6 +375,9 @@ def main():
         "beacon_hang_lit_1": make_hanging(True, 1),
         "beacon_hang_lit_2": make_hanging(True, 2),
         "beacon_chain": make_chain(),
+        "mirror_frame": make_mirror_frame(),
+        "mirror_plate": make_mirror_plate(),
+        "mirror_cube_plate": make_mirror_cube_plate(),
     }
     for name, canvas in sprites.items():
         write_png(os.path.join(out_dir, name + ".png"), canvas)

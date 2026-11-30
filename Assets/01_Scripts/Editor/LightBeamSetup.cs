@@ -13,6 +13,11 @@ using UnityEngine.Rendering.Universal;
 /// - LightReceiver(빛 받이, <see cref="LaserReceiver"/>): 1칸 단단한 블록.
 /// - Beacon(서 있는 봉화)과 Beacon_Hanging(매달린 봉화, 사슬과 내리기), <see cref="Beacon"/>.
 /// 다시 실행하면 프리팹을 처음부터 다시 만든다(프리팹에 손으로 한 수정은 사라진다). 씬에 놓은 인스턴스는 연결이 유지된다.
+///
+/// 거울은 따로 메뉴 Corgi/Setup Light Mirrors로 만든다(위 장치를 다시 만들지 않는다):
+/// - RotatingMirror(회전 거울, <see cref="RotatingMirror"/> + <see cref="LaserMirror"/>): 1칸 트리거(Interactable). 틀은 그대로, 자식 Plate가 돈다.
+/// - MirrorCube_Follow / MirrorCube_Fixed(거울 상자): 반전을 따르는 상자(inverseOnCube)와 따르지 않는 상자(InverseOffcube)의 변형에
+///   <see cref="LaserMirror"/>와 '/' 거울판 그림(자식 MirrorPlate)을 더했다. '\'는 놓은 뒤 Is Slash를 끄고 거울판을 -90도 돌린다.
 /// </summary>
 public static class LightBeamSetup
 {
@@ -29,6 +34,12 @@ public static class LightBeamSetup
 	private const string IgniteSoundPath = "Assets/02_Resources/Ninja Adventure - Asset Pack/Sounds/Game/Fire.wav";
 	private const string ReceiverOnSoundPath = "Assets/02_Resources/Audio/SE/Portal/power_up_2.wav";
 	private const string ReceiverOffSoundPath = "Assets/04_Prefabs/Prefabs/Puzzle/Switch/Sounds/power_down_2.wav";
+	private const string MirrorSoundPath = "Assets/02_Resources/Audio/SE/Mirror/glass click.mp3";
+	private const string FollowCubePath = "Assets/04_Prefabs/Prefabs/Puzzle/Cube/inverseOnCube.prefab";
+	private const string FixedCubePath = "Assets/04_Prefabs/Prefabs/Puzzle/Cube/InverseOffcube.prefab";
+	public const string RotatingMirrorPath = PrefabFolder + "/RotatingMirror.prefab";
+	public const string MirrorCubeFollowPath = PrefabFolder + "/MirrorCube_Follow.prefab";
+	public const string MirrorCubeFixedPath = PrefabFolder + "/MirrorCube_Fixed.prefab";
 	private const float PixelsPerUnit = 16f;
 
 	[MenuItem("Corgi/Setup Light Beam Devices")]
@@ -58,6 +69,111 @@ public static class LightBeamSetup
 		BuildBeacon(true);
 		AssetDatabase.SaveAssets();
 		Debug.Log($"[LightBeamSetup] 프리팹을 만들었습니다: {PrefabFolder}");
+	}
+
+	[MenuItem("Corgi/Setup Light Mirrors")]
+	public static void SetupMirrors()
+	{
+		ConfigureImporters();
+		if (LoadSprite("mirror_frame") == null || LoadSprite("mirror_plate") == null || LoadSprite("mirror_cube_plate") == null)
+		{
+			Debug.LogError($"[LightBeamSetup] 거울 그림을 찾지 못했습니다: {SpriteFolder} (python -B Tools/sprite_gen/make_light_beam.py {SpriteFolder} 로 생성)");
+			return;
+		}
+
+		if (!AssetDatabase.IsValidFolder(PrefabFolder))
+		{
+			AssetDatabase.CreateFolder("Assets/04_Prefabs/Prefabs/Puzzle", "LightBeam");
+		}
+
+		BuildRotatingMirror();
+		BuildMirrorCube(FollowCubePath, MirrorCubeFollowPath, "MirrorCube_Follow");
+		BuildMirrorCube(FixedCubePath, MirrorCubeFixedPath, "MirrorCube_Fixed");
+		AssetDatabase.SaveAssets();
+		Debug.Log($"[LightBeamSetup] 거울 프리팹을 만들었습니다: {PrefabFolder}");
+	}
+
+	// ---- 회전 거울: 틀(루트, 돌지 않음) + 거울판(자식 Plate, '/'로 그림)
+
+	private static void BuildRotatingMirror()
+	{
+		GameObject root = new GameObject("RotatingMirror");
+		try
+		{
+			root.layer = LayerMask.NameToLayer("Interactable");
+			SpriteRenderer frame = root.AddComponent<SpriteRenderer>();
+			frame.sprite = LoadSprite("mirror_frame");
+			frame.sharedMaterial = AssetDatabase.LoadAssetAtPath<Material>(LitMaterialPath);
+			frame.sortingOrder = 3;
+
+			// 1칸 트리거: 빛줄기는 멈춰 대각선에서 꺾이고(Laser.StopsBeam), 코기와 상자는 지나가며, 불꽃이 지나가면 닿는다.
+			BoxCollider2D box = root.AddComponent<BoxCollider2D>();
+			box.isTrigger = true;
+			box.size = Vector2.one;
+
+			GameObject plateGo = new GameObject("Plate");
+			plateGo.layer = root.layer;
+			plateGo.transform.SetParent(root.transform, false);
+			SpriteRenderer plate = plateGo.AddComponent<SpriteRenderer>();
+			plate.sprite = LoadSprite("mirror_plate");
+			plate.sharedMaterial = AssetDatabase.LoadAssetAtPath<Material>(LitMaterialPath);
+			plate.sortingOrder = 4;
+
+			LaserMirror mirror = root.AddComponent<LaserMirror>();
+			mirror.IsSlash = true;
+
+			RotatingMirror rotating = root.AddComponent<RotatingMirror>();
+			SerializedObject so = new SerializedObject(rotating);
+			so.FindProperty("plate").objectReferenceValue = plateGo.transform;
+			so.FindProperty("rotateSfx").objectReferenceValue = AssetDatabase.LoadAssetAtPath<AudioClip>(MirrorSoundPath);
+			so.ApplyModifiedPropertiesWithoutUndo();
+
+			PrefabUtility.SaveAsPrefabAsset(root, RotatingMirrorPath);
+		}
+		finally
+		{
+			Object.DestroyImmediate(root);
+		}
+	}
+
+	// ---- 거울 상자: 상자 프리팹의 변형 + LaserMirror + 거울판 그림
+
+	private static void BuildMirrorCube(string basePath, string path, string name)
+	{
+		GameObject basePrefab = AssetDatabase.LoadAssetAtPath<GameObject>(basePath);
+		if (basePrefab == null)
+		{
+			Debug.LogError("[LightBeamSetup] 상자 프리팹이 없습니다: " + basePath);
+			return;
+		}
+
+		GameObject instance = (GameObject)PrefabUtility.InstantiatePrefab(basePrefab);
+		try
+		{
+			instance.name = name;
+			instance.transform.localPosition = Vector3.zero;
+			SpriteRenderer cubeRenderer = instance.GetComponent<SpriteRenderer>();
+
+			GameObject plateGo = new GameObject("MirrorPlate");
+			plateGo.transform.SetParent(instance.transform, false);
+			SpriteRenderer plate = plateGo.AddComponent<SpriteRenderer>();
+			plate.sprite = LoadSprite("mirror_cube_plate");
+			if (cubeRenderer != null)
+			{
+				plate.sharedMaterial = cubeRenderer.sharedMaterial;
+				plate.sortingLayerID = cubeRenderer.sortingLayerID;
+				plate.sortingOrder = cubeRenderer.sortingOrder + 1;
+			}
+
+			LaserMirror mirror = instance.AddComponent<LaserMirror>();
+			mirror.IsSlash = true;
+
+			PrefabUtility.SaveAsPrefabAsset(instance, path);
+		}
+		finally
+		{
+			Object.DestroyImmediate(instance);
+		}
 	}
 
 	// ---- 빛줄기: 옛 레이저의 변형(반사 토막도 이 변형으로 만든다)

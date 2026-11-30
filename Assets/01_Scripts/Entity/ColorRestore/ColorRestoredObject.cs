@@ -98,6 +98,14 @@ public class ColorRestoredObject : MonoBehaviour
 		SetColliders(false);
 		_solid = false;
 		ApplyVisual(mode == ColorMode.GrayOnly ? 1f : 0f);
+
+		// 단, 회색에서 단단한 것(회색 벽)은 지금 색이 없으면 바로 단단해진다. 첫 Update보다 먼저 도는 물리(빛줄기, 전기벽)가
+		// 방을 불러온 순간 벽을 지나가 한 번 닿으면 계속 켜지는 빛 받이를 켜 버리지 않게 한다(progress.md 3-77장).
+		if (mode == ColorMode.GrayOnly && Application.isPlaying
+			&& 1f - ColorWorld.AmountAt(transform.position) > solidThreshold && TryBecomeSolid())
+		{
+			_solid = true;
+		}
 	}
 
 	private void OnEnable()

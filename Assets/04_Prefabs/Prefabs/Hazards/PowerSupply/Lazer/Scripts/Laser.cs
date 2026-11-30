@@ -8,6 +8,7 @@ using UnityEngine;
 /// 탐험형 방(RoomInfo가 있는 방)에서는 ① 표지판, 레버, 문 같은 상호작용 트리거를 지나간다(거울, 포탈, 스위치, 빔을 받는 대상과 단단한 것에서만 멈춘다)
 /// ② 색이 닿지 않은 포탈은 빔을 넘기지 않는다(<see cref="Portal.IsColorReady"/>, 사람이 지나가는 규칙과 같다)
 /// ③ 빔을 받는 대상은 자식 콜라이더에 맞아도 찾는다. RoomInfo가 없는 기존 맵(Last/)은 예전 그대로다.
+/// ④ 거울(<see cref="LaserMirror"/>: 회전 거울, 거울 상자)에서는 거울 칸의 대각선까지 들어가 직각으로 꺾인다(다음 토막은 그 거울을 무시하고 시작한다).
 /// 새 방에서는 빛 대포(<see cref="LaserEmitter"/>)가 켜고 끈다. 옛 바닥 스위치(<see cref="LaserSwitch"/>)는 Last/ 맵용이다.
 /// </summary>
 public class Laser : MonoBehaviour
@@ -46,6 +47,9 @@ public class Laser : MonoBehaviour
 	// 탐험형 방에서 빔이 지나는 것을 모두 모아 멈출 것을 고르는 데 쓴다(매번 새로 만들지 않는다).
 	private readonly List<RaycastHit2D> beamHits = new List<RaycastHit2D>(16);
 	private ContactFilter2D beamFilter;
+
+	// 탐험형 방: 이 토막이 시작된 거울. 시작점이 그 거울 안(대각선)이라 거울 자신은 무시한다.
+	private LaserMirror sourceMirror;
 
 	private void Awake()
 	{
@@ -103,6 +107,9 @@ public class Laser : MonoBehaviour
 			pushableMask);
 
 		// 포대와 큐브가 겹쳐 시작점이 큐브 안에 있는 경우도 즉시 차단합니다.
+		// 단, 거울 상자에서 꺾여 시작한 토막은 그 상자 안에서 시작하므로 그 상자는 막지 않는다.
+		if (sourceOverlappingCube != null && IsSourceMirror(sourceOverlappingCube))
+			sourceOverlappingCube = null;
 		bool isBlockedAtSource = sourceOverlappingCube != null;
 		RaycastHit2D ray = isBlockedAtSource ? default : CastBeam(castSize);
 		Collider2D hitCollider = isBlockedAtSource ? sourceOverlappingCube : ray.collider;
@@ -110,6 +117,23 @@ public class Laser : MonoBehaviour
 		float dist = hitCollider != null ? ray.distance : maxDist;
 		if (isBlockedAtSource)
 			dist = 0f;
+
+		// 탐험형 방의 거울: 빔은 거울 칸의 대각선까지 들어가 꺾인다. 가장자리에 닿으면(bendDir = 0) 멈춘다.
+		LaserMirror hitMirror = null;
+		Vector2 bendDir = Vector2.zero;
+		if (!isBlockedAtSource && hitCollider != null && RoomInfo.Current != null)
+		{
+			hitMirror = hitCollider.GetComponentInParent<LaserMirror>();
+			if (hitMirror != null && hitMirror.TryReflect(transform.position, transform.right, out Vector2 bendPoint, out bendDir))
+			{
+				hitPoint = bendPoint;
+				dist = Vector2.Distance(transform.position, bendPoint);
+			}
+			else
+			{
+				bendDir = Vector2.zero;
+			}
+		}
 
 		sr.size = new Vector2(dist, sr.size.y);
 		bc.size = new Vector2(dist, bc.size.y);
@@ -127,8 +151,28 @@ public class Laser : MonoBehaviour
 				if (!hitSpark.isPlaying) hitSpark.Play(); // 멈춰있다면 재생
 			}
 
+			// 0. 탐험형 방의 거울(LaserMirror)에 맞았을 때: 대각선에서 직각으로 꺾인 다음 토막
+			if (hitMirror != null)
+			{
+				if (bendDir != Vector2.zero && bounce < maxBounce)
+				{
+					if (nextLaser == null)
+					{
+						nextLaser = Instantiate(prefab);
+						nextLaser.bounce = this.bounce + 1;
+					}
+					nextLaser.sourceMirror = hitMirror;
+					nextLaser.gameObject.SetActive(true);
+					nextLaser.transform.position = hitPoint;
+					nextLaser.transform.rotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(bendDir.y, bendDir.x) * Mathf.Rad2Deg);
+				}
+				else if (nextLaser != null)
+				{
+					nextLaser.gameObject.SetActive(false);
+				}
+			}
 			// 1. 거울에 맞았을 때
-			if (hitCollider.CompareTag("Mirror"))
+			else if (hitCollider.CompareTag("Mirror"))
 			{
 				// [반사 계산]
 				Vector2 inDir = transform.right;
@@ -147,6 +191,7 @@ public class Laser : MonoBehaviour
 						nextLaser = Instantiate(prefab);
 						nextLaser.bounce = this.bounce + 1;
 					}
+					nextLaser.sourceMirror = null;
 					nextLaser.gameObject.SetActive(true);
 					nextLaser.transform.position = hitPoint + (refDir * 0.05f);
 					nextLaser.transform.right = refDir;
@@ -167,6 +212,7 @@ public class Laser : MonoBehaviour
 							nextLaser = Instantiate(prefab);
 							nextLaser.bounce = this.bounce + 1;
 						}
+						nextLaser.sourceMirror = null;
 						nextLaser.gameObject.SetActive(true);
 
 						// 1. 위치: 반대편 포탈 위치에서, '원래 날아가던 방향'으로 살짝 띄워서 생성
@@ -256,7 +302,7 @@ public class Laser : MonoBehaviour
 		for (int i = 0; i < count; i++)
 		{
 			RaycastHit2D hit = beamHits[i];
-			if (hit.collider == null || !StopsBeam(hit.collider))
+			if (hit.collider == null || !StopsBeam(hit.collider) || IsSourceMirror(hit.collider))
 			{
 				continue;
 			}
@@ -291,7 +337,14 @@ public class Laser : MonoBehaviour
 			return true;
 		}
 
-		return col.CompareTag("Mirror") || col.CompareTag("Portal") || col.CompareTag("Switch") || col.GetComponentInParent<ILaserTarget>() != null;
+		return col.CompareTag("Mirror") || col.CompareTag("Portal") || col.CompareTag("Switch")
+			|| col.GetComponentInParent<ILaserTarget>() != null || col.GetComponentInParent<LaserMirror>() != null;
+	}
+
+	/// <summary>이 토막이 시작된 거울(또는 그 거울의 자식 콜라이더)인지. 그 거울은 빔을 막지 않는다.</summary>
+	private bool IsSourceMirror(Collider2D col)
+	{
+		return sourceMirror != null && col.GetComponentInParent<LaserMirror>() == sourceMirror;
 	}
 
 	public void TurnOffSequence()

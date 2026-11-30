@@ -5,7 +5,8 @@ using UnityEngine;
 /// 불꽃. 지형(Ground)과 상자(Pushable)의 겉면을 한 방향으로 따라 돈다. 코기에 닿으면 죽이고,
 /// 불로 누를 수 있는 것(<see cref="IFireActivatable"/>: 레버 PowerSwitch, 옛 반중력 스위치, 봉화 Beacon)에 닿을 때마다 한 번씩 누른다(레버는 켜고 끄기를 번갈아).
 /// 떠 있는 바위처럼 닫힌 겉면을 돌게 놓는다(바닥에 붙은 겉면은 방 전체를 돈다).
-/// 탐험형 방(RoomInfo가 있는 방)에서는 타던 면이 사라져(상자가 밀려나거나 회색 벽이 사라져) <see cref="lostRespawnSeconds"/> 동안 아무 면도 못 찾으면
+/// 탐험형 방(RoomInfo가 있는 방)에서는 타던 면이 사라져(상자가 밀려나거나 회색 벽이 사라져) <see cref="lostRespawnSeconds"/> 동안 아무 면도 못 찾거나
+/// 떨어진 상자에 덮여 단단한 것 속에 묻히면
 /// 처음 자리에서 다시 시작한다(허공으로 날아가 방을 떠돌지 않게). RoomInfo가 없는 기존 맵(Last/)은 예전 그대로다.
 /// </summary>
 [RequireComponent(typeof(Collider2D))]
@@ -50,6 +51,8 @@ public class SurfaceCrawler : MonoBehaviour
 	private Vector3 _homePosition;
 	private Quaternion _homeRotation;
 	private float _lostTime;
+	private UnityEngine.Tilemaps.Tilemap[] _surfaceTilemaps;
+	private static readonly List<Collider2D> s_pointHits = new List<Collider2D>(4);
 
 	private void Awake()
 	{
@@ -128,6 +131,12 @@ public class SurfaceCrawler : MonoBehaviour
 					foundSurface = false;
 				}
 			}
+		}
+
+		// 탐험형 방: 떨어진 상자가 불꽃을 덮는 식으로 불꽃이 단단한 것 속에 묻히면 길을 잃은 것으로 본다(처음 자리에서 다시 돈다).
+		if (foundSurface && RoomInfo.Current != null && IsEmbedded())
+		{
+			foundSurface = false;
 		}
 
 		if (foundSurface)
@@ -247,6 +256,43 @@ public class SurfaceCrawler : MonoBehaviour
 		}
 
 		_activeSwitches.Clear();
+	}
+
+	/// <summary>
+	/// 불꽃 가운데가 탈 수 있는 면 속에 있는지. 지형은 합친 충돌이 속이 빈 외곽선이라 점 검사가 안 걸려서 그 칸의 타일로 보고,
+	/// 상자와 블록(단단한 콜라이더)은 점 검사로 본다.
+	/// </summary>
+	private bool IsEmbedded()
+	{
+		Vector3 p = transform.position;
+		if (_surfaceTilemaps == null)
+		{
+			List<UnityEngine.Tilemaps.Tilemap> found = new List<UnityEngine.Tilemaps.Tilemap>();
+			foreach (UnityEngine.Tilemaps.TilemapCollider2D tc in FindObjectsByType<UnityEngine.Tilemaps.TilemapCollider2D>(FindObjectsSortMode.None))
+			{
+				UnityEngine.Tilemaps.Tilemap tilemap = tc.GetComponent<UnityEngine.Tilemaps.Tilemap>();
+				if (tilemap != null && ((1 << tc.gameObject.layer) & surfaceLayer.value) != 0)
+				{
+					found.Add(tilemap);
+				}
+			}
+
+			_surfaceTilemaps = found.ToArray();
+		}
+
+		foreach (UnityEngine.Tilemaps.Tilemap tilemap in _surfaceTilemaps)
+		{
+			if (tilemap != null && tilemap.HasTile(tilemap.WorldToCell(p)))
+			{
+				return true;
+			}
+		}
+
+		ContactFilter2D filter = new ContactFilter2D();
+		filter.SetLayerMask(surfaceLayer);
+		filter.useTriggers = false;
+		s_pointHits.Clear();
+		return Physics2D.OverlapPoint(p, filter, s_pointHits) > 0;
 	}
 
 	private void KillAndRespawnPlayer(GameObject player)

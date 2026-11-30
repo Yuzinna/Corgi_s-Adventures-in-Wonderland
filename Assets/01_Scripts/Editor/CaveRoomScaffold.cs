@@ -1963,6 +1963,50 @@ public static partial class CaveRoomScaffold
 			return receiver;
 		}
 
+		/// <summary>
+		/// 회전 거울(1칸 트리거, 코기와 상자는 지나간다). cell은 칸(왼쪽 아래), slash면 '/'(오른쪽으로 오던 빛이 위로), 아니면 '\'.
+		/// playerCanRotate면 E로, fireRotates면 불꽃이 지날 때마다 돈다. 레버나 발판의 대상으로 넣으면 전원이 들어온 동안 반대 모양이다.
+		/// </summary>
+		public global::RotatingMirror RotatingMirror(string name, int cellX, int cellY, bool slash, bool playerCanRotate, bool fireRotates)
+		{
+			GameObject go = Place(LightBeamSetup.RotatingMirrorPath, name, _puzzle, new Vector2(cellX + 0.5f, cellY + 0.5f));
+			if (go == null)
+			{
+				return null;
+			}
+
+			SetMirrorShape(go, slash, "Plate");
+			global::RotatingMirror rotating = go.GetComponent<global::RotatingMirror>();
+			SerializedObject so = new SerializedObject(rotating);
+			so.FindProperty("playerCanRotate").boolValue = playerCanRotate;
+			so.FindProperty("fireRotates").boolValue = fireRotates;
+			so.ApplyModifiedPropertiesWithoutUndo();
+			return rotating;
+		}
+
+		/// <summary>거울 상자(밀 수 있는 상자에 양면 거울). followsGravity면 반전을 따르는 상자. slash면 '/', 아니면 '\'. 불꽃은 다른 상자처럼 겉면을 탄다.</summary>
+		public void MirrorCube(string name, float x, float floorTop, bool followsGravity, bool slash)
+		{
+			GameObject go = Place(followsGravity ? LightBeamSetup.MirrorCubeFollowPath : LightBeamSetup.MirrorCubeFixedPath, name, _puzzle, new Vector2(x, floorTop + 0.5f));
+			if (go != null)
+			{
+				SetMirrorShape(go, slash, "MirrorPlate");
+			}
+		}
+
+		private static void SetMirrorShape(GameObject go, bool slash, string plateName)
+		{
+			LaserMirror mirror = go.GetComponent<LaserMirror>();
+			SerializedObject so = new SerializedObject(mirror);
+			so.FindProperty("slash").boolValue = slash;
+			so.ApplyModifiedPropertiesWithoutUndo();
+			Transform plate = go.transform.Find(plateName);
+			if (plate != null)
+			{
+				plate.localRotation = Quaternion.Euler(0f, 0f, slash ? 0f : -90f);
+			}
+		}
+
 		/// <summary>서 있는 봉화. 루트는 바닥 윗면(그림 아래 가운데). 트리거(받침부터 불길까지)는 바닥 + 0.05 ~ 1.35라 바닥 + 0.5 높이의 빛줄기가 닿는다. 불이나 빛이 닿으면 litFlag를 켠다.</summary>
 		public Beacon Beacon(string name, float x, float floorTop, string litFlag, string toast)
 		{
@@ -1978,6 +2022,19 @@ public static partial class CaveRoomScaffold
 		{
 			GameObject go = Place(LightBeamSetup.HangingBeaconPath, name, _puzzle, new Vector2(x, centerY));
 			return go != null ? SetupBeacon(go, litFlag, toast, chainLength, lowerDistance) : null;
+		}
+
+		/// <summary>봉화가 타오를 때 전원을 넣을 대상(쇠창살, 문, 빛 대포 등). 플래그 없는 봉화는 화로처럼 이번 방문 동안만 켜져 있다.</summary>
+		public void BeaconTargets(global::Beacon beacon, params MonoBehaviour[] targets)
+		{
+			if (beacon == null)
+			{
+				return;
+			}
+
+			SerializedObject so = new SerializedObject(beacon);
+			SetTargets(so.FindProperty("targets"), targets);
+			so.ApplyModifiedPropertiesWithoutUndo();
 		}
 
 		private global::Beacon SetupBeacon(GameObject go, string litFlag, string toast, float chainLength, float lowerDistance)
