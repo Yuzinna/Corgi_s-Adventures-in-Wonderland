@@ -35,6 +35,8 @@ public class ColorGlow : MonoBehaviour
 
 	private float _seed;
 	private float _grow = 1f;
+	private float _growDuration;
+	private bool _easeOutGrow;
 	private bool _hasLine;
 	private Vector3 _lineEnd;
 
@@ -50,14 +52,32 @@ public class ColorGlow : MonoBehaviour
 	/// <summary>가장자리 폭(칸).</summary>
 	public float Softness => softness;
 
+	/// <summary>다 커졌을 때의 반경(칸, 일렁임 제외).</summary>
+	public float Radius => radius;
+
+	/// <summary>켜지거나 <see cref="Regrow"/>로 0에서 커지는 중이다.</summary>
+	public bool IsGrowing => _grow < 1f;
+
 	/// <summary>이번 프레임의 반경(칸): 켜질 때 커지는 중이면 그만큼, 일렁임을 더한 값.</summary>
 	public float CurrentRadius
 	{
 		get
 		{
 			float wobble = flicker > 0f ? (Mathf.PerlinNoise(_seed, Time.time * flickerSpeed) - 0.5f) * 2f * flicker : 0f;
-			return Mathf.Max(0f, (radius + wobble) * _grow);
+			float grow = _easeOutGrow ? 1f - (1f - _grow) * (1f - _grow) : _grow;
+			return Mathf.Max(0f, (radius + wobble) * grow);
 		}
+	}
+
+	/// <summary>
+	/// 지금 반경을 0으로 되돌려 seconds 동안 다시 키운다(처음엔 빠르고 끝에서 느려진다). 켜 둔 뒤에 부른다(켜질 때 OnEnable이 성장을 처음으로 되돌린다).
+	/// 허브 문 둘레에 색이 돌아오는 연출(<see cref="FlagColorGlow"/>)이 쓴다.
+	/// </summary>
+	public void Regrow(float seconds)
+	{
+		_growDuration = Mathf.Max(0.0001f, seconds);
+		_easeOutGrow = true;
+		_grow = 0f;
 	}
 
 	/// <summary>코드에서 붙인 색 둘레의 크기를 정한다(열쇠 문의 불꽃 표시처럼 실행 중에 만드는 것).</summary>
@@ -89,6 +109,8 @@ public class ColorGlow : MonoBehaviour
 	private void OnEnable()
 	{
 		_grow = growSeconds > 0f ? 0f : 1f;
+		_growDuration = growSeconds;
+		_easeOutGrow = false;
 		if (!s_active.Contains(this))
 		{
 			s_active.Add(this);
@@ -104,7 +126,7 @@ public class ColorGlow : MonoBehaviour
 	{
 		if (_grow < 1f)
 		{
-			_grow = Mathf.MoveTowards(_grow, 1f, Time.deltaTime / Mathf.Max(0.0001f, growSeconds));
+			_grow = Mathf.MoveTowards(_grow, 1f, Time.deltaTime / Mathf.Max(0.0001f, _growDuration));
 		}
 	}
 

@@ -52,6 +52,9 @@ public class BgmManager : MonoBehaviour
 			DontDestroyOnLoad(gameObject);
 		}
 
+		// 배경음 음량은 설정 파일(메인 메뉴 설정 창, 일시정지 메뉴)에서 가져온다. 기본값은 이 프리팹의 값과 같은 0.5다.
+		_volume = GameSettings.Current.bgmVolume;
+
 		if (bgmSource == null) bgmSource = GetComponent<AudioSource>();
 		bgmSource.loop = true;
 		bgmSource.playOnAwake = false;
@@ -398,6 +401,36 @@ public class BgmManager : MonoBehaviour
 			GetBgmAndVolumeForScene(SceneManager.GetActiveScene().name, out currentClip, out baseVol);
 			bgmSource.volume = baseVol * _volume;
 		}
+	}
+
+	/// <summary>
+	/// 지금 곡을 seconds 동안 줄여 끈다(엔딩에서 화면이 검어질 때, ScreenFadeOutStep). 다음 곡은 PlayTemporaryBgm이나 씬을 불러올 때 평소처럼 정해진다.
+	/// </summary>
+	public void FadeOutBgm(float seconds)
+	{
+		if (bgmSource == null)
+		{
+			return;
+		}
+
+		CancelCrossFade();
+		_fadeRoutine = StartCoroutine(FadeOutRoutine(Mathf.Max(0.01f, seconds)));
+	}
+
+	private IEnumerator FadeOutRoutine(float seconds)
+	{
+		float startVolume = bgmSource.volume;
+		float timer = 0f;
+		while (timer < seconds)
+		{
+			timer += Time.unscaledDeltaTime;
+			bgmSource.volume = Mathf.Lerp(startVolume, 0f, Mathf.Clamp01(timer / seconds));
+			yield return null;
+		}
+
+		bgmSource.Stop();
+		bgmSource.clip = null;
+		_fadeRoutine = null;
 	}
 
 	public void StopBgm()

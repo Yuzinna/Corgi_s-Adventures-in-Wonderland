@@ -30,7 +30,10 @@ public class InputManager : MonoBehaviour
 		}
 
 		Actions = new Platformer();
-		
+
+		// 키 설정에서 바꾼 키를 설정 파일에서 불러온다(InputBindings, 메인 메뉴의 설정 창).
+		InputBindings.Load(Actions.asset);
+
 		InitInputCallbacks();
 	}
 	private void InitInputCallbacks()

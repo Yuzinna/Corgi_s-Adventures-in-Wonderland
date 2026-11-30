@@ -23,7 +23,8 @@ public class ItemStack
 [Serializable]
 public class SaveData
 {
-	public const int CurrentVersion = 1;
+	/// <summary>2: roomName을 더했다(1에는 없어 빈 값으로 읽히고 메뉴가 씬 이름으로 지역 이름을 대신 보여 준다).</summary>
+	public const int CurrentVersion = 2;
 
 	public int version = CurrentVersion;
 
@@ -32,6 +33,9 @@ public class SaveData
 
 	/// <summary>부활할 세이브 포인트 ID.</summary>
 	public string savePointId;
+
+	/// <summary>세이브 포인트가 있는 방의 보이는 이름(RoomInfo.DisplayName). 메인 메뉴의 이어하기 칸에 보인다. 옛 세이브는 비어 있다.</summary>
+	public string roomName;
 
 	public List<string> flags = new List<string>();
 	public List<IntFlag> counters = new List<IntFlag>();

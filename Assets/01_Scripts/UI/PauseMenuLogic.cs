@@ -32,6 +32,9 @@ public class PauseMenuLogic : MonoBehaviour
 	// 이 메뉴는 그 상태를 보여 주기만 한다. 화면 전환, 재시작이 일시정지를 풀어도 메뉴가 따라서 닫힌다.
 	private static bool IsPaused => GameManager.Instance != null && GameManager.Instance.IsPaused;
 
+	// 음량을 바꿨으면 메뉴가 닫힐 때(또는 씬을 떠날 때) 설정 파일에 한 번 쓴다(progress.md 3-85장).
+	private bool _settingsDirty;
+
 	private void Start()
 	{
 		UpdateStageDisplay();
@@ -50,6 +53,25 @@ public class PauseMenuLogic : MonoBehaviour
 		if (pauseMenuUI != null && pauseMenuUI.activeSelf != visible)
 		{
 			pauseMenuUI.SetActive(visible);
+		}
+
+		if (!visible)
+		{
+			SaveSettingsIfChanged();
+		}
+	}
+
+	private void OnDestroy()
+	{
+		SaveSettingsIfChanged();
+	}
+
+	private void SaveSettingsIfChanged()
+	{
+		if (_settingsDirty)
+		{
+			_settingsDirty = false;
+			GameSettings.Save();
 		}
 	}
 
@@ -84,7 +106,7 @@ public class PauseMenuLogic : MonoBehaviour
 		}
 		else
 		{
-			SceneManager.LoadScene("MainMenu");
+			SceneManager.LoadScene(SceneTransitionManager.MainMenuSceneFor(SceneManager.GetActiveScene().name));
 		}
 	}
 
@@ -105,18 +127,14 @@ public class PauseMenuLogic : MonoBehaviour
 
 	private void SetBgm(float volume)
 	{
-		if (BgmManager.Instance != null)
-		{
-			BgmManager.Instance.SetMasterVolume(volume);
-		}
+		GameAudioSettings.SetBgmVolume(volume);
+		_settingsDirty = true;
 	}
 
 	private void SetSfx(float volume)
 	{
-		if (SfxManager.Instance != null)
-		{
-			SfxManager.Instance.SetMasterVolume(volume);
-		}
+		GameAudioSettings.SetSfxVolume(volume);
+		_settingsDirty = true;
 	}
 
 	private void UpdateStageDisplay()

@@ -154,6 +154,24 @@ public partial class @Platformer: IInputActionCollection2, IDisposable
                     ""processors"": """",
                     ""interactions"": """",
                     ""initialStateCheck"": false
+                },
+                {
+                    ""name"": ""Pull"",
+                    ""type"": ""Button"",
+                    ""id"": ""7e82e223-6369-47e7-87fb-a43580ab085c"",
+                    ""expectedControlType"": """",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false
+                },
+                {
+                    ""name"": ""DropInverted"",
+                    ""type"": ""Button"",
+                    ""id"": ""76d3bb08-7307-4e7e-b7cd-2bde04af8d6d"",
+                    ""expectedControlType"": """",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false
                 }
             ],
             ""bindings"": [
@@ -253,6 +271,28 @@ public partial class @Platformer: IInputActionCollection2, IDisposable
                     ""processors"": """",
                     ""groups"": "";Keyboard&Mouse"",
                     ""action"": ""ColorBloom"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""c76ec7d5-6c83-4c4b-9d25-4d37eec43450"",
+                    ""path"": ""<Keyboard>/shift"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": "";Keyboard&Mouse"",
+                    ""action"": ""Pull"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""3f0f166c-509b-42b1-b51c-712fb4212708"",
+                    ""path"": ""<Keyboard>/w"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": "";Keyboard&Mouse"",
+                    ""action"": ""DropInverted"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": false
                 }
@@ -867,6 +907,8 @@ public partial class @Platformer: IInputActionCollection2, IDisposable
         m_Player_Drop = m_Player.FindAction("Drop", throwIfNotFound: true);
         m_Player_Pause = m_Player.FindAction("Pause", throwIfNotFound: true);
         m_Player_ColorBloom = m_Player.FindAction("ColorBloom", throwIfNotFound: true);
+        m_Player_Pull = m_Player.FindAction("Pull", throwIfNotFound: true);
+        m_Player_DropInverted = m_Player.FindAction("DropInverted", throwIfNotFound: true);
         // UI
         m_UI = asset.FindActionMap("UI", throwIfNotFound: true);
         m_UI_Navigate = m_UI.FindAction("Navigate", throwIfNotFound: true);
@@ -968,6 +1010,8 @@ public partial class @Platformer: IInputActionCollection2, IDisposable
     private readonly InputAction m_Player_Drop;
     private readonly InputAction m_Player_Pause;
     private readonly InputAction m_Player_ColorBloom;
+    private readonly InputAction m_Player_Pull;
+    private readonly InputAction m_Player_DropInverted;
     /// <summary>
     /// Provides access to input actions defined in input action map "Player".
     /// </summary>
@@ -1007,6 +1051,14 @@ public partial class @Platformer: IInputActionCollection2, IDisposable
         /// Provides access to the underlying input action "Player/ColorBloom".
         /// </summary>
         public InputAction @ColorBloom => m_Wrapper.m_Player_ColorBloom;
+        /// <summary>
+        /// Provides access to the underlying input action "Player/Pull".
+        /// </summary>
+        public InputAction @Pull => m_Wrapper.m_Player_Pull;
+        /// <summary>
+        /// Provides access to the underlying input action "Player/DropInverted".
+        /// </summary>
+        public InputAction @DropInverted => m_Wrapper.m_Player_DropInverted;
         /// <summary>
         /// Provides access to the underlying input action map instance.
         /// </summary>
@@ -1054,6 +1106,12 @@ public partial class @Platformer: IInputActionCollection2, IDisposable
             @ColorBloom.started += instance.OnColorBloom;
             @ColorBloom.performed += instance.OnColorBloom;
             @ColorBloom.canceled += instance.OnColorBloom;
+            @Pull.started += instance.OnPull;
+            @Pull.performed += instance.OnPull;
+            @Pull.canceled += instance.OnPull;
+            @DropInverted.started += instance.OnDropInverted;
+            @DropInverted.performed += instance.OnDropInverted;
+            @DropInverted.canceled += instance.OnDropInverted;
         }
 
         /// <summary>
@@ -1086,6 +1144,12 @@ public partial class @Platformer: IInputActionCollection2, IDisposable
             @ColorBloom.started -= instance.OnColorBloom;
             @ColorBloom.performed -= instance.OnColorBloom;
             @ColorBloom.canceled -= instance.OnColorBloom;
+            @Pull.started -= instance.OnPull;
+            @Pull.performed -= instance.OnPull;
+            @Pull.canceled -= instance.OnPull;
+            @DropInverted.started -= instance.OnDropInverted;
+            @DropInverted.performed -= instance.OnDropInverted;
+            @DropInverted.canceled -= instance.OnDropInverted;
         }
 
         /// <summary>
@@ -1446,6 +1510,20 @@ public partial class @Platformer: IInputActionCollection2, IDisposable
         /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
         /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
         void OnColorBloom(InputAction.CallbackContext context);
+        /// <summary>
+        /// Method invoked when associated input action "Pull" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+        /// </summary>
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+        void OnPull(InputAction.CallbackContext context);
+        /// <summary>
+        /// Method invoked when associated input action "DropInverted" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+        /// </summary>
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+        void OnDropInverted(InputAction.CallbackContext context);
     }
     /// <summary>
     /// Interface to implement callback methods for all input action callbacks associated with input actions defined by "UI" which allows adding and removing callbacks.

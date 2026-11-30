@@ -153,9 +153,23 @@ public class SceneTransitionManager : MonoBehaviour
 		transitionRoutine = StartCoroutine(LoadSceneRoutine(targetSceneName));
 	}
 
+	/// <summary>탐험형 게임의 메인 메뉴(World/MainMenu/Menu_Title, progress.md 3-85장). 게임을 켜면 처음 나오는 씬(빌드 0번)이다.</summary>
+	public const string TitleSceneName = "Menu_Title";
+
+	/// <summary>기존 스테이지 선택 게임의 메인 메뉴. 기존 맵(Last/의 map*)에서 메뉴로 갈 때만 쓴다.</summary>
+	public const string LegacyMainMenuSceneName = "MainMenu";
+
+	/// <summary>메인 메뉴로 간다. 탐험형 방에서는 새 메뉴(Menu_Title), 기존 맵(map*)에서는 예전 메뉴.</summary>
 	public void LoadMainMenu()
 	{
-		LoadScene("MainMenu");
+		LoadScene(MainMenuSceneFor(SceneManager.GetActiveScene().name));
+	}
+
+	/// <summary>지금 씬에서 돌아갈 메인 메뉴 씬 이름. 새 메뉴가 빌드 설정에 없으면 예전 메뉴.</summary>
+	public static string MainMenuSceneFor(string currentSceneName)
+	{
+		bool legacy = GameProgressSave.IsPlayableMapScene(currentSceneName) || !Application.CanStreamedLevelBeLoaded(TitleSceneName);
+		return legacy ? LegacyMainMenuSceneName : TitleSceneName;
 	}
 
 	public void FadeOutToLoadingScene(string targetSceneName)

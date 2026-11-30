@@ -25,7 +25,8 @@ public class HudOverlay : MonoBehaviour
 		}
 
 		HudOverlay overlay = Ensure();
-		overlay._toast.text = message;
+		// 글 속의 {ColorBloom} 같은 표시는 지금 키 이름으로 바꾼다(키 설정, progress.md 3-85장).
+		overlay._toast.text = InputBindings.FormatKeys(message);
 		overlay._toast.color = Color.white;
 		overlay._toast.gameObject.SetActive(true);
 		overlay._toastEndTime = Time.unscaledTime + seconds;

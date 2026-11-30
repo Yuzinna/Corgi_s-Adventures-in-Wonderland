@@ -25,6 +25,24 @@ public static class FlagIds
 	public const string NpcBlanketGreeted = "npc_blanket_greeted";
 	public const string NpcBlanketHintGiven = "npc_blanket_hint_given";
 
+	// 허브(원더랜드 마을)에 색이 돌아오는 연출(progress.md 3-84장). 형식은 hub_{대상}_{상태}다.
+	// 지역을 되찾고 허브에 오면 그 지역 문 둘레에 색이 돌아오고(FlagColorGlow), 세 곳을 모두 되찾으면 허브 전체에 색이 돌아온 뒤 마을 사람들과 마지막 인사를 한다.
+
+	/// <summary>초원을 되찾은 뒤 허브 왼쪽 초원 문 둘레에 색이 돌아오는 연출을 봤다. 켜져 있으면 그 둘레가 처음부터 원래 색이다.</summary>
+	public const string HubMeadowColorShown = "hub_meadow_color_shown";
+
+	/// <summary>동굴을 되찾은 뒤 허브 아래층 가운데 문(튜토리얼 2, 동굴로 가는 길) 둘레에 색이 돌아오는 연출을 봤다.</summary>
+	public const string HubCaveColorShown = "hub_cave_color_shown";
+
+	/// <summary>분홍 산맥을 되찾은 뒤 허브 오른쪽 분홍 산맥 문 둘레에 색이 돌아오는 연출을 봤다.</summary>
+	public const string HubPinkMountainColorShown = "hub_pinkmountain_color_shown";
+
+	/// <summary>세 지역을 모두 되찾고 허브 전체에 색이 돌아오는 연출(색의 파동)을 봤다. 켜지면 허브가 영구 컬러다(RoomInfo.GreyscaleFactorFor).</summary>
+	public const string HubColorRestored = "hub_color_restored";
+
+	/// <summary>허브 전체에 색이 돌아온 뒤 마을 사람들과 마지막 인사를 마쳤다. 주민 대사가 작별 뒤 대사로 바뀐다.</summary>
+	public const string HubFarewellDone = "hub_farewell_done";
+
 	// 동굴(챕터 2, 수직 우물형). 광장 둘레 재료 방(P01~P03)의 열쇠 3개로 오두막 열쇠 문(정의 cave_hut, 플래그는 KeyDoorKeyCollected/KeyDoorOpen)을 열고,
 	// 오두막 안의 갇힌 이를 구하면 갱도로 내려간다. 형식은 {분류}_{대상}_{상태}다. 이 값들은 Cave 방 틀(CaveRoomScaffold)이 쓴다.
 

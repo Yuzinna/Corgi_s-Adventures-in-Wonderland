@@ -171,7 +171,7 @@ public class PlayerColorBloom : MonoBehaviour
 
 		if (!Charges.HasCharge)
 		{
-			ToastDenied("이 방에서는 " + PlayerAbilities.DisplayName(AbilityIds.ColorBloom) + "을 다 썼다. R로 다시 시작하면 다시 찬다");
+			ToastDenied("이 방에서는 " + PlayerAbilities.DisplayName(AbilityIds.ColorBloom) + "을 다 썼다. " + InputBindings.KeyLabel("Restart") + "로 다시 시작하면 다시 찬다");
 			return;
 		}
 

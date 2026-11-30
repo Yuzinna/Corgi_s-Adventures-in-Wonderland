@@ -150,34 +150,16 @@ public class RoomInfo : MonoBehaviour
 		}
 	}
 
-	/// <summary>되찾을 수 있는(색이 빠져나가는 틈이 있는) 지역. 새 지역을 늘릴 때는 여기와 RestoredFlagOf만 고친다.</summary>
-	private static readonly RoomArea[] RestorableAreas = { RoomArea.Meadow, RoomArea.Cave, RoomArea.PinkMountain };
-
-	/// <summary>색을 되찾은 지역의 수(0~RestorableAreas 수).</summary>
-	public static int RestoredAreaCount()
-	{
-		int count = 0;
-		for (int i = 0; i < RestorableAreas.Length; i++)
-		{
-			string flag = RestoredFlagOf(RestorableAreas[i]);
-			if (!string.IsNullOrEmpty(flag) && GameFlags.Has(flag))
-			{
-				count++;
-			}
-		}
-
-		return count;
-	}
-
 	/// <summary>
-	/// 이 방의 기본 회색화에 곱하는 값(0 원색 ~ 1 그대로). 지역을 되찾았으면 그 지역의 방은 0(영구 컬러),
-	/// 허브는 되찾은 지역 수만큼 줄어든다(3개를 되찾으면 0). 그 밖의 방은 1.
+	/// 이 방의 기본 회색화에 곱하는 값(0 원색 ~ 1 그대로). 지역을 되찾았으면 그 지역의 방은 0(영구 컬러). 그 밖의 방은 1.
+	/// 허브는 세 지역을 모두 되찾고 허브 전체에 색이 돌아오는 연출을 본 뒤(FlagIds.HubColorRestored) 0이다.
+	/// 그 전에는 1이고, 되찾은 지역의 문 둘레만 원래 색으로 보인다(FlagColorGlow, progress.md 3-84장).
 	/// </summary>
 	public static float GreyscaleFactorFor(RoomArea area)
 	{
 		if (area == RoomArea.Hub)
 		{
-			return 1f - RestoredAreaCount() / (float)RestorableAreas.Length;
+			return GameFlags.Has(FlagIds.HubColorRestored) ? 0f : 1f;
 		}
 
 		string flag = RestoredFlagOf(area);

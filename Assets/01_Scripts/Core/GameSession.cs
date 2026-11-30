@@ -91,12 +91,14 @@ public static class GameSession
 		IsExploration = false;
 	}
 
-	public static SaveData CreateSaveData(string sceneName, string savePointId)
+	/// <param name="roomName">방의 보이는 이름(메인 메뉴의 이어하기 칸). 비워도 된다.</param>
+	public static SaveData CreateSaveData(string sceneName, string savePointId, string roomName = null)
 	{
 		SaveData data = new SaveData
 		{
 			sceneName = sceneName,
 			savePointId = savePointId,
+			roomName = roomName,
 			playTime = PlayTime,
 			flags = Flags.ExportFlags(),
 			counters = Flags.ExportCounters(),
@@ -180,14 +182,14 @@ public static class GameSession
 	}
 
 	/// <summary>세이브 포인트에서 현재 상태를 디스크에 쓴다.</summary>
-	public static bool SaveAtSavePoint(string sceneName, string savePointId, int slot = SaveSystem.DefaultSlot)
+	public static bool SaveAtSavePoint(string sceneName, string savePointId, int slot = SaveSystem.DefaultSlot, string roomName = null)
 	{
 		SceneName = sceneName;
 		SavePointId = savePointId;
 
 		MarkVisited(sceneName);
 
-		bool saved = SaveSystem.Save(CreateSaveData(sceneName, savePointId), slot);
+		bool saved = SaveSystem.Save(CreateSaveData(sceneName, savePointId, roomName), slot);
 		if (saved)
 		{
 			Debug.Log($"[GameSession] Saved at {sceneName}/{savePointId} (slot {slot}).");

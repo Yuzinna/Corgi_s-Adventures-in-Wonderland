@@ -34,7 +34,9 @@ public class RoomSavePoint : MonoBehaviour, IInteractable
 
 		// 이 방의 장치 상태도 함께 저장한다(이어하기로 이 방에서 시작하면 그대로 놓인다).
 		RoomDeviceMemory.Capture(gameObject.scene);
-		if (GameSession.SaveAtSavePoint(sceneName, _entrance.EntranceId))
+		RoomInfo room = RoomInfo.Current;
+		string roomName = room != null ? room.DisplayName : null;
+		if (GameSession.SaveAtSavePoint(sceneName, _entrance.EntranceId, roomName: roomName))
 		{
 			// 저장하는 방이 곧 이 세이브 포인트에서 시작하는 방이다. 사망 부활과 이어하기가 같은 값을 쓴다.
 			GameSession.IsExploration = true;

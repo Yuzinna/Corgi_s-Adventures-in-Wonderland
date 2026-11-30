@@ -295,7 +295,7 @@ public class PlayerAbilities : MonoBehaviour
 				_bloom = GetComponent<PlayerColorBloom>();
 			}
 
-			line += (line.Length > 0 ? "    " : string.Empty) + "[F] " + DisplayName(AbilityIds.ColorBloom) + BloomGaugeText();
+			line += (line.Length > 0 ? "    " : string.Empty) + "[" + InputBindings.KeyLabel("ColorBloom") + "] " + DisplayName(AbilityIds.ColorBloom) + BloomGaugeText();
 			usable |= CanUse(AbilityIds.ColorBloom) && (_bloom == null || _bloom.IsActive || _bloom.HasCharge);
 		}
 

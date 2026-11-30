@@ -34,7 +34,7 @@ public class GrantAbilityStep : StoryStep
 
 		string text = !string.IsNullOrEmpty(message)
 			? message
-			: $"새로운 능력: {AbilityCatalog.DisplayName(abilityId)}\n{AbilityCatalog.Hint(abilityId)}";
+			: $"새로운 능력: {AbilityCatalog.DisplayName(abilityId)}\n{InputBindings.FormatKeys(AbilityCatalog.Hint(abilityId))}";
 		HudOverlay.Toast(text, 4f);
 
 		if (pauseSeconds > 0f)

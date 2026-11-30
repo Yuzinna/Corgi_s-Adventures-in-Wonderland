@@ -38,6 +38,16 @@ public class GameManager : MonoBehaviour
 		}
 	}
 
+	private void Update()
+	{
+		// 플레이 시간: 탐험형 방에 있는 동안 센다(일시정지 메뉴를 연 동안은 빼고 대화와 연출은 넣는다).
+		// 세이브 포인트에서 함께 저장되고 메인 메뉴의 이어하기 칸에 보인다(progress.md 3-85장). 창을 내렸다 올린 한 프레임은 1초까지만 센다.
+		if (Instance == this && RoomInfo.HasActiveRoom && !IsPaused)
+		{
+			GameSession.PlayTime += Mathf.Min(Time.unscaledDeltaTime, 1f);
+		}
+	}
+
 	private void EnsurePlayerSpawner()
 	{
 		_playerSpawner = GetComponent<PlayerSpawner>();
@@ -59,10 +69,10 @@ public class GameManager : MonoBehaviour
 		}
 	}
 
-	/// <summary>Esc 입력(PlayerInput의 Pause 액션)이 부르는 유일한 진입점. 하단 대화창이 열려 있는 동안은 Esc를 무시한다.</summary>
+	/// <summary>Esc 입력(PlayerInput의 Pause 액션)이 부르는 유일한 진입점. 하단 대화창이 열려 있거나 엔딩 장막(ScreenCurtain)이 덮여 있는 동안은 Esc를 무시한다.</summary>
 	public void TogglePause()
 	{
-		if (DialogueBox.IsOpen) return;
+		if (DialogueBox.IsOpen || ScreenCurtain.IsCovering) return;
 
 		SetPaused(!IsPaused);
 	}
@@ -113,7 +123,7 @@ public class GameManager : MonoBehaviour
 		}
 		else
 		{
-			SceneManager.LoadScene("MainMenu");
+			SceneManager.LoadScene(SceneTransitionManager.MainMenuSceneFor(lastPlayedScene));
 		}
 	}
 }

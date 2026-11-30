@@ -32,6 +32,9 @@ public class SfxManager : MonoBehaviour
 			DontDestroyOnLoad(gameObject);
 		}
 
+		// 효과음 음량은 설정 파일(메인 메뉴 설정 창, 일시정지 메뉴)에서 가져온다. 기본값은 이 프리팹의 값과 같은 0.5다.
+		_volume = GameSettings.Current.sfxVolume;
+
 		// 만약 인스펙터에서 할당 안 했으면 자동으로 추가
 		if (defaultSource == null)
 			defaultSource = gameObject.AddComponent<AudioSource>();

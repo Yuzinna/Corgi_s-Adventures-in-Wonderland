@@ -76,28 +76,15 @@ public class PlayerInput : MonoBehaviour, Platformer.IPlayerActions
 
 	private void Update()
 	{
-		if (plLogic == null)
+		Platformer actions = InputManager.Instance != null ? InputManager.Instance.Actions : null;
+		if (plLogic == null || actions == null)
 		{
 			return;
 		}
 
-		// TODO: Shift(당기기)와 W(중력 반전 시 드롭)는 아직 키보드를 직접 읽는다.
-		// InputAction(Platformer.inputactions)에 액션을 추가하고 Platformer.cs를 재생성한 뒤 교체한다.
-		Keyboard keyboard = Keyboard.current;
-		bool isShiftHeld = keyboard != null &&
-			(keyboard.leftShiftKey.isPressed || keyboard.rightShiftKey.isPressed);
-		plLogic.SetPullHeld(isShiftHeld);
-
-		if (keyboard == null)
-		{
-			return;
-		}
-
-		// 중력이 뒤집힌 동안에는 화면상 '아래'가 W라서 W로 플랫폼을 통과해 내려간다.
-		if (plLogic.GravityDirection < 0f && keyboard.wKey.wasPressedThisFrame)
-		{
-			plLogic.OnInputDropThrough();
-		}
+		// 당기기(기본 Shift, 키 설정에서 바꾼다)는 누르고 있는 동안 켜진다.
+		// 이동 잠금이 풀린 순간에도 다시 켜지도록 콜백 대신 매 프레임 넘긴다(SetPullHeld가 잠금을 본다).
+		plLogic.SetPullHeld(actions.Player.Pull.IsPressed());
 	}
 
 	public void OnMove(InputAction.CallbackContext context)
@@ -144,13 +131,27 @@ public class PlayerInput : MonoBehaviour, Platformer.IPlayerActions
 			return;
 		}
 
-		// 중력이 뒤집힌 동안에는 드롭 키 대신 W(Update에서 처리)를 쓴다.
+		// 중력이 뒤집힌 동안에는 드롭 키 대신 DropInverted(기본 W)를 쓴다.
 		if (plLogic.GravityDirection < 0f)
 		{
 			return;
 		}
 
 		plLogic.OnInputDropThrough();
+	}
+
+	/// <summary>당기기는 Update가 매 프레임 버튼 상태를 읽는다(누르고 있는 동안).</summary>
+	public void OnPull(InputAction.CallbackContext context)
+	{
+	}
+
+	/// <summary>중력이 뒤집힌 동안에는 화면상 '아래'가 위쪽이라 이 키(기본 W)로 플랫폼을 통과해 내려간다.</summary>
+	public void OnDropInverted(InputAction.CallbackContext context)
+	{
+		if (context.started && plLogic != null && plLogic.GravityDirection < 0f)
+		{
+			plLogic.OnInputDropThrough();
+		}
 	}
 
 	/// <summary>색 번짐은 토글이다. 누를 때마다 켜거나 끈다(게이지가 다하면 저절로 꺼진다).</summary>
@@ -164,8 +165,8 @@ public class PlayerInput : MonoBehaviour, Platformer.IPlayerActions
 
 	public void OnRestart(InputAction.CallbackContext context)
 	{
-		// 대화 중이나 열쇠 연출(문을 보여 주는 중) 중에는 재시작하지 않는다.
-		if (context.started && GameManager.Instance != null && !DialogueBox.IsOpen && !KeyDoorVision.IsPlaying)
+		// 대화 중, 열쇠 연출(문을 보여 주는 중), 엔딩 장막이 덮인 동안에는 재시작하지 않는다.
+		if (context.started && GameManager.Instance != null && !DialogueBox.IsOpen && !KeyDoorVision.IsPlaying && !ScreenCurtain.IsCovering)
 		{
 			GameManager.Instance.RestartCurrentStage();
 		}

@@ -30,7 +30,7 @@ Corgi's Adventures in Wonderland 작업 규칙. 세션 시작 때 자동으로 �
   새 "색에 반응하는 사물"은 전역 값(`ColorRestoreAmount`) 대신 이 위치 조회를 쓴다.
   불꽃과 타오르는 봉화 둘레, 빛 대포의 빛줄기를 따라가는 원래 색(`ColorGlow`, 원 또는 선)과 슬라임의 파란 원은 보이는 색일 뿐 판정에 들어가지 않는다(`progress.md` 3-78, 3-81장).
   번짐 판정선은 `AbilityTuning` 에셋의 색 번짐 `maxRadius`(4칸)이고 가장자리 부드러움은 그 선의 양쪽에 걸린다(부드러움을 바꿔도 판정선은 움직이지 않는다). 거리는 코기의 콜라이더 중심 기준이다. 탐험형 방의 회색 정도는 0.9, `Last/`는 0.5다(`progress.md` 3-36장).
-- **지역 영구 컬러**: 챕터 끝 틈(`RiftPlug`)을 막아 `area_*_restored`가 켜지면 그 지역의 방은 영구적으로 컬러로 보이고(`RoomInfo.GreyscaleFactorFor`), 허브는 되찾은 지역 수만큼 밝아진다.
+- **지역 영구 컬러**: 챕터 끝 틈(`RiftPlug`)을 막아 `area_*_restored`가 켜지면 그 지역의 방은 영구적으로 컬러로 보이고(`RoomInfo.GreyscaleFactorFor`), 허브는 되찾은 지역의 문 둘레만 원래 색이 되고 세 곳을 모두 되찾으면 전체가 컬러가 된 뒤 마을 사람들과 마지막 인사를 한다. 허브 꼭대기 문은 엔딩(흐려지며 검게 → 크레딧 → 메인 메뉴)이다(`progress.md` 3-84장).
   보이는 색일 뿐이라 퍼즐 판정은 그대로 번짐과 `GetRestoreAmountAt` 기준이다.
 - 위험물은 전부 `PlayerDeath.Die()`로, 씬 리로드는 `StageRestartManager`로 모인다.
 - 월드 회색화는 URP RendererFeature(`InnerWorldColorRendererFeature`)와 `WorldColorStateManager`가 맡는다.
@@ -51,13 +51,13 @@ Corgi's Adventures in Wonderland 작업 규칙. 세션 시작 때 자동으로 �
 - 능력은 `PlayerAbilities`로 처리한다. 기존 퍼즐 방은 `AbilityBlockZone`(봉인 구역)으로 보호해서 퍼즐이 깨지지 않게 한다.
 - **공통 코드를 먼저 쓴다(복사하지 않는다):** 플레이어를 죽이는 위험물은 `PlayerKill.TryKill`, `IPowerable` 대상 목록은 `PowerTargets`,
   능력 이름과 안내는 `AbilityCatalog`(`Corgi.Core`), "마지막 입구" 기록은 `GameSession.SetLastEntrance` 계열, 상호작용 오브젝트의 `Reset()`은 `InteractableDefaults.Apply`,
-  컨베이어 접촉은 `ConveyorContact`, 움직이는 발판에 탄 코기와 상자 싣기는 `PlatformRiders`, 시네머신 줌 클램프는 `CameraConfinerUtility`, 스크립트로 타일을 칠한 뒤의 타일 충돌 갱신은 `TilemapColliderWatcher.RebuildAndRecord`(합친 충돌을 씬에 기록한다. `TilemapCollider2D`를 껐다 켜서 갱신하지 않는다: 지운 칸의 충돌이 남는다, `progress.md` 3-45, 3-51장), 카메라를 잠깐 다른 곳으로 옮겨 보여 주는 연출은 `CameraFocusShot.Begin`(`progress.md` 3-47장)을 쓴다. 불꽃이 누르는 대상은 `IFireActivatable`, 빛줄기(레이저)가 켜는 대상은 `ILaserTarget`, 빛을 꺾는 거울은 `LaserMirror`를 쓴다(`progress.md` 3-76, 3-77장). 능력 수치는 코드 기본값이 아니라 `AbilityTuning` 에셋(`Assets/Resources/AbilityTuning.asset`)에 둔다(`progress.md` 3-53장). 플레이어 이동 잠금은 `bool`이 아니라 호출자별로 `PlayerLogic.LockMovement(this)` / `UnlockMovement(this)`를, E 입력을 가로채는 대상은 `AddForcedInteractable(this)` / `RemoveForcedInteractable(this)`를 짝으로 쓴다(겹쳐도 서로의 것을 지우지 않는다). `Time.timeScale`은 직접 쓰지 않고 `GameTime.Freeze(this)` / `Unfreeze(this)`(화면 전환은 `ResetToNormal()`)를 쓴다. 일시정지는 `GameManager.SetPaused` / `TogglePause`이고 Esc는 입력 시스템의 Pause 액션 하나로만 처리한다. 보류한 큰 분할과 이유는 `progress.md` 3-21장.
+  컨베이어 접촉은 `ConveyorContact`, 움직이는 발판에 탄 코기와 상자 싣기는 `PlatformRiders`, 시네머신 줌 클램프는 `CameraConfinerUtility`, 스크립트로 타일을 칠한 뒤의 타일 충돌 갱신은 `TilemapColliderWatcher.RebuildAndRecord`(합친 충돌을 씬에 기록한다. `TilemapCollider2D`를 껐다 켜서 갱신하지 않는다: 지운 칸의 충돌이 남는다, `progress.md` 3-45, 3-51장), 카메라를 잠깐 다른 곳으로 옮겨 보여 주는 연출은 `CameraFocusShot.Begin`(`progress.md` 3-47장)을 쓴다. 불꽃이 누르는 대상은 `IFireActivatable`, 빛줄기(레이저)가 켜는 대상은 `ILaserTarget`, 빛을 꺾는 거울은 `LaserMirror`를 쓴다(`progress.md` 3-76, 3-77장). 능력 수치는 코드 기본값이 아니라 `AbilityTuning` 에셋(`Assets/Resources/AbilityTuning.asset`)에 둔다(`progress.md` 3-53장). 설정(소리, 키)은 `GameSettings`(`settings.json`, 세이브와 따로)에 두고, 화면에 키 이름을 쓸 때는 글자 대신 `InputBindings.KeyLabel` / `FormatKeys`(글 속 `{Interact}` 표시, 대화창과 알림은 저절로 바꾼다)를 쓴다(`progress.md` 3-85장). 플레이어 이동 잠금은 `bool`이 아니라 호출자별로 `PlayerLogic.LockMovement(this)` / `UnlockMovement(this)`를, E 입력을 가로채는 대상은 `AddForcedInteractable(this)` / `RemoveForcedInteractable(this)`를 짝으로 쓴다(겹쳐도 서로의 것을 지우지 않는다). `Time.timeScale`은 직접 쓰지 않고 `GameTime.Freeze(this)` / `Unfreeze(this)`(화면 전환은 `ResetToNormal()`)를 쓴다. 일시정지는 `GameManager.SetPaused` / `TogglePause`이고 Esc는 입력 시스템의 Pause 액션 하나로만 처리한다. 보류한 큰 분할과 이유는 `progress.md` 3-21장.
 - **이벤트(능력 획득 연출, 컷신, 한 번만 일어나는 사건)는 `StoryEvent`로 조립한다:** 전용 스크립트를 새로 만들지 않고, 오브젝트에 `StoryEvent`를 붙이고 자식에 `StoryStep`(`DialogueStep`, `SetFlagStep`, `GrantAbilityStep` 등)을 순서대로 붙인다(`progress.md` 3-32장). 플래그 ID를 담는 string 필드에는 `[FlagId(FlagRole.X)]`를 붙이고, 새 플래그는 `FlagIds`에 const로 추가한 뒤 메뉴 `Tools/Corgi/Flags/Report`로 켜는 곳과 읽는 곳을 확인한다.
 
 ## 4. 씬과 폴더 규칙
 
 - **탐험형(동굴이야기식) 게임에 쓰는 씬은 모두 `Assets/00_Scenes/World/` 아래에 저장한다.**
-  하위 폴더는 `{00_Hub, 01_Meadow, 02_Cave, 03_PinkMountain, 04_Final, _Test}`다.
+  하위 폴더는 `{00_Hub, 01_Meadow, 02_Cave, 03_PinkMountain, 04_Final, _Test, MainMenu}`다. 게임을 켜면 `MainMenu/Menu_Title`(빌드 0번, 방이 아니라 방 검사에서 빠진다)이 나오고, 옛 `MainMenu` 씬은 기존 맵(`map*`)에서 메뉴로 갈 때만 쓴다(`progress.md` 3-85장).
   새 방, 허브, 통로, 테스트 씬을 다른 폴더에 만들지 않는다.
   `World/` 밖의 씬(`Last/`, `MainMenu`, `Loading`, `Synopsis`, `Ending` 등)은 기존 것이며 M7 전까지 건드리지 않는다.
 - 씬 이름은 `{지역}_{종류}{번호}`다. 예: `Meadow_P03`(퍼즐 방), `Cave_C02`(통로 방), `Hub_Village`.

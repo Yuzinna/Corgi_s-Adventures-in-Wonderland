@@ -18,10 +18,11 @@ public static class AbilityCatalog
 		}
 	}
 
+	// 안내의 {액션 이름}은 보여 주는 쪽이 InputBindings.FormatKeys로 지금 키 이름으로 바꾼다(키 설정, progress.md 3-85장).
 	private static readonly Entry[] Entries =
 	{
-		new Entry(AbilityIds.GravityFlip, "거꾸로 발바닥", "화살표 표시 위에 서서 E를 누르면 중력을 뒤집는다"),
-		new Entry(AbilityIds.ColorBloom, "색 번짐", "[F]로 색을 번지게 한다"),
+		new Entry(AbilityIds.GravityFlip, "거꾸로 발바닥", "화살표 표시 위에 서서 {Interact}를 누르면 중력을 뒤집는다"),
+		new Entry(AbilityIds.ColorBloom, "색 번짐", "[{ColorBloom}]로 색을 번지게 한다"),
 	};
 
 	/// <summary>능력의 표시 이름. 표에 없는 ID는 ID 그대로 돌려준다.</summary>

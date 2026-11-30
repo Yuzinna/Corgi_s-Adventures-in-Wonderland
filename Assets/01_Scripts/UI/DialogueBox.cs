@@ -60,8 +60,9 @@ public class DialogueBox : MonoBehaviour, IInteractable
 	/// <summary>
 	/// 대화창을 열고 게임을 멈춘다. 이미 열려 있으면 무시한다. 닫힐 때 onClose를 부른다.
 	/// player를 넘기지 않으면 씬에서 플레이어를 찾는다(플레이어가 없으면 화면 위 토스트로 대신 보인다).
+	/// keepVisible: 창이 가리지 않아야 할 대상(카메라가 다른 사람을 비추는 대화 등). 비우면 코기. 그 대상이 화면 아래쪽이면 창이 위로 간다.
 	/// </summary>
-	public static void Show(string[] lines, Action onClose = null, PlayerLogic player = null, string speaker = null)
+	public static void Show(string[] lines, Action onClose = null, PlayerLogic player = null, string speaker = null, Transform keepVisible = null)
 	{
 		if (IsOpen)
 		{
@@ -88,7 +89,7 @@ public class DialogueBox : MonoBehaviour, IInteractable
 			return;
 		}
 
-		Ensure().Open(cleaned, onClose, player, speaker);
+		Ensure().Open(cleaned, onClose, player, speaker, keepVisible);
 	}
 
 	private static string[] CleanLines(string[] lines)
@@ -113,7 +114,8 @@ public class DialogueBox : MonoBehaviour, IInteractable
 		{
 			if (!string.IsNullOrWhiteSpace(lines[i]))
 			{
-				result[index++] = lines[i];
+				// 글 속의 {Interact} 같은 표시는 지금 키 이름으로 바꾼다(키 설정, progress.md 3-85장).
+				result[index++] = InputBindings.FormatKeys(lines[i]);
 			}
 		}
 
@@ -305,18 +307,18 @@ public class DialogueBox : MonoBehaviour, IInteractable
 		}
 	}
 
-	private static bool IsPlayerInLowerScreen(PlayerLogic player)
+	private static bool IsInLowerScreen(Transform target)
 	{
 		Camera cam = Camera.main;
-		if (cam == null || player == null)
+		if (cam == null || target == null)
 		{
 			return false;
 		}
 
-		return cam.WorldToViewportPoint(player.transform.position).y < PlayerClearViewportY;
+		return cam.WorldToViewportPoint(target.position).y < PlayerClearViewportY;
 	}
 
-	private void Open(string[] lines, Action onClose, PlayerLogic player, string speaker)
+	private void Open(string[] lines, Action onClose, PlayerLogic player, string speaker, Transform keepVisible)
 	{
 		_lines = lines;
 		_lineIndex = 0;
@@ -329,7 +331,7 @@ public class DialogueBox : MonoBehaviour, IInteractable
 		_player.LockMovement(this);
 		_player.AddForcedInteractable(this);
 
-		bool boxAtTop = IsPlayerInLowerScreen(player);
+		bool boxAtTop = IsInLowerScreen(keepVisible != null ? keepVisible : player.transform);
 		PlaceBox(boxAtTop);
 		ShowNameTag(speaker, boxAtTop);
 		_box.gameObject.SetActive(true);

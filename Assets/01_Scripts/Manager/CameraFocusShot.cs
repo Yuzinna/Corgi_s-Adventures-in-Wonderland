@@ -15,7 +15,7 @@ public interface ICameraFocusTarget
 /// <summary>
 /// 잠깐 카메라를 다른 곳으로 옮겨 클로즈업해 보여 주고 돌아오는 연출(레버를 당겼을 때 작동한 장치를 보여 주기 등).
 /// <see cref="BeginPan"/>은 다른 방식이다: 시작 지점으로 바로 끊어 옮긴 뒤 목표(보통 코기)까지 천천히 내려오고 원래 카메라로 돌아간다
-/// (허브에 처음 들어올 때 위에서 내려오는 장면, CameraPanStep).
+/// (허브에 처음 들어올 때 위에서 내려오는 장면, CameraPanStep). <see cref="BeginHold"/>는 옮겨 간 뒤 Release를 부를 때까지 머문다(대화 동안 비추기, ConversationStep).
 ///
 /// 방식: 우선순위가 높은 Cinemachine 카메라를 잠깐 하나 더 띄워 Brain이 블렌드로 옮겨 가게 하고, 끄면 원래 카메라(계속 코기를 따라가고
 /// 있다)로 블렌드해 돌아온다. 원래 카메라는 건드리지 않으므로 돌아올 때 화면이 튀지 않는다. 방 경계(Confiner2D)는 원래 카메라의 것을 그대로 쓴다.
@@ -73,6 +73,7 @@ public sealed class CameraFocusShot : MonoBehaviour, IInteractable
 	private bool _arrived;
 	private bool _cleaned;
 	private bool _isPan;
+	private bool _holdUntilReleased;
 	private Vector3 _panFrom;
 	private Transform _panTarget;
 	private float _panSeconds;
@@ -83,10 +84,87 @@ public sealed class CameraFocusShot : MonoBehaviour, IInteractable
 	/// </summary>
 	public static bool Begin(object owner, Bounds focus, PlayerLogic player, Action onArrived, Settings settings)
 	{
+		return StartFocus(owner, focus, player, onArrived, settings, false) != null;
+	}
+
+	/// <summary><see cref="Begin"/>과 같고 시작한 연출을 돌려준다(끝나면 지워져 null이 된다). 시작하지 못하면 null.</summary>
+	public static CameraFocusShot BeginShot(object owner, Bounds focus, PlayerLogic player, Action onArrived, Settings settings)
+	{
+		return StartFocus(owner, focus, player, onArrived, settings, false);
+	}
+
+	/// <summary>
+	/// 대상으로 옮겨 가서 <see cref="Release"/>를 부를 때까지 머문 뒤 돌아온다(settings.HoldSeconds는 쓰지 않고, 도착해도 별은 흩어지지 않는다).
+	/// 여러 사람이 차례로 말하는 동안 그쪽을 비출 때 쓴다(ConversationStep). 시작하지 못하면 null.
+	/// </summary>
+	public static CameraFocusShot BeginHold(object owner, Bounds focus, PlayerLogic player, Action onArrived, Settings settings)
+	{
+		return StartFocus(owner, focus, player, onArrived, settings, true);
+	}
+
+	/// <summary>대상들(과 자식)의 켜진 그림(SpriteRenderer) 범위를 합친다. 그림이 없는 대상은 위치만 넣는다. 대상이 하나도 없으면 false.</summary>
+	public static bool TryGetRendererBounds(IEnumerable<Transform> targets, out Bounds bounds)
+	{
+		bounds = default;
+		bool any = false;
+		if (targets == null)
+		{
+			return false;
+		}
+
+		foreach (Transform target in targets)
+		{
+			if (target == null || !target.gameObject.activeInHierarchy)
+			{
+				continue;
+			}
+
+			bool hasRenderer = false;
+			foreach (SpriteRenderer renderer in target.GetComponentsInChildren<SpriteRenderer>())
+			{
+				if (!renderer.enabled || renderer.sprite == null)
+				{
+					continue;
+				}
+
+				hasRenderer = true;
+				Encapsulate(ref bounds, ref any, renderer.bounds);
+			}
+
+			if (!hasRenderer)
+			{
+				Encapsulate(ref bounds, ref any, new Bounds(target.position, Vector3.one));
+			}
+		}
+
+		return any;
+	}
+
+	private static void Encapsulate(ref Bounds bounds, ref bool any, Bounds add)
+	{
+		if (any)
+		{
+			bounds.Encapsulate(add);
+		}
+		else
+		{
+			bounds = add;
+			any = true;
+		}
+	}
+
+	/// <summary>머무는 연출(<see cref="BeginHold"/>)을 끝내고 원래 카메라로 돌아가게 한다. 아직 옮겨 가는 중이면 도착하자마자 돌아간다.</summary>
+	public void Release()
+	{
+		_holdUntilReleased = false;
+	}
+
+	private static CameraFocusShot StartFocus(object owner, Bounds focus, PlayerLogic player, Action onArrived, Settings settings, bool holdUntilReleased)
+	{
 		if (owner == null || !TryFindCameras(out CinemachineBrain brain, out CinemachineCamera main)
 			|| !CameraFocusSequenceLock.TryAcquire(owner))
 		{
-			return false;
+			return null;
 		}
 
 		// 대상 범위 + 여백에 맞춘 크기. 너무 가까이 다가가지 않고(MinOrthographicSize), 원래보다 멀어지지 않는다.
@@ -102,8 +180,9 @@ public sealed class CameraFocusShot : MonoBehaviour, IInteractable
 		CameraFocusShot shot = Create(owner, focus.center, size, player, onArrived, settings, brain, main,
 			new CinemachineBlendDefinition(CinemachineBlendDefinition.Styles.EaseInOut, Mathf.Max(0.01f, settings.MoveSeconds)));
 		shot._focus = focus;
+		shot._holdUntilReleased = holdUntilReleased;
 		shot.StartCoroutine(shot.RunFocus());
-		return true;
+		return shot;
 	}
 
 	/// <summary>
@@ -277,8 +356,20 @@ public sealed class CameraFocusShot : MonoBehaviour, IInteractable
 		yield return new WaitForSeconds(_settings.MoveSeconds);
 
 		Arrive();
-		StartCoroutine(SparkleBurst(_focus));
-		yield return new WaitForSeconds(_settings.HoldSeconds);
+		if (_holdUntilReleased)
+		{
+			// 머무는 연출: 부른 쪽이 Release할 때까지(대화창으로 시간이 멈춰 있어도 프레임마다 확인한다).
+			while (_holdUntilReleased)
+			{
+				yield return null;
+			}
+		}
+		else
+		{
+			StartCoroutine(SparkleBurst(_focus));
+			yield return new WaitForSeconds(_settings.HoldSeconds);
+		}
+
 		yield return ReturnAndFinish();
 	}
 

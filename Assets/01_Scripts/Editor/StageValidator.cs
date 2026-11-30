@@ -10,6 +10,9 @@ using UnityEngine.SceneManagement;
 public static class StageValidator
 {
 	private const string WorldScenesFolder = "Assets/00_Scenes/World";
+
+	// 메인 메뉴(Menu_Title, progress.md 3-85장)는 World 아래에 있지만 방이 아니라(RoomInfo, 입구, 문이 없다) 방 검사에서 뺀다.
+	private const string MenuScenesFolder = WorldScenesFolder + "/MainMenu/";
 	private const string PlayerStartTag = "PlayerStart";
 
 	// ------------------------------------------------------------------
@@ -195,6 +198,11 @@ public static class StageValidator
 		void Add(RoomIssueSeverity severity, string message)
 		{
 			issues.Add(new RoomIssue(severity, scan.Path, message));
+		}
+
+		if (!string.IsNullOrEmpty(scan.Path) && scan.Path.StartsWith(MenuScenesFolder, StringComparison.Ordinal))
+		{
+			return;
 		}
 
 		// --- 씬 자체 ---
