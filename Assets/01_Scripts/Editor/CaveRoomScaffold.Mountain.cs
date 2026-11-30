@@ -442,6 +442,7 @@ public static partial class CaveRoomScaffold
 	{
 		const int width = 72;
 		c.Setup(width, 14, "되짚는 길: 동굴");
+		c.UseCaveColorPlatform = true;   // 동굴을 되짚는 방이라 색 발판도 동굴 그림
 		c.Fill(0, 10, width, 4);      // 천장 y=10
 		c.Spawn(5.5f, 0f);
 		c.Door("Door_ToC02", 3.5f, 0f, "Final_C02", "C02_2", null, null, "C03_1");

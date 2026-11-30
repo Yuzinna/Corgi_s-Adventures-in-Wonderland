@@ -68,6 +68,7 @@ public static partial class CaveRoomScaffold
 	private const string BarrierPath = PrefabRoot + "Hazards/ElectricWall/ElectricBarrier.prefab";
 	private const string CaveSawPath = PrefabRoot + "Hazards/RailSaw/RailSaw_Cave.prefab";
 	private const string ColorPlatformPath = PrefabRoot + "Puzzle/ColorProps/ColorPlatform.prefab";
+	private const string CaveColorPlatformPath = PrefabRoot + "Puzzle/ColorProps/ColorPlatform_Cave.prefab";
 	private const string GrayWallPath = PrefabRoot + "Puzzle/ColorProps/GrayWall.prefab";
 	private const string ColorCrystalPath = PrefabRoot + "Puzzle/ColorProps/ColorCrystal.prefab";
 	private const string PoweredGatePath = PrefabRoot + "Puzzle/ColorProps/PoweredGate.prefab";
@@ -1068,11 +1069,15 @@ public static partial class CaveRoomScaffold
 		private int _saveCount;
 		private int _slotCount;
 
+		/// <summary>색 발판을 동굴 그림(ColorPlatform_Cave)으로 놓을지. 동굴 방은 기본으로 켜지고, 동굴을 되짚는 방(Final_C03)은 직접 켠다.</summary>
+		public bool UseCaveColorPlatform;
+
 		public Ctx(string sceneName, Scene scene, RoomStyle style)
 		{
 			_sceneName = sceneName;
 			Scene = scene;
 			_style = style;
+			UseCaveColorPlatform = style != null && style.Area == RoomArea.Cave;
 		}
 
 		public string SceneName => _sceneName;
@@ -1724,10 +1729,10 @@ public static partial class CaveRoomScaffold
 			InvokeLayout(saw, "ApplyLayout");
 		}
 
-		/// <summary>색 발판(3 x 1, 번짐이 닿는 동안만 나타나 단단하다). angle 90이면 세로(1 x 3).</summary>
+		/// <summary>색 발판(3 x 1, 번짐이 닿는 동안만 나타나 단단하다). angle 90이면 세로(1 x 3). 그림은 <see cref="UseCaveColorPlatform"/>로 고른다(동작은 같다).</summary>
 		public void ColorPlatform(string name, float x, float y, float angle = 0f)
 		{
-			Place(ColorPlatformPath, name, _puzzle, new Vector2(x, y), angle);
+			Place(UseCaveColorPlatform ? CaveColorPlatformPath : ColorPlatformPath, name, _puzzle, new Vector2(x, y), angle);
 		}
 
 		/// <summary>회색 벽(1 x 3, 번짐이 닿는 동안 사라진다).</summary>

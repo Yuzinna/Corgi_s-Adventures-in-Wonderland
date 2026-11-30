@@ -10,6 +10,7 @@ using UnityEngine.Rendering.Universal;
 ///
 /// 만드는 것:
 ///  - ColorPlatform  색이 닿아야 단단해지는 발판(ColorRestoredObject ColorOnly)
+///  - ColorPlatform_Cave  동굴 그림의 색 발판. ColorPlatform 프리팹을 복사해 그림만 바꾼다(동작과 충돌 크기는 같다)
 ///  - GrayWall       색이 닿으면 뚫리는 회색 벽(ColorRestoredObject GrayOnly)
 ///  - ColorCrystal   색이 닿으면 켜져서 연결된 전원 장치에 신호를 보내는 수정(ColorCrystal)
 ///  - PoweredGate    전원이 들어오면 열리는 문(PoweredGate)
@@ -28,7 +29,7 @@ public static class ColorPropsSetup
 	private static readonly string[] SpriteNames =
 	{
 		"crystal_off", "crystal_on", "gate_color", "mover_color", "bounce_pad_idle", "bounce_pad_squash",
-		"lamp_off", "lamp_on", "color_platform", "gray_wall",
+		"lamp_off", "lamp_on", "color_platform", "color_platform_cave", "gray_wall",
 	};
 
 	[MenuItem("Corgi/Setup Color Props")]
@@ -51,6 +52,7 @@ public static class ColorPropsSetup
 		Material lit = AssetDatabase.LoadAssetAtPath<Material>(LitMaterialPath);
 
 		BuildColorPlatform(lit);
+		BuildCaveColorPlatform();
 		BuildGrayWall(lit);
 		BuildColorCrystal(lit);
 		BuildPoweredGate(lit);
@@ -60,7 +62,35 @@ public static class ColorPropsSetup
 
 		AssetDatabase.SaveAssets();
 		AssetDatabase.Refresh();
-		Debug.Log($"[ColorPropsSetup] 프리팹 7개를 만들었습니다: {PrefabFolder}");
+		Debug.Log($"[ColorPropsSetup] 프리팹 8개를 만들었습니다: {PrefabFolder}");
+	}
+
+	/// <summary>
+	/// 동굴 그림의 색 발판(ColorPlatform_Cave). 지금 있는 ColorPlatform 프리팹을 그대로 복사해 그림만 color_platform_cave로 바꾼다.
+	/// 그래서 충돌 크기, 번짐 반응, 회색일 때 투명도 같은 동작은 ColorPlatform과 같다. 이것만 다시 만들 때도 부른다(다른 프리팹은 건드리지 않는다).
+	/// </summary>
+	public static void BuildCaveColorPlatform()
+	{
+		ConfigureImporter($"{SpriteFolder}/color_platform_cave.png");
+		Sprite sprite = LoadSprite("color_platform_cave");
+		string basePath = $"{PrefabFolder}/ColorPlatform.prefab";
+		if (sprite == null || AssetDatabase.LoadAssetAtPath<GameObject>(basePath) == null)
+		{
+			Debug.LogError($"[ColorPropsSetup] 동굴 색 발판을 만들지 못했습니다: color_platform_cave.png 또는 {basePath}가 없습니다.");
+			return;
+		}
+
+		GameObject root = PrefabUtility.LoadPrefabContents(basePath);
+		try
+		{
+			root.name = "ColorPlatform_Cave";
+			root.GetComponent<SpriteRenderer>().sprite = sprite;
+			Save(root, "ColorPlatform_Cave");
+		}
+		finally
+		{
+			PrefabUtility.UnloadPrefabContents(root);
+		}
 	}
 
 	// ------------------------------------------------------------------ prefabs

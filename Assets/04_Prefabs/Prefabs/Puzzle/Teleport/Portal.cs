@@ -2,6 +2,11 @@
 using System.Collections.Generic;
 using UnityEngine;
 
+/// <summary>
+/// 포탈 쌍. 코기나 상자가 들어가면 연결된 반대편 포탈로 보낸다.
+/// 탐험형 방(RoomInfo가 있는 방)에서는 들어가는 포탈에 색이 닿아 있을 때(색 번짐 안, 또는 화면 전체 복원)만 작동한다(<see cref="requireColor"/>).
+/// 색 없이 들어가 포탈 안에 머물러 있다가 색이 닿으면 그때 보낸다. RoomInfo가 없는 기존 맵(Last/)은 예전처럼 언제나 작동한다.
+/// </summary>
 public class Portal : MonoBehaviour
 {
 	[Header("이펙트")]
@@ -19,8 +24,21 @@ public class Portal : MonoBehaviour
 	[Tooltip("무한 텔레포트 시 허용할 최대 속도 (숫자를 낮추면 더 천천히 떨어집니다)")]
 	public float maxFallSpeed = 15f;
 
+	[Header("색 조건 (탐험형 방)")]
+	[Tooltip("켜면 탐험형 방(RoomInfo가 있는 방)에서는 이 포탈에 색이 닿아 있을 때(색 번짐 안, 또는 화면 전체 복원)만 순간이동한다. RoomInfo가 없는 기존 맵(Last/)은 언제나 작동한다.")]
+	[SerializeField] private bool requireColor = true;
+
+	[Tooltip("이 포탈 자리의 색 복원 정도(0~1)가 이 값을 넘어야 작동한다. 0.5가 색 번짐의 판정선이다(색 수정과 같다).")]
+	[SerializeField, Range(0.05f, 1f)] private float colorThreshold = 0.5f;
+
 	// 무한 텔레포트를 막기 위한 안전장치
 	private bool canTeleport = true;
+
+	// 색이 없어서 못 보낸 채 포탈 안에 머물러 있는 것(들어올 때 넣고 나갈 때 뺀다). 그 사이 색이 닿으면 바로 보낸다.
+	private readonly List<Collider2D> _waitingForColor = new List<Collider2D>();
+
+	/// <summary>지금 색 조건을 만족하는지. 조건을 끈 포탈이나 RoomInfo가 없는 기존 맵은 언제나 true.</summary>
+	public bool IsColorReady => !requireColor || RoomInfo.Current == null || ColorWorld.AmountAt(transform.position) > colorThreshold;
 
 	public Space RotationSpace = Space.Self;
 	//포탈이 회전하는 속도
@@ -35,6 +53,53 @@ public class Portal : MonoBehaviour
 		transform.Rotate(RotationSpeed * Time.deltaTime, RotationSpace);
 	}
 	private void OnTriggerEnter2D(Collider2D col)
+	{
+		if (!col.CompareTag("Player") && !col.CompareTag("Cube"))
+		{
+			return;
+		}
+
+		// 색이 없으면 보내지 않고 기다린다. 반대편에서 막 넘어온 것(쿨타임 중)은 기다리지 않는다(되돌아가는 핑퐁 방지).
+		if (canTeleport && !IsColorReady)
+		{
+			if (!_waitingForColor.Contains(col))
+			{
+				_waitingForColor.Add(col);
+			}
+
+			return;
+		}
+
+		Teleport(col);
+	}
+
+	// 기다리는 것은 OnTriggerStay2D 대신 여기서 본다(가만히 서 있으면 물리 몸이 잠들어 Stay가 오지 않는다).
+	private void FixedUpdate()
+	{
+		if (_waitingForColor.Count == 0)
+		{
+			return;
+		}
+
+		_waitingForColor.RemoveAll(c => c == null || !c.isActiveAndEnabled);
+		if (_waitingForColor.Count == 0 || !canTeleport || !IsColorReady)
+		{
+			return;
+		}
+
+		Collider2D col = _waitingForColor[0];
+		// 같은 몸의 다른 콜라이더가 함께 기다리고 있었으면 한 번만 보낸다.
+		Rigidbody2D body = col.attachedRigidbody;
+		_waitingForColor.RemoveAll(c => c == col || (body != null && c.attachedRigidbody == body));
+		Teleport(col);
+	}
+
+	private void OnTriggerExit2D(Collider2D col)
+	{
+		_waitingForColor.Remove(col);
+	}
+
+	private void Teleport(Collider2D col)
 	{
 		// 닿은 오브젝트가 플레이어이거나 큐브이고, 포탈이 켜져(canTeleport) 있다면?
 		if (canTeleport && (col.CompareTag("Player") || col.CompareTag("Cube")))

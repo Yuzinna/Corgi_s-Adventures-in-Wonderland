@@ -174,7 +174,7 @@
 - 봇으로 찾아 고친 것: 2칸 디딤돌은 가장자리에 걸려 너무 가혹해 3칸으로, R3의 마지막 틈이 3칸이던 것을 2칸으로. 열쇠를 주우면 문 방(광장)을 다녀오는 연출이 실제로 동작함(P01·P02·P03).
 
 **3-68 분홍 산맥 9방** (2026-11-30, 봇으로 확인함) — `CaveRoomScaffold.Mountain.cs`(`RebuildChapterRoom`, 메뉴 없음). 윗길은 오르기, 아랫길은 용암 굴. 두 길 끝의 봉화(`door_pinkmountain_upper/lower_beacon_lit`)가 정상(C07)의 쇠창살 둘을 열고, 정상의 레버(`door_pinkmountain_summit_shortcut_open`)가 산기슭(C01)으로 가는 지름길을 연다(한 길을 마치고 다른 길로). 봉화는 시험을 지나야 닿는 턱 위라 정상에서 거꾸로 들어와도 못 켠다.
-- 새 장치: 용암(`Ctx.Lava`, KillTilemap에 LavaPool), 쿵쿵이(`Ctx.Crusher`. **중력 방향으로 찍는다**: 뒤집히면 천장의 것은 그대로, 바닥의 것은 위로 찍는다. 그 줄에 코기가 오면 벽 너머로도 감지하고 단단한 것(상자)에 막힌다), 꽃 점프대(`Ctx.BouncePad`, 꽃 윗면 + 3.3).
+- 새 장치: 용암(`Ctx.Lava`, KillTilemap에 LavaPool), 쿵쿵이(`Ctx.Crusher`. **중력 방향으로 찍는다**: 뒤집히면 천장의 것은 그대로, 바닥의 것은 위로 찍는다. 그 줄에 코기가 보일 때만 찍고(사이에 지형, 상자가 있으면 감지 안 함, 3-74장) 단단한 것(상자)에 막힌다), 꽃 점프대(`Ctx.BouncePad`, 꽃 윗면 + 3.3).
 - C01 맛보기(용암, 쿵쿵이, 꽃), C02 꽃 셋으로 오르기, C03 낮은 굴 쿵쿵이를 상자를 앞세워 지나기 + 레버 승강기, C04 거꾸로 천장 달리기(바닥 쿵쿵이가 위로 찍음, 번짐 다리) → 윗길 봉화, C05 용암 굴 쿵쿵이 달리기, C06 상자 방패 + 용암 위 번짐 다리로 상자 나르기 → 상자를 디딤돌로 아랫길 봉화, C07 정상.
 - 시험장: 시험 1 거꾸로 상자 방패(천장까지 2칸뿐인 바닥 쿵쿵이), 시험 2 쿵쿵이를 꾀어(밑을 지나 떨어뜨리고 돌아가는 동안) 꽃으로 오르기(그냥 튕기면 찍혀 죽는 것을 봇으로 확인), 시험 3 상자를 천장으로 날라 쿵쿵이 둘을 막고 번짐 다리를 건너 홈에 끼우기. 틈: 쿵쿵이 달리기, 꾀어 오르기, 상자 방패 굴.
 - 봇으로 찾아 고친 것: 꽃은 기둥 끝에 두면 지나쳐 용암에 빠진다(꽃 뒤로 2칸 이상 발판), 턱은 꽃 윗면 + 2 이하, 꽃에서 턱까지 2.5칸. **내려오는 천장 표시 바로 뒤에서 천장이 끊기면 지나친 코기가 더 높은 천장으로 떨어져 갇힌다**(여유를 두었다). 확인 못 한 것: 틈 방(구간 모양은 다른 방에서 확인), C01.
@@ -189,6 +189,13 @@
 **3-71 발판 스위치** (2026-11-30, 봇으로 확인함) — `PressurePlate`(`Entity/Power/`): 상자("Cube" 태그, 기본은 코기도)가 올라가 있는 동안만 눌려 `Targets`(`PowerTargets`)에 신호를 보낸다. 기본은 눌린 동안 전원 끔(톱날·전기벽·쿵쿵이 멈춤), `Power While Pressed`면 눌린 동안 전원 켬(문, 쇠창살), `Player Can Press`를 끄면 상자만. 폭 2칸, 바닥에 묻힌 판이라 충돌체가 없고(판 위 0.4칸 영역을 센다, 뗄 때 0.1초 여유) 천장은 180도. 방 기억은 하지 않는다. 쿵쿵이(`GravityCrusher`)를 `IPowerable`로 만들었다(꺼지면 어둡고 새로 찍지 않음, 기본 켬이라 `Last/`는 그대로).
 - 그림 `make_pressure_plate.py`(32x6, 피벗은 바닥 윗면 선), 프리팹 메뉴 `Corgi/Setup Pressure Plate`(`Puzzle/PressurePlate/`), Room Builder "퍼즐 장치 (새로 만든 것)"(놓으면 x를 정수로, y를 Scene 뷰 가운데 아래 지형 타일 윗면으로 맞춘다. 바닥 타일 속이면 3칸 안의 윗면), 시험 씬 `Test_PressurePlate`(빌드 등록, 방 검사 통과).
 - 봇: 상자를 밀어 올리면 톱날 정지(칼날 이동 0)·전기벽 꺼짐·쿵쿵이 꺼짐(제자리 그대로) 후 지나가도 죽지 않음, 코기만 올라서도 눌리고 내려오면 되돌아옴, 상자 전용 발판은 코기로 안 눌리고 상자로 쇠창살이 4칸 다 열림, 천장 발판(180도)은 뒤집힌 코기와 따르는 상자로 눌림. 미확인: 실제 키보드, 실제 방에는 아직 없음.
+
+**3-72 포탈은 색이 닿아야 작동** (2026-11-30, 봇으로 확인함) — `Portal`(`Puzzle/Teleport/Portal.cs`, 기존 코드는 그대로 두고 덧붙임): 탐험형 방(`RoomInfo` 있음)에서는 들어가는 포탈 자리의 `ColorWorld.AmountAt`이 `colorThreshold`(0.5, 번짐 판정선)를 넘을 때만 보낸다. 회색 포탈에 들어온 것은 기다리게 두고(나가면 뺀다) 색이 닿으면 `FixedUpdate`에서 보낸다(가만히 서 있으면 물리 몸이 잠들어 `OnTriggerStay2D`가 오지 않는다). 반대편에서 막 넘어온 것(쿨타임 중)은 기다리게 두지 않아 되돌아가지 않는다. 나오는 포탈은 색이 없어도 된다. `requireColor`(기본 켬)로 끈다, `RoomInfo` 없는 `Last/`(map2-3~2-10, map3-6)는 그대로.
+- 봇(`Cave_C02` 거리에 실행 중 임시 배치): 회색 포탈 안 0.8초 그대로 → 그 자리에서 번짐을 켜면 이동 → 도착 뒤 1.5초 되돌아가지 않음, 번짐 켜고 걸어 들어가면 이동, 번짐 없이는 지나감, `RoomInfo`를 끄면 색 없이 이동. 탐험형 방에는 아직 놓은 포탈이 없다(사용자가 `Cave_C02`에 놓는 중).
+
+**3-73 동굴 색 발판** (2026-11-30) — `Puzzle/ColorProps/ColorPlatform_Cave`: 청록 광석이 박힌 푸른 암반 그림의 색 발판. `ColorPlatform` 프리팹을 복사해 그림만 바꿔서(`ColorPropsSetup.BuildCaveColorPlatform`, `Setup Color Props`도 이어서 만든다) 레이어, 충돌(2.95 x 0.65), 번짐 반응, 회색일 때 투명도 0이 같다. 그림은 `make_color_props.py`의 `make_color_platform_cave`(윗면·몸통 줄이 초원 것과 같다). Room Builder "색 번짐 사물"에 있다. 동굴 방의 색 발판 15개(`Cave_Ability` 5, `C04` 2, `P02` 3, `P03` 1, `Rift` 3, `Final_C03` 1)를 모두 바꿨다(`ReplacePrefabAssetOfPrefabInstance`. 위치, 회전, 부모, 순서는 그대로이고 이 함수가 바꿔 버린 이름은 되돌렸다). `CaveRoomScaffold`도 동굴 방(`Ctx.UseCaveColorPlatform`, 기본은 동굴 지역)과 `Final_C03`에는 동굴 발판을 놓는다.
+
+**3-74 쿵쿵이는 벽 너머를 보지 않고 상자가 막아 준다** (2026-11-30, 봇으로 확인함) — `GravityCrusher`(`Hazards/GravityCrusher/`). ① 감지 광선(쿵쿵이 가운데 줄, 면에서 0.02칸 띄워 시작)에 코기보다 먼저 단단한 것(트리거가 아닌 충돌체: 지형, 상자, 벽, 색 사물)이 닿으면 감지하지 않는다. 전에는 `detectLayer`(Player)만 봐서 `Cave_P01`처럼 벽 아래층 통로의 코기에게도 찍어 벽만 때렸다. ② 찍는 걸음(초당 20칸, 물리 한 번에 0.4칸)에 상자와 코기가 함께 걸리면 전에는 코기부터 죽였다(상자 0.98 - 코기 0.73 = 0.25칸 차이라 시작 높이에 따라 약 3번에 1번). 이제 막는 것보다 먼저 닿는 코기만 찍힌다. 코기 몸에 붙은 다른 충돌체(어깨 슬라임 등)는 막는 것으로 치지 않는다. `Last/` 맵에도 적용되지만 바뀌는 것은 "찍어도 막는 것에 막혀 코기에 닿지 않는" 경우뿐이다. 봇(`Cave_P01` 사용자의 쿵쿵이): 벽 아래 통로 1.8초 찍지 않음, 위층 바로 밑 0.02초에 감지, 상자 옆 10가지 시작 높이 모두 상자 위에서 멈추고 생존, 상자 없으면 죽음. 같은 자리에서 시작 높이 40가지를 계산하면 옛 코드 13번 죽음, 새 코드 0번.
 
 ## 5. 장치, 장애물, 그림
 
@@ -319,7 +326,9 @@
 
 ## 13. 아직 커밋되지 않은 것 (2026-11-30)
 
-3-57장부터 3-71장까지와 사용자의 초원 작업은 2026-11-30에 커밋했다. 초원은 설계 중인 상태 그대로 따로 "WIP" 커밋으로 올렸다(사용자 씬과 Claude 작업이 섞인 `Meadow_C00`, `Meadow_Start 2`, `Meadow_Ability`도 여기). 남은 것:
+3-57장부터 3-74장까지와 사용자의 초원 작업은 2026-11-30에 커밋했다. 초원은 설계 중인 상태 그대로 따로 "WIP" 커밋으로 올렸다(사용자 씬과 Claude 작업이 섞인 `Meadow_C00`, `Meadow_Start 2`, `Meadow_Ability`도 여기). 남은 것:
+- 사용자가 만들고 있는 동굴 방: `Cave_C02`, `Cave_P01`(에디터에서 저장 안 함), `Cave_P03`. **`Cave_P03`에는 동굴 색 발판 교체(3-73장, `Upper_Shield`)도 들어 있다**(교체 뒤 사용자가 그 씬을 고쳐 저장해서 따로 떼지 않았다). 사용자가 이 방을 커밋할 때 함께 올라간다.
+- `Test_PressurePlate.unity`: 씬을 바꿀 때 저장된 카메라 위치, 타일 캐시 차이뿐이다.
 - 원인을 모르는 것: `Assets/Resources.meta`의 폴더 GUID 변경(폴더를 GUID로 참조하는 곳이 없으면 무해), `UniversalRenderPipelineGlobalSettings.asset`(Unity가 다시 쓴 것으로 보임), `ProjectSettings.asset`(줄바꿈만).
 - **사용자가 지운 것으로 보이는 파일**(Claude가 지운 기록이 없다. 올릴지는 사용자가 정한다): `02_Resources/texture/UITexture/`, `texture/synopsis/`(시놉시스 씬이 쓰는지 확인 필요), `_Recovery/`, `GameMain.zip`, `TextMesh Pro/Lato-Black SDF`, `PlatformLogic.cs`, `PressureButton/`, `Entry/GameInit.cs`, `SimpleInteractable.cs`, `ppt`의 맵 둘.
 - 커밋하지 않는 것: `Template.scenetemplate`(Unity가 의존성 순서를 바꾼다), `ElectricBarrier.prefab`(줄바꿈만 다름), 사용자의 기존 작업(`map1-1.unity`, `ppt`, `.gitignore`, `Dontdestroy.cs`, `Packages`, 지운 `Test`/`StarBoundMapsOrigin` 폴더), `.claude/`, `.vscode/`, 발표 자료 `.pptx`, `Unity.VisualScripting.Generated/`, `.slnx`.

@@ -9,6 +9,7 @@ Output (transparent PNGs) in <output_dir>:
   bounce_pad_idle.png / bounce_pad_squash.png  16x16  flower bounce pad
   lamp_off.png / lamp_on.png             16x16  lantern
   color_platform.png                     48x16  mossy earth platform (3 x 1 units)
+  color_platform_cave.png                48x16  cave version: blue-grey rock slab with teal ore and drips (same top/body rows)
   gray_wall.png                          16x48  cracked grey stone wall (1 x 3 units)
 
 Usage:  python make_color_props.py <output_dir> [preview_png]
@@ -300,6 +301,56 @@ def make_color_platform():
     return c
 
 
+# cave rock (cool blue-grey, close to the cave tileset) for the cave colour platform
+ROCK_LIGHT = (0x9A, 0xA4, 0xC4, 255)
+ROCK_MID = (0x5E, 0x66, 0x8A, 255)
+ROCK_DARK = (0x3E, 0x44, 0x62, 255)
+ROCK_DEEP = (0x2A, 0x2D, 0x44, 255)
+
+
+def make_color_platform_cave():
+    """Cave version of the colour platform. Same footprint as make_color_platform (top on row 3, body down to row 13)
+    so the prefab's collider fits both. Teal ore (the bloom colour) pokes out of the top like the meadow grass tufts."""
+    c = Canvas(48, 16)
+    c.rect(1, 3, 46, 13, ROCK_MID)
+    c.rect(1, 3, 46, 3, ROCK_LIGHT)                 # lit top edge
+    for x in range(2, 46, 3):                       # rough top surface
+        c.set(x, 4, ROCK_LIGHT)
+    c.rect(1, 11, 46, 12, ROCK_DARK)
+    c.rect(1, 13, 46, 13, ROCK_DEEP)
+    c.rect(1, 3, 1, 12, ROCK_LIGHT)
+    c.rect(46, 4, 46, 12, ROCK_DARK)
+
+    # strata and cracks
+    for x0, x1, y in ((3, 9, 8), (14, 21, 7), (27, 35, 9), (39, 44, 7)):
+        c.rect(x0, y, x1, y, ROCK_DARK)
+    for x, y in ((12, 5), (12, 6), (13, 7), (36, 5), (37, 6), (37, 7), (24, 10)):
+        c.set(x, y, ROCK_DEEP)
+
+    # teal ore shards on top: a light tip, a lit left face, a dark right face
+    def shard(x, top):
+        c.set(x, top, TEAL_LIGHT)
+        for y in range(top + 1, 5):
+            c.set(x, y, TEAL_MID)
+            c.set(x + 1, y, TEAL_DARK)
+        c.set(x + 1, top + 1, TEAL_MID)
+
+    for x, top in ((6, 2), (8, 1), (10, 3), (23, 1), (25, 2), (39, 2), (41, 1)):
+        shard(x, top)
+
+    # ore veins inside the rock
+    for x, y in ((16, 9), (17, 9), (17, 10), (30, 6), (31, 6), (43, 9), (5, 10)):
+        c.set(x, y, TEAL_DIM)
+    c.set(16, 9, TEAL_MID)
+    c.set(30, 6, TEAL_MID)
+
+    # drips under the slab
+    for x, y in ((11, 14), (11, 15), (12, 14), (29, 14), (34, 14), (34, 15), (35, 14)):
+        c.set(x, y, ROCK_DARK)
+    c.outline()
+    return c
+
+
 # ---------------------------------------------------------------- wall (16 x 48)
 
 def make_gray_wall():
@@ -357,6 +408,7 @@ def main():
         ("lamp_off", make_lamp(False)),
         ("lamp_on", make_lamp(True)),
         ("color_platform", make_color_platform()),
+        ("color_platform_cave", make_color_platform_cave()),
         ("gray_wall", make_gray_wall()),
     ]
     for name, canvas in sprites:

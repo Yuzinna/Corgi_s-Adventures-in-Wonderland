@@ -276,6 +276,7 @@ public static class RoomBuilder
 
 		// ---- 색 번짐 사물
 		P(CategoryColor, "색 발판 (ColorPlatform)", "Puzzle/ColorProps/ColorPlatform.prefab", "평소엔 보이지 않고 지나가며, 색이 닿으면 나타나 밟을 수 있다.");
+		P(CategoryColor, "색 발판 (동굴, ColorPlatform_Cave)", "Puzzle/ColorProps/ColorPlatform_Cave.prefab", "동굴 그림(청록 광석이 박힌 암반)의 색 발판. 동작과 크기(3 x 1)는 색 발판과 같다.");
 		P(CategoryColor, "회색 벽 (GrayWall)", "Puzzle/ColorProps/GrayWall.prefab", "평소엔 단단한 벽이고, 색이 닿으면 완전히 사라진다.");
 		P(CategoryColor, "색 수정 (ColorCrystal)", "Puzzle/ColorProps/ColorCrystal.prefab", "번짐을 0.4초 받으면 켜져서 Targets에 신호를 보낸다. 기본 Hold(닿는 동안만), 켜 둘 장치만 Latch. Invert Signal.");
 		P(CategoryColor, "전원 문 (PoweredGate)", "Puzzle/ColorProps/PoweredGate.prefab", "수정이 빛나는 동안만 열린다(수정은 문에서 4.9칸 안에). Start Powered를 끈다.");
