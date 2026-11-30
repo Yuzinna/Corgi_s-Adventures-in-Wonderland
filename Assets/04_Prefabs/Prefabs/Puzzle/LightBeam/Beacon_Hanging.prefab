@@ -187,6 +187,7 @@ GameObject:
   - component: {fileID: 8986743253467410303}
   - component: {fileID: 4030099032540376277}
   - component: {fileID: 8817067720302962563}
+  - component: {fileID: 3881146202907267685}
   m_Layer: 7
   m_Name: Beacon_Hanging
   m_TagString: Untagged
@@ -376,3 +377,21 @@ MonoBehaviour:
   glowLight: {fileID: 3381874964978185435}
   glowIntensity: 1
   igniteSfx: {fileID: 8300000, guid: 915e65c861efb0d49a9a30ed7b260888, type: 3}
+--- !u!114 &3881146202907267685
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8808917806651967783}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8983bd7d1b86c734bb7efac282b28268, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ColorGlow
+  radius: 2.5
+  softness: 0.6
+  offset: {x: 0, y: 0.1}
+  flicker: 0.1
+  flickerSpeed: 3
+  growSeconds: 0.35

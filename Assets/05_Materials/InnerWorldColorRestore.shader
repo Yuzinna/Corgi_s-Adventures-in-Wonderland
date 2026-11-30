@@ -57,6 +57,16 @@
 			float _BloomEdgeSteps;
 			float _BloomStrength;
 
+			// Colour glows (ColorGlow) that keep their original colour, like the slime spot: circles around fire and burning beacons,
+			// capsules along light beams. Set as global shader values by WorldColorStateManager (not material properties, so nothing is
+			// saved into the material). _ColorGlowLines: xy = viewport start, zw = viewport end (the same point for a circle).
+			// _ColorGlowShapes: x = radius, y = edge softness (viewport heights). MAX_COLOR_GLOWS matches WorldColorStateManager.MaxColorGlows.
+			// (New names rather than the old 8-long _ColorGlows: Unity keeps a global array at the length it was first set with.)
+			#define MAX_COLOR_GLOWS 16
+			float4 _ColorGlowLines[MAX_COLOR_GLOWS];
+			float4 _ColorGlowShapes[MAX_COLOR_GLOWS];
+			float _ColorGlowCount;
+
 			float4 Frag(Varyings input) : SV_Target0
 			{
 				UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);
@@ -100,6 +110,32 @@
 				// Drawing only: the game logic keeps the full value until the bloom really turns off.
 				float bloomStrength = saturate(_BloomStrength);
 				restoreMask = max(restoreMask, bloomMask * bloomStrength);
+
+				// Colour glows around fire and along light beams (distance to a segment; a circle is a segment of length 0).
+				// Drawing only: they do not wake colour objects (not part of GetRestoreAmountAt).
+				// The edge is cut into the same flat steps as the bloom edge.
+				float glowMask = 0.0;
+				int glowCount = (int)_ColorGlowCount;
+				[loop] for (int g = 0; g < MAX_COLOR_GLOWS; g++)
+				{
+					if (g >= glowCount)
+					{
+						break;
+					}
+
+					float4 glowLine = _ColorGlowLines[g];
+					float4 glowShape = _ColorGlowShapes[g];
+					float2 fromStart = uv - glowLine.xy;
+					float2 along = glowLine.zw - glowLine.xy;
+					fromStart.x *= aspect;
+					along.x *= aspect;
+					float alongT = saturate(dot(fromStart, along) / max(dot(along, along), 1e-8));
+					float glowDistance = length(fromStart - along * alongT);
+					glowMask = max(glowMask, 1.0 - smoothstep(glowShape.x, glowShape.x + max(glowShape.y, 0.0001), glowDistance));
+				}
+
+				glowMask = edgeSteps >= 1.0 ? floor(glowMask * edgeSteps + 0.5) / edgeSteps : glowMask;
+				restoreMask = max(restoreMask, glowMask);
 
 				color.rgb = lerp(greyscaleColor, color.rgb, saturate(restoreMask));
 

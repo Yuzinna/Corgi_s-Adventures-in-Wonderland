@@ -5,12 +5,14 @@ using UnityEngine.Rendering.Universal;
 /// <summary>
 /// 봉화. 불꽃(<see cref="SurfaceCrawler"/>)이나 빛줄기(<see cref="Laser"/>)가 닿으면 타오르고 <see cref="litFlagId"/>를 켠다(영구, 다시 와도 타오르고 있다).
 /// 코기는 E로 켤 수 없다: 살펴보면 안내 문구만 나온다(<see cref="IInteractionGate"/>). 그래서 봉화를 켜려면 불꽃이나 빛을 봉화까지 이어야 한다.
-/// 분홍 산맥의 두 봉화(윗길은 빛, 아랫길은 불꽃)가 정상의 쇠창살을 연다.
+/// 봉화 문(<see cref="keyDoor"/>, 정의의 Style = Beacon)의 열쇠를 맡으면 타오를 때 그 열쇠를 얻고 문에 불꽃 표시가 생기는 것을 보여 준다(<see cref="KeyDoorVision"/>).
+/// 분홍 산맥의 두 봉화(윗길은 빛, 아랫길은 불꽃)가 정상의 봉화 문(→ 시험장)을 연다(progress.md 3-79장).
 ///
 /// 매달린 봉화(<see cref="chain"/>)는 <see cref="IPowerable"/>로 사슬을 내린다: 전원이 들어온 동안 <see cref="lowerDistance"/>만큼 내려오고, 끊기면 올라간다.
 /// 발판 스위치에 연결하면 "상자를 올려 봉화를 불꽃 길까지 내린다" 같은 장치가 된다. 이미 타오른 봉화도 똑같이 오르내린다.
 /// 켜질 때 같은 방의 장치(Targets)에도 전원을 넣을 수 있다(선택).
 ///
+/// 타오르는 동안 같은 오브젝트의 <see cref="ColorGlow"/>를 켜 둘레가 원래 색으로 보인다(보이는 색만).
 /// 콜라이더는 Interactable 레이어의 트리거다(불꽃이 지나가고, 빛줄기가 멈추고, 코기가 살펴본다).
 /// 그림은 Tools/sprite_gen/make_light_beam.py, 프리팹은 메뉴 Corgi/Setup Light Beam Devices(Beacon, Beacon_Hanging).
 /// </summary>
@@ -33,6 +35,19 @@ public class Beacon : MonoBehaviour, IInteractable, IInteractionGate, IFireActiv
 
 	[Tooltip("타오를 때 전원을 넣을 같은 방의 장치(선택, IPowerable).")]
 	[SerializeField] private List<MonoBehaviour> targets = new List<MonoBehaviour>();
+
+	[Header("봉화 문(열쇠 대신)")]
+	[Tooltip("이 봉화가 열쇠를 맡을 봉화 문의 정의(Style = Beacon). 넣으면 타오를 때 그 번호의 열쇠를 얻은 것이 되고, 문에 불꽃 표시가 생기는 것을 보여 준다(KeyDoorVision). 타오른 기록도 그 열쇠 플래그라 Lit Flag Id와 Lit Toast는 비워 둔다.")]
+	[SerializeField] private KeyDoorDefinition keyDoor;
+
+	[Tooltip("이 봉화가 맡을 번호(1~문의 열쇠 수). 같은 문의 봉화끼리 겹치지 않게 한다(방 검사가 알려 준다).")]
+	[SerializeField, Min(1)] private int keyNumber = 1;
+
+	[Tooltip("타오르면 문을 보여 준다(다른 방이면 그 방에 잠깐 다녀온다). 끄면 알림만 뜬다.")]
+	[SerializeField] private bool showDoor = true;
+
+	[Tooltip("문을 보고 돌아왔을 때 코기가 설 자리. 비우면 봉화가 타오른 순간 코기가 있던 자리(뒤집혀 있었으면 다시 뒤집힌다). 돌아오면 방은 다시 불러온 상태(상자는 처음 자리)다.")]
+	[SerializeField] private Transform returnPoint;
 
 	[Header("살펴보기")]
 	[Tooltip("꺼져 있을 때 E로 살펴보면 나오는 문구.")]
@@ -72,11 +87,18 @@ public class Beacon : MonoBehaviour, IInteractable, IInteractionGate, IFireActiv
 	private bool _powered;
 	private Vector3 _home;
 	private Rigidbody2D _body;
+	private ColorGlow _colorGlow;
 	private float _frameTime;
 	private int _frame;
 
 	/// <summary>타오르고 있는지.</summary>
 	public bool IsLit => _lit;
+
+	/// <summary>이 봉화가 열쇠를 맡은 봉화 문의 정의(없으면 null). 방 검사가 번호를 센다.</summary>
+	public KeyDoorDefinition Door => keyDoor;
+
+	/// <summary>봉화 문에서 맡은 번호.</summary>
+	public int KeyNumber => keyNumber;
 
 	private void Reset()
 	{
@@ -96,7 +118,8 @@ public class Beacon : MonoBehaviour, IInteractable, IInteractionGate, IFireActiv
 
 		_home = transform.position;
 		_body = GetComponent<Rigidbody2D>();
-		_lit = !string.IsNullOrEmpty(litFlagId) && GameFlags.Has(litFlagId);
+		_colorGlow = GetComponent<ColorGlow>();
+		_lit = IsRecordedLit();
 		ApplyVisual();
 		ApplyChain();
 	}
@@ -133,9 +156,44 @@ public class Beacon : MonoBehaviour, IInteractable, IInteractionGate, IFireActiv
 			SfxManager.Instance.PlaySfx(igniteSfx);
 		}
 
-		if (!string.IsNullOrEmpty(litToast))
+		if (keyDoor != null)
+		{
+			CollectDoorKey();
+		}
+		else if (!string.IsNullOrEmpty(litToast))
 		{
 			HudOverlay.Toast(litToast);
+		}
+	}
+
+	/// <summary>처음부터 타오르고 있어야 하는지: 봉화 문의 열쇠를 이미 얻었거나 Lit Flag Id가 켜져 있다.</summary>
+	private bool IsRecordedLit()
+	{
+		if (keyDoor != null && keyDoor.HasValidId && keyDoor.IsKeyCollected(keyNumber))
+		{
+			return true;
+		}
+
+		return !string.IsNullOrEmpty(litFlagId) && GameFlags.Has(litFlagId);
+	}
+
+	/// <summary>
+	/// 봉화 문의 열쇠를 얻는다(플래그). 열쇠를 주웠을 때처럼 코기를 잠깐 멈추고 문에 불꽃 표시가 생기는 것을 보여 준다(다른 방이면 다녀온다).
+	/// 코기는 봉화에 닿지 않아도 된다(불꽃이나 빛이 켰다): 그 순간 코기가 있던 자리(또는 Return Point)로 돌아온다.
+	/// </summary>
+	private void CollectDoorKey()
+	{
+		if (!keyDoor.HasValidId || keyDoor.IsKeyCollected(keyNumber))
+		{
+			return;
+		}
+
+		PlayerLogic player = FindFirstObjectByType<PlayerLogic>();
+		Vector3 back = returnPoint != null ? returnPoint.position : player != null ? player.transform.position : transform.position;
+		if (!KeyDoorVision.Begin(keyDoor, keyNumber, player, back, showDoor && player != null) && !keyDoor.IsKeyCollected(keyNumber))
+		{
+			// 다른 열쇠 연출이 도는 중이면 기록만 한다(문은 다음에 보면 채워져 있다).
+			KeyDoorProgress.Collect(keyDoor.Id, keyNumber, keyDoor.KeyCount, out _, out _);
 		}
 	}
 
@@ -273,6 +331,12 @@ public class Beacon : MonoBehaviour, IInteractable, IInteractionGate, IFireActiv
 		{
 			glowLight.enabled = _lit;
 			glowLight.intensity = glowIntensity;
+		}
+
+		// 타오르는 봉화 둘레는 원래 색으로 보인다(보이는 색만, progress.md 3-78장).
+		if (_colorGlow != null)
+		{
+			_colorGlow.enabled = _lit;
 		}
 	}
 

@@ -8,7 +8,8 @@ using UnityEngine;
 ///
 /// - 아치 둘레에 열쇠 구멍이 열쇠 수만큼 놓이고, 얻은 열쇠 번호의 구멍에는 열쇠가 꽂혀 빛난다.
 /// - 열쇠를 다 모으면 열린 문 그림이 되고, E로 들어가면 RoomExit의 Target Scene으로 간다(보상 방, 지름길 등).
-/// - 닫힌 문을 조사하면 "열쇠 구멍이 N개 있다. 지금 M개에 열쇠가 꽂혀 있다."가 뜬다.
+/// - 닫힌 문을 조사하면 "열쇠 구멍이 N개 있다. 지금 M개에 열쇠가 꽂혀 있다."가 뜬다(문구는 정의의 Style에 따라, KeyDoorDefinition.LockedLine).
+/// - 봉화 문(프리팹 Doors/KeyDoor/BeaconDoor, 정의의 Style = Beacon)은 구멍 대신 불꽃 표시이고, 불이 붙은 표시 둘레는 원래 색으로 보인다(filledSlotGlowRadius).
 /// - 열쇠를 얻으면 KeyDoorVision이 이 문을 보여 준다(다른 방이면 이 방에 잠깐 다녀온다). 그동안 새 열쇠의 구멍과 열림은 연출 전 모습으로
 ///   잡아 두었다가 <see cref="PlayInsert"/>에서 채운다.
 ///
@@ -47,6 +48,9 @@ public class KeyDoor : MonoBehaviour, ICameraFocusTarget
 	[SerializeField, Min(0.3f)] private float slotSpacing = 0.9f;
 
 	[SerializeField] private int slotSortingOrder = 1;
+
+	[Tooltip("채워진 구멍(불꽃 표시) 둘레를 회색 세계에서도 원래 색으로 보이게 하는 반경(칸, ColorGlow). 0이면 끈다. 봉화 문은 불이 원래의 색이라 켠다(progress.md 3-79장). 보이는 색만이다.")]
+	[SerializeField, Min(0f)] private float filledSlotGlowRadius;
 
 	[Header("연출")]
 	[SerializeField] private AudioClip insertSfx;
@@ -192,11 +196,7 @@ public class KeyDoor : MonoBehaviour, ICameraFocusTarget
 
 	private string LockedLine()
 	{
-		int total = definition.KeyCount;
-		int collected = definition.CountCollected();
-		return collected <= 0
-			? $"열쇠 구멍이 {total}개 있다. 어딘가에 맞는 열쇠가 있을 것 같다."
-			: $"열쇠 구멍이 {total}개 있다. 지금 {collected}개에 열쇠가 꽂혀 있다.";
+		return definition.LockedLine(definition.CountCollected());
 	}
 
 	/// <summary>
@@ -332,6 +332,18 @@ public class KeyDoor : MonoBehaviour, ICameraFocusTarget
 
 		slot.sprite = filled && slotFilledSprite != null ? slotFilledSprite : slotEmptySprite;
 		slot.sharedMaterial = filled && slotFilledMaterial != null ? slotFilledMaterial : _slotEmptyMaterial;
+
+		if (filledSlotGlowRadius > 0f)
+		{
+			ColorGlow glow = slot.GetComponent<ColorGlow>();
+			if (glow == null)
+			{
+				glow = slot.gameObject.AddComponent<ColorGlow>();
+				glow.Configure(filledSlotGlowRadius, 0.3f, 0.05f);
+			}
+
+			glow.enabled = filled;
+		}
 	}
 
 	private void ApplyOpen(bool open)

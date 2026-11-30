@@ -11,6 +11,7 @@ using UnityEngine;
 /// - KeyDoor.prefab: 루트(문 아래 가운데, Interactable 레이어, 트리거, RoomExit 문, KeyDoor) + Locked/Open 그림(2 x 3칸)
 ///   + Slots(플레이할 때 열쇠 구멍을 만든다) + Entrance(이 방으로 돌아올 때 도착 지점).
 /// - KeyDoorKey.prefab: 루트(트리거, KeyDoorKey) + Visual(DoorKey 그림).
+/// - BeaconDoor.prefab: KeyDoor의 변형. 열쇠 구멍 대신 불그릇(분홍 산맥의 봉화 문, 메뉴 Corgi/Setup Beacon Door로 따로 다시 만들 수 있다).
 /// 다시 실행하면 프리팹을 새로 만든다(프리팹에 손으로 한 수정은 사라진다). 씬에 놓은 인스턴스의 연결과 덮어쓴 값은 유지된다.
 /// </summary>
 public static class KeyDoorSetup
@@ -59,9 +60,53 @@ public static class KeyDoorSetup
 		BuildDoor(closed, open, slotEmpty, slotFilled, lit);
 		BuildKey(keySprite, keyMaterial != null ? keyMaterial : lit, keyOrder, keySfx);
 
+		BuildBeaconDoor();
+
 		AssetDatabase.SaveAssets();
 		AssetDatabase.Refresh();
-		Debug.Log($"[KeyDoorSetup] 만들었습니다: {DoorPath}, {KeyPath}. 문 정의는 {DefinitionFolder}에서 Create/Corgi/Key Door로 만듭니다.");
+		Debug.Log($"[KeyDoorSetup] 만들었습니다: {DoorPath}, {KeyPath}, {BeaconDoorPath}. 문 정의는 {DefinitionFolder}에서 Create/Corgi/Key Door로 만듭니다.");
+	}
+
+	public const string BeaconDoorPath = PrefabFolder + "/BeaconDoor.prefab";
+
+	/// <summary>
+	/// 봉화 문(BeaconDoor.prefab): 열쇠 문(KeyDoor.prefab)의 변형. 열쇠 구멍 대신 돌 불그릇(꺼진 불씨 / 작은 불꽃)이고,
+	/// 불이 붙은 그릇 둘레는 원래 색으로 보인다. 정의는 Style = Beacon, 열쇠는 봉화(Beacon의 Key Door 칸)가 맡는다(progress.md 3-79장).
+	/// 열쇠 문을 다시 만들어도(Setup Key Door) 변형이라 같이 따라간다.
+	/// 열쇠를 맡는 문 봉화(DoorBeacon, DoorBeacon_Hanging, <see cref="LightBeamSetup.BuildDoorBeacons"/>)도 함께 만든다(progress.md 3-80장).
+	/// </summary>
+	[MenuItem("Corgi/Setup Beacon Door")]
+	public static void BuildBeaconDoor()
+	{
+		ConfigureImporter($"{SpriteFolder}/flame_slot_empty.png", SpriteAlignment.Center);
+		ConfigureImporter($"{SpriteFolder}/flame_slot_filled.png", SpriteAlignment.Center);
+		Sprite empty = LoadSprite("flame_slot_empty");
+		Sprite filled = LoadSprite("flame_slot_filled");
+		GameObject basePrefab = AssetDatabase.LoadAssetAtPath<GameObject>(DoorPath);
+		if (empty == null || filled == null || basePrefab == null)
+		{
+			Debug.LogError($"[KeyDoorSetup] 봉화 문을 만들 재료가 없습니다: {SpriteFolder}/flame_slot_*.png(make_key_door.py) 또는 {DoorPath}(Setup Key Door).");
+			return;
+		}
+
+		GameObject instance = (GameObject)PrefabUtility.InstantiatePrefab(basePrefab);
+		try
+		{
+			instance.name = "BeaconDoor";
+			SerializedObject door = new SerializedObject(instance.GetComponent<KeyDoor>());
+			door.FindProperty("slotEmptySprite").objectReferenceValue = empty;
+			door.FindProperty("slotFilledSprite").objectReferenceValue = filled;
+			door.FindProperty("filledSlotGlowRadius").floatValue = 0.9f;
+			door.ApplyModifiedPropertiesWithoutUndo();
+			PrefabUtility.SaveAsPrefabAsset(instance, BeaconDoorPath);
+		}
+		finally
+		{
+			Object.DestroyImmediate(instance);
+		}
+
+		Debug.Log($"[KeyDoorSetup] 봉화 문을 만들었습니다: {BeaconDoorPath}");
+		LightBeamSetup.BuildDoorBeacons();
 	}
 
 	private static void BuildDoor(Sprite closed, Sprite open, Sprite slotEmpty, Sprite slotFilled, Material lit)

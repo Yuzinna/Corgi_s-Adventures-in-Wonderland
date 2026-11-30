@@ -7,7 +7,8 @@ gold of the DoorKey (#FFCE00 / #FF9000 / white). The door leaves are blue so the
 orange room doors. Needs Pillow.
 
 Usage:  python -B make_key_door.py <output_dir> [preview.png]
-Output: key_door_closed.png (32x48), key_door_open.png (32x48), key_slot_empty.png (12x12), key_slot_filled.png (12x12)
+Output: key_door_closed.png (32x48), key_door_open.png (32x48), key_slot_empty.png (12x12), key_slot_filled.png (12x12),
+        flame_slot_empty.png / flame_slot_filled.png (12x12, the beacon door's fire bowls: dead embers / a small flame)
 """
 import os
 import sys
@@ -243,6 +244,66 @@ def make_slot(filled):
     return img
 
 
+EMBER = (0x4A, 0x26, 0x1C, 255)
+EMBER_HI = (0x6E, 0x34, 0x20, 255)
+FLAME_EDGE = (0xD8, 0x38, 0x10, 255)
+FLAME_MID = (0xFF, 0x90, 0x00, 255)
+FLAME_CORE = (0xFF, 0xCE, 0x00, 255)
+FLAME_BACK = (0x70, 0x18, 0x0C, 255)
+
+
+def make_flame_slot(filled):
+    """12x12 stone fire bowl for the beacon door (봉화 문의 불꽃 표시). Empty: dead embers. Filled: a small flame
+    that rises out of the bowl over its rim (the bowl's top ring is left open where the flame passes)."""
+    size = 12
+    img = Image.new("RGBA", (size, size), T)
+    px = img.load()
+    c = 5.5
+    for y in range(size):
+        for x in range(size):
+            d2 = (x - c) ** 2 + (y - c) ** 2
+            if d2 > 5.9 ** 2:
+                continue
+            if d2 > 4.9 ** 2:
+                px[x, y] = BLACK
+            elif d2 > 3.2 ** 2:
+                if x + y < 9:
+                    px[x, y] = STONE_HI
+                elif x + y > 13:
+                    px[x, y] = STONE_SH
+                else:
+                    px[x, y] = STONE
+            elif d2 > 2.6 ** 2:
+                px[x, y] = BLACK
+            else:
+                px[x, y] = FLAME_BACK if filled else (0x2A, 0x2A, 0x2A, 255)
+
+    if not filled:
+        for x, y, col in ((4, 7, EMBER), (5, 7, EMBER_HI), (6, 7, EMBER), (7, 7, EMBER), (5, 6, EMBER), (6, 6, EMBER_HI)):
+            px[x, y] = col
+        return img
+
+    # Flame: a teardrop from the bowl floor (row 8) up to a tip at row 1, over the rim.
+    rows = {
+        1: [(6, FLAME_EDGE)],
+        2: [(5, FLAME_EDGE), (6, FLAME_MID)],
+        3: [(5, FLAME_MID), (6, FLAME_MID), (7, FLAME_EDGE)],
+        4: [(4, FLAME_EDGE), (5, FLAME_MID), (6, FLAME_CORE), (7, FLAME_EDGE)],
+        5: [(4, FLAME_MID), (5, FLAME_CORE), (6, FLAME_CORE), (7, FLAME_MID)],
+        6: [(3, FLAME_EDGE), (4, FLAME_MID), (5, FLAME_CORE), (6, WHITE), (7, FLAME_MID), (8, FLAME_EDGE)],
+        7: [(3, FLAME_EDGE), (4, FLAME_MID), (5, FLAME_CORE), (6, FLAME_CORE), (7, FLAME_MID), (8, FLAME_EDGE)],
+        8: [(4, FLAME_EDGE), (5, FLAME_MID), (6, FLAME_MID), (7, FLAME_EDGE)],
+    }
+    for y, cells in rows.items():
+        for x, col in cells:
+            px[x, y] = col
+    # Outline the part of the flame that sticks out above the bowl so it reads on the stone.
+    for (x, y) in ((6, 0), (5, 1), (7, 1), (4, 2), (7, 2), (4, 3), (8, 3)):
+        if px[x, y][3] == 0 or px[x, y] in (STONE, STONE_HI, STONE_SH):
+            px[x, y] = BLACK
+    return img
+
+
 def main(out_dir, preview=None):
     os.makedirs(out_dir, exist_ok=True)
     images = {
@@ -250,6 +311,8 @@ def main(out_dir, preview=None):
         "key_door_open": make_door(True),
         "key_slot_empty": make_slot(False),
         "key_slot_filled": make_slot(True),
+        "flame_slot_empty": make_flame_slot(False),
+        "flame_slot_filled": make_flame_slot(True),
     }
     for name, img in images.items():
         img.save(os.path.join(out_dir, name + ".png"))
@@ -262,6 +325,8 @@ def main(out_dir, preview=None):
         sheet.paste(images["key_door_open"], (W + 12, 0), images["key_door_open"])
         sheet.paste(images["key_slot_empty"], (W * 2 + 20, 4), images["key_slot_empty"])
         sheet.paste(images["key_slot_filled"], (W * 2 + 20, 20), images["key_slot_filled"])
+        sheet.paste(images["flame_slot_empty"], (W * 2 + 20, 34), images["flame_slot_empty"])
+        sheet.paste(images["flame_slot_filled"], (W * 2 + 8, 34), images["flame_slot_filled"])
         sheet = sheet.resize((sheet.width * scale, sheet.height * scale), Image.NEAREST)
         sheet.save(preview)
         print("preview", preview)

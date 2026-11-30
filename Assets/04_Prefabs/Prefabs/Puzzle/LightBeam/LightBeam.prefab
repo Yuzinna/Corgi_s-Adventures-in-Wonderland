@@ -83,5 +83,53 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 5633604991958386115, guid: 706c32196e439f949b4cd083a30599f0, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 8909923464791487147}
+    - targetCorrespondingSourceObject: {fileID: 5633604991958386115, guid: 706c32196e439f949b4cd083a30599f0, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 9017702528669714331}
   m_SourcePrefab: {fileID: 100100000, guid: 706c32196e439f949b4cd083a30599f0, type: 3}
+--- !u!1 &4737781783154922857 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 5633604991958386115, guid: 706c32196e439f949b4cd083a30599f0, type: 3}
+  m_PrefabInstance: {fileID: 1121799322498240682}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &8909923464791487147
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4737781783154922857}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8983bd7d1b86c734bb7efac282b28268, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ColorGlow
+  radius: 0.6
+  softness: 0.4
+  offset: {x: 0, y: 0}
+  flicker: 0.06
+  flickerSpeed: 4
+  growSeconds: 0.12
+--- !u!114 &9017702528669714331
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4737781783154922857}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dbc4d675ca8a06e4fb49b69658198b3c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LightBeamShimmer
+  frames:
+  - {fileID: 21300000, guid: 731ec2f86aa1d174b9ddf8bd8313f589, type: 3}
+  - {fileID: 21300000, guid: 9aa2851c2bdad354ab51b5fc2060728b, type: 3}
+  - {fileID: 21300000, guid: dc1605a40c2146b48863fd8f7b86f563, type: 3}
+  - {fileID: 21300000, guid: 736e4c85cdab7f34096712304e3aae39, type: 3}
+  frameSeconds: 0.09
+  glow: {fileID: 8909923464791487147}

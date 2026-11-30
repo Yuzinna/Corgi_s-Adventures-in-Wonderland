@@ -1,8 +1,8 @@
 # 플래그 보고서
 
-자동 생성 파일이다(메뉴 `Tools/Corgi/Flags/Report`). 직접 고치지 않는다. 마지막 생성: 2026-11-30 18:57
+자동 생성 파일이다(메뉴 `Tools/Corgi/Flags/Report`). 직접 고치지 않는다. 마지막 생성: 2026-11-30 20:48
 
-훑은 범위: World 씬 36개(`_Test` 시험 씬 제외), 프리팹 124개, 스크립트 153개.
+훑은 범위: World 씬 36개(`_Test` 시험 씬 제외), 프리팹 125개, 스크립트 154개.
 씬과 프리팹은 `[FlagId]`가 붙은 필드만 센다. 코드는 `GameFlags.Set/Has(FlagIds.X)` 형태만 정규식으로 세므로 변수로 넘기는 호출은 빠질 수 있다.
 
 ## 문제 (경고 0, 정보 2)
@@ -26,9 +26,7 @@
 | `door_meadow_c05_lower_gate_open` | FlagIds | Meadow_C05/IronGateLever (PowerSwitch.onFlagId) | Meadow_C05/IronGate (1) (IronGate.openedByFlag) |
 | `door_meadow_c05_upper_gate_open` | FlagIds | Meadow_C05/IronGateLever (2) (PowerSwitch.onFlagId) | Meadow_C05/IronGate (IronGate.openedByFlag)<br>Meadow_C05/IronGate (3) (IronGate.openedByFlag) |
 | `door_meadow_loop1_open` | FlagIds | Meadow_C00/MeadowJunction/Camp/Loop1_ElevatorLever (PowerSwitch.onFlagId) | Meadow_C00/MeadowJunction/Camp/Loop1_Elevator (Elevator.poweredByFlag) |
-| `door_pinkmountain_lower_beacon_lit` | FlagIds | PinkMountain_C06/PinkMountain_C06Root/Puzzle/LowerBeacon (Beacon.litFlagId) | PinkMountain_C07/PinkMountain_C07Root/Puzzle/LowerBeaconGate (IronGate.openedByFlag) |
 | `door_pinkmountain_summit_shortcut_open` | FlagIds | PinkMountain_C07/PinkMountain_C07Root/Puzzle/ShortcutLever (PowerSwitch.onFlagId) | PinkMountain_C01/PinkMountain_C01Root/Doors/Door_Shortcut_ToC07 (RoomExit.requiredFlagId)<br>PinkMountain_C07/PinkMountain_C07Root/Doors/Door_Shortcut_ToC01 (RoomExit.requiredFlagId) |
-| `door_pinkmountain_upper_beacon_lit` | FlagIds | PinkMountain_C04/PinkMountain_C04Root/Puzzle/UpperBeacon (Beacon.litFlagId) | PinkMountain_C07/PinkMountain_C07Root/Puzzle/UpperBeaconGate (IronGate.openedByFlag) |
 | `npc_bear_greeted` | FlagIds | Hub_Village/HubRoom/Residents/Resident_Bear/Bear (NpcDialogue.stages[0].setFlagAfter) | Hub_Village/HubRoom/Residents/Resident_Bear/Bear (NpcDialogue.stages[0].forbidsFlags)<br>Hub_Village/HubRoom/Residents/Resident_Bear/Bear (NpcDialogue.stages[1].requiresFlags) |
 | `npc_bear_hint_given` | FlagIds | Hub_Village/HubRoom/Residents/Resident_Bear/Bear (NpcDialogue.stages[1].setFlagAfter) | Hub_Village/HubRoom/Residents/Resident_Bear/Bear (NpcDialogue.stages[1].forbidsFlags) |
 | `npc_blanket_greeted` | FlagIds | Hub_Village/HubRoom/Residents/Resident_Blanket/Blanket (NpcDialogue.stages[0].setFlagAfter) | Hub_Village/HubRoom/Residents/Resident_Blanket/Blanket (NpcDialogue.stages[0].forbidsFlags)<br>Hub_Village/HubRoom/Residents/Resident_Blanket/Blanket (NpcDialogue.stages[1].requiresFlags) |

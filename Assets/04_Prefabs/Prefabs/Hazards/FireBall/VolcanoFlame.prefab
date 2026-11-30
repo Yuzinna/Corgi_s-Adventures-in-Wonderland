@@ -125,6 +125,7 @@ GameObject:
   - component: {fileID: 7844681557207080554}
   - component: {fileID: 668227097001122259}
   - component: {fileID: 1915446563552280543}
+  - component: {fileID: 5212157296370634976}
   m_Layer: 0
   m_Name: VolcanoFlame
   m_TagString: Untagged
@@ -207,6 +208,7 @@ MonoBehaviour:
   modelTransform: {fileID: 1152733169275355352}
   rotationSpeed: 15
   killSfx: {fileID: 0}
+  lostRespawnSeconds: 0.4
 --- !u!50 &1915446563552280543
 Rigidbody2D:
   serializedVersion: 5
@@ -234,3 +236,21 @@ Rigidbody2D:
   m_SleepingMode: 1
   m_CollisionDetection: 0
   m_Constraints: 0
+--- !u!114 &5212157296370634976
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8542589799001837936}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8983bd7d1b86c734bb7efac282b28268, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ColorGlow
+  radius: 2
+  softness: 0.6
+  offset: {x: 0, y: 0}
+  flicker: 0.12
+  flickerSpeed: 3
+  growSeconds: 0

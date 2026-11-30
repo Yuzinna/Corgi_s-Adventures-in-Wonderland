@@ -49,14 +49,9 @@ public static class FlagIds
 	/// <summary>Meadow_C05 아래층 끝의 레버를 당겨 오른쪽 문의 쇠창살 하나가 열렸다. 두 층은 방 안에서 이어지지 않으므로 영구.</summary>
 	public const string DoorMeadowC05LowerGateOpen = "door_meadow_c05_lower_gate_open";
 
-	// 분홍 산맥(챕터 3, 두 길과 가로대). 두 길 끝의 봉화(레버)를 모두 켜야 정상(PinkMountain_C07)의 쇠창살 둘이 열려 능력 방으로 간다.
+	// 분홍 산맥(챕터 3, 두 길과 가로대). 두 길 끝의 봉화가 정상(PinkMountain_C07)의 봉화 문(열쇠 문, 정의 KeyDoor_PinkMountainSummit, Id pinkmountain_summit)의
+	// 열쇠 1, 2번을 맡는다(플래그는 KeyDoorKeyCollected("pinkmountain_summit", n), KeyDoorOpen("pinkmountain_summit"), progress.md 3-79장).
 	// 이 값들은 산맥 방 틀(CaveRoomScaffold.Mountain)이 쓴다.
-
-	/// <summary>윗길 끝(PinkMountain_C04)의 봉화 레버를 당겼다. 정상의 윗길 쇠창살이 열린다. 영구.</summary>
-	public const string DoorPinkMountainUpperBeaconLit = "door_pinkmountain_upper_beacon_lit";
-
-	/// <summary>아랫길 끝(PinkMountain_C06)의 봉화 레버를 당겼다. 정상의 아랫길 쇠창살이 열린다. 영구.</summary>
-	public const string DoorPinkMountainLowerBeaconLit = "door_pinkmountain_lower_beacon_lit";
 
 	/// <summary>정상(PinkMountain_C07)의 레버로 산기슭(C01)으로 내려가는 지름길 문이 양쪽에서 열렸다(한 길을 마치고 다른 길로 가는 길). 영구.</summary>
 	public const string DoorPinkMountainSummitShortcutOpen = "door_pinkmountain_summit_shortcut_open";

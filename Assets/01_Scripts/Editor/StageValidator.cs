@@ -685,6 +685,15 @@ public static class StageValidator
 					scan.Keys.Add(new KeyData { Definition = key.Door, Number = key.KeyNumber, Hierarchy = HierarchyPath(key.transform) });
 				}
 
+				// 봉화 문의 봉화도 열쇠 하나로 센다(progress.md 3-79장).
+				foreach (Beacon beacon in root.GetComponentsInChildren<Beacon>(true))
+				{
+					if (beacon.Door != null)
+					{
+						scan.Keys.Add(new KeyData { Definition = beacon.Door, Number = beacon.KeyNumber, Hierarchy = HierarchyPath(beacon.transform) });
+					}
+				}
+
 				if (_hasPlayerStartTag && !scan.HasPlayerStart)
 				{
 					foreach (Transform t in root.GetComponentsInChildren<Transform>(true))

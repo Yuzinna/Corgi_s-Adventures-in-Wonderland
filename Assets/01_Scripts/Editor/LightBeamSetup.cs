@@ -9,6 +9,7 @@ using UnityEngine.Rendering.Universal;
 ///
 /// 만드는 것(Assets/04_Prefabs/Prefabs/Puzzle/LightBeam/):
 /// - LightBeam: 옛 레이저(Hazards/PowerSupply/Lazer/laser.prefab)의 변형. 그림만 금색 빛줄기로 바꿨다(전기벽의 하늘색과 헷갈리지 않게).
+///   일렁임과 둘레의 원래 색(<see cref="LightBeamShimmer"/> + <see cref="ColorGlow"/>)은 <see cref="AddBeamShimmer"/>가 붙인다(메뉴 Corgi/Setup Light Beam Shimmer, progress.md 3-81장).
 /// - LightEmitter(빛 대포, <see cref="LaserEmitter"/>): 1칸 단단한 블록. 오른쪽(루트의 +x)으로 쏜다. 돌려서 방향을 정한다.
 /// - LightReceiver(빛 받이, <see cref="LaserReceiver"/>): 1칸 단단한 블록.
 /// - Beacon(서 있는 봉화)과 Beacon_Hanging(매달린 봉화, 사슬과 내리기), <see cref="Beacon"/>.
@@ -28,6 +29,14 @@ public static class LightBeamSetup
 	public const string ReceiverPath = PrefabFolder + "/LightReceiver.prefab";
 	public const string BeaconPath = PrefabFolder + "/Beacon.prefab";
 	public const string HangingBeaconPath = PrefabFolder + "/Beacon_Hanging.prefab";
+	public const string DoorBeaconPath = "Assets/04_Prefabs/Prefabs/Doors/KeyDoor/DoorBeacon.prefab";
+	public const string HangingDoorBeaconPath = "Assets/04_Prefabs/Prefabs/Doors/KeyDoor/DoorBeacon_Hanging.prefab";
+
+	/// <summary>문 봉화(서 있는 것)의 트리거 꼭대기(바닥 위 칸). 위에서 오는 빛줄기가 여기서 멈춘다(왕관 그릇 테두리).</summary>
+	public const float DoorBeaconTriggerTop = 1.75f;
+
+	/// <summary>매달린 문 봉화에서 사슬이 붙는 높이(가운데 위 칸, 그림 위 고리). 보통 매달린 봉화는 0.45.</summary>
+	public const float HangingDoorBeaconChainAnchor = 0.97f;
 	private const string OldLaserPath = "Assets/04_Prefabs/Prefabs/Hazards/PowerSupply/Lazer/laser.prefab";
 	private const string LitMaterialPath = "Packages/com.unity.render-pipelines.universal/Runtime/Materials/Sprite-Lit-Default.mat";
 	private const string UnlitMaterialPath = "Packages/com.unity.render-pipelines.universal/Runtime/Materials/Sprite-Unlit-Default.mat";
@@ -229,6 +238,7 @@ public static class LightBeamSetup
 			PrefabUtility.UnloadPrefabContents(contents);
 		}
 
+		AddBeamShimmer();
 		return AssetDatabase.LoadAssetAtPath<GameObject>(BeamPath);
 	}
 
@@ -301,7 +311,90 @@ public static class LightBeamSetup
 		return root;
 	}
 
+	// ---- 빛줄기 일렁임과 원래 색
+
+	/// <summary>
+	/// 빛줄기(LightBeam.prefab)에 일렁임(<see cref="LightBeamShimmer"/>, 물결 그림 light_beam_wave_0~3)과
+	/// 빛줄기를 따라가는 원래 색(<see cref="ColorGlow"/>, 선 모양, 반경 0.6칸)을 붙인다. 프리팹을 다시 만들지 않고 그 자리에서 더하므로
+	/// 빛 대포 안의 빛줄기와 씬에 놓은 것이 모두 따라온다. 다시 실행하면 값만 맞춘다(progress.md 3-81장).
+	/// </summary>
+	[MenuItem("Corgi/Setup Light Beam Shimmer")]
+	public static void AddBeamShimmer()
+	{
+		ConfigureImporters();
+		if (LoadSprite("light_beam_wave_0") == null || AssetDatabase.LoadAssetAtPath<GameObject>(BeamPath) == null)
+		{
+			Debug.LogError($"[LightBeamSetup] 빛줄기 일렁임을 붙일 재료가 없습니다: {SpriteFolder}/light_beam_wave_*.png(make_light_beam.py) 또는 {BeamPath}(Setup Light Beam Devices).");
+			return;
+		}
+
+		GameObject contents = PrefabUtility.LoadPrefabContents(BeamPath);
+		try
+		{
+			ColorGlow glow = contents.GetComponent<ColorGlow>();
+			if (glow == null)
+			{
+				glow = contents.AddComponent<ColorGlow>();
+			}
+
+			SerializedObject glowObject = new SerializedObject(glow);
+			glowObject.FindProperty("radius").floatValue = 0.6f;
+			glowObject.FindProperty("softness").floatValue = 0.4f;
+			glowObject.FindProperty("offset").vector2Value = Vector2.zero;
+			glowObject.FindProperty("flicker").floatValue = 0.06f;
+			glowObject.FindProperty("flickerSpeed").floatValue = 4f;
+			glowObject.FindProperty("growSeconds").floatValue = 0.12f;
+			glowObject.ApplyModifiedPropertiesWithoutUndo();
+
+			LightBeamShimmer shimmer = contents.GetComponent<LightBeamShimmer>();
+			if (shimmer == null)
+			{
+				shimmer = contents.AddComponent<LightBeamShimmer>();
+			}
+
+			SerializedObject so = new SerializedObject(shimmer);
+			SerializedProperty frames = so.FindProperty("frames");
+			frames.arraySize = 4;
+			for (int i = 0; i < 4; i++)
+			{
+				frames.GetArrayElementAtIndex(i).objectReferenceValue = LoadSprite("light_beam_wave_" + i);
+			}
+
+			so.FindProperty("frameSeconds").floatValue = 0.09f;
+			so.FindProperty("glow").objectReferenceValue = glow;
+			so.ApplyModifiedPropertiesWithoutUndo();
+			PrefabUtility.SaveAsPrefabAsset(contents, BeamPath);
+		}
+		finally
+		{
+			PrefabUtility.UnloadPrefabContents(contents);
+		}
+
+		Debug.Log($"[LightBeamSetup] 빛줄기에 일렁임과 원래 색을 붙였습니다: {BeamPath}");
+	}
+
 	// ---- 봉화
+
+	/// <summary>
+	/// 봉화가 타오르는 동안 둘레를 원래 색으로 보이게 하는 <see cref="ColorGlow"/>를 붙인다(꺼진 채, 봉화가 켠다. progress.md 3-78장).
+	/// 중심은 불길(Glow 빛과 같은 자리). 이미 있으면 값만 맞춘다.
+	/// </summary>
+	public static void AddBeaconColorGlow(GameObject root, bool hanging)
+	{
+		ColorGlow glow = root.GetComponent<ColorGlow>();
+		if (glow == null)
+		{
+			glow = root.AddComponent<ColorGlow>();
+		}
+
+		SerializedObject so = new SerializedObject(glow);
+		so.FindProperty("radius").floatValue = 2.5f;
+		so.FindProperty("softness").floatValue = 0.6f;
+		so.FindProperty("offset").vector2Value = hanging ? new Vector2(0f, 0.1f) : new Vector2(0f, 1.1f);
+		so.FindProperty("flicker").floatValue = 0.1f;
+		so.ApplyModifiedPropertiesWithoutUndo();
+		glow.enabled = false;
+	}
 
 	private static void BuildBeacon(bool hanging)
 	{
@@ -376,7 +469,117 @@ public static class LightBeamSetup
 			}
 
 			so.ApplyModifiedPropertiesWithoutUndo();
+			AddBeaconColorGlow(root, hanging);
 			PrefabUtility.SaveAsPrefabAsset(root, hanging ? HangingBeaconPath : BeaconPath);
+		}
+		finally
+		{
+			Object.DestroyImmediate(root);
+		}
+	}
+
+	// ---- 문 봉화(봉화 문의 열쇠)
+
+	/// <summary>
+	/// 문 봉화(DoorBeacon, DoorBeacon_Hanging): 봉화 문(<see cref="KeyDoorDefinition.Style"/> = Beacon)의 열쇠를 맡는 봉화.
+	/// Beacon / Beacon_Hanging의 변형이라 동작은 같고(불꽃과 빛으로만 켜진다) 그림만 다르다: 돌기둥 위의 금빛 왕관 그릇과
+	/// 봉화 문의 불그릇과 같은 불꽃 무늬(타오르면 문처럼 작은 불꽃이 생긴다). 회색 세계에서도 보통 봉화와 한눈에 구별되게
+	/// 크기(1.5칸 폭)와 모양을 키우고, 반짝임(<see cref="InteractSparkle"/>)과 더 넓은 원래 색(3칸)을 붙였다.
+	/// 서 있는 것의 트리거는 바닥 + 0.05 ~ 1.75(그릇 테두리까지, 위에서 오는 빛이 그릇에서 멈춘다), 매달린 것은 보통 매달린 봉화와 같다
+	/// (그릇 테두리 높이도 같다. 사슬은 그림 위 고리 <see cref="HangingDoorBeaconChainAnchor"/>에서 시작하므로 같은 천장에 닿으려면
+	/// Chain Length가 0.52칸 짧다). 메뉴 Corgi/Setup Beacon Door가 봉화 문과 함께 만든다. progress.md 3-80장.
+	/// </summary>
+	public static void BuildDoorBeacons()
+	{
+		ConfigureImporters();
+		GameObject standing = AssetDatabase.LoadAssetAtPath<GameObject>(BeaconPath);
+		GameObject hanging = AssetDatabase.LoadAssetAtPath<GameObject>(HangingBeaconPath);
+		if (LoadSprite("door_beacon_unlit") == null || LoadSprite("door_beacon_hang_unlit") == null || standing == null || hanging == null)
+		{
+			Debug.LogError($"[LightBeamSetup] 문 봉화를 만들 재료가 없습니다: {SpriteFolder}/door_beacon_*.png(make_light_beam.py) 또는 {BeaconPath}, {HangingBeaconPath}(Setup Light Beam Devices).");
+			return;
+		}
+
+		BuildDoorBeacon(standing, false);
+		BuildDoorBeacon(hanging, true);
+		Debug.Log($"[LightBeamSetup] 문 봉화를 만들었습니다: {DoorBeaconPath}, {HangingDoorBeaconPath}");
+	}
+
+	private static void BuildDoorBeacon(GameObject basePrefab, bool hanging)
+	{
+		string prefix = hanging ? "door_beacon_hang_" : "door_beacon_";
+		GameObject root = (GameObject)PrefabUtility.InstantiatePrefab(basePrefab);
+		try
+		{
+			root.name = hanging ? "DoorBeacon_Hanging" : "DoorBeacon";
+			root.GetComponent<SpriteRenderer>().sprite = LoadSprite(prefix + "unlit");
+
+			if (!hanging)
+			{
+				BoxCollider2D box = root.GetComponent<BoxCollider2D>();
+				box.size = new Vector2(0.9f, DoorBeaconTriggerTop - 0.05f);
+				box.offset = new Vector2(0f, (DoorBeaconTriggerTop + 0.05f) * 0.5f);
+			}
+
+			// 불길 가운데: 서 있는 것은 바닥 + 1.75(그릇 위), 매달린 것은 가운데 + 0.3.
+			Vector2 flameAt = hanging ? new Vector2(0f, 0.3f) : new Vector2(0f, 1.75f);
+			Transform glowTransform = root.transform.Find("Glow");
+			if (glowTransform != null)
+			{
+				glowTransform.localPosition = flameAt;
+				Light2D light = glowTransform.GetComponent<Light2D>();
+				if (light != null)
+				{
+					light.pointLightOuterRadius = 5f;
+				}
+			}
+
+			Beacon beacon = root.GetComponent<Beacon>();
+			SerializedObject so = new SerializedObject(beacon);
+			so.FindProperty("spriteUnlit").objectReferenceValue = LoadSprite(prefix + "unlit");
+			SerializedProperty frames = so.FindProperty("spriteLit");
+			frames.arraySize = 3;
+			for (int i = 0; i < 3; i++)
+			{
+				frames.GetArrayElementAtIndex(i).objectReferenceValue = LoadSprite(prefix + "lit_" + i);
+			}
+
+			so.FindProperty("unlitLine").stringValue = "봉화 문의 불그릇과 같은 무늬가 새겨진 봉화다.\n불씨나 빛이 닿으면 타오를 것 같다.";
+			so.FindProperty("litLine").stringValue = "봉화가 타오르고 있다.\n봉화 문의 불그릇에도 불이 옮겨 붙었다.";
+			if (hanging)
+			{
+				so.FindProperty("chainAnchorOffset").floatValue = HangingDoorBeaconChainAnchor;
+			}
+
+			so.ApplyModifiedPropertiesWithoutUndo();
+
+			if (hanging)
+			{
+				Transform chain = root.transform.Find("Chain");
+				if (chain != null)
+				{
+					chain.GetComponent<SpriteRenderer>().sprite = LoadSprite("door_beacon_chain");
+				}
+
+				beacon.ApplyLayout();
+			}
+
+			ColorGlow glow = root.GetComponent<ColorGlow>();
+			if (glow != null)
+			{
+				SerializedObject glowObject = new SerializedObject(glow);
+				glowObject.FindProperty("radius").floatValue = 3f;
+				glowObject.FindProperty("offset").vector2Value = flameAt;
+				glowObject.ApplyModifiedPropertiesWithoutUndo();
+			}
+
+			// 봉화 문의 열쇠라는 표시: 살펴보기 문구가 문과 이어 준다(코기는 E로 켤 수 없다).
+			if (root.GetComponent<InteractSparkle>() == null)
+			{
+				root.AddComponent<InteractSparkle>();
+			}
+
+			PrefabUtility.SaveAsPrefabAsset(root, hanging ? HangingDoorBeaconPath : DoorBeaconPath);
 		}
 		finally
 		{
@@ -393,7 +596,7 @@ public static class LightBeamSetup
 
 	/// <summary>
 	/// 도트가 번지지 않도록 Point, 무압축, 16 PPU, 타일 그리기용 FullRect.
-	/// 피벗: 빛줄기는 왼쪽 가운데(빔이 앞으로 자란다), 서 있는 봉화는 아래 가운데(바닥 윗면에 놓는다), 나머지는 가운데.
+	/// 피벗: 빛줄기와 그 물결 그림은 왼쪽 가운데(빔이 앞으로 자란다), 서 있는 봉화와 문 봉화는 아래 가운데(바닥 윗면에 놓는다), 나머지는 가운데.
 	/// </summary>
 	private static void ConfigureImporters()
 	{
@@ -407,8 +610,9 @@ public static class LightBeamSetup
 			}
 
 			string file = System.IO.Path.GetFileNameWithoutExtension(path);
-			Vector2 pivot = file == "light_beam" ? new Vector2(0f, 0.5f)
+			Vector2 pivot = file == "light_beam" || file.StartsWith("light_beam_wave_") ? new Vector2(0f, 0.5f)
 				: file.StartsWith("beacon_") && !file.StartsWith("beacon_hang") && file != "beacon_chain" ? new Vector2(0.5f, 0f)
+				: file.StartsWith("door_beacon_") && !file.StartsWith("door_beacon_hang") && file != "door_beacon_chain" ? new Vector2(0.5f, 0f)
 				: new Vector2(0.5f, 0.5f);
 
 			TextureImporterSettings settings = new TextureImporterSettings();

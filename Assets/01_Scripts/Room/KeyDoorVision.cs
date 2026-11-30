@@ -4,7 +4,7 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 
 /// <summary>
-/// 열쇠를 얻었을 때 "어느 문에 열쇠가 맞춰졌는지" 보여 주는 연출. <see cref="KeyDoorKey"/>가 <see cref="Begin"/>으로 시작한다.
+/// 열쇠를 얻었을 때 "어느 문에 열쇠가 맞춰졌는지" 보여 주는 연출. <see cref="KeyDoorKey"/>(와 봉화 문의 <see cref="Beacon"/>)가 <see cref="Begin"/>으로 시작한다.
 ///
 ///  1) 열쇠를 얻은 방: 코기가 멈추고(물리도 멈춤) "열쇠를 얻었다 (2/5)" 알림이 뜬다.
 ///  2) 문이 같은 방에 있으면 카메라가 문으로 옮겨 가 열쇠 구멍에 불이 들어오는 것을 보여 주고 돌아온다(CameraFocusShot).
@@ -109,10 +109,7 @@ public sealed class KeyDoorVision : MonoBehaviour, IInteractable
 		bool opens = opened || (!wasOpen && door.IsOpen);
 		s_heldOpens = s_heldDoor == door && opens;
 
-		string toast = collected >= door.KeyCount
-			? $"{door.KeyName}을(를) 모두 모았다! ({collected}/{door.KeyCount})"
-			: $"{door.KeyName}을(를) 얻었다. ({collected}/{door.KeyCount})";
-		HudOverlay.Toast(toast, ToastSeconds);
+		HudOverlay.Toast(door.CollectToast(collected), ToastSeconds);
 
 		if (s_heldDoor != door)
 		{
@@ -309,9 +306,7 @@ public sealed class KeyDoorVision : MonoBehaviour, IInteractable
 			}
 		}
 
-		HudOverlay.Toast(_opens
-			? $"{_door.DisplayName}이(가) 열렸다!"
-			: $"{_door.DisplayName}의 열쇠 구멍에 불이 들어왔다. ({_collected}/{_door.KeyCount})", ToastSeconds);
+		HudOverlay.Toast(_door.InsertToast(_collected, _opens), ToastSeconds);
 		yield return door.PlayInsert(_number, _opens);
 
 		if (started)

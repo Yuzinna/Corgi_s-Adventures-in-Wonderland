@@ -424,6 +424,42 @@ public static partial class CaveRoomScaffold
 		return definition;
 	}
 
+	private const string PinkMountainSummitDefinitionPath = KeyDoorDefinitionFolder + "/KeyDoor_PinkMountainSummit.asset";
+
+	/// <summary>
+	/// 분홍 산맥 정상의 봉화 문 정의(Id pinkmountain_summit, 봉화 2개, Style = Beacon, progress.md 3-79장). 윗길(C04)과 아랫길(C06) 끝의 봉화가 1, 2번이다.
+	/// 없을 때만 만든다(세이브가 생긴 뒤 Id를 바꾸면 모은 기록이 풀린다).
+	/// </summary>
+	private static KeyDoorDefinition EnsurePinkMountainSummitDefinition()
+	{
+		KeyDoorDefinition existing = AssetDatabase.LoadAssetAtPath<KeyDoorDefinition>(PinkMountainSummitDefinitionPath);
+		if (existing != null)
+		{
+			return existing;
+		}
+
+		if (!AssetDatabase.IsValidFolder(KeyDoorDefinitionFolder))
+		{
+			Debug.LogWarning($"{Tag}열쇠 문 정의 폴더가 없습니다: {KeyDoorDefinitionFolder}");
+			return null;
+		}
+
+		KeyDoorDefinition definition = ScriptableObject.CreateInstance<KeyDoorDefinition>();
+		AssetDatabase.CreateAsset(definition, PinkMountainSummitDefinitionPath);
+		SerializedObject so = new SerializedObject(definition);
+		so.FindProperty("id").stringValue = "pinkmountain_summit";
+		so.FindProperty("style").enumValueIndex = (int)KeyDoorDefinition.KeyStyle.Beacon;
+		so.FindProperty("keyCount").intValue = 2;
+		so.FindProperty("displayName").stringValue = "정상의 봉화 문";
+		so.FindProperty("keyName").stringValue = "봉화";
+		so.FindProperty("doorScene").stringValue = "PinkMountain_C07";
+		so.ApplyModifiedPropertiesWithoutUndo();
+		EditorUtility.SetDirty(definition);
+		AssetDatabase.SaveAssets();
+		Debug.Log($"{Tag}정상의 봉화 문 정의를 만들었습니다: {PinkMountainSummitDefinitionPath}");
+		return definition;
+	}
+
 	// ------------------------------------------------------------------ 방 목록
 
 	private static void BuildPreset(Ctx c)
@@ -1351,10 +1387,21 @@ public static partial class CaveRoomScaffold
 		/// </summary>
 		public void KeyDoor(string name, float x, float floorTop, KeyDoorDefinition definition, string targetScene, string targetEntranceId, string arrivalId)
 		{
-			GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(KeyDoorPath);
+			KeyDoor(name, x, floorTop, definition, targetScene, targetEntranceId, arrivalId, KeyDoorPath);
+		}
+
+		/// <summary>봉화 문(BeaconDoor 프리팹: 열쇠 구멍 대신 불그릇). 정의는 Style = Beacon이고 열쇠는 봉화(<see cref="BeaconKey"/>)가 맡는다.</summary>
+		public void BeaconDoor(string name, float x, float floorTop, KeyDoorDefinition definition, string targetScene, string targetEntranceId, string arrivalId)
+		{
+			KeyDoor(name, x, floorTop, definition, targetScene, targetEntranceId, arrivalId, KeyDoorSetup.BeaconDoorPath);
+		}
+
+		private void KeyDoor(string name, float x, float floorTop, KeyDoorDefinition definition, string targetScene, string targetEntranceId, string arrivalId, string prefabPath)
+		{
+			GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(prefabPath);
 			if (prefab == null || definition == null)
 			{
-				_notes.Add(prefab == null ? "열쇠 문 프리팹이 없습니다: " + KeyDoorPath : "열쇠 문 정의가 없어 " + name + "을(를) 만들지 못했습니다");
+				_notes.Add(prefab == null ? "열쇠 문 프리팹이 없습니다: " + prefabPath : "열쇠 문 정의가 없어 " + name + "을(를) 만들지 못했습니다");
 				return;
 			}
 
@@ -2024,6 +2071,30 @@ public static partial class CaveRoomScaffold
 			return go != null ? SetupBeacon(go, litFlag, toast, chainLength, lowerDistance) : null;
 		}
 
+		/// <summary>
+		/// 봉화 문(정의 Style = Beacon)의 number번 열쇠를 맡는 서 있는 문 봉화(돌기둥 위 금빛 왕관 그릇, 문의 불꽃 무늬, 1.5칸 폭, progress.md 3-80장).
+		/// 루트는 바닥 윗면. 트리거는 바닥 + 0.05 ~ 1.75(위에서 오는 빛은 그릇 테두리에서 멈춘다). 불꽃과 빛으로만 켜진다.
+		/// </summary>
+		public global::Beacon DoorBeacon(string name, float x, float floorTop, KeyDoorDefinition door, int number)
+		{
+			GameObject go = Place(LightBeamSetup.DoorBeaconPath, name, _puzzle, new Vector2(x, floorTop));
+			global::Beacon beacon = go != null ? SetupBeacon(go, null, null, 0f, 0f) : null;
+			BeaconKey(beacon, door, number);
+			return beacon;
+		}
+
+		/// <summary>
+		/// 매달린 문 봉화. center와 트리거는 보통 매달린 봉화와 같고(그릇 테두리 높이도 같다) 그림 밑에 문의 불꽃 무늬가 매달린다.
+		/// 사슬은 그림 위 고리(center + 0.97)에서 시작하므로 같은 천장에 닿게 하려면 보통 매달린 봉화보다 chainLength가 0.52칸 짧다.
+		/// </summary>
+		public global::Beacon HangingDoorBeacon(string name, float x, float centerY, KeyDoorDefinition door, int number, float chainLength, float lowerDistance)
+		{
+			GameObject go = Place(LightBeamSetup.HangingDoorBeaconPath, name, _puzzle, new Vector2(x, centerY));
+			global::Beacon beacon = go != null ? SetupBeacon(go, null, null, chainLength, lowerDistance) : null;
+			BeaconKey(beacon, door, number);
+			return beacon;
+		}
+
 		/// <summary>봉화가 타오를 때 전원을 넣을 대상(쇠창살, 문, 빛 대포 등). 플래그 없는 봉화는 화로처럼 이번 방문 동안만 켜져 있다.</summary>
 		public void BeaconTargets(global::Beacon beacon, params MonoBehaviour[] targets)
 		{
@@ -2034,6 +2105,24 @@ public static partial class CaveRoomScaffold
 
 			SerializedObject so = new SerializedObject(beacon);
 			SetTargets(so.FindProperty("targets"), targets);
+			so.ApplyModifiedPropertiesWithoutUndo();
+		}
+
+		/// <summary>
+		/// 봉화가 봉화 문(정의 Style = Beacon)의 number번 열쇠를 맡게 한다. 타오르면 그 열쇠를 얻고 문에 불꽃 표시가 생기는 것을 보여 준다.
+		/// 타오른 기록은 열쇠 플래그라 봉화의 litFlag와 toast는 비워서 만든다(progress.md 3-79장).
+		/// </summary>
+		public void BeaconKey(global::Beacon beacon, KeyDoorDefinition door, int number)
+		{
+			if (beacon == null || door == null)
+			{
+				_notes.Add("봉화 문 정의나 봉화가 없어 봉화 열쇠를 정하지 못했습니다");
+				return;
+			}
+
+			SerializedObject so = new SerializedObject(beacon);
+			so.FindProperty("keyDoor").objectReferenceValue = door;
+			so.FindProperty("keyNumber").intValue = number;
 			so.ApplyModifiedPropertiesWithoutUndo();
 		}
 

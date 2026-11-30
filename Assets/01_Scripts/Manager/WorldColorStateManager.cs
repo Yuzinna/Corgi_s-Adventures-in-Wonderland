@@ -1,4 +1,5 @@
-﻿using UnityEngine;
+﻿using System.Collections.Generic;
+using UnityEngine;
 
 using UnityEngine.SceneManagement;
 
@@ -49,6 +50,17 @@ public class WorldColorStateManager : MonoBehaviour
 	private static readonly int BloomRingId = Shader.PropertyToID("_BloomRing");
 	private static readonly int BloomRingWidthId = Shader.PropertyToID("_BloomRingWidth");
 	private static readonly int BloomStrengthId = Shader.PropertyToID("_BloomStrength");
+	private static readonly int ColorGlowLinesId = Shader.PropertyToID("_ColorGlowLines");
+	private static readonly int ColorGlowShapesId = Shader.PropertyToID("_ColorGlowShapes");
+	private static readonly int ColorGlowCountId = Shader.PropertyToID("_ColorGlowCount");
+
+	/// <summary>한 화면에 그리는 색 둘레(<see cref="ColorGlow"/>, 불꽃 둘레와 빛줄기)의 최대 수. 셰이더의 MAX_COLOR_GLOWS와 같아야 한다.</summary>
+	public const int MaxColorGlows = 16;
+
+	// 색 둘레 원을 셰이더 전역 값으로 넘길 배열(머티리얼 속성이 아니라 머티리얼 파일에 저장되지 않는다). 길이는 언제나 MaxColorGlows.
+	// 선: xy = 시작, zw = 끝(뷰포트, 원이면 같은 점). 모양: x = 반경, y = 가장자리(뷰포트 높이 기준).
+	private readonly Vector4[] _glowLines = new Vector4[MaxColorGlows];
+	private readonly Vector4[] _glowShapes = new Vector4[MaxColorGlows];
 
 	// 회색 세계에서도 원래 색을 유지하는 작은 원형 영역(어깨 위 슬라임 동료). 한 번에 하나만 둔다.
 	private Transform _spotTarget;
@@ -106,6 +118,7 @@ public class WorldColorStateManager : MonoBehaviour
 		if (Instance == this)
 		{
 			Instance = null;
+			Shader.SetGlobalFloat(ColorGlowCountId, 0f);   // 플레이를 끈 뒤 게임 화면에 불꽃 둘레가 남지 않게
 		}
 	}
 
@@ -193,7 +206,7 @@ public class WorldColorStateManager : MonoBehaviour
 	/// <summary>
 	/// 월드 좌표 한 점에서 색이 돌아온 정도(0 회색 ~ 1 원색). 화면 전체 복원(구멍, 엔딩)과 번짐 원 중 큰 쪽이다.
 	/// 번짐 원은 화면 셰이더의 마스크와 같은 식(반경 안 1, 가장자리에서 부드럽게 0)이라 화면에 보이는 색과 사물이 깨어나는 것이 일치한다.
-	/// 슬라임 동료의 작은 원과 클리어 도어의 원은 시각 효과라서 여기에 포함하지 않는다.
+	/// 슬라임 동료의 작은 원, 불꽃 둘레(<see cref="ColorGlow"/>), 클리어 도어의 원은 시각 효과라서 여기에 포함하지 않는다.
 	/// </summary>
 	public float GetRestoreAmountAt(Vector3 worldPosition)
 	{
@@ -356,6 +369,56 @@ public class WorldColorStateManager : MonoBehaviour
 
 		ApplyColorSpotState(mainCamera);
 		ApplyBloomState(mainCamera);
+		ApplyColorGlowState(mainCamera);
+	}
+
+	/// <summary>
+	/// 켜진 색 둘레(<see cref="ColorGlow"/>)를 화면 셰이더의 전역 배열로 넘긴다. 탐험형 방(RoomInfo 있음)에서만, 화면에 닿는 것만 앞에서부터 MaxColorGlows개.
+	/// </summary>
+	private void ApplyColorGlowState(Camera mainCamera)
+	{
+		int count = 0;
+		if (mainCamera != null && RoomInfo.Current != null)
+		{
+			float aspect = mainCamera.aspect;
+			List<ColorGlow> glows = ColorGlow.Active;
+			for (int i = 0; i < glows.Count && count < MaxColorGlows; i++)
+			{
+				ColorGlow glow = glows[i];
+				float radius = glow != null ? glow.CurrentRadius : 0f;
+				if (radius <= 0.001f)
+				{
+					continue;
+				}
+
+				ViewportCircle circle = ViewportCircle.FromWorld(mainCamera, glow.Center, radius, glow.Softness);
+				Vector3 end = mainCamera.WorldToViewportPoint(glow.End);
+				float reach = circle.Radius + circle.Softness;
+				float minX = Mathf.Min(circle.Center.x, end.x);
+				float maxX = Mathf.Max(circle.Center.x, end.x);
+				float minY = Mathf.Min(circle.Center.y, end.y);
+				float maxY = Mathf.Max(circle.Center.y, end.y);
+				bool offScreen = maxX * aspect < -reach || (minX - 1f) * aspect > reach || maxY < -reach || minY - 1f > reach;
+				if (offScreen)
+				{
+					continue;
+				}
+
+				_glowLines[count] = new Vector4(circle.Center.x, circle.Center.y, end.x, end.y);
+				_glowShapes[count] = new Vector4(circle.Radius, circle.Softness, 0f, 0f);
+				count++;
+			}
+		}
+
+		for (int i = count; i < MaxColorGlows; i++)
+		{
+			_glowLines[i] = Vector4.zero;
+			_glowShapes[i] = Vector4.zero;
+		}
+
+		Shader.SetGlobalVectorArray(ColorGlowLinesId, _glowLines);
+		Shader.SetGlobalVectorArray(ColorGlowShapesId, _glowShapes);
+		Shader.SetGlobalFloat(ColorGlowCountId, count);
 	}
 
 	private void ApplyBloomState(Camera mainCamera)

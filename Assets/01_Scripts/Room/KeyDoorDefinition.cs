@@ -4,6 +4,7 @@ using UnityEngine;
 /// 열쇠 문 하나의 정의. 문(<see cref="KeyDoor"/>)과 그 문의 열쇠들(<see cref="KeyDoorKey"/>)이 같은 에셋을 가리킨다.
 /// 열쇠는 챕터의 여러 방에 흩어 놓고, 번호 1~<see cref="KeyCount"/>를 하나씩 맡는다. 모두 모으면 문이 열린다.
 /// 한 챕터에 열쇠 문이 여럿이면 문마다 에셋을 하나씩 만든다(열쇠는 자기 문의 에셋을 가리킨다).
+/// 봉화 문(<see cref="Style"/> = Beacon)은 열쇠 대신 봉화(<see cref="Beacon"/>)가 번호를 맡고, 불꽃이나 빛으로 켜면 얻은 것이 된다.
 /// 만들기: Project 창에서 Create/Corgi/Key Door. 보관 위치는 Assets/04_Prefabs/Prefabs/Doors/KeyDoor/Definitions.
 ///
 /// 진행은 플래그로 남는다(item_{Id}_key{번호}_collected, door_{Id}_open). 그래서 Id는 저장 파일의 키다:
@@ -12,6 +13,19 @@ using UnityEngine;
 [CreateAssetMenu(menuName = "Corgi/Key Door", fileName = "KeyDoor_New")]
 public class KeyDoorDefinition : ScriptableObject
 {
+	/// <summary>문을 여는 것이 무엇인지. 알림과 문구만 달라지고 동작(플래그, 연출)은 같다.</summary>
+	public enum KeyStyle
+	{
+		/// <summary>주워 모으는 열쇠(<see cref="KeyDoorKey"/>). 초원, 동굴.</summary>
+		Key,
+
+		/// <summary>불꽃이나 빛으로 켜는 봉화(<see cref="Beacon"/>의 열쇠 문 칸). 문에는 열쇠 구멍 대신 불꽃 표시가 생긴다. 분홍 산맥(progress.md 3-79장).</summary>
+		Beacon,
+	}
+
+	[Tooltip("문을 여는 것. Key는 주워 모으는 열쇠, Beacon은 불꽃이나 빛으로 켜는 봉화(봉화의 Key Door 칸에 이 정의를 넣는다). 알림과 문구만 달라진다.")]
+	[SerializeField] private KeyStyle style = KeyStyle.Key;
+
 	[Tooltip("플래그에 쓰는 ID. 영어 소문자, 숫자, 밑줄만(예: meadow_gate). 비워 두면 에셋 이름을 바꾼 뒤 인스펙터를 고칠 때 이름으로 채운다. 세이브가 생긴 뒤에는 바꾸지 않는다.")]
 	[SerializeField] private string id;
 
@@ -32,6 +46,51 @@ public class KeyDoorDefinition : ScriptableObject
 	public string DisplayName => string.IsNullOrWhiteSpace(displayName) ? "큰 문" : displayName;
 	public string KeyName => string.IsNullOrWhiteSpace(keyName) ? "열쇠" : keyName;
 	public string DoorScene => doorScene;
+	public KeyStyle Style => style;
+
+	/// <summary>열쇠(봉화) 하나를 얻었을 때의 알림. collected는 얻은 뒤의 수.</summary>
+	public string CollectToast(int collected)
+	{
+		bool all = collected >= KeyCount;
+		if (style == KeyStyle.Beacon)
+		{
+			return all
+				? $"{KeyName}이(가) 모두 타올랐다! ({collected}/{KeyCount})"
+				: $"{KeyName}이(가) 타올랐다. ({collected}/{KeyCount})";
+		}
+
+		return all
+			? $"{KeyName}을(를) 모두 모았다! ({collected}/{KeyCount})"
+			: $"{KeyName}을(를) 얻었다. ({collected}/{KeyCount})";
+	}
+
+	/// <summary>문에서 구멍(불꽃 표시)이 채워질 때의 알림. opens면 문이 열리는 알림.</summary>
+	public string InsertToast(int collected, bool opens)
+	{
+		if (opens)
+		{
+			return $"{DisplayName}이(가) 열렸다!";
+		}
+
+		return style == KeyStyle.Beacon
+			? $"{DisplayName}에 불꽃 표시가 하나 생겼다. ({collected}/{KeyCount})"
+			: $"{DisplayName}의 열쇠 구멍에 불이 들어왔다. ({collected}/{KeyCount})";
+	}
+
+	/// <summary>닫힌 문을 조사했을 때의 문구.</summary>
+	public string LockedLine(int collected)
+	{
+		if (style == KeyStyle.Beacon)
+		{
+			return collected <= 0
+				? $"불꽃 표시 자리가 {KeyCount}개 있다. 산 어딘가의 {KeyName}을(를) 밝히면 불이 붙을 것 같다."
+				: $"불꽃 표시 자리가 {KeyCount}개 있다. 지금 {collected}개에 불이 붙어 있다.";
+		}
+
+		return collected <= 0
+			? $"열쇠 구멍이 {KeyCount}개 있다. 어딘가에 맞는 열쇠가 있을 것 같다."
+			: $"열쇠 구멍이 {KeyCount}개 있다. 지금 {collected}개에 열쇠가 꽂혀 있다.";
+	}
 
 	/// <summary>Id가 규칙에 맞는지(<see cref="KeyDoorProgress.IsValidDoorId"/>). 틀리면 문과 열쇠가 동작하지 않는다.</summary>
 	public bool HasValidId => KeyDoorProgress.IsValidDoorId(id);

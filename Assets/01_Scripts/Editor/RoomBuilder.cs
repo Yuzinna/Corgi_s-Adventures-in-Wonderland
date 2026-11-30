@@ -224,6 +224,7 @@ public static class RoomBuilder
 		Add(CategoryDoor, "열린 문 (OpenDoor)", "항상 열려 있는 방 연결문. 자식 Entrance의 Entrance Id는 {방 코드}_{다음 번호}(예: C05_4)로 자동으로 들어간다. RoomExit의 Target Scene과 Target Entrance Id(짝 문의 입구 ID)를 채운다. 바닥 윗면 + 1.5에 놓는다.", place => CreateDoor(place, "Doors/ClearDoor/OpenDoor.prefab"));
 		Add(CategoryDoor, "조건부 문 (GatedDoor)", "플래그가 켜져야 열리는 문. 입구 ID는 열린 문처럼 자동으로 들어간다. Target Scene, Target Entrance Id, Required Flag Id(목록에서 선택), Locked Message를 채운다.", place => CreateDoor(place, "Doors/ClearDoor/GatedDoor.prefab"));
 		Add(CategoryDoor, "열쇠 문 (KeyDoor)", "챕터 곳곳의 열쇠를 모두 모으면 열리는 문. 입구 ID는 열린 문처럼 자동으로 들어간다. Definition에 문 정의(Create/Corgi/Key Door)를 넣고 Target Scene, Target Entrance Id를 채운다. 바닥 윗면에 놓는다(2 x 3칸).", place => CreateDoor(place, "Doors/KeyDoor/KeyDoor.prefab"));
+		Add(CategoryDoor, "봉화 문 (BeaconDoor)", "열쇠 문의 봉화판(분홍 산맥 정상). 열쇠 구멍 대신 돌 불그릇이 있고, 열쇠 대신 '아이템과 능력'의 문 봉화를 불꽃이나 빛으로 켜면 불그릇에 불꽃이 생긴다. Definition에 Style이 Beacon인 문 정의를 넣고 Target Scene, Target Entrance Id를 채운다. 입구 ID는 자동. 바닥 윗면에 놓는다(2 x 3칸).", place => CreateDoor(place, "Doors/KeyDoor/BeaconDoor.prefab"));
 		Add(CategoryDoor, "가장자리 통로 (EdgeTrigger)", "닿으면 바로 다른 방으로 가는 통로(화면 가장자리용). Target Scene을 채운다.", CreateEdgePassage);
 		Add(CategoryDoor, "세이브 포인트 (RoomSavePoint)", "E로 저장하는 곳. 입구 ID는 save_{씬}_{a,b,..}로 자동으로 정한다.", place => CreateSavePoint(place, false));
 		Add(CategoryDoor, "체크포인트 (자동)", "닿기만 해도 죽었을 때 그 자리에서 시작한다(저장은 안 된다). 긴 방의 중간에 놓는다.", place => CreateSavePoint(place, true));
@@ -243,6 +244,8 @@ public static class RoomBuilder
 		P(CategoryItem, "반전 표시 (천장)", "Abilities/GravityFlipPad/GravityFlipPad_Ceiling.prefab",
 			"뒤집혀 천장에 서 있을 때 이 표시 위에서 E를 누르면 바닥으로 돌아온다. 천장 타일 한 칸을 대신한다. (x.5, 천장 아랫면 + 0.5)에 놓는다.");
 		P(CategoryItem, "문 열쇠 (KeyDoorKey)", "Doors/KeyDoor/KeyDoorKey.prefab", "열쇠 문의 열쇠. Door에 문 정의를, Key Number에 번호(1~열쇠 수, 겹치지 않게)를 넣는다. 얻으면 문이 있는 곳을 잠깐 보여 준다. 공중에 띄우면 Return Point를 바닥 위에 둔다.");
+		P(CategoryItem, "문 봉화 (DoorBeacon)", "Doors/KeyDoor/DoorBeacon.prefab", "봉화 문의 열쇠를 맡는 봉화(돌기둥 위 금빛 왕관 그릇, 문의 불꽃 무늬). Key Door에 봉화 문 정의를, Key Number에 번호(1~봉화 수, 겹치지 않게)를 넣는다. 불꽃이나 빛이 닿으면 타오르고 문에 불꽃 표시가 생기는 것을 보여 준다(코기는 E로 못 켠다). 바닥 윗면에 놓는다(1.5칸 폭, 2.5칸 높이). 쇠창살이나 문을 여는 보통 봉화는 '퍼즐 장치'의 봉화.");
+		P(CategoryItem, "매달린 문 봉화 (DoorBeacon_Hanging)", "Doors/KeyDoor/DoorBeacon_Hanging.prefab", "사슬에 매달린 문 봉화. Key Door와 Key Number는 위와 같다. 사슬은 그림 위 고리에서 Chain Length만큼 뻗으니 천장까지의 거리 − 0.97로 맞춘다. Lower Distance와 발판으로 내리는 것은 보통 매달린 봉화와 같다.");
 		Add(CategoryItem, "키 아이템 (KeyItemPickup)", "재료, 열쇠 조각. 닿으면 Grant Flag를 켜고 영구히 사라진다. 그림은 임시다.", CreateKeyItem);
 		Add(CategoryItem, "플래그 아이템 (FlagPickup)", "닿으면 영구히 사라지고 플래그를 켠다(문구 없음). 그림은 임시다.", CreateFlagPickup);
 		Add(CategoryItem, "능력 봉인 구역", "트리거 안에서 능력(중력 반전, 번짐)을 못 쓴다. 퍼즐 방 보호용. 크기를 방에 맞춘다.", CreateAbilityBlockZone);
@@ -294,7 +297,7 @@ public static class RoomBuilder
 		P(CategoryPuzzleNew, "회전 거울 (RotatingMirror)", "Puzzle/LightBeam/RotatingMirror.prefab", "빛줄기를 직각으로 꺾는 양면 거울(1칸 트리거, 코기와 상자는 지나간다). E로 90도씩 돌린다(Player Can Rotate). 불꽃이 지나가면 돌고(Fire Rotates), 레버나 발판의 Targets에 넣으면 전원이 들어온 동안 반대 모양이다. 모양은 LaserMirror의 Slash('/': 오른쪽으로 오던 빛이 위로). 손으로 돌린 것은 방 기억.");
 		P(CategoryPuzzleNew, "거울 상자 (반전 따름)", "Puzzle/LightBeam/MirrorCube_Follow.prefab", "양면 거울을 단 상자(반전을 따르는 상자의 변형). 밀어서 빛을 꺾는 자리를 정한다. 모양은 LaserMirror의 Slash(끄면 '\\', 거울판 MirrorPlate를 -90도로). 쿵쿵이를 막고 불꽃이 겉면을 타는 것은 다른 상자와 같다.");
 		P(CategoryPuzzleNew, "거울 상자 (반전 무시)", "Puzzle/LightBeam/MirrorCube_Fixed.prefab", "양면 거울을 단 상자(반전을 따르지 않는 상자의 변형). 나머지는 위 거울 상자와 같다.");
-		P(CategoryPuzzleNew, "봉화 (Beacon)", "Puzzle/LightBeam/Beacon.prefab", "불꽃이나 빛줄기가 닿으면 타오르고 Lit Flag Id를 켠다(영구). 코기는 E로 켤 수 없다(살펴보면 안내 문구). 바닥 윗면에 놓는다.");
+		P(CategoryPuzzleNew, "봉화 (Beacon)", "Puzzle/LightBeam/Beacon.prefab", "불꽃이나 빛줄기가 닿으면 타오르고 Lit Flag Id를 켠다(영구). Targets에 쇠창살이나 문을 넣으면 함께 열린다. 코기는 E로 켤 수 없다(살펴보면 안내 문구). 바닥 윗면에 놓는다. 봉화 문의 열쇠로는 '아이템과 능력'의 문 봉화를 쓴다.");
 		P(CategoryPuzzleNew, "매달린 봉화 (Beacon_Hanging)", "Puzzle/LightBeam/Beacon_Hanging.prefab", "사슬에 매달린 봉화. Lower Distance를 주고 발판이나 레버의 Targets에 넣으면 전원이 들어온 동안 그만큼 내려온다(불꽃 길까지 내리는 장치). Chain Length로 사슬을 천장까지 늘인다.");
 		Add(CategoryPuzzleNew, "발판 스위치 (PressurePlate)", "상자(기본은 코기도)가 올라가 있는 동안만 눌려 Targets에 신호를 보낸다. 기본은 눌린 동안 대상의 전원을 끈다(톱날, 전기벽, 가시덩굴, 쿵쿵이가 멈춤). 문이나 쇠창살을 여는 데 쓰려면 Power While Pressed를 켠다. 상자만 누르게 하려면 Player Can Press를 끈다. 폭 2칸, 충돌체 없음. 놓으면 x를 정수(두 칸의 경계)로 맞추고 Scene 뷰 가운데 바로 아래 바닥 윗면에 붙는다(바닥이 없으면 그 자리). 천장에는 직접 180도 돌려 놓는다.", CreatePressurePlate);
 

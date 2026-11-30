@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 6640652766956701166}
   - component: {fileID: 4709489113621922615}
   - component: {fileID: 361355129378503656}
+  - component: {fileID: 4923318156111456738}
   m_Layer: 7
   m_Name: Beacon
   m_TagString: Untagged
@@ -173,6 +174,24 @@ MonoBehaviour:
   glowLight: {fileID: 104442116328292046}
   glowIntensity: 1
   igniteSfx: {fileID: 8300000, guid: 915e65c861efb0d49a9a30ed7b260888, type: 3}
+--- !u!114 &4923318156111456738
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 658969420021709885}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8983bd7d1b86c734bb7efac282b28268, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ColorGlow
+  radius: 2.5
+  softness: 0.6
+  offset: {x: 0, y: 1.1}
+  flicker: 0.1
+  flickerSpeed: 3
+  growSeconds: 0.35
 --- !u!1 &5054251926924817425
 GameObject:
   m_ObjectHideFlags: 0
