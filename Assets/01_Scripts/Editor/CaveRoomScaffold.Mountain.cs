@@ -265,11 +265,18 @@ public static partial class CaveRoomScaffold
 	}
 
 	/// <summary>
-	/// PinkMountain_C04 윗길 3(윗길 끝). 바닥이 모두 용암(x 6..41)이라 반전을 따르는 상자(x=5)와 함께 뒤집어 천장(y=10)으로 간다.
-	/// 기둥 위의 쿵쿵이(x 18, 36)는 뒤집힌 코기에게 위로 찍으므로 천장에서 상자를 앞세워 민다(상자 없이는 못 지나간다).
-	/// 천장 구멍(x 22..27, 위에 전기)은 번짐 발판 둘로 상자째 건넌다(6칸: 점프는 가로 약 4칸이라 발판 없이는 못 건넌다).
-	/// 천장에 매달린 쿵쿵이는 상자를 밀고 넘을 수 없는 턱이 돼서 두지 않는다.
-	/// 상자는 거울 상자('\')다(progress.md 3-77장). 왼쪽 빛 대포(x=1, y=9)가 천장 줄(y 9.5)로 쏘는 빛이 천장의 거울 상자에서 아래로 꺾인다.
+	/// PinkMountain_C04 윗길 3(윗길 끝). 바닥이 거의 용암이라 반전을 따르는 거울 상자(x=5)와 함께 뒤집어 천장(y=10)으로 간다.
+	/// 상자는 거울 상자('\')다(progress.md 3-77장). 천장 줄(y 9.5)로 오는 빛을 천장의 상자가 아래로 꺾는다(상자를 따라 움직이는 빛 기둥).
+	/// 미는 길 가운데를 셋으로 채웠다(progress.md 3-83장):
+	/// - 빛 받이 문(x 6..8): 왼쪽 빛 대포(x=1, y=9)의 빛 기둥이 기둥(x=6) 위 래치 받이로 떨어지는데 회색 벽이 받이를 덮고 있다.
+	///   상자를 받이 위(x=6.5)에 두고 번짐으로 회색 벽을 치우면 빛이 닿아 천장의 쇠창살(x=8.5, 문턱 바위 (8,6) 위 높이 3)이 열린다.
+	///   회색 벽 충돌은 받이보다 넓게(1.1칸) 해서 상자를 밀며 지나갈 때 빛 기둥이 가장자리로 새지 않는다. 바닥에서는 기둥(회색 벽까지 8칸)을 못 넘는다.
+	/// - 아래로 돌아가기(x 7..17): 매달린 바위(x 12..13, y 6..9)가 천장 길을 막는다. 상자를 바위에 붙이면 코기는 천장 표시(x=10) 위라
+	///   E로 함께 섬(x 7..17, 양끝 1칸 턱)에 떨어진다. 바위 밑의 쿵쿵이(x=13)는 아래로 찍으므로 상자를 앞세워 지나고, 상자가 오른쪽 턱에 닿으면
+	///   코기는 바닥 표시(x=15) 위라 E로 함께 천장에 오른다(위의 천장 표시 x=15로 다시 내려올 수 있다). 바위가 빛을 막으므로 바위 오른쪽 면의
+	///   빛 대포(x=13, y=9)가 같은 줄로 이어 쏜다. 받이 문에서 켠 번짐(5초)은 섬을 오가는 동안 끝난다.
+	/// - 천장 구멍(x 22..27, 위에 전기)은 번짐 발판 둘로 상자째 건넌다(6칸: 점프는 가로 약 4칸이라 발판 없이는 못 건넌다).
+	///   기둥 위 쿵쿵이(x=36)는 뒤집힌 코기에게 위로 찍으므로 천장에서 상자를 앞세워 민다(상자 없이는 못 지나간다).
 	/// 끝에서 거울 상자를 천장 턱(x=44)까지 밀면 꺾인 빛이 봉화 턱(x 40..44, 윗면 3)의 봉화(x=43.5)에 닿아 켜진다(윗길 봉화 = 정상 봉화 문의 1번, progress.md 3-79장).
 	/// 켜지면 정상(C07)의 봉화 문에 불꽃 표시가 생기는 것을 보여 주고 돌아온다(방은 다시 불러와 거울 상자는 처음 자리, 코기는 천장 그 자리).
 	/// 천장 표시(x=41)로 봉화 턱에 내려와 문(→ C07)으로 내려간다. 정상에서 문으로 들어오면 봉화 턱(3칸)에 못 올라 봉화를 못 켠다.
@@ -280,14 +287,38 @@ public static partial class CaveRoomScaffold
 		c.Fill(0, 10, 48, 4);         // 천장 y=10
 		c.Spawn(3.5f, 0f);
 		c.Door("Door_ToC03", 1.5f, 0f, "PinkMountain_C03", "C03_3", null, null, "C04_1");
-		c.Lava(6, -1, 34, 1);         // 용암 바닥 x 6..39
+		c.Lava(18, -1, 22, 1);        // 용암 바닥 x 18..39(x 6..17은 받이 기둥과 섬)
 
 		c.FlipPad("FloorPad", 4, -1, false);
 		c.FlipPad("CeilingPad_Back", 2, 10, true);
 		c.MirrorCube("Cube_Mirror", 5.5f, 0f, true, false);   // 반전 표시 옆. 함께 천장으로 올라간다. 오른쪽으로 오는 빛을 아래로 꺾는다
 		c.LightEmitter("BeaconEmitter", 1, 9, 0f, true);       // 천장 줄(y 9.5)을 오른쪽으로 쏜다
-		c.Fill(17, 0, 2, 2);
-		c.Crusher("Floor_1", 18f, 2f, true);
+
+		// 빛 받이 문: 상자를 받이 위에 두고 번짐으로 회색 벽을 치우면 쇠창살이 열린다
+		c.Fill(6, 0, 1, 4);           // 받이 기둥 x=6, 윗면 4
+		c.Fill(8, 6, 1, 1);           // 쇠창살 문턱(윗면 7)
+		global::IronGate lightGate = c.IronGate("LightGate", 8.5f, 7f, 3, null);
+		c.LightReceiver("GateReceiver", 6, 4, true, false, lightGate);
+		GameObject cover = c.GrayWall("ReceiverCover", 6.5f, 6.5f);   // y 5..8, 천장의 코기(번짐 판정 4칸) 안
+		BoxCollider2D coverBox = cover != null ? cover.GetComponent<BoxCollider2D>() : null;
+		if (coverBox != null)
+		{
+			SerializedObject so = new SerializedObject(coverBox);
+			so.FindProperty("m_Size").vector2Value = new Vector2(1.1f, so.FindProperty("m_Size").vector2Value.y);
+			so.ApplyModifiedPropertiesWithoutUndo();
+		}
+
+		// 아래로 돌아가기: 매달린 바위 밑의 쿵쿵이를 섬에서 상자를 앞세워 지난다
+		c.Fill(7, 0, 1, 1);           // 섬 왼쪽 턱
+		c.Fill(17, 0, 1, 1);          // 섬 오른쪽 턱: 상자가 여기서 멈추면 코기는 바닥 표시 위
+		c.Fill(12, 6, 2, 4);          // 매달린 바위 x 12..13, 밑면 6
+		c.Carve(13, 9, 1, 1);
+		c.LightEmitter("RockEmitter", 13, 9, 0f, true);         // 바위 오른쪽 면에서 같은 줄로 이어 쏜다
+		c.Crusher("Ceiling_1", 13f, 6f);
+		c.FlipPad("CeilingPad_Drop", 10, 10, true);
+		c.FlipPad("FloorPad_Rise", 15, -1, false);
+		c.FlipPad("CeilingPad_Island", 15, 10, true);
+
 		c.Carve(22, 10, 6, 2);        // 천장 구멍 x 22..27(점프로 못 건너게 5칸 이상)
 		c.Barrier("GapBarrier", 21.5f, 11.5f, 0f, 7f);
 		c.ColorPlatform("GapBridge_1", 23.5f, 10.5f);
@@ -301,7 +332,8 @@ public static partial class CaveRoomScaffold
 		c.DoorBeacon("UpperBeacon", 43.5f, 3f, EnsurePinkMountainSummitDefinition(), 1);   // 문 봉화(progress.md 3-80장)
 		c.Door("Door_ToC07", 46.5f, 0f, "PinkMountain_C07", "C07_1", null, null, "C04_2");
 
-		c.Sign("Sign_Run", 5f, 0f, "(임시) 바닥은 용암. 쿵쿵이도 상자도 중력을 따른다.");
+		c.Sign("Sign_Run", 5f, 0f, "(임시) 바닥은 용암. 쿵쿵이도 상자도 중력을 따른다.\n천장의 거울 상자는 빛을 아래로 꺾는다. 빛이 받이에 닿으면 쇠창살이 열린다.");
+		c.Sign("Sign_Under", 8.5f, 0f, "(임시) 매달린 쿵쿵이는 아래로 찍는다. 상자를 앞세워 밑을 지나\n바닥 표시에서 다시 천장으로 올라가자.");
 		c.Sign("Sign_Beacon", 41.5f, 3f, "(임시) 윗길의 봉화. 손으로는 켤 수 없다.\n천장의 거울 상자를 끝까지 밀면 빛이 봉화로 꺾인다.\n봉화가 타오르면 정상의 봉화 문에 불이 붙는다.");
 	}
 

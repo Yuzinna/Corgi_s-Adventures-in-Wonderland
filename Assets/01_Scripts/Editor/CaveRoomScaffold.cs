@@ -1786,10 +1786,10 @@ public static partial class CaveRoomScaffold
 			Place(UseCaveColorPlatform ? CaveColorPlatformPath : ColorPlatformPath, name, _puzzle, new Vector2(x, y), angle);
 		}
 
-		/// <summary>회색 벽(1 x 3, 번짐이 닿는 동안 사라진다).</summary>
-		public void GrayWall(string name, float x, float y)
+		/// <summary>회색 벽(1 x 3, 번짐이 닿는 동안 사라진다). 충돌 폭은 0.9칸이라 빛을 가리는 데 쓰면 양옆 0.05칸으로 빛이 샌다(필요하면 넓힌다).</summary>
+		public GameObject GrayWall(string name, float x, float y)
 		{
-			Place(GrayWallPath, name, _puzzle, new Vector2(x, y));
+			return Place(GrayWallPath, name, _puzzle, new Vector2(x, y));
 		}
 
 		/// <summary>번짐 문(1 x 3, 수정이 빛나는 동안만 위로 열린다).</summary>
