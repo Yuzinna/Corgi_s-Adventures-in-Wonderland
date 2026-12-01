@@ -15,6 +15,7 @@ using UnityEngine.SceneManagement;
 /// 만드는 것
 ///  - HubRoom/HubColor/DoorColor_{Meadow,Cave,PinkMountain}: FlagColorGlow + ColorGlow(꺼 둠).
 ///  - HubRoom/HubEvents/HubColor_Meadow, HubColor_Cave, HubColor_All, HubFarewell: StoryEvent(FlagOn)과 단계들. 앞 연출을 본 플래그를 조건으로 넣어 차례대로만 나온다.
+///  - HubRoom/HubEvents/KeeperHint_Meadow, KeeperHint_Cave: 지역 색 연출 바로 뒤 불의 지기가 먼저 말을 걸어 다음 목적지를 알려 준다(3-92장, 메뉴 Add Keeper Hints로 따로 더할 수 있다).
 ///  - Door_ToFinal: RoomExit를 지우고 StoryEvent(Interact) + ScreenFadeOutStep, WaitStep, CreditsStep.
 ///  - 주민 넷(곰돌이, 손전등, 분홍 담요, 불의 지기)의 NpcDialogue 맨 앞에 "작별 뒤" 대사.
 /// 이미 있는 것은 건너뛴다(다시 실행해도 겹치지 않는다). 만든 뒤 씬을 저장한다. 대사, 시간, 크레딧은 만든 오브젝트의 인스펙터에서 고친다.
@@ -86,8 +87,154 @@ public static class HubEndingSetup
 		AddFarewellStage(blanket, new[] { "…잘 다녀와… 포근하게 기다릴게…" });
 		AddFarewellStage(keeper, new[] { "가 보렴, 코기.", "이 불은 꺼지지 않는다. 우리는 언제나 여기 있다." });
 
+		// 5) 지역을 되찾고 돌아오면 불의 지기가 먼저 말을 걸어 다음 목적지를 알려 준다
+		BuildKeeperHints(hubRoom, events);
+
 		EditorSceneManager.MarkSceneDirty(scene);
 		Debug.Log(Tag + "허브의 색 연출, 마지막 인사, 엔딩 문을 조립했습니다. 씬을 저장하세요.");
+	}
+
+	/// <summary>
+	/// 불의 지기의 다음 목적지 안내만 더한다(progress.md 3-92장). 초원을 되찾고 허브에 오면 초원 색 연출 바로 뒤에, 동굴을 되찾고 오면 동굴 색 연출 바로 뒤에
+	/// 불의 지기(HubRoom/Village/Prop_Keeper)가 먼저 말을 건다. 이미 있는 이벤트는 건너뛴다.
+	/// </summary>
+	[MenuItem("Tools/Corgi/Events/Add Keeper Hints")]
+	public static void AddKeeperHints()
+	{
+		Scene scene = SceneManager.GetActiveScene();
+		if (scene.name != HubSceneName)
+		{
+			Debug.LogError(Tag + $"{HubSceneName} 씬을 열고(활성 씬) 다시 실행하세요. 지금 활성 씬: {scene.name}");
+			return;
+		}
+
+		Transform hubRoom = FindRoot(scene, "HubRoom");
+		if (hubRoom == null)
+		{
+			Debug.LogError(Tag + "HubRoom을 찾지 못했습니다.");
+			return;
+		}
+
+		if (BuildKeeperHints(hubRoom, Group(hubRoom, "HubEvents")))
+		{
+			EditorSceneManager.MarkSceneDirty(scene);
+			Debug.Log(Tag + "불의 지기의 다음 목적지 안내(KeeperHint_Meadow, KeeperHint_Cave)를 조립했습니다. 씬을 저장하세요.");
+		}
+	}
+
+	// ------------------------------------------------------------------ 불의 지기의 다음 목적지 안내
+
+	private static bool BuildKeeperHints(Transform hubRoom, Transform events)
+	{
+		Transform keeperSprite = hubRoom.Find("Village/Prop_Keeper");
+		Transform keeperNpc = hubRoom.Find("Residents/Keeper");
+		Transform caveDoor = hubRoom.Find("Doors/Door_ToMeadowStart2");
+		Transform pinkDoor = hubRoom.Find("Doors/Door_ToChapter3");
+		if (keeperSprite == null || caveDoor == null || pinkDoor == null)
+		{
+			Debug.LogError(Tag + "불의 지기 그림(HubRoom/Village/Prop_Keeper) 또는 문(Door_ToMeadowStart2, Door_ToChapter3)을 찾지 못했습니다.");
+			return false;
+		}
+
+		// 초원: 동굴로 가는 문(초원 통로로 가는 마을 문)이 불의 지기 바로 옆이라 대화 동안 둘을 함께 비춘다.
+		Transform meadow = NewEvent(events, "KeeperHint_Meadow", StoryTrigger.FlagOn,
+			new[] { FlagIds.AreaMeadowRestored, FlagIds.HubMeadowColorShown },
+			new[] { FlagIds.NpcKeeperMeadowHintGiven, FlagIds.AreaCaveRestored });
+		if (meadow != null)
+		{
+			SetFloat(AddStep<WaitStep>(meadow, "1_Wait"), "seconds", 0.6f);
+			ConversationStep talk = AddStep<ConversationStep>(meadow, "2_Talk");
+			SerializedObject so = new SerializedObject(talk);
+			SerializedProperty turns = so.FindProperty("turns");
+			turns.arraySize = 2;
+			SetTurn(turns.GetArrayElementAtIndex(0), "불의 지기", keeperSprite,
+				"…코기, 돌아왔구나. 초원에 초록빛이 돌아온 게 여기서도 보였다.",
+				"곰돌이도 제 오두막으로 돌아왔어. 나중에 얼굴을 보여 주렴.",
+				"다음은 동굴이다. 초원 통로 끝에 굳게 잠긴 문이 있었지?");
+			SetTurn(turns.GetArrayElementAtIndex(1), "불의 지기", caveDoor,
+				"초원의 색이 돌아왔으니 이제 그 문도 열렸을 거다.",
+				"이 화톳불 옆 문으로 나가 보렴.");
+			so.ApplyModifiedPropertiesWithoutUndo();
+
+			ToastStep toast = AddStep<ToastStep>(meadow, "3_Toast");
+			SetString(toast, "message", "다음 목적지: 동굴 (초원 통로 끝의 잠긴 문)");
+			SetFloat(toast, "seconds", 4f);
+			SetString(AddStep<SetFlagStep>(meadow, "4_SetFlag"), "flagId", FlagIds.NpcKeeperMeadowHintGiven);
+		}
+
+		// 동굴: 분홍 산맥 문은 큰 나무 중턱 오른쪽이라 대화가 끝난 뒤 카메라가 따로 보여 준다.
+		Transform cave = NewEvent(events, "KeeperHint_Cave", StoryTrigger.FlagOn,
+			new[] { FlagIds.AreaCaveRestored, FlagIds.HubCaveColorShown },
+			new[] { FlagIds.NpcKeeperCaveHintGiven, FlagIds.AreaPinkMountainRestored });
+		if (cave != null)
+		{
+			SetFloat(AddStep<WaitStep>(cave, "1_Wait"), "seconds", 0.6f);
+			ConversationStep talk = AddStep<ConversationStep>(cave, "2_Talk");
+			SerializedObject so = new SerializedObject(talk);
+			SerializedProperty turns = so.FindProperty("turns");
+			turns.arraySize = 1;
+			SetTurn(turns.GetArrayElementAtIndex(0), "불의 지기", keeperSprite,
+				"…동굴의 어둠이 걷혔구나. 손전등도 돌아왔다.",
+				"마을이 한결 밝아졌어. 이제 하나 남았다.",
+				"큰 나무 중턱, 오른쪽의 분홍 문이 열렸을 거다. 가지 발판을 타고 올라가 보렴.",
+				"분홍 산맥에는 꺼지지 않는 불꽃과 곧게 뻗는 빛이 있다더구나. 잘 살피면 길이 보일 거다.");
+			so.ApplyModifiedPropertiesWithoutUndo();
+
+			CameraFocusStep showDoor = AddStep<CameraFocusStep>(cave, "3_ShowDoor");
+			SetObject(showDoor, "target", pinkDoor);
+			SetFloat(showDoor, "moveSeconds", 1.2f);
+			SetFloat(showDoor, "holdSeconds", 1.6f);
+			SetFloat(showDoor, "returnSeconds", 1f);
+
+			ToastStep toast = AddStep<ToastStep>(cave, "4_Toast");
+			SetString(toast, "message", "다음 목적지: 분홍 산맥 (큰 나무 중턱 오른쪽 문)");
+			SetFloat(toast, "seconds", 4f);
+			SetString(AddStep<SetFlagStep>(cave, "5_SetFlag"), "flagId", FlagIds.NpcKeeperCaveHintGiven);
+		}
+
+		// 나중에 직접 말을 걸어도 다음 목적지를 한 번 더 듣게 진행도 대사에 한 줄씩 붙인다.
+		if (keeperNpc != null)
+		{
+			AppendStageLine(keeperNpc, "주민 1명", "동굴로 가는 문은 초원 통로 끝에 있다. 이 화톳불 옆 문으로 나가 보렴.");
+			AppendStageLine(keeperNpc, "주민 2명", "분홍 산맥은 큰 나무 중턱, 오른쪽 문 너머다.");
+		}
+
+		return true;
+	}
+
+	/// <summary>label 묶음의 대사 끝에 line을 붙인다(이미 있으면 그대로).</summary>
+	private static void AppendStageLine(Transform npcTransform, string label, string line)
+	{
+		NpcDialogue npc = npcTransform.GetComponent<NpcDialogue>();
+		if (npc == null)
+		{
+			return;
+		}
+
+		SerializedObject so = new SerializedObject(npc);
+		SerializedProperty stages = so.FindProperty("stages");
+		for (int i = 0; i < stages.arraySize; i++)
+		{
+			SerializedProperty stage = stages.GetArrayElementAtIndex(i);
+			if (stage.FindPropertyRelative("label").stringValue != label)
+			{
+				continue;
+			}
+
+			SerializedProperty lines = stage.FindPropertyRelative("lines");
+			for (int k = 0; k < lines.arraySize; k++)
+			{
+				if (lines.GetArrayElementAtIndex(k).stringValue == line)
+				{
+					return;
+				}
+			}
+
+			lines.arraySize++;
+			lines.GetArrayElementAtIndex(lines.arraySize - 1).stringValue = line;
+			so.ApplyModifiedProperties();
+			return;
+		}
 	}
 
 	// ------------------------------------------------------------------ 문 둘레의 색

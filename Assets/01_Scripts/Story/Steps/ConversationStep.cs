@@ -12,6 +12,9 @@ using UnityEngine;
 [AddComponentMenu("Corgi/Story/Conversation Step")]
 public class ConversationStep : StoryStep
 {
+	/// <summary>다른 카메라 연출이 끝나기를 기다리는 가장 긴 시간(초). 넘으면 카메라 없이 대화만 한다.</summary>
+	private const float CameraRetrySeconds = 3f;
+
 	[Serializable]
 	public class Turn
 	{
@@ -47,8 +50,21 @@ public class ConversationStep : StoryStep
 			settings.ReturnSeconds = 1f;
 			settings.MinOrthographicSize = Camera.main != null ? Camera.main.orthographicSize : settings.MinOrthographicSize;
 
+			// 앞 연출의 카메라가 아직 돌아오는 중이면(지역 색 연출 바로 뒤의 대화 등) 잠깐 기다렸다가 다시 시도한다.
 			bool arrived = false;
-			shot = CameraFocusShot.BeginHold(this, bounds, context.Player, () => arrived = true, settings);
+			float waited = 0f;
+			while (true)
+			{
+				shot = CameraFocusShot.BeginHold(this, bounds, context.Player, () => arrived = true, settings);
+				if (shot != null || waited >= CameraRetrySeconds)
+				{
+					break;
+				}
+
+				waited += Time.unscaledDeltaTime;
+				yield return null;
+			}
+
 			while (shot != null && !arrived)
 			{
 				yield return null;

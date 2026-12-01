@@ -25,6 +25,12 @@ public static class FlagIds
 	public const string NpcBlanketGreeted = "npc_blanket_greeted";
 	public const string NpcBlanketHintGiven = "npc_blanket_hint_given";
 
+	/// <summary>초원을 되찾고 허브에 오면 불의 지기가 먼저 말을 걸어 다음 목적지(동굴)를 알려 줬다(progress.md 3-92장, HubEvents/KeeperHint_Meadow).</summary>
+	public const string NpcKeeperMeadowHintGiven = "npc_keeper_meadow_hint_given";
+
+	/// <summary>동굴을 되찾고 허브에 오면 불의 지기가 먼저 말을 걸어 다음 목적지(분홍 산맥)를 알려 줬다(progress.md 3-92장, HubEvents/KeeperHint_Cave).</summary>
+	public const string NpcKeeperCaveHintGiven = "npc_keeper_cave_hint_given";
+
 	// 허브(원더랜드 마을)에 색이 돌아오는 연출(progress.md 3-84장). 형식은 hub_{대상}_{상태}다.
 	// 지역을 되찾고 허브에 오면 그 지역 문 둘레에 색이 돌아오고(FlagColorGlow), 세 곳을 모두 되찾으면 허브 전체에 색이 돌아온 뒤 마을 사람들과 마지막 인사를 한다.
 
