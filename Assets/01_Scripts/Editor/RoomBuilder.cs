@@ -230,6 +230,7 @@ public static class RoomBuilder
 
 		// ---- 대사와 이벤트
 		P(CategoryDialogue, "조사 오브젝트 (ExamineSpot)", "World/ExamineSpot/ExamineSpot.prefab", "E를 누르면 대사창이 뜬다. InteractionDialogue의 Lines를 채우고, 그림은 별도 SpriteRenderer 오브젝트로 둔다.");
+		Add(CategoryDialogue, "힌트 쪽지 (종이비행기)", "바닥에 내려앉은 종이비행기. 반짝임이 뜨고, E를 누르면 대화창에 힌트가 뜬다(표지판과 달리 읽고 싶을 때만). InteractionDialogue의 Lines 둘째 줄부터 힌트를 적는다. 놓으면 칸 가운데, 아래 바닥 윗면에 붙는다.", CreateHintNote);
 		Add(CategoryDialogue, "NPC 대화 (NpcDialogue)", "진행에 따라 말이 바뀌는 NPC. Speaker Name과 Stages를 채운다. 그림은 임시(곰돌이)다.", CreateNpc);
 		P(CategoryDialogue, "표지판 (Sign)", "World/Sign/Sign.prefab", "가까이 가면 말풍선이 자동으로 뜬다. Sign/SignCanvas/Image/Text (TMP)의 글을 고친다.");
 		Add(CategoryDialogue, "이벤트: E로 시작하는 대사", "StoryEvent(Interact) + 대사 단계. 단계를 더 붙여 순서 있는 사건으로 키운다.", CreateEventDialogue);
@@ -394,6 +395,36 @@ public static class RoomBuilder
 		so.FindProperty("entranceId").stringValue = id;
 		so.ApplyModifiedPropertiesWithoutUndo();
 		Debug.Log(Tag + go.name + "의 입구 ID: " + id + " (짝 문의 Target Entrance Id에 이 값을 적는다)", go);
+		return go;
+	}
+
+	/// <summary>
+	/// 힌트 쪽지(종이비행기, progress.md 3-90장). 칸 가운데(x.5)에 맞추고 바로 아래 지형 타일의 윗면에 내려놓는다(그림 피벗이 바닥 가운데).
+	/// 바닥을 못 찾으면 놓는 자리 그대로 둔다. 프리팹이 없으면 메뉴 Corgi/Setup Hint Note로 먼저 만든다.
+	/// </summary>
+	private static GameObject CreateHintNote(Place place)
+	{
+		if (AssetDatabase.LoadAssetAtPath<GameObject>(HintNoteSetup.PrefabPath) == null)
+		{
+			HintNoteSetup.Setup();
+		}
+
+		Vector3 position = place.Position;
+		position.x = Mathf.Floor(position.x) + 0.5f;
+		bool onFloor = TryFindFloorTop(position.x - 0.5f, position.y, out float floorTop);
+		if (onFloor)
+		{
+			position.y = floorTop;
+		}
+
+		GameObject go = SpawnPrefab(HintNoteSetup.PrefabPath, new Place { Position = position, Parent = place.Parent });
+		if (go != null)
+		{
+			Debug.Log(Tag + (onFloor
+				? $"힌트 쪽지를 바닥 윗면 ({position.x}, {position.y})에 놓았습니다. InteractionDialogue의 Lines 둘째 줄부터 힌트를 적으세요."
+				: $"힌트 쪽지: 아래에서 바닥을 찾지 못해 ({position.x}, {position.y})에 놓았습니다. 바닥 윗면으로 옮기세요."), go);
+		}
+
 		return go;
 	}
 
