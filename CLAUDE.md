@@ -22,7 +22,7 @@ Corgi's Adventures in Wonderland 작업 규칙. 세션 시작 때 자동으로 �
 - **거꾸로 발바닥(중력 반전)은 반전 표시(`GravityFlipPad`) 위에 서서 E를 눌러 쓴다**(능력을 얻었어야 한다, 전용 키 없음). 바닥 표시(파란 위쪽 화살표)는 평소 중력, 천장 표시(주황 아래쪽 화살표)는 뒤집혀 천장에 서 있을 때 듣는다. 천장으로 올려 보내는 곳에는 내려올 천장 표시를 함께 둔다. 표시를 놓지 않은 방(허브, 퍼즐 방)에서는 쓸 수 없으므로 방 단위 허용 설정은 없다(`progress.md` 3-46, 3-49장).
 - **슬라임 동료**: 허브에서 합류하면(`FlagIds.CompanionSlimeJoined`) 코기 어깨 위(`PlayerCompanionSlime`)에 붙어 다닌다. 튜토리얼에는 슬라임도 구멍도 없다.
   합류하면 **색 번짐**(`AbilityIds.ColorBloom`, `PlayerColorBloom`)을 쓴다: 한 번 누르면 켜져서(토글) 코기 주변 반경에 색이 번지고 그 안의 사물이 깨어난다.
-  켤 때마다 가득 찬 게이지(`BloomGauge`)가 다하면 저절로 꺼지고(다시 누르면 일찍 끔) 충전은 없다. **방마다 켤 수 있는 횟수가 정해져 있다**(`BloomCharges`, `RoomInfo.colorBloomUses`, 기본은 `AbilityTuning`의 3회): 다 쓰면 R이나 죽음으로 방을 다시 시작해야 차고, 이 방에서 처음 닿은 체크포인트에서도 찬다(`progress.md` 3-59장). 어디서나 쓰는 기본 능력이다(구멍 앞에서만 쓰는 게 아니다).
+  켤 때마다 가득 찬 게이지(`BloomGauge`)가 다하면 저절로 꺼지고(다시 누르면 일찍 끔) 충전은 없다. **방마다 켤 수 있는 횟수가 정해져 있다**(`BloomCharges`, `RoomInfo.colorBloomUses`, 기본은 `AbilityTuning`의 3회): 다 쓰면 R이나 죽음으로 방을 다시 시작해야 차고, 이 방에서 처음 E로 저장한 세이브 포인트에서도 찬다(`progress.md` 3-59, 3-89장). 어디서나 쓰는 기본 능력이다(구멍 앞에서만 쓰는 게 아니다).
   `RoomInfo`가 없는 기존 맵(`Last/`)에서는 번짐이 금지이고, 구멍(Floating Switch) 20초 복원과 슬라임이 구멍을 막는 연출이 그대로 동작한다.
   **새 맵의 구멍은 챕터 최종 목표(색이 빠져나가는 틈)로만 쓴다.** 구멍을 능력 발동 조건으로 쓰지 않는다.
   구멍에 `SwitchLogic.requiredFlagId`를 쓸 때는 이 플래그를 넣어 합류 전에는 눌리지 않게 한다.
@@ -42,9 +42,10 @@ Corgi's Adventures in Wonderland 작업 규칙. 세션 시작 때 자동으로 �
   - 문자열 리터럴을 직접 쓰지 않는다. `FlagId` 또는 `const` 모음으로 관리한다.
 - **영구 / 초기화 구분**
   - 영구: 키 아이템, 능력, 보상 문(`ClearDoor`), 지름길 문, 퍼즐 방의 "해결됨" 플래그.
-  - **방 기억(장치만, 모든 탐험형 방 자동)**: 레버, 엘리베이터 위치, 래치 수정은 문으로 나갔다 와도 그대로다(`RoomDeviceMemory`, progress.md 3-65장). 문으로 나갈 때와 세이브 포인트에서 기록하고, 죽거나 R을 누르면 기록한 상태(보통 들어올 때)로 돌아간다. 새 "상태가 있는 장치"는 `IRememberedDevice`를 구현한다.
+  - **방 기억(장치만, 모든 탐험형 방 자동)**: 레버, 엘리베이터 위치, 래치 수정, 래치 빛 받이, 회전 거울, 플래그 없는 봉화는 문으로 나갔다 와도 그대로다(`RoomDeviceMemory`, progress.md 3-65, 3-86장). 상자 위치는 기억하지 않는다(사용자 결정, 퍼즐이 영영 막히지 않게). 문으로 나갈 때와 세이브 포인트에서 기록하고, 죽거나 R을 누르면 기록한 상태(보통 들어올 때)로 돌아간다. 새 "상태가 있는 장치"는 `IRememberedDevice`를 구현한다.
   - 방에 다시 들어오면 초기화: 상자 위치, 위험물, 무너지는 바닥, Hold 수정, 퍼즐용 `DoorKey`.
 - 저장은 **세이브 포인트에서만** 한다(JSON). 플레이 중 상태는 메모리(`GameSession`)에만 두고, 세이브 포인트에서 디스크에 쓴다.
+  세이브 포인트(`RoomSavePoint`, 파란 네모)는 **E를 눌러야만** 저장하고, 언제나 반짝임(`InteractSparkle`)과 저장 대화창이 뜬다. 저장하면 그 방의 부활 위치가 되고 색 번짐 횟수가 찬다. 닿으면 켜지던 체크포인트(`RoomCheckpoint`)는 쓰지 않는다(`progress.md` 3-89장).
 - 방 이동은 `RoomExit` / `RoomEntrance`와 `SceneTransitionManager.LoadRoom(scene, entranceId)`로 한다.
   죽으면 그 방에 마지막으로 들어온 입구에서 부활하고 방 상태는 들어올 때로 돌아간다(장치는 방 기억대로).
   기존 퍼즐 맵을 복제한 방은 보상 문(`ClearDoor`)에 `PuzzleRoomLink`를 붙이고(`nextSceneName` 대신), 해결은 영구 플래그 `FlagIds.PuzzleSolved(씬 이름)`로 남긴다(progress.md 3-28장).
@@ -57,7 +58,7 @@ Corgi's Adventures in Wonderland 작업 규칙. 세션 시작 때 자동으로 �
 ## 4. 씬과 폴더 규칙
 
 - **탐험형(동굴이야기식) 게임에 쓰는 씬은 모두 `Assets/00_Scenes/World/` 아래에 저장한다.**
-  하위 폴더는 `{00_Hub, 01_Meadow, 02_Cave, 03_PinkMountain, 04_Final, _Test, MainMenu}`다. 게임을 켜면 `MainMenu/Menu_Title`(빌드 0번, 방이 아니라 방 검사에서 빠진다)이 나오고, 옛 `MainMenu` 씬은 기존 맵(`map*`)에서 메뉴로 갈 때만 쓴다(`progress.md` 3-85장).
+  하위 폴더는 `{00_Hub, 01_Meadow, 02_Cave, 03_PinkMountain, 04_Final, _Test, MainMenu}`다. 게임을 켜면 `MainMenu/Menu_Title`(빌드 0번, 방이 아니라 방 검사에서 빠진다)이 나오고, 처음부터는 프롤로그 `MainMenu/Menu_Prologue`를 거쳐 튜토리얼 1로 간다(옛 `Synopsis`는 쓰지 않음). 옛 `MainMenu` 씬은 기존 맵(`map*`)에서 메뉴로 갈 때만 쓴다(`progress.md` 3-85, 3-87장).
   새 방, 허브, 통로, 테스트 씬을 다른 폴더에 만들지 않는다.
   `World/` 밖의 씬(`Last/`, `MainMenu`, `Loading`, `Synopsis`, `Ending` 등)은 기존 것이며 M7 전까지 건드리지 않는다.
 - 씬 이름은 `{지역}_{종류}{번호}`다. 예: `Meadow_P03`(퍼즐 방), `Cave_C02`(통로 방), `Hub_Village`.

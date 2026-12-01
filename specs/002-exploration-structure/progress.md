@@ -1,6 +1,6 @@
 # 탐험형 전환 — 진행 현황
 
-기준 설계는 `design.md`(무엇을 만들 것인가)이고, 이 문서는 **어디까지 왔는가**를 적는다. 작업을 이어갈 때 먼저 읽는다. 마지막 갱신: 2026-12-01.
+기준 설계는 `design.md`(무엇을 만들 것인가)이고, 이 문서는 **어디까지 왔는가**를 적는다. 작업을 이어갈 때 먼저 읽는다. 마지막 갱신: 2026-12-02.
 `CLAUDE.md`가 이 파일을 매 세션 가져오므로 **짧게 유지한다**: 장마다 "무엇이 있고, 어떻게 쓰고, 무엇이 남았나"만 5줄 안쪽으로 적는다.
 측정값, 확인 과정, 시행착오는 **`progress-archive.md`(같은 장 번호, 2026-11-29까지의 원문)** 에 있다. 새 장의 자세한 기록은 커밋 메시지나 그 파일 끝에 남긴다. 다른 문서와 코드 주석의 "progress.md 3-NN장"은 두 파일에서 같은 번호다.
 
@@ -32,7 +32,7 @@
 - `PlayerAbilities`: 보유는 `GameSession.Abilities`(세이브 포함)이고 얻으면 같은 ID의 플래그도 켜진다(문 조건에 `ability_gravity_flip`을 그대로 쓴다). ID는 `AbilityIds`, 이름과 안내는 `AbilityCatalog`.
 - `RoomBoundsGuard`(`RoomInfo.guardRoomBounds`, 기본 켬): 카메라 경계에서 3칸 넘게 2초 벗어나면 입구 부활. **숨겨진 방은 카메라 경계 안에 둔다.**
 - `AbilityBlockZone`(봉인 구역), `AbilityPickup`(`PersistentId`가 씬 이름을 키로 쓰므로 이름을 정한 뒤 놓는다), `HudOverlay`(토스트, 능력 줄), `GatedDoor` + `DoorGate`(`RoomExit.requiredFlagId`, 닫힌 문은 흔들리고 `lockedMessage`).
-- 새 게임은 `Meadow_Start`로 간다(`IntroCutscene.nextSceneName`, `GameProgressSave.FirstPlayableSceneName`. 씬 이름을 바꾸면 둘 다). 새 게임은 `GameSession.Reset()`. 이어하기는 새 메인 메뉴(3-85장)가 세이브 포인트에서 시작한다.
+- 새 게임은 프롤로그(3-87장) 뒤 `Meadow_Start`로 간다(`PrologueDirector.nextScene`, `GameProgressSave.FirstPlayableSceneName`. 씬 이름을 바꾸면 둘 다, 옛 `IntroCutscene.nextSceneName`은 쓰지 않음). 새 게임은 `GameSession.Reset()`. 이어하기는 새 메인 메뉴(3-85장)가 세이브 포인트에서 시작한다.
 
 **3-9 대화창** — `DialogueBox.Show(lines, onClose, player, speaker)`: 시간 정지, 이동 잠금, E로 진행, 코기가 화면 아래쪽이면 창이 위로. 문구는 `InteractionDialogue`, 막힘 판단은 `IInteractionGate`(처리는 `PlayerInteractor` 한 곳), 조사 전용은 `ExamineObject`(프리팹 `World/ExamineSpot`). 그림은 Ninja Adventure(CC0), 글꼴 Galmuri. 시험 씬 `Test_Dialogue`. 재시작 키는 R. 남음: 얼굴, 선택지.
 
@@ -67,7 +67,7 @@
 **3-59 색 번짐 횟수 제한** (2026-11-29, 컴파일 확인. 플레이와 EditMode 테스트는 아직) — 신중하게 쓰도록 게이지 충전 대신 **방마다 켤 수 있는 횟수**를 둔다.
 - 켤 때마다 가득 찬 채로 5초(`drainSeconds`), 일찍 꺼도 1회. 충전, 충전 지연, 재시작 임계(`rechargeSeconds`, `rechargeDelay`, `restartThreshold`)는 지웠다.
 - 횟수는 `RoomInfo.colorBloomUses`(-1 = `AbilityTuning.usesPerRoom` 기본 3, 0 = 무제한). 계산은 `Corgi.Core`의 `BloomCharges`(테스트 `BloomChargesTests`), 방을 불러올 때마다(`sceneLoaded`) 새로 찬다: R, 죽음, 다시 들어오기.
-- 체크포인트(`RoomCheckpoint`): 이 방에서 처음 닿은 체크포인트마다 한 번 다시 찬다("체크포인트 (색 번짐 3회 다시 참)"). 부활한 체크포인트는 닿음만 기록해 되돌아가도 차지 않는다.
+- 세이브 포인트(3-89장부터, 전에는 닿으면 켜지던 체크포인트 `RoomCheckpoint`): 이 방에서 처음 E로 저장한 세이브 포인트마다 한 번 다시 찬다(저장 대화창 둘째 줄 "색 번짐이 다시 찼다."). 같은 세이브 포인트에서 다시 저장해서는 차지 않는다.
 - 표시: HUD 능력 줄 `[F] 색 번짐 2/3 [||||....]`(무제한 방은 횟수 없음), 다 쓰면 줄이 흐려지고 슬라임 빛이 `minGlowScale`로 남는다. 다 쓴 뒤 F → "이 방에서는 색 번짐을 다 썼다. R로 다시 시작하면 다시 찬다".
 - 남은 것: 기존 번짐 방(`Meadow_C01` 회랑, `Meadow_Ability`, `Meadow_Rift`, 시험 씬 `Test_ColorBloom`·`Test_ColorProps`)은 모두 기본 3회라 퍼즐에 필요한 횟수를 세어 맞춘다.
 
@@ -262,6 +262,27 @@
 - 함께 바꾼 것: 세이브 버전 2(`roomName`), 플레이 시간을 센다(탐험형 방, 일시정지 제외), 탐험형 방의 "메인 메뉴로"와 엔딩 크레딧 끝은 `Menu_Title`(옛 `MainMenu`는 `map*`에서만), HUD 능력 줄과 안내 문구의 키 이름은 지금 키(`InputBindings.KeyLabel`), 대화창과 알림 글의 `{Interact}` 같은 표시도 지금 키로 바뀐다. 방 검사는 `World/MainMenu`를 건너뛴다.
 - 확인: 진행 상태 넷(기록 없음, 슬라임만, 두 지역, 전부)의 화면, 설정 세 쪽, 확인 창, 만든 사람들. 실제 키 입력으로 고르기, 음량 조절과 저장, 키 바꾸기(K로 바꾼 왼쪽 이동이 방 안에서 움직임), 맞바꾸기, Esc 취소, 다시 켜면 불러옴, 이어하기(세이브 포인트 방), 처음부터(확인 → 시놉시스, 세션 비움, 세이브 그대로), 일시정지 메뉴 → 새 메뉴. EditMode 223개 통과. 미확인: 마우스로 직접, 빌드한 게임의 전체 화면과 해상도, 표지판 글의 키 이름(씬의 글은 아직 "E" 같은 글자다).
 
+**3-89 세이브 포인트는 E로만, 반짝임과 저장 대화창** (2026-12-02, 봇으로 확인함) — 사용자 요청: 파란 세이브 포인트가 자동 저장처럼 보인다, 상호작용(E)해야만 저장되고 언제나 반짝임 파티클과 "진행 상황이 저장되었다" 대화창이 나오게, Room Builder로 만든 것과 이미 놓인 모든 세이브 포인트 모두.
+- 원인: 세이브 포인트 대부분에 체크포인트(`RoomCheckpoint`, Room Builder "체크포인트 (자동)")가 붙어 있어 닿기만 해도 "체크포인트" 알림과 부활 위치 변경이 일어났고, E 저장은 로그만 남겼다.
+- 지금: `RoomSavePoint`가 시작할 때 `InteractSparkle`을 언제나 붙이고, E를 누르면 부활 위치(`GameSession.SetLastEntrance`) → 이 방에서 처음이면 색 번짐 다시 채움(`TouchCheckpoint`) → 방 기억 기록과 디스크 저장 → 대화창 "진행 상황이 저장되었다."(+ 채웠으면 "색 번짐이 다시 찼다.", 실패하면 "저장하지 못했다."). 문구는 인스펙터 `Saved Line` 등. 세이브 포인트에 붙은 `RoomCheckpoint`는 아무 일도 하지 않는다(코드에서 처리해 씬 파일은 고치지 않았다, 지워도 된다). Room Builder의 "체크포인트 (자동)" 항목은 지웠고 `CaveRoomScaffold.Checkpoint`도 보통 세이브 포인트를 놓는다.
+- 확인(`Meadow_C01` `Checkpoint_A`): 반짝임 별 3개, 위에 서기만 하면 부활 위치·저장·알림 없음, E(`OnInputInteract`) → 대화창 두 줄, 부활 위치와 세이브 포인트 기록, 색 번짐 2 → 3, E로 창이 닫히고 다시 저장하지 않음. 시험 중 덮어쓴 사용자 세이브(허브)는 되돌렸다. 맵 제작 가이드와 PDF도 고쳤다.
+
+**3-88 갈무리11 글자 다시 굽기, 잠든 코기** (2026-12-02, 게임 뷰 화면으로 확인함) — 사용자 보고: 게임 뷰에서 한글 둘레에 잡티가 끼고 어떤 글자는 뒤에 흰 네모가 있다(씬 뷰는 괜찮음), 프롤로그의 잠든 코기가 이상하다.
+- 원인: `Galmuri11 SDF`(메인 메뉴, 프롤로그, 옛 시놉시스, `Guide` 프리팹)는 12,054자를 4096 한 장에 넣으려고 샘플 40pt, **여백 0**(`_GradientScale` 1)으로 구워져 있었다. SDF는 글자 둘레 여백에 거리 정보를 담아야 해서 줄여 그릴 때 옆 글자가 섞였다. 갈무리11은 12px 격자라 40pt(3.33배)에서는 도트 경계도 뭉개졌다. `GalmuriMono9 SDF`(HUD, 일시정지, 표지판)는 여백 4라 문제없다.
+- 고침: 메뉴 `Tools/Corgi/Fonts/Rebuild Galmuri11 Atlas`(`FontAtlasRebuild`)가 같은 글자를 **24pt(격자의 2배), 여백 4**로 임시 에셋에 구운 뒤 같은 에셋 파일 안(GUID, 재질, 텍스처 fileID 유지)에 표, 아틀라스, 재질 값을 옮긴다. 4096 한 장, 정적 그대로. 줄 높이 비율이 같아 배치는 바뀌지 않는다. 원본은 git의 첫 커밋.
+- 잠든 코기: 따로 그린 납작한 몸통 대신 게임 속 `RetroCorgiCrouch` 0번에서 두 눈을 감기고 발을 넣은 것(22x19, 숨 쉴 때 배가 1칸 부풂, `make_prologue.py`). 침대 가운데(257, 205)에 머리만 내밀고 잔다.
+- 확인: 게임 뷰 확대에서 글자 둘레 잡티와 네모 없음(프롤로그, 메인 메뉴), 방 장면 코기. 미확인: 옛 `Synopsis`, `Guide` 프리팹 화면.
+
+**3-87 새 프롤로그** (2026-12-01, 실행 화면과 봇으로 확인함) — 사용자 요청: 임시로 만든 옛 시놉시스(네 발 코기가 걷다가 지진으로 떨어짐)가 싫다, 네 발 코기 그림은 쓰지 말고 더 나은 구도로. 씬 `World/MainMenu/Menu_Prologue`(빌드 1번, 메인 메뉴의 처음부터 → 이 씬 → `Meadow_Start`). 조립 도구 `Tools/Corgi/Menu/Build Prologue Scene`(`PrologueSetup`, 덮어쓰면 손으로 고친 배치와 글이 사라짐), 연출 `UI/Prologue/PrologueDirector`, 그림 `make_prologue.py`(`Sprites/UI/Prologue`). 메인 메뉴와 같은 밀도(그림 한 칸 = 4단위)라 `TitleMenuSetup`의 UI 도우미를 `internal`로 열어 같이 쓴다.
+- 흐름(약 50초): ① 밤의 코기 방(새로 그림: 창의 달빛, 스탠드, 개 침대, 잠든 코기 2장, 장난감 친구들 = 허브 주민 셋과 잃어버린 주민) ② 슬라임 공이 파랗게 빛나고 꿈이 열림: 메인 메뉴의 원더랜드 그림을 원래 색으로 왼쪽에서 오른쪽으로 훑고, 언덕에 코기·슬라임·친구들 ③ 하늘에 심상의 틈 셋(초원, 동굴, 분홍 산)이 벌어지고 색이 틈으로 빨려 들어감(`TitleColorReveal`의 원이 틈 가운데로 줄어듦), 친구들은 틈으로, 슬라임은 큰 나무(허브)로 ④ 잿빛 세상에 파란 빛 하나와 홀로 남은 코기(메인 메뉴 처음 화면과 같은 구도) ⑤ 검은 화면 가운데 마지막 글.
+- 글 7줄은 인스펙터의 `Lines`(초안). 조작: 살펴보기·점프·Enter·클릭으로 넘기기, 키를 1.2초 누르면 건너뛰기(이 씬에서 새로 누른 키만 센다: 에디터에서 UI 클릭 액션이 눌린 채로 읽혀 저절로 건너뛰던 것을 고침). 곡은 옛 시놉시스의 `peacefulBGM` → 틈에서 `acuteBGM`.
+- 확인: 장면마다 화면, 끝나면 튜토리얼 1에 코기 나타남, 건너뛰기, 메인 메뉴 처음부터 → 프롤로그. 미확인: 실제 키보드로 넘기기·길게 누르기(에디터 창이 포커스 밖이면 가상 키가 바로 풀려 봇으로 못 봄), 사람이 보기에 글 속도와 길이. 옛 `Synopsis` 씬과 `IntroCutscene`은 레거시 메뉴(`MainMenuController`)용으로 그대로 둔다.
+
+**3-86 방 기억 다시 확인, 봉화도 기억** (2026-12-01, 봇으로 확인함) — 사용자 보고: 튜토리얼 2에서 엘리베이터 레버를 당기고 허브에 저장한 뒤 허브 문으로 돌아오니 처음 상태였다. 에디터 로그의 순서(튜토리얼 2 저장 → 허브 → 허브 저장 → 튜토리얼 2, 바로 Play 끔)를 그대로, 그리고 세이브를 불러와 들어가는 길로도 재현했지만 레버는 당겨진 채, 엘리베이터는 위 끝(바닥판 y=10.96, 허브 문 입구에서 왼쪽 위로 18칸)에서 전원이 들어온 채였다(세이브에도 두 기록이 있다). 사용자가 무엇을 보고 초기화로 여겼는지는 확인 대기.
+- 사용자 결정: 상자 위치는 기억하지 않는다(구덩이에 빠뜨린 채 나가면 퍼즐이 영영 막힌다). 켜고 끄는 장치만 기억한다.
+- 빠져 있던 것: 플래그도 봉화 문도 없는 봉화(`PinkMountain_C07`, `PinkMountain_Ability`의 매달린 봉화)는 나갔다 오면 꺼졌다. `Beacon`이 `IRememberedDevice`를 구현한다. 확인: C07 봉화를 켜고 C04에 다녀오면 타오르고 쇠창살이 열려 있음, 기억 없이 들어와 켠 뒤 R이면 꺼짐.
+- 일부러 기억하지 않는 것: 상자, 발판 스위치(상자가 처음 자리로 가므로 따라 꺼진다), Hold 수정과 받이, 퍼즐 방(`Meadow_P01`)의 구멍 스위치와 `DoorKey`(해결 플래그가 남는다).
+
 ## 5. 장치, 장애물, 그림
 
 **3-2 전기벽과 전원 스위치** — `ElectricBarrier`(빔 길이 자유, 상자의 가까운 가장자리에서 정확히 끊김)와 `PowerSwitch`(E 레버, `targets`에 `IPowerable`). 옛 `ElectricWall`은 `Last/`용으로 남긴다. **위험물(전기벽, 쿵쿵이, 불꽃)은 색과 무관하게 항상 작동.** 메뉴 `Corgi/Setup Electric Barrier`, 시험 씬 `Test_ElectricBarrier`. `targets` 칸에 오브젝트를 끌어 놓으면 Unity가 첫 컴포넌트(쇠창살은 `CinemachineImpulseSource`)를 넣어 연결이 안 되던 것을, 같은 오브젝트의 `IPowerable` 컴포넌트로 바꿔 넣고 프리팹 인스턴스 덮어쓰기에 기록하게 고쳤다(`PowerTargets.Validate`, 2026-11-29).
@@ -346,11 +367,12 @@
 - **분홍 산맥은 불꽃과 빛이 주인공(2026-11-30, 3-77장)**: 쿵쿵이와 꽃은 조연으로 줄이고, 윗길은 빛과 거울(회전 거울, 거울 상자), 아랫길은 불꽃(박자, 상자로 불꽃 길 높이기), 정상·시험장·틈은 둘을 섞는다. 방 뼈대와 문은 그대로.
 - **능력은 둘뿐(2026-11-30)**: 거꾸로 발바닥(초원 끝)과 색 번짐(허브). 동굴과 분홍 산맥은 능력을 주지 않는다. 지역 사이 이동은 틈 플래그(`area_*_restored`)가 막고, 챕터의 새로움은 장치(동굴: 상자·전기·톱날·균열 바닥·승강기, 산맥: 용암·쿵쿵이·꽃)가, 보상은 지역 컬러·주민·다음 지역 문이 맡는다. `Cave_Ability`, `PinkMountain_Ability`는 이름만 남은 챕터 마지막 시험장이다(능력 자리 `SLOT_AbilityPickup`, 틈 방의 `SLOT_AbilityUse`, 임시 표지판은 지웠다). 되돌아가 여는 숨겨진 길은 거꾸로 발바닥, 번짐, 지역 복원 플래그(`FlagGate`)로 연다.
 - **허브 NPC**: 주민은 코기의 장난감이고 챕터 클리어마다 한 명씩 돌아온다(곰돌이, 손전등, 분홍 담요). 안내자 NPC와 상인은 두지 않는다. 불의 지기는 진행도별 대사. 수집 요소는 숨겨진 길의 잃어버린 주민 10명(3-44장).
-- **죽음**: 방마다 `RoomInfo.respawnMode`(기본 `Entrance`, 위험 구간만 `SavePoint`). `SavePoint` 부활이어도 플래그는 되돌리지 않는다. 문의 입구 ID는 `{방 코드}_{번호}`로 직접 적고 문에는 짝 문의 ID를 적는다(2026-11-30, 초원 `C00`~`C05`부터, 3-63장). 비워 두면 `from_{출발 씬}`으로 찾는 옛 규칙도 그대로 동작한다(다른 챕터의 뼈대 방). 체크포인트(`RoomCheckpoint`)는 그 방의 마지막 입구만 바꾼다.
+- **죽음**: 방마다 `RoomInfo.respawnMode`(기본 `Entrance`, 위험 구간만 `SavePoint`). `SavePoint` 부활이어도 플래그는 되돌리지 않는다. 문의 입구 ID는 `{방 코드}_{번호}`로 직접 적고 문에는 짝 문의 ID를 적는다(2026-11-30, 초원 `C00`~`C05`부터, 3-63장). 비워 두면 `from_{출발 씬}`으로 찾는 옛 규칙도 그대로 동작한다(다른 챕터의 뼈대 방). 세이브 포인트에서 E로 저장하면 그 방의 마지막 입구(부활 위치)도 그곳이 된다(3-89장, 닿으면 켜지던 체크포인트는 쓰지 않음).
 - **생성 위치**: 방 이동 → 예약된 `RoomEntrance`, 사망 → 마지막 입구, 이어하기 → 세이브 포인트, 새 게임/단독 재생 → `PlayerStart`. 세이브에는 진행 플래그와 방 기억(장치 상태)을 담고 상자 위치는 담지 않는다. 다른 방에 영향을 주는 보상은 반드시 플래그로 남긴다.
-- **방 기억(2026-11-30, 3-65장)**: 레버, 엘리베이터, 래치 수정은 모든 탐험형 방에서 문으로 나갔다 와도 그대로다(설정 없음). 상자, 위험물, 무너지는 바닥은 들어올 때마다 처음으로. 죽거나 R이면 들어올 때의 장치 상태로.
+- **방 기억(2026-11-30, 3-65장. 2026-12-01 다시 확정, 3-86장)**: 레버, 엘리베이터, 래치 수정·받이, 회전 거울, 플래그 없는 봉화는 모든 탐험형 방에서 문으로 나갔다 와도 그대로다(설정 없음). 상자, 위험물, 무너지는 바닥은 들어올 때마다 처음으로(상자 위치를 기억하는 안은 사용자가 퍼즐이 막힐 수 있어 접었다). 죽거나 R이면 들어올 때의 장치 상태로.
 - **초원은 꽃잎 고리형(2026-11-29)**: 캠프 방 `Meadow_C00`에서 고리 2개가 나가고, 고리 끝마다 열쇠와 캠프로 돌아오는 지름길이 있다. 열쇠 2개로 여는 열쇠 문 → `Meadow_Ability` → `Meadow_Rift`(`map-structure-ideas.pdf` A안). 고리 1 = `C01` → `C02` → `C03`(귀환은 엘리베이터), 고리 2 = `C05` → `C04`(귀환은 쇠창살, `C05` 출발은 임시), `P01`은 캠프로 돌아오는 곁방. 캠프 배치는 3-57장.
 - **메인 메뉴(2026-12-01, 3-85장)**: 게임을 켜면 `World/MainMenu/Menu_Title`. 이어하기와 처음부터만 있고(세이브 슬롯 하나), 배경은 세이브의 진행만큼 색이 돌아와 있다. 설정(소리, 키)은 세이브와 따로 `settings.json`.
+- **프롤로그(2026-12-01, 3-87장)**: 코기가 장난감 친구들 곁에서 잠들고 → 꿈속 원더랜드(원래 색) → 심상의 틈이 색과 친구들을 빨아들이고 슬라임 공만 파란 채 허브 나무로 → 잿빛 세상. 네 발 코기와 "걷다가 땅이 무너져 떨어지는" 구조는 쓰지 않는다(설계서 3장의 시놉시스 설명을 대신함). 친구들(장난감)이 틈 너머로 흩어진 것이 잃어버린 주민과 챕터마다 돌아오는 주민의 이유다.
 - **엔딩(2026-12-01, 3-84장)**: 세 지역을 되찾으면 허브 전체가 컬러가 되고 마을 사람들과 마지막 인사를 한 뒤, 허브 꼭대기 문(`Door_ToFinal`)을 지나면 화면이 흐려지며 검어지고 엔딩 크레딧 → 메인 메뉴. 최종 지역 5방은 지금 쓰지 않는다. 허브는 되찾은 지역의 문 둘레만 원래 색이다(지역 수만큼 밝아지던 것은 지웠다).
 - **챕터 뼈대(2026-11-29)**: 동굴은 수직 우물형, 분홍 산맥은 두 길 + 가로대, 최종은 되짚기(3-58장). 챕터마다 뼈대가 달라야 지도 없이도 기억된다. 방 안쪽은 사용자가 설계한다.
 - **방 안쪽(2026-11-30)**: 동굴, 분홍 산맥, 최종 지역은 Claude가 퍼즐까지 만들고 사용자가 직접 플레이해 보고 고친다(3-67~3-69장). 초원은 사용자가 설계한다. 분홍 산맥은 두 길 끝의 봉화를 모두 켜야 정상 너머로 간다.
@@ -393,7 +415,9 @@
 - 방과 문: `Tools/Corgi/Validate Current Room` / `Validate All Rooms`. 플래그: `Tools/Corgi/Flags/Report`.
 - 능력을 가진 채 시작: `Tools/Corgi/Play Test/Start With All Abilities`.
 
-## 13. 아직 커밋되지 않은 것 (2026-12-01)
+## 13. 아직 커밋되지 않은 것 (2026-12-02)
+
+3-86장부터 3-89장까지도 커밋했다(`4f3385f` 봉화 방 기억, `18c3390` 프롤로그, `92c8fca` 갈무리11 아틀라스, `2351007` 세이브 포인트, 문서는 그 뒤 커밋). 빌드 설정은 `Menu_Prologue` 등록만 올렸고 사용자의 `Cave_RiftPlug` 등록은 작업 폴더에 그대로 있다.
 
 3-57장부터 3-85장까지(챕터 2·3 능력 정리 포함), 사용자의 초원 작업, 분홍 산맥 9방은 커밋했다(3-82·3-83장은 `3ee83d6`, 3-84·3-85장은 `50a2e10`. `Hub_Village`에는 그 전부터 있던 사용자의 허브 수정이, `PinkMountain_C04`에는 사용자가 저장한 판이 함께 들어갔다). 초원과 분홍 산맥 씬은 설계 중인 상태 그대로 따로 "WIP" 커밋으로 올렸다(사용자 씬과 Claude 작업이 섞인 `Meadow_C00`, `Meadow_Start 2`, `Meadow_Ability`, 그리고 사용자가 배치와 카메라(크기 7, 경계)를 고친 분홍 산맥 방에 Claude의 문 봉화(C04, C06)와 봉화 문(C07)이 함께 들어 있다). 남은 것:
 - 사용자가 만들고 있는 동굴 방: `Cave_C01`~`C05`, `Cave_P01`~`P03`, `Cave_Rift`. **`Cave_P03`에는 동굴 색 발판 교체(3-73장, `Upper_Shield`)도 들어 있다**(교체 뒤 사용자가 그 씬을 고쳐 저장해서 따로 떼지 않았다). 사용자가 이 방을 커밋할 때 함께 올라간다. `Cave_Rift`의 `SLOT_AbilityUse` 삭제(8장)는 커밋한 판에 그것만 따로 넣었다(작업 폴더의 사용자 판에도 이미 지워져 있다).
@@ -413,6 +437,7 @@
 - **입력**: 이동은 `PlayerLogic.SetMoveInput(±1f/0f)`, 점프 `OnInputJump()`, 상호작용 `OnInputInteract()`를 직접 부른다(키보드 이벤트 D는 안 움직였다). 단발 키(F, Esc)는 `InputSystem.QueueStateEvent(Keyboard.current, new KeyboardState(Key.F))` + `InputSystem.Update()`. 순간이동은 `transform.position`.
 - **시간에 따른 값**: `execute_code`에서 `EditorApplication.update`에 클로저를 등록해 프레임마다 표집하고 `SessionState.SetString`에 쌓아 다음 호출에서 읽는다(`System.Tuple`은 충돌하니 리스트 두 개로). 등록 직후 첫 프레임이 0.3초쯤 늦으니 짧은 프레임이 몇 번 지난 뒤 잰다. 판정 프로브는 콜라이더 중심 기준.
 - **방 기억과 봇**: 열쇠·봉화 연출(`KeyDoorVision`)은 방을 떠날 때처럼 장치 상태를 기록한다. 같은 플레이에서 방을 다시 불러오면 래치 받이·레버가 켜진 채라, 처음 상태로 다시 보려면 `GameSession.Flags`에서 `room:{씬}/`로 시작하는 플래그를 지우고 불러온다.
+- **UI(오버레이 캔버스) 장면 찍기**: 카메라를 지정한 스크린샷은 오버레이 UI가 빠지므로 카메라 없이 찍는다. unscaled 시간으로 도는 연출은 `EditorApplication.isPaused = true`로 멈춘 뒤 찍으면 된다(멈춘 채로도 찍힌다). 플레이 중 찍을 때마다 `PlayerLoop internal function has been called recursively` 경고가 하나씩 남는다(코드 문제 아님). `EditorApplication.update` 감시 함수는 플레이에 들어간 뒤에 건다(들어갈 때 도메인이 다시 불러와져 지워진다).
 - **화면 찍기**: `GameTime.Freeze(new object())`로 멈추고(끝나면 `GameTime.ResetToNormal()`, `Time.timeScale` 직접 금지), 구도가 필요하면 `CinemachineBrain.enabled = false` 후 `Camera.main` 위치와 크기를 직접 정하고 `manage_camera screenshot`. 저장되는 `Assets/Screenshots/`는 끝나면 지운다.
 - **플레이 뒤 정리**: 셰이더가 공유 머티리얼 `InnerWorldColorRestore.mat`의 값을 바꿔 둔다. `git checkout`만으로는 메모리 값이 남으니 `execute_code`로 **`WorldColorStateManager`가 쓰는 값만** 커밋된 값으로 `SetFloat`/`SetVector`하고 `EditorUtility.ClearDirty(mat)`: `_GreyscaleBlend` 0.5, `_BloomSoftness` 1, `_BloomStrength` 1, `_RestoreSoftness`·`_SpotSoftness` 0.0001, `_BloomRingWidth` 0.03, `_BloomRadius`·`_BloomRing`·`_RestoreRadius`·`_SpotRadius`·`_GlobalColorRestore`와 중심 셋(`_BloomCenter`, `_RestoreCenter`, `_SpotCenter`) 0. **`_Bloom*` 같은 접두어로 한꺼번에 0을 넣지 않는다**: 번짐 테두리 모양(`_BloomRingColor` (1, 0.93, 0.7, 1), `_BloomRingSteps` 4, `_BloomEdgeSteps` 3)은 스크립트가 쓰지 않는 머티리얼 전용 값이라 0이 되면 테두리가 사라진 채 저장된다(2026-11-30에 실제로 사라져 되돌렸다). `ProjectSettings/TimeManager.asset`도 `git status`로 보고 되돌린다.
 - **맵 제작 가이드 PDF**: `level-design-guide.md`를 고친 뒤 `python Tools/guide_pdf/build_guide.py`(그림 추가법은 그 폴더 `README.md`). 이 환경에는 poppler가 없어 PDF 쪽을 그림으로 볼 수 없다.

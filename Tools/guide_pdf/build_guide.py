@@ -145,7 +145,7 @@ FIGS["gated"] = fig(
 
 FIGS["savepoint"] = fig(
     img("savepoint"),
-    "그림 @@. " + num(1) + " 세이브 포인트(파란 발바닥 상자, <code>RoomSavePoint</code>). E로 저장한다. 여기에 <code>RoomCheckpoint</code>를 더하면 닿기만 해도 죽었을 때 그 자리에서 시작한다. 같은 방 안의 나무 레버(<code>WoodLever</code>)와 가시덩굴 벽(<code>ThornBarrier</code>)도 보인다.",
+    "그림 @@. " + num(1) + " 세이브 포인트(파란 발바닥 상자, <code>RoomSavePoint</code>). E를 눌러야만 저장하고(반짝임, ‘진행 상황이 저장되었다’ 대화창), 저장하면 부활 위치가 되고 색 번짐 횟수가 다시 찬다. 같은 방 안의 나무 레버(<code>WoodLever</code>)와 가시덩굴 벽(<code>ThornBarrier</code>)도 보인다.",
 )
 
 FIGS["examine"] = fig(
@@ -194,7 +194,7 @@ NEW_ITEMS = [
     ("AbilityPickup_GravityFlip", "Abilities/Ability/AbilityPickup_GravityFlip", "닿으면 능력을 주고 영구히 사라진다. Ability Id를 고른다"),
     ("RiftPlug", "World/Rift/RiftPlug", "챕터 끝 심상의 틈. Restored Flag Id를 지역에 맞게 바꾼다"),
     ("Torch", "World/Torch/Torch", "횃불"),
-    ("RoomSavePoint", "World/SavePoint/RoomSavePoint", "세이브 포인트. Entrance Id만 채운다(+ RoomCheckpoint)"),
+    ("RoomSavePoint", "World/SavePoint/RoomSavePoint", "세이브 포인트(E로만 저장). Entrance Id만 채운다"),
     ("OpenDoor", "Doors/ClearDoor/OpenDoor", "항상 열린 방 연결 문. RoomExit와 Entrance가 들어 있다"),
     ("GatedDoor", "Doors/ClearDoor/GatedDoor", "플래그가 맞아야 열리는 문. Required Flag Id, Locked Message"),
     ("Sign", "World/Sign/Sign", "표지판. 가까이 가면 말풍선이 뜬다"),
@@ -340,7 +340,7 @@ AFTER = [
     ("> **직접 놓지 않아도 된다.**", ["roombuilder"]),
     ("`RoomInfo`: `Area`", ["required"]),
     ("- 문은 바닥 윗면 + 1.5에 놓는다.", ["doorsdiagram", "doors", "gated"]),
-    ("- 여기에 **`RoomCheckpoint`**", ["savepoint"]),
+    ("- E로 저장하면 **이 방의 부활 위치**", ["savepoint"]),
     ("**2-1. 조사 오브젝트**", ["examine"]),
     ("**2-2. NPC**", ["npc"]),
     ("**2-3. 표지판**", ["sign"]),
