@@ -193,7 +193,7 @@ public static class InputBindings
 	}
 
 	/// <summary>
-	/// 글 속의 {액션 이름}을 지금 키 이름으로 바꾼다. 예: "{ColorBloom}로 색을 번지게 한다" → "F로 색을 번지게 한다".
+	/// 글 속의 {액션 이름}을 지금 키 이름으로 바꾼다. 예: "{ColorBloom}로 색을 번지게 한다" → "Q로 색을 번지게 한다".
 	/// {Move:negative}처럼 1D 축의 한쪽도 쓸 수 있다. 모르는 이름은 그대로 둔다.
 	/// </summary>
 	public static string FormatKeys(string text)
@@ -328,7 +328,7 @@ public static class InputBindings
 			case "Drop": return "S";
 			case "DropInverted": return "W";
 			case "Pull": return "Shift";
-			case "ColorBloom": return "F";
+			case "ColorBloom": return "Q";
 			case "Restart": return "R";
 			case "Pause": return "Esc";
 			default: return actionName;
