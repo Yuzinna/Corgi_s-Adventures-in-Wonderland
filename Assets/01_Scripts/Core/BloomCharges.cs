@@ -7,7 +7,7 @@ using System.Collections.Generic;
 /// - 횟수는 방마다 정한다(RoomInfo, 비워 두면 AbilityTuning의 기본값). <see cref="Max"/>가 0이면 무제한이다.
 /// - 켤 때마다 1회를 쓴다(<see cref="TryUse"/>). 일찍 꺼도 돌려받지 않는다. 다 쓰면 방을 다시 시작해야(R, 죽음, 다시 들어오기) 찬다:
 ///   씬을 다시 불러오면 새로 만들어지므로 이 클래스는 "다시 시작"을 따로 알 필요가 없다.
-/// - 체크포인트: 이 방에서 처음 닿은 체크포인트마다 한 번 다시 찬다(<see cref="TouchCheckpoint"/>). 체크포인트 뒤에서 다시 시작해도 어차피
+/// - 체크포인트(세이브 포인트에서 E로 저장할 때): 이 방에서 처음 저장한 세이브 포인트마다 한 번 다시 찬다(<see cref="TouchCheckpoint"/>). 그 뒤에서 다시 시작해도 어차피
 ///   그 자리에서 가득 찬 채로 시작하므로, 일부러 죽지 않아도 되게 닿을 때 채워 준다. 같은 체크포인트를 다시 밟아서는 차지 않는다.
 /// </summary>
 public sealed class BloomCharges

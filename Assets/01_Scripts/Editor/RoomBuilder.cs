@@ -226,8 +226,7 @@ public static class RoomBuilder
 		Add(CategoryDoor, "열쇠 문 (KeyDoor)", "챕터 곳곳의 열쇠를 모두 모으면 열리는 문. 입구 ID는 열린 문처럼 자동으로 들어간다. Definition에 문 정의(Create/Corgi/Key Door)를 넣고 Target Scene, Target Entrance Id를 채운다. 바닥 윗면에 놓는다(2 x 3칸).", place => CreateDoor(place, "Doors/KeyDoor/KeyDoor.prefab"));
 		Add(CategoryDoor, "봉화 문 (BeaconDoor)", "열쇠 문의 봉화판(분홍 산맥 정상). 열쇠 구멍 대신 돌 불그릇이 있고, 열쇠 대신 '아이템과 능력'의 문 봉화를 불꽃이나 빛으로 켜면 불그릇에 불꽃이 생긴다. Definition에 Style이 Beacon인 문 정의를 넣고 Target Scene, Target Entrance Id를 채운다. 입구 ID는 자동. 바닥 윗면에 놓는다(2 x 3칸).", place => CreateDoor(place, "Doors/KeyDoor/BeaconDoor.prefab"));
 		Add(CategoryDoor, "가장자리 통로 (EdgeTrigger)", "닿으면 바로 다른 방으로 가는 통로(화면 가장자리용). Target Scene을 채운다.", CreateEdgePassage);
-		Add(CategoryDoor, "세이브 포인트 (RoomSavePoint)", "E로 저장하는 곳. 입구 ID는 save_{씬}_{a,b,..}로 자동으로 정한다.", place => CreateSavePoint(place, false));
-		Add(CategoryDoor, "체크포인트 (자동)", "닿기만 해도 죽었을 때 그 자리에서 시작한다(저장은 안 된다). 긴 방의 중간에 놓는다.", place => CreateSavePoint(place, true));
+		Add(CategoryDoor, "세이브 포인트 (RoomSavePoint)", "E로 저장하는 곳(반짝임이 뜨고, 저장하면 \"진행 상황이 저장되었다\" 대화창). 저장하면 이 방의 부활 위치가 되고 색 번짐 횟수가 다시 찬다. 긴 방의 중간에도 놓는다. 입구 ID는 save_{씬}_{a,b,..}로 자동으로 정한다.", CreateSavePoint);
 
 		// ---- 대사와 이벤트
 		P(CategoryDialogue, "조사 오브젝트 (ExamineSpot)", "World/ExamineSpot/ExamineSpot.prefab", "E를 누르면 대사창이 뜬다. InteractionDialogue의 Lines를 채우고, 그림은 별도 SpriteRenderer 오브젝트로 둔다.");
@@ -398,7 +397,8 @@ public static class RoomBuilder
 		return go;
 	}
 
-	private static GameObject CreateSavePoint(Place place, bool checkpoint)
+	// 세이브 포인트는 E로만 저장한다(반짝임과 저장 대화창은 RoomSavePoint가 스스로 띄운다). 닿으면 켜지던 체크포인트(RoomCheckpoint)는 더 붙이지 않는다(progress.md 3-89장).
+	private static GameObject CreateSavePoint(Place place)
 	{
 		GameObject go = SpawnPrefab(PrefabRoot + "World/SavePoint/RoomSavePoint.prefab", place);
 		if (go == null)
@@ -410,17 +410,6 @@ public static class RoomBuilder
 		SerializedObject so = new SerializedObject(entrance);
 		so.FindProperty("entranceId").stringValue = NextSaveId(go.scene, go);
 		so.ApplyModifiedPropertiesWithoutUndo();
-
-		if (checkpoint)
-		{
-			go.name = "Checkpoint";
-			GameObjectUtility.EnsureUniqueNameForSibling(go);
-			if (go.GetComponent<RoomCheckpoint>() == null)
-			{
-				go.AddComponent<RoomCheckpoint>();
-			}
-		}
-
 		return go;
 	}
 

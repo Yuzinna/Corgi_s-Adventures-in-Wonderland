@@ -1,17 +1,36 @@
 using UnityEngine;
 
 /// <summary>
-/// 탐험형 세이브 포인트. 입구(RoomEntrance)의 한 종류다: 같은 오브젝트가 입구 ID를 가지므로
+/// 탐험형 세이브 포인트(파란 네모). 입구(RoomEntrance)의 한 종류다: 같은 오브젝트가 입구 ID를 가지므로
 /// "이어하기", "세이브 포인트 부활", "방 이동"이 모두 (씬, 입구 ID) 한 쌍으로 처리된다.
-/// E를 누르면 GameSession을 통해 디스크에 저장한다. 기존 SavePointLogic(Middle 씬 방식)은 레거시로 두고 건드리지 않는다.
-/// 입구 ID는 RoomEntrance 컴포넌트의 Entrance Id를 쓴다. 방 안에서 유일해야 한다.
+///
+/// - **E를 눌러야만 저장한다**(닿기만 해서는 아무 일도 없다, progress.md 3-89장). 저장하면 언제나 대화창에 <see cref="savedLine"/>이 뜬다.
+/// - E로 저장하면 이 방의 부활 위치도 여기가 되고(죽으면 여기서 다시 시작), 이 방에서 처음 저장한 세이브 포인트면 색 번짐 횟수가 다시 찬다.
+///   (예전에는 같은 오브젝트에 붙인 RoomCheckpoint가 닿을 때 하던 일이다. 이제 세이브 포인트에 붙은 RoomCheckpoint는 아무 일도 하지 않는다.)
+/// - E로 조사할 수 있다는 표시(<see cref="InteractSparkle"/>, 반짝이는 작은 도트)를 언제나 스스로 붙인다. 그래서 이미 놓인 방도 따로 고칠 필요가 없다.
+/// - GameSession을 통해 디스크에 저장하고, 이 방의 장치 상태(방 기억)도 함께 저장한다.
+/// 기존 SavePointLogic(Middle 씬 방식)은 레거시로 두고 건드리지 않는다. 입구 ID는 RoomEntrance의 Entrance Id를 쓴다(방 안에서 유일해야 한다).
 /// </summary>
 [RequireComponent(typeof(RoomEntrance))]
 [RequireComponent(typeof(Collider2D))]
 public class RoomSavePoint : MonoBehaviour, IInteractable
 {
+	[Tooltip("저장하면 대화창에 뜨는 문구. {Interact} 같은 키 표시는 지금 키 이름으로 바뀐다.")]
+	[SerializeField, TextArea] private string savedLine = "진행 상황이 저장되었다.";
+
+	[Tooltip("이 방에서 처음 저장해 색 번짐 횟수가 다시 찼을 때 저장 문구 다음 줄에 붙는 문구. {0}은 능력 이름(색 번짐).")]
+	[SerializeField] private string refilledLine = "{0}이 다시 찼다.";
+
+	[Tooltip("디스크에 쓰지 못했을 때 뜨는 문구.")]
+	[SerializeField] private string failedLine = "저장하지 못했다.";
+
 	private RoomEntrance _entrance;
 	private Collider2D _trigger;
+
+	private void Reset()
+	{
+		InteractableDefaults.Apply(this);
+	}
 
 	private void Awake()
 	{
@@ -21,6 +40,8 @@ public class RoomSavePoint : MonoBehaviour, IInteractable
 		{
 			_trigger.isTrigger = true;
 		}
+
+		InteractSparkle.AttachTo(gameObject);
 	}
 
 	public void Interact(PlayerLogic player)
@@ -31,17 +52,37 @@ public class RoomSavePoint : MonoBehaviour, IInteractable
 		}
 
 		string sceneName = gameObject.scene.name;
+		string entranceId = _entrance.EntranceId;
+
+		// 부활 위치를 여기로(체크포인트). 이 방에서 처음 저장한 세이브 포인트면 색 번짐 횟수도 다시 채운다.
+		GameSession.SetLastEntrance(sceneName, entranceId);
+		PlayerColorBloom bloom = player.GetComponentInParent<PlayerColorBloom>();
+		if (bloom == null)
+		{
+			bloom = player.GetComponentInChildren<PlayerColorBloom>();
+		}
+
+		bool refilled = bloom != null && bloom.TouchCheckpoint(entranceId, true);
 
 		// 이 방의 장치 상태도 함께 저장한다(이어하기로 이 방에서 시작하면 그대로 놓인다).
 		RoomDeviceMemory.Capture(gameObject.scene);
 		RoomInfo room = RoomInfo.Current;
 		string roomName = room != null ? room.DisplayName : null;
-		if (GameSession.SaveAtSavePoint(sceneName, _entrance.EntranceId, roomName: roomName))
+		bool saved = GameSession.SaveAtSavePoint(sceneName, entranceId, roomName: roomName);
+		if (saved)
 		{
 			// 저장하는 방이 곧 이 세이브 포인트에서 시작하는 방이다. 사망 부활과 이어하기가 같은 값을 쓴다.
 			GameSession.IsExploration = true;
-			Debug.Log($"[RoomSavePoint] Saved at {sceneName}/{_entrance.EntranceId}");
+			Debug.Log($"[RoomSavePoint] Saved at {sceneName}/{entranceId}");
 		}
+
+		string text = saved ? savedLine : failedLine;
+		if (refilled && !string.IsNullOrEmpty(refilledLine))
+		{
+			text += "\n" + string.Format(refilledLine, PlayerAbilities.DisplayName(AbilityIds.ColorBloom));
+		}
+
+		DialogueBox.Show(new[] { text }, null, player);
 	}
 
 	private void OnDrawGizmos()

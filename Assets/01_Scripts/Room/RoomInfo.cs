@@ -44,7 +44,7 @@ public class RoomInfo : MonoBehaviour
 	[Tooltip("색 번짐(슬라임 동료가 코기 주변에 색을 퍼뜨리는 능력)을 이 방에서 쓸 수 있는지. RoomInfo가 없는 기존 맵(Last/)에서는 항상 쓸 수 없다(구멍으로 색을 되찾는 기존 방식 그대로).")]
 	[SerializeField] private bool allowColorBloom = true;
 
-	[Tooltip("이 방에서 색 번짐을 켤 수 있는 횟수. -1이면 기본값(AbilityTuning의 Uses Per Room, 3회), 0이면 무제한. 일찍 꺼도 1회가 쓰인다. 다 쓰면 R(다시 시작)이나 죽어서 방을 다시 시작해야 다시 차고, 이 방에서 처음 닿은 체크포인트에서도 찬다. 퍼즐을 푸는 데 필요한 횟수에 맞춘다.")]
+	[Tooltip("이 방에서 색 번짐을 켤 수 있는 횟수. -1이면 기본값(AbilityTuning의 Uses Per Room, 3회), 0이면 무제한. 일찍 꺼도 1회가 쓰인다. 다 쓰면 R(다시 시작)이나 죽어서 방을 다시 시작해야 다시 차고, 이 방에서 처음 저장한 세이브 포인트(E)에서도 찬다. 퍼즐을 푸는 데 필요한 횟수에 맞춘다.")]
 	[Min(-1)] [SerializeField] private int colorBloomUses = BloomCharges.UseDefault;
 
 	[Tooltip("상자를 색 없이도 언제나 밀 수 있는지(반중력을 받는 상자와 받지 않는 상자 모두). 탐험형 방은 켠다. 기존 퍼즐 맵을 복제한 퍼즐 방(PuzzleRoomLink가 있는 방)은 끈다: 구멍(Floating Switch)이 켜진 동안이나 번짐 안에서만 밀리는 원래 규칙으로 풀리는 퍼즐이다. RoomInfo가 없는 기존 맵(Last/)은 항상 원래 규칙이다.")]

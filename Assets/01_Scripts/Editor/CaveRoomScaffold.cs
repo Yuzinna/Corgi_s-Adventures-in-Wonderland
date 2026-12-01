@@ -1478,16 +1478,19 @@ public static partial class CaveRoomScaffold
 		/// <summary>화톳불(E로 저장하는 세이브 포인트). entranceId는 방 안에서 유일해야 한다.</summary>
 		public void SavePoint(string name, float x, float floorTop, string entranceId)
 		{
-			PlaceSavePoint(name, x, floorTop, entranceId, _decor, false);
+			PlaceSavePoint(name, x, floorTop, entranceId, _decor);
 		}
 
-		/// <summary>자동 체크포인트(닿으면 이 방의 부활 위치가 된다). 세이브 포인트 프리팹에 RoomCheckpoint를 붙인 것이다.</summary>
+		/// <summary>
+		/// 구간 사이의 세이브 포인트(Checkpoints 묶음). 예전에는 닿으면 켜지는 체크포인트(RoomCheckpoint)를 붙였지만,
+		/// 이제 세이브 포인트는 E로 저장할 때 부활 위치와 색 번짐 채우기를 함께 하므로 보통 세이브 포인트를 놓는다(progress.md 3-89장).
+		/// </summary>
 		public void Checkpoint(string name, float x, float floorTop, string entranceId)
 		{
-			PlaceSavePoint(name, x, floorTop, entranceId, _checkpoints, true);
+			PlaceSavePoint(name, x, floorTop, entranceId, _checkpoints);
 		}
 
-		private void PlaceSavePoint(string name, float x, float floorTop, string entranceId, Transform parent, bool checkpoint)
+		private void PlaceSavePoint(string name, float x, float floorTop, string entranceId, Transform parent)
 		{
 			GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(SavePointPath);
 			if (prefab == null)
@@ -1505,12 +1508,6 @@ public static partial class CaveRoomScaffold
 			SerializedObject so = new SerializedObject(entrance);
 			so.FindProperty("entranceId").stringValue = entranceId;
 			so.ApplyModifiedPropertiesWithoutUndo();
-
-			if (checkpoint && go.GetComponent<RoomCheckpoint>() == null)
-			{
-				go.AddComponent<RoomCheckpoint>();
-			}
-
 			_saveCount++;
 		}
 
