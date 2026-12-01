@@ -6,7 +6,7 @@ public static class GameProgressSave
 	public const string LastPlayedSceneKey = "LastPlayedScene";
 	private const string LegacyLastPlayedStageKey = "LastPlayedStage";
 	private const string MapScenePrefix = "map";
-	// 새 게임을 시작하는 첫 방(탐험형 튜토리얼 1). Synopsis 씬의 IntroCutscene.nextSceneName과 같은 이름이어야 한다.
+	// 새 게임을 시작하는 첫 방(탐험형 튜토리얼 1). 프롤로그(Menu_Prologue)의 PrologueDirector.nextScene, 옛 Synopsis 씬의 IntroCutscene.nextSceneName과 같은 이름이어야 한다.
 	private const string FirstPlayableSceneName = "Meadow_Start";
 	private const string MainMenuSceneName = "MainMenu";
 

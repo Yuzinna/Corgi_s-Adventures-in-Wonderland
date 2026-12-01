@@ -19,19 +19,19 @@ public static class TitleMenuSetup
 {
 	public const string ScenePath = "Assets/00_Scenes/World/MainMenu/Menu_Title.unity";
 
-	private const string ArtDir = "Assets/02_Resources/Sprites/UI/TitleMenu";
-	private const string MaterialPath = "Assets/05_Materials/UI/TitleColorReveal.mat";
+	internal const string ArtDir = "Assets/02_Resources/Sprites/UI/TitleMenu";
+	internal const string MaterialPath = "Assets/05_Materials/UI/TitleColorReveal.mat";
 	private const string ShaderName = "Corgi/UI/TitleColorReveal";
-	private const string InitPrefabPath = "Assets/04_Prefabs/GameInit/Init.prefab";
-	private const string FontPath = "Assets/TextMesh Pro/Fonts/Korean/Galmuri11 SDF.asset";
-	private const string CorgiSheetPath = "Assets/ThirdParty/Corgi/Retro/Retro/Sprites/RetroCorgi/RetroCorgiIdle.png";
-	private const string SlimeDir = "Assets/02_Resources/Sprites/Companion/Slime";
-	private const string HubPropsDir = "Assets/02_Resources/Sprites/Props/HubProps";
-	private const string SparkleDir = "Assets/Resources/Effects/InteractSparkle";
+	internal const string InitPrefabPath = "Assets/04_Prefabs/GameInit/Init.prefab";
+	internal const string FontPath = "Assets/TextMesh Pro/Fonts/Korean/Galmuri11 SDF.asset";
+	internal const string CorgiSheetPath = "Assets/ThirdParty/Corgi/Retro/Retro/Sprites/RetroCorgi/RetroCorgiIdle.png";
+	internal const string SlimeDir = "Assets/02_Resources/Sprites/Companion/Slime";
+	internal const string HubPropsDir = "Assets/02_Resources/Sprites/Props/HubProps";
+	internal const string SparkleDir = "Assets/Resources/Effects/InteractSparkle";
 	private const string MoveSoundPath = "Assets/02_Resources/Audio/Mainmenu/tap.wav";
 	private const string ConfirmSoundPath = "Assets/02_Resources/Audio/Mainmenu/hurt.wav";
 
-	private const float ArtPixel = 4f;
+	internal const float ArtPixel = 4f;
 
 	private static readonly Color DimColor = new Color32(0x9A, 0x96, 0xB8, 0xFF);
 	private static readonly Color InfoColor = new Color32(0xC9, 0xC4, 0xE0, 0xFF);
@@ -148,7 +148,7 @@ public static class TitleMenuSetup
 		}
 	}
 
-	private static Material EnsureMaterial()
+	internal static Material EnsureMaterial()
 	{
 		Material material = AssetDatabase.LoadAssetAtPath<Material>(MaterialPath);
 		if (material != null)
@@ -162,12 +162,12 @@ public static class TitleMenuSetup
 		return material;
 	}
 
-	private static Sprite LoadSprite(string name)
+	internal static Sprite LoadSprite(string name)
 	{
 		return AssetDatabase.LoadAssetAtPath<Sprite>(ArtDir + "/" + name + ".png");
 	}
 
-	private static Sprite[] LoadFrames(string directory, string prefix, int count)
+	internal static Sprite[] LoadFrames(string directory, string prefix, int count)
 	{
 		Sprite[] frames = new Sprite[count];
 		for (int i = 0; i < count; i++)
@@ -180,7 +180,7 @@ public static class TitleMenuSetup
 
 	// --- 장면 기본 -------------------------------------------------------------------------------------------------------------------
 
-	private static void CreateCamera()
+	internal static void CreateCamera()
 	{
 		GameObject cameraObject = new GameObject("Main Camera", typeof(Camera), typeof(AudioListener));
 		cameraObject.tag = "MainCamera";
@@ -192,7 +192,7 @@ public static class TitleMenuSetup
 		camera.backgroundColor = new Color32(0x1B, 0x1C, 0x40, 0xFF);
 	}
 
-	private static InputSystemUIInputModule CreateEventSystem()
+	internal static InputSystemUIInputModule CreateEventSystem()
 	{
 		GameObject eventSystem = new GameObject("EventSystem", typeof(EventSystem), typeof(InputSystemUIInputModule));
 		InputSystemUIInputModule module = eventSystem.GetComponent<InputSystemUIInputModule>();
@@ -203,7 +203,7 @@ public static class TitleMenuSetup
 	// --- 배경 ----------------------------------------------------------------------------------------------------------------------
 
 	/// <summary>그림 칸 좌표(640 x 270 그림의 왼쪽 위에서)를 Art 안의 위치(가운데 기준 캔버스 단위)로.</summary>
-	private static Vector2 Art(float x, float y)
+	internal static Vector2 Art(float x, float y)
 	{
 		return new Vector2((x - 320f) * ArtPixel, (135f - y) * ArtPixel);
 	}
@@ -297,14 +297,14 @@ public static class TitleMenuSetup
 		return backdrop;
 	}
 
-	private static void ArtLayer(RectTransform art, string name, string sprite, Material reveal)
+	internal static void ArtLayer(RectTransform art, string name, string sprite, Material reveal)
 	{
 		Image image = NewImage(name, art, LoadSprite(sprite), Vector2.zero, Vector2.zero);
 		Stretch(image.rectTransform);
 		image.material = reveal;
 	}
 
-	private static RectTransform Point(RectTransform art, string name, float x, float y)
+	internal static RectTransform Point(RectTransform art, string name, float x, float y)
 	{
 		RectTransform point = NewRect(name, art);
 		Place(point, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Art(x, y), new Vector2(8f, 8f));
@@ -678,7 +678,7 @@ public static class TitleMenuSetup
 
 	// --- UI 도우미 -------------------------------------------------------------------------------------------------------------------
 
-	private static RectTransform NewRect(string name, Transform parent)
+	internal static RectTransform NewRect(string name, Transform parent)
 	{
 		GameObject go = new GameObject(name, typeof(RectTransform));
 		go.layer = 5;
@@ -686,7 +686,7 @@ public static class TitleMenuSetup
 		return (RectTransform)go.transform;
 	}
 
-	private static RectTransform Stretch(RectTransform rect)
+	internal static RectTransform Stretch(RectTransform rect)
 	{
 		rect.anchorMin = Vector2.zero;
 		rect.anchorMax = Vector2.one;
@@ -696,7 +696,7 @@ public static class TitleMenuSetup
 		return rect;
 	}
 
-	private static void Place(RectTransform rect, Vector2 anchorMin, Vector2 anchorMax, Vector2 position, Vector2 size)
+	internal static void Place(RectTransform rect, Vector2 anchorMin, Vector2 anchorMax, Vector2 position, Vector2 size)
 	{
 		rect.anchorMin = anchorMin;
 		rect.anchorMax = anchorMax;
@@ -704,7 +704,7 @@ public static class TitleMenuSetup
 		rect.sizeDelta = size;
 	}
 
-	private static Image NewImage(string name, Transform parent, Sprite sprite, Vector2 size, Vector2 position)
+	internal static Image NewImage(string name, Transform parent, Sprite sprite, Vector2 size, Vector2 position)
 	{
 		RectTransform rect = NewRect(name, parent);
 		Image image = rect.gameObject.AddComponent<Image>();
@@ -715,7 +715,7 @@ public static class TitleMenuSetup
 		return image;
 	}
 
-	private static TMP_Text NewText(string name, Transform parent, string text, float size, Color color, TextAlignmentOptions alignment, Vector2 rectSize)
+	internal static TMP_Text NewText(string name, Transform parent, string text, float size, Color color, TextAlignmentOptions alignment, Vector2 rectSize)
 	{
 		RectTransform rect = NewRect(name, parent);
 		TextMeshProUGUI tmp = rect.gameObject.AddComponent<TextMeshProUGUI>();
@@ -735,7 +735,7 @@ public static class TitleMenuSetup
 		return tmp;
 	}
 
-	private static void SetRef(SerializedObject so, string field, Object value)
+	internal static void SetRef(SerializedObject so, string field, Object value)
 	{
 		SerializedProperty property = so.FindProperty(field);
 		if (property == null)
@@ -747,7 +747,7 @@ public static class TitleMenuSetup
 		property.objectReferenceValue = value;
 	}
 
-	private static void SetArray(SerializedObject so, string field, Object[] values)
+	internal static void SetArray(SerializedObject so, string field, Object[] values)
 	{
 		SerializedProperty property = so.FindProperty(field);
 		if (property == null)

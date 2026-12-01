@@ -8460,7 +8460,7 @@ MonoBehaviour:
   moveVolume: 0.6
   confirmSound: {fileID: 8300000, guid: a25a68610cf2672438a017c406c44ba9, type: 3}
   confirmVolume: 0.8
-  newGameScene: Synopsis
+  newGameScene: Menu_Prologue
   fadeInSeconds: 0.8
 --- !u!114 &1461642170
 MonoBehaviour:

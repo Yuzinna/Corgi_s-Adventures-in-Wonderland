@@ -10,7 +10,7 @@ using UnityEngine.UI;
 /// <summary>
 /// 탐험형 게임의 메인 메뉴(씬 World/MainMenu/Menu_Title, 빌드 0번, progress.md 3-85장).
 /// 이어하기: 세이브(save_1.json)를 불러와 저장한 세이브 포인트에서 시작한다. 세이브가 없으면 흐리게 보이고 고를 수 없다.
-/// 처음부터: 시놉시스 → 튜토리얼 1. 세이브가 있으면 먼저 묻는다(세이브는 새 게임에서 처음 저장할 때 덮어쓴다, 동굴이야기와 같다).
+/// 처음부터: 프롤로그(Menu_Prologue, <see cref="PrologueDirector"/>) → 튜토리얼 1. 세이브가 있으면 먼저 묻는다(세이브는 새 게임에서 처음 저장할 때 덮어쓴다, 동굴이야기와 같다).
 /// 설정(소리, 조작, 화면), 만든 사람들, 게임 종료. 키보드(방향키와 Enter, Esc)와 마우스 모두 된다.
 /// 배경(<see cref="TitleBackdrop"/>)은 세이브에서 되찾은 지역만큼 색이 돌아와 있다.
 /// </summary>
@@ -53,8 +53,8 @@ public class TitleMenu : MonoBehaviour
 	[SerializeField, Range(0f, 1f)] private float confirmVolume = 0.8f;
 
 	[Header("씬")]
-	[Tooltip("처음부터를 고르면 가는 씬(시놉시스. 끝나면 튜토리얼 1로 간다).")]
-	[SerializeField] private string newGameScene = "Synopsis";
+	[Tooltip("처음부터를 고르면 가는 씬(프롤로그 Menu_Prologue, progress.md 3-87장. 끝나면 튜토리얼 1로 간다).")]
+	[SerializeField] private string newGameScene = "Menu_Prologue";
 
 	[SerializeField, Min(0f)] private float fadeInSeconds = 0.8f;
 
