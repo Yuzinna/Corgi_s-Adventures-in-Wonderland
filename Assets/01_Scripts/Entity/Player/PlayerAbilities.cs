@@ -7,7 +7,7 @@ using UnityEngine;
 /// PlayerInput이 플레이어에 붙여 주므로 프리팹을 고칠 필요가 없다. 능력이 없으면 아무 일도 하지 않는다(기존 맵은 그대로).
 ///
 /// 거꾸로 발바닥(<see cref="AbilityIds.GravityFlip"/>): 중력 방향을 뒤집는다. 따로 누르는 키가 없고, 반전 표시(<see cref="GravityFlipPad"/>)
-/// 위에 서서 E를 누르면 표시의 상호작용 영역(<see cref="GravityFlipPadSwitch"/>)이 <see cref="TryUseGravityFlip"/>을 부른다.
+/// 안에 서서 E를 누르면 표시의 상호작용 영역(<see cref="GravityFlipPadSwitch"/>)이 <see cref="TryUseGravityFlip"/>을 부른다(표시는 부딪히지 않는 구역이다).
 /// 평소에는 바닥 표시, 뒤집혀 천장에 서 있을 때는 천장 표시에서만 듣는다. 쓸 수 있는 표시는 깜빡인다.
 /// 표시가 없는 방(허브, 퍼즐 방, RoomInfo가 없는 기존 맵)에서는 쓸 수 없으므로 방 단위 허용 설정은 없다.
 /// GravityManager의 수동 스위치와 같은 경로를 쓰므로 스위치가 방향을 잠그고 있으면 거부된다. 뒤집은 뒤 착지해야 다시 쓸 수 있고,

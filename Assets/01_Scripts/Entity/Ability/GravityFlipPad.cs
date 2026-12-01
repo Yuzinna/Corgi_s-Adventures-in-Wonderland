@@ -17,17 +17,18 @@ public enum GravityFlipPadSide
 /// 바닥 표시(<see cref="GravityFlipPadSide.Floor"/>, 파란 위쪽 화살표)는 평소 중력일 때, 천장 표시(<see cref="GravityFlipPadSide.Ceiling"/>,
 /// 주황 아래쪽 화살표)는 뒤집혀 천장에 서 있을 때만 듣는다. 그래서 천장으로 올라가는 곳에는 내려올 천장 표시도 함께 놓는다.
 ///
-/// 표시는 단단한 1칸 블록이다(Ground 레이어). 바닥이나 천장의 타일 한 칸을 지우고 그 자리에 놓거나, 타일 위에 겹쳐 놓는다.
-/// 루트가 칸 가운데라서 바닥 표시는 (x.5, 바닥 윗면 − 0.5), 천장 표시는 (x.5, 천장 아랫면 + 0.5)에 놓는다.
-/// 코기의 몸 가운데가 표시 폭 안에 있고 발(뒤집혔으면 머리 쪽)이 표시 면에 닿아 있으면 "위에 서 있다"로 본다.
-/// 쓸 수 있는 동안에는 그림이 깜빡인다. "위에 서 있다"의 판단은 <see cref="PlayerAbilities"/>가 <see cref="FindUnder"/>로 한다.
+/// **표시는 발판이 아니라 능력을 쓰는 구역이다**(progress.md 3-91장): 실행 중에 콜라이더를 꺼서 코기도 상자도 부딪히지 않고 지나간다.
+/// 그래서 바닥이나 천장 타일 위(같은 칸)에 겹쳐 놓는다. 타일을 지우고 그 자리에 놓으면 구멍이 된다.
+/// 루트가 칸 가운데라서 바닥 표시는 (x.5, 바닥 윗면 − 0.5), 천장 표시는 (x.5, 천장 아랫면 + 0.5)에 놓는다(조금 솟아 있어도 쓸 수 있다).
+/// 코기가 땅에 서 있고(뒤집혔으면 천장), 몸 가운데가 표시 폭 안이고, 발(뒤집혔으면 머리 쪽)이 표시의 높이 안(위아래 <see cref="ZoneMargin"/> 여유)에
+/// 있으면 "표시 안에 서 있다"로 본다. 쓸 수 있는 동안에는 그림이 깜빡인다. 판단은 <see cref="PlayerAbilities"/>가 <see cref="FindUnder"/>로 한다.
 /// 표시가 없는 방(허브, 퍼즐 방, 기존 Last/ 맵)에서는 거꾸로 발바닥을 쓸 수 없다. 방 단위 허용 설정은 없다.
 /// </summary>
 [DisallowMultipleComponent]
 public class GravityFlipPad : MonoBehaviour
 {
-	/// <summary>발과 표시 면 사이에 허용하는 거리(칸). 바닥 위에 선 코기는 접촉 여유만큼 떠 있다.</summary>
-	private const float SurfaceTolerance = 0.12f;
+	/// <summary>발이 표시의 높이 범위를 벗어나도 되는 거리(칸). 바닥 위에 선 코기는 접촉 여유만큼 떠 있다.</summary>
+	private const float ZoneMargin = 0.2f;
 
 	/// <summary>E 상호작용 영역의 높이(칸). 표시 면에서 코기가 서 있는 쪽으로 이만큼 덮는다.</summary>
 	private const float InteractAreaHeight = 1.2f;
@@ -69,7 +70,7 @@ public class GravityFlipPad : MonoBehaviour
 		return null;
 	}
 
-	/// <summary>이 표시가 그 자세(inverted)의 코기를 받쳐 주고 있는지.</summary>
+	/// <summary>그 자세(inverted)의 코기가 이 표시 구역 안에 서 있는지. 땅에 서 있는지는 부르는 쪽(PlayerAbilities)이 본다.</summary>
 	public bool Supports(Bounds bodyBounds, bool inverted)
 	{
 		if (inverted != (side == GravityFlipPadSide.Ceiling))
@@ -78,9 +79,8 @@ public class GravityFlipPad : MonoBehaviour
 		}
 
 		Bounds pad = SurfaceBounds();
-		float surfaceY = side == GravityFlipPadSide.Floor ? pad.max.y : pad.min.y;
 		float feetY = inverted ? bodyBounds.max.y : bodyBounds.min.y;
-		if (Mathf.Abs(feetY - surfaceY) > SurfaceTolerance)
+		if (feetY < pad.min.y - ZoneMargin || feetY > pad.max.y + ZoneMargin)
 		{
 			return false;
 		}
@@ -127,18 +127,28 @@ public class GravityFlipPad : MonoBehaviour
 			_baseColor = spriteRenderer.color;
 		}
 
+		// 발판이 아니라 구역이다: 이 오브젝트의 단단한 콜라이더를 꺼서 아무것도 부딪히지 않게 한다(크기는 판정에 그대로 쓴다).
+		foreach (Collider2D col in GetComponents<Collider2D>())
+		{
+			if (!col.isTrigger)
+			{
+				col.enabled = false;
+			}
+		}
+
 		CreateInteractArea();
 	}
 
 	/// <summary>
-	/// 표시 면의 코기가 서는 쪽(바닥 표시는 위, 천장 표시는 아래)에 E 상호작용 영역을 만든다. 표시 블록은 Ground 레이어라
-	/// E 탐색(Interactable 레이어)에 잡히지 않아서 따로 둔다. 실행 중에만 만들므로 프리팹과 씬에는 저장되지 않는다.
+	/// 표시 칸과 코기가 서는 쪽(바닥 표시는 위, 천장 표시는 아래)을 덮는 E 상호작용 영역을 만든다. 표시는 Ground 레이어라
+	/// E 탐색(Interactable 레이어)에 잡히지 않아서 따로 둔다. 표시가 바닥보다 솟아 있어도 그 안에 선 코기가 닿도록 표시 칸도 덮는다.
+	/// 실행 중에만 만들므로 프리팹과 씬에는 저장되지 않는다.
 	/// </summary>
 	private void CreateInteractArea()
 	{
 		Bounds pad = SurfaceBounds();
-		float surfaceY = side == GravityFlipPadSide.Floor ? pad.max.y : pad.min.y;
-		float centerY = surfaceY + (side == GravityFlipPadSide.Floor ? 1f : -1f) * InteractAreaHeight * 0.5f;
+		float height = pad.size.y + InteractAreaHeight;
+		float centerY = side == GravityFlipPadSide.Floor ? pad.min.y + height * 0.5f : pad.max.y - height * 0.5f;
 
 		GameObject area = new GameObject("InteractArea");
 		area.transform.SetParent(transform, true);
@@ -156,7 +166,7 @@ public class GravityFlipPad : MonoBehaviour
 
 		BoxCollider2D trigger = area.AddComponent<BoxCollider2D>();
 		trigger.isTrigger = true;
-		trigger.size = new Vector2(pad.size.x, InteractAreaHeight);
+		trigger.size = new Vector2(pad.size.x, height);
 
 		area.AddComponent<GravityFlipPadSwitch>().Bind(this);
 	}

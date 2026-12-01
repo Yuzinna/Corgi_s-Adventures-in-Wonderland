@@ -240,9 +240,9 @@ public static class RoomBuilder
 		// ---- 아이템과 능력
 		P(CategoryItem, "능력 획득 오브젝트", "Abilities/Ability/AbilityPickup_GravityFlip.prefab", "닿으면 능력을 주고 영구히 사라진다. Ability Id를 고른다. 씬 이름을 정한 뒤에 쓴다.");
 		P(CategoryItem, "반전 표시 (바닥)", "Abilities/GravityFlipPad/GravityFlipPad_Floor.prefab",
-			"거꾸로 발바닥은 이 표시 위에 서서 E를 눌러 쓴다(평소 중력, 천장으로 뒤집힌다). 1칸 블록이라 바닥 타일 한 칸을 대신한다. (x.5, 바닥 윗면 − 0.5)에 놓는다. 올라간 천장에는 내려올 천장 표시를 함께 놓는다.");
+			"거꾸로 발바닥은 이 표시 안에 서서 E를 눌러 쓴다(평소 중력, 천장으로 뒤집힌다). 발판이 아니라 부딪히지 않는 구역이라 바닥 타일 위(같은 칸)에 겹쳐 놓는다(타일을 지우면 구멍이 된다). (x.5, 바닥 윗면 − 0.5)에 놓는다. 올라간 천장에는 내려올 천장 표시를 함께 놓는다.");
 		P(CategoryItem, "반전 표시 (천장)", "Abilities/GravityFlipPad/GravityFlipPad_Ceiling.prefab",
-			"뒤집혀 천장에 서 있을 때 이 표시 위에서 E를 누르면 바닥으로 돌아온다. 천장 타일 한 칸을 대신한다. (x.5, 천장 아랫면 + 0.5)에 놓는다.");
+			"뒤집혀 천장에 서 있을 때 이 표시 안에서 E를 누르면 바닥으로 돌아온다. 부딪히지 않는 구역이라 천장 타일 위(같은 칸)에 겹쳐 놓는다. (x.5, 천장 아랫면 + 0.5)에 놓는다.");
 		P(CategoryItem, "문 열쇠 (KeyDoorKey)", "Doors/KeyDoor/KeyDoorKey.prefab", "열쇠 문의 열쇠. Door에 문 정의를, Key Number에 번호(1~열쇠 수, 겹치지 않게)를 넣는다. 얻으면 문이 있는 곳을 잠깐 보여 준다. 공중에 띄우면 Return Point를 바닥 위에 둔다.");
 		P(CategoryItem, "문 봉화 (DoorBeacon)", "Doors/KeyDoor/DoorBeacon.prefab", "봉화 문의 열쇠를 맡는 봉화(돌기둥 위 금빛 왕관 그릇, 문의 불꽃 무늬). Key Door에 봉화 문 정의를, Key Number에 번호(1~봉화 수, 겹치지 않게)를 넣는다. 불꽃이나 빛이 닿으면 타오르고 문에 불꽃 표시가 생기는 것을 보여 준다(코기는 E로 못 켠다). 바닥 윗면에 놓는다(1.5칸 폭, 2.5칸 높이). 쇠창살이나 문을 여는 보통 봉화는 '퍼즐 장치'의 봉화.");
 		P(CategoryItem, "매달린 문 봉화 (DoorBeacon_Hanging)", "Doors/KeyDoor/DoorBeacon_Hanging.prefab", "사슬에 매달린 문 봉화. Key Door와 Key Number는 위와 같다. 사슬은 그림 위 고리에서 Chain Length만큼 뻗으니 천장까지의 거리 − 0.97로 맞춘다. Lower Distance와 발판으로 내리는 것은 보통 매달린 봉화와 같다.");

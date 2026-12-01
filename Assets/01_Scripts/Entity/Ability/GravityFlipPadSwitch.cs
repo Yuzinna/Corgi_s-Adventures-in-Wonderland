@@ -2,18 +2,18 @@ using UnityEngine;
 
 /// <summary>
 /// 반전 표시(<see cref="GravityFlipPad"/>)의 E 상호작용 영역. 표시가 실행 중에 자식으로 만든다(Interactable 레이어의 트리거,
-/// 바닥 표시는 위쪽, 천장 표시는 아래쪽). 표시 블록 자체는 단단한 Ground 레이어라 E 탐색에 잡히지 않아서 따로 둔다.
+/// 표시 칸과 바닥 표시는 위쪽, 천장 표시는 아래쪽을 덮는다). 표시 자체는 Ground 레이어(콜라이더는 실행 중에 꺼진다)라 E 탐색에 잡히지 않아서 따로 둔다.
 ///
-/// - 거꾸로 발바닥을 얻었고 이 표시 위에 서 있으면 E로 중력을 뒤집는다(<see cref="PlayerAbilities.TryUseGravityFlip"/>).
+/// - 거꾸로 발바닥을 얻었고 이 표시 안에 서 있으면 E로 중력을 뒤집는다(<see cref="PlayerAbilities.TryUseGravityFlip"/>).
 /// - 능력이 없으면 막혀서 표시를 조사하는 한 줄이 대화창에 뜬다(능력을 얻으면 쓸 수 있다는 암시).
-/// - 능력이 있는데 표시 위가 아니면(옆에 서서 눌렀다) 화면 위에 짧게 알린다. 표시 위인데 지금 쓸 수 없으면(봉인 구역, 연출 중 등) 아무 일도 없다.
+/// - 능력이 있는데 표시 안이 아니면(옆에 서서 눌렀다) 화면 위에 짧게 알린다. 표시 안인데 지금 쓸 수 없으면(봉인 구역, 연출 중 등) 아무 일도 없다.
 /// </summary>
 [DisallowMultipleComponent]
 public sealed class GravityFlipPadSwitch : MonoBehaviour, IInteractable, IInteractionGate
 {
 	private const float ToastInterval = 1.5f;
-	private const string FloorLine = "위쪽 화살표가 새겨진 블록이다. 지금은 아무 일도 일어나지 않는다.";
-	private const string CeilingLine = "아래쪽 화살표가 새겨진 블록이다. 지금은 아무 일도 일어나지 않는다.";
+	private const string FloorLine = "위쪽 화살표가 새겨진 표시다. 지금은 아무 일도 일어나지 않는다.";
+	private const string CeilingLine = "아래쪽 화살표가 새겨진 표시다. 지금은 아무 일도 일어나지 않는다.";
 
 	private GravityFlipPad _pad;
 	private float _lastToast = -10f;
@@ -52,7 +52,7 @@ public sealed class GravityFlipPadSwitch : MonoBehaviour, IInteractable, IIntera
 		if (!standingHere && Time.unscaledTime - _lastToast >= ToastInterval)
 		{
 			_lastToast = Time.unscaledTime;
-			HudOverlay.Toast("화살표 표시 위에 올라서서 E를 누른다", 1.5f);
+			HudOverlay.Toast("화살표 표시 안에 서서 {Interact}를 누른다", 1.5f);
 		}
 	}
 
