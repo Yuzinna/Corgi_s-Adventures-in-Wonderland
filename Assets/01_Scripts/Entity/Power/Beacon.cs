@@ -4,6 +4,7 @@ using UnityEngine.Rendering.Universal;
 
 /// <summary>
 /// 봉화. 불꽃(<see cref="SurfaceCrawler"/>)이나 빛줄기(<see cref="Laser"/>)가 닿으면 타오르고 <see cref="litFlagId"/>를 켠다(영구, 다시 와도 타오르고 있다).
+/// 플래그도 봉화 문도 없는 봉화는 방 기억(<see cref="IRememberedDevice"/>)으로 남는다: 문으로 나갔다 와도 타오르고, 죽거나 R을 누르면 들어올 때의 상태로 돌아간다.
 /// 코기는 E로 켤 수 없다: 살펴보면 안내 문구만 나온다(<see cref="IInteractionGate"/>). 그래서 봉화를 켜려면 불꽃이나 빛을 봉화까지 이어야 한다.
 /// 봉화 문(<see cref="keyDoor"/>, 정의의 Style = Beacon)의 열쇠를 맡으면 타오를 때 그 열쇠를 얻고 문에 불꽃 표시가 생기는 것을 보여 준다(<see cref="KeyDoorVision"/>).
 /// 분홍 산맥의 두 봉화(윗길은 빛, 아랫길은 불꽃)가 정상의 봉화 문(→ 시험장)을 연다(progress.md 3-79장).
@@ -17,10 +18,10 @@ using UnityEngine.Rendering.Universal;
 /// 그림은 Tools/sprite_gen/make_light_beam.py, 프리팹은 메뉴 Corgi/Setup Light Beam Devices(Beacon, Beacon_Hanging).
 /// </summary>
 [RequireComponent(typeof(Collider2D))]
-public class Beacon : MonoBehaviour, IInteractable, IInteractionGate, IFireActivatable, ILaserTarget, IPowerable
+public class Beacon : MonoBehaviour, IInteractable, IInteractionGate, IFireActivatable, ILaserTarget, IPowerable, IRememberedDevice
 {
 	[Header("켜짐")]
-	[Tooltip("타오르면 켜는 플래그(영구). 켜져 있으면 처음부터 타오른다. 비워 두면 방에 들어올 때마다 꺼진 채다(시험 씬).")]
+	[Tooltip("타오르면 켜는 플래그(영구). 켜져 있으면 처음부터 타오른다. 다른 방에서 이 봉화가 켜졌는지 알아야 할 때 넣는다. 비워 두면 방 기억으로 남는다(문으로 나갔다 와도 타오르고, 죽거나 R을 누르면 들어올 때의 상태).")]
 	[FlagId(FlagRole.Sets)]
 	[SerializeField] private string litFlagId;
 
@@ -90,9 +91,17 @@ public class Beacon : MonoBehaviour, IInteractable, IInteractionGate, IFireActiv
 	private ColorGlow _colorGlow;
 	private float _frameTime;
 	private int _frame;
+	private bool _awoken;
+	private bool _remembered;
 
 	/// <summary>타오르고 있는지.</summary>
 	public bool IsLit => _lit;
+
+	/// <summary>플래그나 봉화 문 열쇠가 타오른 기록을 맡는다(방 기억은 쓰지 않는다).</summary>
+	private bool UsesPersistentRecord => keyDoor != null || !string.IsNullOrEmpty(litFlagId);
+
+	/// <inheritdoc/>
+	public bool IsChangedFromStart => _awoken ? _lit && !UsesPersistentRecord : _remembered;
 
 	/// <summary>이 봉화가 열쇠를 맡은 봉화 문의 정의(없으면 null). 방 검사가 번호를 센다.</summary>
 	public KeyDoorDefinition Door => keyDoor;
@@ -119,9 +128,24 @@ public class Beacon : MonoBehaviour, IInteractable, IInteractionGate, IFireActiv
 		_home = transform.position;
 		_body = GetComponent<Rigidbody2D>();
 		_colorGlow = GetComponent<ColorGlow>();
-		_lit = IsRecordedLit();
+		_lit = IsRecordedLit() || (_remembered && !UsesPersistentRecord);
+		_awoken = true;
 		ApplyVisual();
 		ApplyChain();
+	}
+
+	/// <inheritdoc/>
+	public void RestoreRemembered(bool changed)
+	{
+		_remembered = changed;
+		if (!_awoken || !changed || _lit || UsesPersistentRecord)
+		{
+			return;
+		}
+
+		// Start 전이라 Start가 타오르는 봉화의 신호를 대상에 보낸다.
+		_lit = true;
+		ApplyVisual();
 	}
 
 	private void Start()

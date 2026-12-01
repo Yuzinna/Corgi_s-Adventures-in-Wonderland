@@ -4,7 +4,8 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 
 /// <summary>
-/// 방을 나갔다 와도 상태를 기억하는 장치(레버, 엘리베이터, 래치 수정)가 구현한다. 상자, 위험물, 무너지는 바닥은 기억하지 않는다.
+/// 방을 나갔다 와도 상태를 기억하는 장치(레버, 엘리베이터, 래치 수정, 래치 빛 받이, 회전 거울, 플래그 없는 봉화)가 구현한다.
+/// 상자 위치, 위험물, 무너지는 바닥, 발판 스위치, Hold 수정과 받이(닿는 동안만 켜지는 것)는 기억하지 않는다(사용자 결정, progress.md 3-65, 3-86장).
 /// </summary>
 public interface IRememberedDevice
 {
