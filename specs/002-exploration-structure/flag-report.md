@@ -1,12 +1,13 @@
 # 플래그 보고서
 
-자동 생성 파일이다(메뉴 `Tools/Corgi/Flags/Report`). 직접 고치지 않는다. 마지막 생성: 2026-12-02 08:06
+자동 생성 파일이다(메뉴 `Tools/Corgi/Flags/Report`). 직접 고치지 않는다. 마지막 생성: 2026-12-02 08:49
 
 훑은 범위: World 씬 40개(`_Test` 시험 씬 제외), 프리팹 128개, 스크립트 179개.
 씬과 프리팹은 `[FlagId]`가 붙은 필드만 센다. 코드는 `GameFlags.Set/Has(FlagIds.X)` 형태만 정규식으로 세므로 변수로 넘기는 호출은 빠질 수 있다.
 
-## 문제 (경고 0, 정보 4)
+## 문제 (경고 0, 정보 5)
 
+- **정보** `door_cave_entrance_open_shown`: 켜기만 하고 읽는 곳이 없다(기록용이면 정상). 켜는 곳: Meadow_Start 2/TutorialRoom/Door_ToCave_Locked (DoorGate.revealShownFlagId)
 - **정보** `door_meadow_loop1_open`: 선언만 있고 어디에서도 쓰이지 않는다.
 - **정보** `door_meadow_loop2_open`: 선언만 있고 어디에서도 쓰이지 않는다.
 - **정보** `hub_pinkmountain_color_shown`: 켜기만 하고 읽는 곳이 없다(기록용이면 정상). 켜는 곳: Hub_Village/HubRoom/HubColor/DoorColor_PinkMountain (FlagColorGlow.shownFlagId)
@@ -22,6 +23,7 @@
 | `area_meadow_restored` | FlagIds | Meadow_Rift/RiftRoom/Rift (RiftPlug.restoredFlagId)<br>RiftPlug.prefab/RiftPlug (RiftPlug.restoredFlagId) | Hub_Village/HubRoom/Tower/Seal (FlagGate.requiredFlagIds)<br>Hub_Village/HubRoom/Residents/Resident_Bear/Bear (NpcDialogue.stages[1].requiresFlags)<br>Hub_Village/HubRoom/Residents/Resident_Bear/Gate (FlagGate.requiredFlagIds)<br>Hub_Village/HubRoom/Residents/Keeper (NpcDialogue.stages[3].requiresFlags)<br>Hub_Village/HubRoom/Residents/Keeper (NpcDialogue.stages[4].forbidsFlags)<br>Hub_Village/HubRoom/HubEvents/HubColor_Meadow (StoryEvent.requiresFlags)<br>…외 4곳 |
 | `area_pinkmountain_restored` | FlagIds | PinkMountain_Rift/PinkMountain_RiftRoot/Puzzle/Rift (RiftPlug.restoredFlagId)<br>PinkMountain_RiftPlug/PinkMountain_RiftRoot/Puzzle/Rift (RiftPlug.restoredFlagId) | Hub_Village/HubRoom/Tower/Seal (FlagGate.requiredFlagIds)<br>Hub_Village/HubRoom/Residents/Resident_Blanket/Blanket (NpcDialogue.stages[1].requiresFlags)<br>Hub_Village/HubRoom/Residents/Resident_Blanket/Gate (FlagGate.requiredFlagIds)<br>Hub_Village/HubRoom/Residents/Keeper (NpcDialogue.stages[1].requiresFlags)<br>Hub_Village/HubRoom/Residents/Keeper (NpcDialogue.stages[2].forbidsFlags)<br>Hub_Village/HubRoom/HubEvents/HubColor_All (StoryEvent.requiresFlags)<br>…외 3곳 |
 | `companion_slime_joined` | FlagIds | SlimeMeeting.cs:174 (코드) | Hub_Village/HubRoom/Residents/Keeper (NpcDialogue.stages[4].requiresFlags)<br>Meadow_P01/FloatingSwitch (SwitchLogic.requiredFlagId)<br>Meadow_P01/FloatingSwitch (1) (SwitchLogic.requiredFlagId)<br>RiftPlug.cs:149 (코드)<br>SlimeMeeting.cs:85 (코드)<br>PlayerAbilities.cs:50 (코드)<br>…외 1곳 |
+| `door_cave_entrance_open_shown` | FlagIds | Meadow_Start 2/TutorialRoom/Door_ToCave_Locked (DoorGate.revealShownFlagId) | — |
 | `door_cave_p03_gate_open` | FlagIds | Cave_P03/Cave_P03Root/Puzzle/PlazaGateLever (PowerSwitch.onFlagId) | Cave_C03/Cave_C03Root/Doors/Door_ToP03 (RoomExit.requiredFlagId)<br>Cave_P03/Cave_P03Root/Puzzle/PlazaGate (IronGate.openedByFlag) |
 | `door_cave_shortcut_open` | FlagIds | Cave_C03/Cave_C03Root/Puzzle/ShortcutLatch (NpcDialogue.stages[0].setFlagAfter) | Cave_C01/Cave_C01Root/Doors/Door_Shortcut_ToC03 (RoomExit.requiredFlagId)<br>Cave_C03/Cave_C03Root/Doors/Door_Shortcut_ToC01 (RoomExit.requiredFlagId)<br>Cave_C03/Cave_C03Root/Puzzle/ShortcutLatch (NpcDialogue.stages[0].forbidsFlags)<br>Cave_C03/Cave_C03Root/Puzzle/ShortcutLatch (NpcDialogue.stages[1].requiresFlags) |
 | `door_cave_well_shortcut_open` | FlagIds | Cave_C05/Cave_C05Root/Puzzle/WellLiftLever (PowerSwitch.onFlagId) | Cave_C01/Cave_C01Root/Doors/Door_Shortcut_ToC05 (RoomExit.requiredFlagId)<br>Cave_C05/Cave_C05Root/Puzzle/WellLift (Elevator.poweredByFlag) |
