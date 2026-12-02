@@ -95,7 +95,7 @@ GetAbilityEvent    ← StoryEvent (Trigger=Interact, Once=Persistent) + 트리�
 
 - **`Trigger`**: `Interact`(E, 이때만 `Interactable` 레이어), `Enter`(들어오면), `FlagOn`(조건이 맞게 되는 순간), `RoomStart`(방 시작), `Manual`(`Play()` 호출). `Interact`가 아니면 `Interactable`에 두지 않는다(E가 다른 대상을 가린다).
 - **단계**: `DialogueStep`, `ToastStep`, `SetFlagStep`, `GrantAbilityStep`, `WaitStep`, `ActivateStep`(켜기/끄기), `UnityEventStep`(탈출구). 새 단계는 `StoryStep`을 상속해 만든다.
-- **연출 단계**(허브의 색과 엔딩, progress.md 3-84장): `CameraFocusStep`(대상을 잠깐 보여 주고 돌아옴), `ConversationStep`(여러 사람이 차례로 말하는 대화. 차례마다 이름표, 말하는 사람(`who`), 대사를 넣고 카메라가 그 사람들을 비춘다), `ColorGlowRevealStep`(`FlagColorGlow` 원이 커지며 나타나고 그 플래그를 켬. 원은 플래그가 켜져 있으면 다음부터 처음부터 보인다), `ColorWaveStep`(색의 파동이 방 전체로 퍼지고 다 퍼지면 플래그), `ScreenFadeOutStep`(화면이 흐려지며 검게 덮임), `LoadSceneStep`(덮인 화면에서 다른 씬을 로딩 화면 없이 바로 불러옴. 허브 꼭대기 문이 이것으로 엔딩 컷씬 `Menu_Epilogue`로 간다, progress.md 3-95장).
+- **연출 단계**(허브의 색과 엔딩, progress.md 3-84장): `CameraFocusStep`(대상을 잠깐 보여 주고 돌아옴), `ConversationStep`(여러 사람이 차례로 말하는 대화. 차례마다 이름표, 말하는 사람(`who`), 대사를 넣고 카메라가 그 사람들을 비춘다), `ColorGlowRevealStep`(`FlagColorGlow` 원이 커지며 나타나고 그 플래그를 켬. 원은 플래그가 켜져 있으면 다음부터 처음부터 보인다), `ColorWaveStep`(색의 파동이 방 전체로 퍼지고 다 퍼지면 플래그), `ScreenFadeOutStep`(화면이 흐려지며 검게 덮임), `SaveGameStep`(그 방의 세이브 포인트에 대화창 없이 저장. 엔딩 문만 쓴다, progress.md 3-96장), `LoadSceneStep`(덮인 화면에서 다른 씬을 로딩 화면 없이 바로 불러옴. 허브 꼭대기 문이 이것으로 엔딩 컷씬 `Menu_Epilogue`로 간다, progress.md 3-95장).
 - **`Once = Persistent`**: **끝까지 실행했을 때만** 영구 기록한다. 도중에 끊기면 처음부터 다시 하므로 단계의 플래그 켜기는 여러 번 돼도 안전해야 한다. **씬 이름을 바꾸면 기록이 풀린다.**
 - 이동 잠금, 이중 시작 방지, 단계 예외 처리는 `StoryEvent`가 해 주니 이벤트마다 짜지 않는다.
 
@@ -110,7 +110,7 @@ GetAbilityEvent    ← StoryEvent (Trigger=Interact, Once=Persistent) + 트리�
 | `Abilities/Ability/AbilityPickup_GravityFlip` | 닿으면 능력을 주고 영구히 사라진다. `Ability Id`를 고른다 |
 | `Abilities/GravityFlipPad/GravityFlipPad_Floor`, `_Ceiling` | **반전 표시**. 거꾸로 발바닥은 이 안에서만 쓴다. **발판이 아니라 부딪히지 않는 구역**이라(실행 중에 콜라이더가 꺼진다) 바닥(또는 천장) 타일 위, 같은 칸에 겹쳐 놓는다. **타일을 지우면 구멍이 된다.** 바닥 표시 (x.5, 바닥 윗면 − 0.5), 천장 표시 (x.5, 천장 아랫면 + 0.5). 조금 솟아 있어도 쓸 수 있다(발이 표시 높이 안에 있으면 된다) |
 | `World/Rift/RiftPlug` | **챕터 끝 심상의 틈**(슬라임이 막고 색 파동). `Restored Flag Id`를 지역에 맞게 바꾼다 |
-| `Characters/Villagers/Lost/LostVillager_*` | **잃어버린 주민**(수집 요소 10명). 숨겨진 길의 바닥 윗면에 그대로 놓으면, E로 말을 걸 때 고맙다고 하고 허브 마을로 돌아간다. 주민마다 한 곳에만 놓는다(Room Builder '수집' 칸) |
+| `Characters/Villagers/Lost/LostVillager_*` | **잃어버린 주민**(수집 요소 10명). 방의 바닥 윗면에 그대로 놓으면, E로 말을 걸 때 고맙다고 하고 허브 마을로 돌아간다. 주민마다 한 곳에만 놓는다(Room Builder '수집' 칸) |
 | `World/Torch/Torch`, `World/Decor/Forest*` | 횃불, 숲 장식. 장식은 **바닥 윗면 y에 그대로**(피벗이 바닥 중앙), 초원 전용 색 |
 | `World/Backgrounds/*` | 방 배경(숲, 동굴, 산맥, 구름) |
 | `Hazards/ThornBarrier/ThornBarrier`, `WoodLever` | **초원용** 가시덩굴 벽과 나무 레버(전기벽, 전원 스위치와 동작이 같고 그림만 다르다). 초원 방에는 아래 전기벽 대신 이것을 쓴다 |

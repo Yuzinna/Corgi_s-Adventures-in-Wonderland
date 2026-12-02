@@ -44,7 +44,7 @@ Corgi's Adventures in Wonderland 작업 규칙. 세션 시작 때 자동으로 �
   - 영구: 키 아이템, 능력, 보상 문(`ClearDoor`), 지름길 문, 퍼즐 방의 "해결됨" 플래그.
   - **방 기억(장치만, 모든 탐험형 방 자동)**: 레버, 엘리베이터 위치, 래치 수정, 래치 빛 받이, 회전 거울, 플래그 없는 봉화는 문으로 나갔다 와도 그대로다(`RoomDeviceMemory`, progress.md 3-65, 3-86장). 상자 위치는 기억하지 않는다(사용자 결정, 퍼즐이 영영 막히지 않게). 문으로 나갈 때와 세이브 포인트에서 기록하고, 죽거나 R을 누르면 기록한 상태(보통 들어올 때)로 돌아간다. 새 "상태가 있는 장치"는 `IRememberedDevice`를 구현한다.
   - 방에 다시 들어오면 초기화: 상자 위치, 위험물, 무너지는 바닥, Hold 수정, 퍼즐용 `DoorKey`.
-- 저장은 **세이브 포인트에서만** 한다(JSON). 플레이 중 상태는 메모리(`GameSession`)에만 두고, 세이브 포인트에서 디스크에 쓴다.
+- 저장은 **세이브 포인트에서만** 한다(JSON). 플레이 중 상태는 메모리(`GameSession`)에만 두고, 세이브 포인트에서 디스크에 쓴다. 유일한 예외는 엔딩이다: 허브 꼭대기 문이 화면을 덮은 뒤 허브 화톳불 세이브 포인트에 저장한다(`SaveGameStep`, `progress.md` 3-96장). 다른 곳에 저장 단계를 더 쓰지 않는다.
   세이브 포인트(`RoomSavePoint`, 파란 네모)는 **E를 눌러야만** 저장하고, 언제나 반짝임(`InteractSparkle`)과 저장 대화창이 뜬다. 저장하면 그 방의 부활 위치가 되고 색 번짐 횟수가 찬다. 닿으면 켜지던 체크포인트(`RoomCheckpoint`)는 쓰지 않는다(`progress.md` 3-89장).
 - 방 이동은 `RoomExit` / `RoomEntrance`와 `SceneTransitionManager.LoadRoom(scene, entranceId)`로 한다.
   죽으면 그 방에 마지막으로 들어온 입구에서 부활하고 방 상태는 들어올 때로 돌아간다(장치는 방 기억대로).
@@ -52,7 +52,7 @@ Corgi's Adventures in Wonderland 작업 규칙. 세션 시작 때 자동으로 �
 - 능력은 `PlayerAbilities`로 처리한다. 기존 퍼즐 방은 `AbilityBlockZone`(봉인 구역)으로 보호해서 퍼즐이 깨지지 않게 한다.
 - **공통 코드를 먼저 쓴다(복사하지 않는다):** 플레이어를 죽이는 위험물은 `PlayerKill.TryKill`, `IPowerable` 대상 목록은 `PowerTargets`,
   능력 이름과 안내는 `AbilityCatalog`(`Corgi.Core`), "마지막 입구" 기록은 `GameSession.SetLastEntrance` 계열, 상호작용 오브젝트의 `Reset()`은 `InteractableDefaults.Apply`,
-  컨베이어 접촉은 `ConveyorContact`, 움직이는 발판에 탄 코기와 상자 싣기는 `PlatformRiders`, 시네머신 줌 클램프는 `CameraConfinerUtility`, 스크립트로 타일을 칠한 뒤의 타일 충돌 갱신은 `TilemapColliderWatcher.RebuildAndRecord`(합친 충돌을 씬에 기록한다. `TilemapCollider2D`를 껐다 켜서 갱신하지 않는다: 지운 칸의 충돌이 남는다, `progress.md` 3-45, 3-51장), 카메라를 잠깐 다른 곳으로 옮겨 보여 주는 연출은 `CameraFocusShot.Begin`(`progress.md` 3-47장)을 쓰고, 스스로 바뀌는 장치(발판 스위치, 빛 받이)는 `DeviceFocus` 칸을 둔다(3-94장). 불꽃이 누르는 대상은 `IFireActivatable`, 빛줄기(레이저)가 켜는 대상은 `ILaserTarget`, 빛을 꺾는 거울은 `LaserMirror`를 쓴다(`progress.md` 3-76, 3-77장). 능력 수치는 코드 기본값이 아니라 `AbilityTuning` 에셋(`Assets/Resources/AbilityTuning.asset`)에 둔다(`progress.md` 3-53장). 설정(소리, 키)은 `GameSettings`(`settings.json`, 세이브와 따로)에 두고, 화면에 키 이름을 쓸 때는 글자 대신 `InputBindings.KeyLabel` / `FormatKeys`(글 속 `{Interact}` 표시, 대화창과 알림은 저절로 바꾼다)를 쓴다(`progress.md` 3-85장). 플레이어 이동 잠금은 `bool`이 아니라 호출자별로 `PlayerLogic.LockMovement(this)` / `UnlockMovement(this)`를, E 입력을 가로채는 대상은 `AddForcedInteractable(this)` / `RemoveForcedInteractable(this)`를 짝으로 쓴다(겹쳐도 서로의 것을 지우지 않는다). `Time.timeScale`은 직접 쓰지 않고 `GameTime.Freeze(this)` / `Unfreeze(this)`(화면 전환은 `ResetToNormal()`)를 쓴다. 일시정지는 `GameManager.SetPaused` / `TogglePause`이고 Esc는 입력 시스템의 Pause 액션 하나로만 처리한다. 보류한 큰 분할과 이유는 `progress.md` 3-21장.
+  컨베이어 접촉은 `ConveyorContact`, 움직이는 발판에 탄 코기와 상자 싣기는 `PlatformRiders`, 시네머신 줌 클램프는 `CameraConfinerUtility`, 스크립트로 타일을 칠한 뒤의 타일 충돌 갱신은 `TilemapColliderWatcher.RebuildAndRecord`(합친 충돌을 씬에 기록한다. `TilemapCollider2D`를 껐다 켜서 갱신하지 않는다: 지운 칸의 충돌이 남는다, `progress.md` 3-45, 3-51장), 카메라를 잠깐 다른 곳으로 옮겨 보여 주는 연출은 `CameraFocusShot.Begin`(`progress.md` 3-47장)을 쓰고, 스스로 바뀌는 장치(발판 스위치, 빛 받이)는 `DeviceFocus` 칸을 둔다(3-94장). 불꽃이 누르는 대상은 `IFireActivatable`, 빛줄기(레이저)가 켜는 대상은 `ILaserTarget`, 빛을 꺾는 거울은 `LaserMirror`를 쓴다(`progress.md` 3-76, 3-77장). 능력 수치는 코드 기본값이 아니라 `AbilityTuning` 에셋(`Assets/Resources/AbilityTuning.asset`)에 둔다(`progress.md` 3-53장). 어디서나 같은 효과음(능력, 세이브, 문, 대화창, 능력 획득, 색 장치, 틈과 허브의 색 연출 등)은 `GameSounds` 에셋(`Assets/Resources/GameSounds.asset`, `GameSounds.Play(s => s.save)`)에 칸을 더해 쓰고, 장치마다 다른 소리는 그 프리팹의 칸에 둔다(`progress.md` 3-97장). 설정(소리, 키)은 `GameSettings`(`settings.json`, 세이브와 따로)에 두고, 화면에 키 이름을 쓸 때는 글자 대신 `InputBindings.KeyLabel` / `FormatKeys`(글 속 `{Interact}` 표시, 대화창과 알림은 저절로 바꾼다)를 쓴다(`progress.md` 3-85장). 플레이어 이동 잠금은 `bool`이 아니라 호출자별로 `PlayerLogic.LockMovement(this)` / `UnlockMovement(this)`를, E 입력을 가로채는 대상은 `AddForcedInteractable(this)` / `RemoveForcedInteractable(this)`를 짝으로 쓴다(겹쳐도 서로의 것을 지우지 않는다). `Time.timeScale`은 직접 쓰지 않고 `GameTime.Freeze(this)` / `Unfreeze(this)`(화면 전환은 `ResetToNormal()`)를 쓴다. 일시정지는 `GameManager.SetPaused` / `TogglePause`이고 Esc는 입력 시스템의 Pause 액션 하나로만 처리한다. 보류한 큰 분할과 이유는 `progress.md` 3-21장.
 - **이벤트(능력 획득 연출, 컷신, 한 번만 일어나는 사건)는 `StoryEvent`로 조립한다:** 전용 스크립트를 새로 만들지 않고, 오브젝트에 `StoryEvent`를 붙이고 자식에 `StoryStep`(`DialogueStep`, `SetFlagStep`, `GrantAbilityStep` 등)을 순서대로 붙인다(`progress.md` 3-32장). 플래그 ID를 담는 string 필드에는 `[FlagId(FlagRole.X)]`를 붙이고, 새 플래그는 `FlagIds`에 const로 추가한 뒤 메뉴 `Tools/Corgi/Flags/Report`로 켜는 곳과 읽는 곳을 확인한다.
 
 ## 4. 씬과 폴더 규칙
@@ -102,7 +102,7 @@ M7에서 삭제할 것들이다. **새로 늘리지 않는다.**
 
 - `map1-S`, `map2-0`의 역할
 - 지역별 퍼즐 방의 필수 / 선택 구분
-- 수집 요소를 모았을 때의 보상(수집 요소 자체는 숨겨진 길의 "잃어버린 주민" 10명으로 정했다: `progress.md` 3-44장)
+- 수집 요소를 모았을 때의 보상(수집 요소 자체는 맵 곳곳의 방에 놓은 "잃어버린 주민" 10명으로 정했다: `progress.md` 3-44장)
 - 세이브 슬롯 개수
 - 엔딩 분기 (수집률에 따른 `Ending1` / `EndingReality` 분리)
 
