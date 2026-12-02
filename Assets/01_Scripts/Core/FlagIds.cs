@@ -52,6 +52,12 @@ public static class FlagIds
 	// 동굴(챕터 2, 수직 우물형). 광장 둘레 재료 방(P01~P03)의 열쇠 3개로 오두막 열쇠 문(정의 cave_hut, 플래그는 KeyDoorKeyCollected/KeyDoorOpen)을 열고,
 	// 오두막 안의 갇힌 이를 구하면 갱도로 내려간다. 형식은 {분류}_{대상}_{상태}다. 이 값들은 Cave 방 틀(CaveRoomScaffold)이 쓴다.
 
+	/// <summary>
+	/// 초원을 되찾은 뒤 튜토리얼 2(Meadow_Start 2)의 동굴 문(Door_ToCave_Locked)이 열리는 모습을 봤다(DoorGate의 열리는 모습 보여 주기, progress.md 3-93장).
+	/// 켜지기 전에는 문이 닫힌 그림으로 기다리고, 그 방에 들어오면 카메라가 문으로 가서 열리는 모습을 보여 준다.
+	/// </summary>
+	public const string DoorCaveEntranceOpenShown = "door_cave_entrance_open_shown";
+
 	/// <summary>광장(Cave_C03)의 빗장을 풀어 동굴 입구(Cave_C01) 위층으로 가는 지름길이 양쪽에서 열렸다. 영구.</summary>
 	public const string DoorCaveShortcutOpen = "door_cave_shortcut_open";
 

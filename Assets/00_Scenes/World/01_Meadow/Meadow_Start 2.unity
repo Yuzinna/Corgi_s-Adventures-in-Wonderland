@@ -1303,6 +1303,18 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 3898304011589775107, guid: 3598e6ac184b5354cac22ac652f59ab3, type: 3}
+      propertyPath: revealSfx
+      value: 
+      objectReference: {fileID: 8300000, guid: 0ab22c3f8ede56c41994942e84c445b3, type: 3}
+    - target: {fileID: 3898304011589775107, guid: 3598e6ac184b5354cac22ac652f59ab3, type: 3}
+      propertyPath: revealToast
+      value: "\uB3D9\uAD74\uB85C \uAC00\uB294 \uBB38\uC774 \uC5F4\uB838\uB2E4."
+      objectReference: {fileID: 0}
+    - target: {fileID: 3898304011589775107, guid: 3598e6ac184b5354cac22ac652f59ab3, type: 3}
+      propertyPath: revealShownFlagId
+      value: door_cave_entrance_open_shown
+      objectReference: {fileID: 0}
     - target: {fileID: 4258817927410252594, guid: 3598e6ac184b5354cac22ac652f59ab3, type: 3}
       propertyPath: m_Name
       value: Door_ToCave_Locked
