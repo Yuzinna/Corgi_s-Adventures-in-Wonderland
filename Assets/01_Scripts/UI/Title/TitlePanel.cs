@@ -5,7 +5,7 @@ using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 /// <summary>
-/// 메인 메뉴 위에 뜨는 창의 공통 부분(설정, 확인, 만든 사람들, progress.md 3-85장). 짧게 나타나고 사라지며, 열려 있는 동안 키보드 고르기가 창 안에 머문다.
+/// 메인 메뉴 위에 뜨는 창의 공통 부분(설정, 확인, 일시정지 메뉴의 창, progress.md 3-85장). 짧게 나타나고 사라지며, 열려 있는 동안 키보드 고르기가 창 안에 머문다.
 /// 닫으면 연 쪽에 알려 준다(연 쪽이 원래 고르던 칸을 다시 고른다). Esc(UI 취소)는 <see cref="TitleMenu"/>가 맨 위 창의 <see cref="OnCancel"/>로 보낸다.
 /// </summary>
 [RequireComponent(typeof(CanvasGroup))]

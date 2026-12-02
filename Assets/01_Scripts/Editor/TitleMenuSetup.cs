@@ -101,12 +101,10 @@ public static class TitleMenuSetup
 
 		RectTransform panels = Stretch(NewRect("Panels", canvasRect));
 		TitleSettingsPanel settings = BuildSettingsPanel(panels);
-		TitleCreditsPanel credits = BuildCreditsPanel(panels);
 		TitleConfirmDialog confirm = BuildConfirmDialog(panels);
 
 		SerializedObject so = new SerializedObject(menu);
 		SetRef(so, "settingsPanel", settings);
-		SetRef(so, "creditsPanel", credits);
 		SetRef(so, "confirmDialog", confirm);
 		SetRef(so, "backdrop", backdrop);
 		SetRef(so, "uiInputModule", module);
@@ -338,8 +336,7 @@ public static class TitleMenuSetup
 		Button continueButton = MenuItem(items, "Continue", "이어하기", 0f);
 		Button newGame = MenuItem(items, "NewGame", "처음부터", -132f);
 		Button settings = MenuItem(items, "Settings", "설정", -208f);
-		Button credits = MenuItem(items, "Credits", "만든 사람들", -284f);
-		Button quit = MenuItem(items, "Quit", "게임 종료", -360f);
+		Button quit = MenuItem(items, "Quit", "게임 종료", -284f);
 
 		// 이어하기 아래 줄: 방 이름과 플레이 시간, 되찾은 지역 보석, 찾은 주민.
 		RectTransform info = NewRect("SaveInfo", items);
@@ -381,7 +378,6 @@ public static class TitleMenuSetup
 		SetRef(so, "continueButton", continueButton);
 		SetRef(so, "newGameButton", newGame);
 		SetRef(so, "settingsButton", settings);
-		SetRef(so, "creditsButton", credits);
 		SetRef(so, "quitButton", quit);
 		SetRef(so, "continueInfo", infoText);
 		SetArray(so, "areaGems", gems.Cast<Object>().ToArray());
@@ -611,29 +607,6 @@ public static class TitleMenuSetup
 		value = NewText("Value", (RectTransform)button.transform, "◀ - ▶", 34f, InfoColor, TextAlignmentOptions.Center, new Vector2(460f, 60f));
 		Place(value.rectTransform, new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(-260f, 0f), new Vector2(460f, 60f));
 		return button;
-	}
-
-	private static TitleCreditsPanel BuildCreditsPanel(RectTransform parent)
-	{
-		RectTransform root = PanelRoot(parent, "CreditsPanel", 0.88f, out GameObject rootObject);
-		TitleCreditsPanel panel = rootObject.AddComponent<TitleCreditsPanel>();
-
-		RectTransform viewport = NewRect("Viewport", root);
-		Place(viewport, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, 40f), new Vector2(1300f, 860f));
-		viewport.gameObject.AddComponent<RectMask2D>();
-		TMP_Text text = NewText("Text", viewport, string.Empty, 40f, Color.white, TextAlignmentOptions.Top, new Vector2(1300f, 100f));
-		text.textWrappingMode = TextWrappingModes.Normal;
-		text.lineSpacing = 20f;
-
-		Button close = SelectableRow<Button>(root, "Close", "닫기", 40f, new Vector2(240f, 60f), new Vector2(0.5f, 0f), new Vector2(-60f, 40f), 8f);
-
-		SerializedObject so = new SerializedObject(panel);
-		SetRef(so, "text", text);
-		SetRef(so, "viewport", viewport);
-		SetRef(so, "closeButton", close);
-		SetRef(so, "firstSelected", close);
-		so.ApplyModifiedPropertiesWithoutUndo();
-		return panel;
 	}
 
 	internal static TitleConfirmDialog BuildConfirmDialog(RectTransform parent)

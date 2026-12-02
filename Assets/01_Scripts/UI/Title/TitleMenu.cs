@@ -11,7 +11,7 @@ using UnityEngine.UI;
 /// 탐험형 게임의 메인 메뉴(씬 World/MainMenu/Menu_Title, 빌드 0번, progress.md 3-85장).
 /// 이어하기: 세이브(save_1.json)를 불러와 저장한 세이브 포인트에서 시작한다. 세이브가 없으면 흐리게 보이고 고를 수 없다.
 /// 처음부터: 프롤로그(Menu_Prologue, <see cref="PrologueDirector"/>) → 튜토리얼 1. 세이브가 있으면 먼저 묻는다(세이브는 새 게임에서 처음 저장할 때 덮어쓴다, 동굴이야기와 같다).
-/// 설정(소리, 조작, 화면), 만든 사람들, 게임 종료. 키보드(방향키와 Enter, Esc)와 마우스 모두 된다.
+/// 설정(소리, 조작, 화면), 게임 종료. 키보드(방향키와 Enter, Esc)와 마우스 모두 된다(만든 사람들 칸은 3-95장에서 뺐다).
 /// 배경(<see cref="TitleBackdrop"/>)은 세이브에서 되찾은 지역만큼 색이 돌아와 있다.
 /// </summary>
 public class TitleMenu : MonoBehaviour
@@ -20,7 +20,6 @@ public class TitleMenu : MonoBehaviour
 	[SerializeField] private Button continueButton;
 	[SerializeField] private Button newGameButton;
 	[SerializeField] private Button settingsButton;
-	[SerializeField] private Button creditsButton;
 	[SerializeField] private Button quitButton;
 
 	[Header("이어하기 칸")]
@@ -35,7 +34,6 @@ public class TitleMenu : MonoBehaviour
 
 	[Header("창")]
 	[SerializeField] private TitleSettingsPanel settingsPanel;
-	[SerializeField] private TitleCreditsPanel creditsPanel;
 	[SerializeField] private TitleConfirmDialog confirmDialog;
 
 	[Header("그 밖")]
@@ -72,11 +70,9 @@ public class TitleMenu : MonoBehaviour
 		Bind(continueButton, OnContinue);
 		Bind(newGameButton, OnNewGame);
 		Bind(settingsButton, OnSettings);
-		Bind(creditsButton, OnCredits);
 		Bind(quitButton, OnQuit);
 
 		HidePanel(settingsPanel);
-		HidePanel(creditsPanel);
 		HidePanel(confirmDialog);
 
 		SaveSummary summary = ReadSave();
@@ -176,7 +172,6 @@ public class TitleMenu : MonoBehaviour
 	{
 		if (confirmDialog != null && confirmDialog.IsOpen) return confirmDialog;
 		if (settingsPanel != null && settingsPanel.IsOpen) return settingsPanel;
-		if (creditsPanel != null && creditsPanel.IsOpen) return creditsPanel;
 		return null;
 	}
 
@@ -345,14 +340,6 @@ public class TitleMenu : MonoBehaviour
 		}
 	}
 
-	private void OnCredits()
-	{
-		if (!_busy && creditsPanel != null)
-		{
-			OpenPanel(() => creditsPanel.Open(() => SelectMenu(creditsButton)));
-		}
-	}
-
 	private void OnQuit()
 	{
 		if (_busy)
@@ -397,7 +384,6 @@ public class TitleMenu : MonoBehaviour
 		return (continueButton != null && target == continueButton.gameObject)
 			|| (newGameButton != null && target == newGameButton.gameObject)
 			|| (settingsButton != null && target == settingsButton.gameObject)
-			|| (creditsButton != null && target == creditsButton.gameObject)
 			|| (quitButton != null && target == quitButton.gameObject);
 	}
 
@@ -405,7 +391,7 @@ public class TitleMenu : MonoBehaviour
 	private void BuildMenuNavigation()
 	{
 		System.Collections.Generic.List<Selectable> items = new System.Collections.Generic.List<Selectable>();
-		foreach (Button button in new[] { continueButton, newGameButton, settingsButton, creditsButton, quitButton })
+		foreach (Button button in new[] { continueButton, newGameButton, settingsButton, quitButton })
 		{
 			if (button != null && button.IsInteractable())
 			{
