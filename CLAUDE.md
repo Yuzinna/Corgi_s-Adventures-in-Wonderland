@@ -64,7 +64,7 @@ Corgi's Adventures in Wonderland 작업 규칙. 세션 시작 때 자동으로 �
 - 씬 이름은 `{지역}_{종류}{번호}`다. 예: `Meadow_P03`(퍼즐 방), `Cave_C02`(통로 방), `Hub_Village`.
   **씬 이름은 프로젝트 전체에서 중복 금지**다. `LoadScene`과 `RoomExit.targetScene`이 이름으로 찾는다.
 - 기존 맵은 원본을 옮기지 않는다. **복제(Ctrl+D) 후 새 폴더로 옮기고 이름을 바꾼다.**
-  원본(`Last/` 등)은 탐험형 M7 정리 전까지 수정하지 않는다. 그래야 기존 스테이지 버전이 계속 플레이 가능하다.
+  원본(`Last/` 등)은 탐험형 M7 정리 전까지 수정하지 않는다. 그래야 기존 스테이지 버전이 계속 플레이 가능하다(다만 빌드 목록에서는 뺐다).
   복제할 때마다 설계서의 "새 방 ↔ 원본 맵" 표에 기록한다.
 - 스크립트는 `Assets/01_Scripts/`에 둔다. 단 `Assets/04_Prefabs/Prefabs/` 아래에도 스크립트가 있다
   (`ClearDoor`, `SavePointLogic`, `NPCGuideLogic`, `DoorKey`, 함정류). 수정 전에 양쪽을 모두 확인한다.
@@ -91,7 +91,7 @@ M7에서 삭제할 것들이다. **새로 늘리지 않는다.**
   커밋 메시지는 기존처럼 영어를 쓴다.
 - 스크립트를 만들거나 고친 뒤에는 컴파일 에러를 확인한다(UnityMCP `read_console`). 확인 전에는 새 컴포넌트를 쓰지 않는다.
   단 워크트리의 변경은 main을 열어 둔 Unity 에디터가 컴파일하지 않는다. 워크트리를 에디터로 열거나 병합한 뒤 확인한다.
-- 방이나 문을 만들고 고친 뒤에는 메뉴 `Tools/Corgi/Validate Current Room`(World 씬 전체는 `Validate All Rooms`)으로 `RoomExit`가 가리키는 씬과 입구, 입구 ID 중복, 빌드 설정 등록을 확인한다(`progress.md` 3-24장).
+- 방이나 문을 만들고 고친 뒤에는 메뉴 `Tools/Corgi/Validate Current Room`(World 씬 전체는 `Validate All Rooms`)으로 `RoomExit`가 가리키는 씬과 입구, 입구 ID 중복, 빌드 설정 등록을 확인한다(`progress.md` 3-24장). 빌드 목록에는 게임에 쓰는 방만 있다: 새 방은 넣고, 시험 씬과 쓰지 않는 방의 "빌드 설정에 없다" 경고는 그래서 나온다(3-98장).
 - 일부 `.cs`가 CP949라 한글 주석이 깨져 보인다. 수정할 때 인코딩을 확인하고, 새 파일은 UTF-8로 쓴다.
 - 입력은 InputAction 기준이다. 레거시 `Input.GetKeyDown`과 `Keyboard.current` 직접 폴링은 새로 늘리지 않는다.
 - 각 마일스톤(M1~M7)은 **플레이해서 확인 가능한 상태**로 끝낸다.
