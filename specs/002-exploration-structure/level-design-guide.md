@@ -95,7 +95,7 @@ GetAbilityEvent    ← StoryEvent (Trigger=Interact, Once=Persistent) + 트리�
 
 - **`Trigger`**: `Interact`(E, 이때만 `Interactable` 레이어), `Enter`(들어오면), `FlagOn`(조건이 맞게 되는 순간), `RoomStart`(방 시작), `Manual`(`Play()` 호출). `Interact`가 아니면 `Interactable`에 두지 않는다(E가 다른 대상을 가린다).
 - **단계**: `DialogueStep`, `ToastStep`, `SetFlagStep`, `GrantAbilityStep`, `WaitStep`, `ActivateStep`(켜기/끄기), `UnityEventStep`(탈출구). 새 단계는 `StoryStep`을 상속해 만든다.
-- **연출 단계**(허브의 색과 엔딩, progress.md 3-84장): `CameraFocusStep`(대상을 잠깐 보여 주고 돌아옴), `ConversationStep`(여러 사람이 차례로 말하는 대화. 차례마다 이름표, 말하는 사람(`who`), 대사를 넣고 카메라가 그 사람들을 비춘다), `ColorGlowRevealStep`(`FlagColorGlow` 원이 커지며 나타나고 그 플래그를 켬. 원은 플래그가 켜져 있으면 다음부터 처음부터 보인다), `ColorWaveStep`(색의 파동이 방 전체로 퍼지고 다 퍼지면 플래그), `ScreenFadeOutStep`(화면이 흐려지며 검게 덮임), `CreditsStep`(검은 화면 위 크레딧 → 끝 → 메인 메뉴. 줄 앞 `## `은 큰 제목, `# `은 노란 소제목).
+- **연출 단계**(허브의 색과 엔딩, progress.md 3-84장): `CameraFocusStep`(대상을 잠깐 보여 주고 돌아옴), `ConversationStep`(여러 사람이 차례로 말하는 대화. 차례마다 이름표, 말하는 사람(`who`), 대사를 넣고 카메라가 그 사람들을 비춘다), `ColorGlowRevealStep`(`FlagColorGlow` 원이 커지며 나타나고 그 플래그를 켬. 원은 플래그가 켜져 있으면 다음부터 처음부터 보인다), `ColorWaveStep`(색의 파동이 방 전체로 퍼지고 다 퍼지면 플래그), `ScreenFadeOutStep`(화면이 흐려지며 검게 덮임), `LoadSceneStep`(덮인 화면에서 다른 씬을 로딩 화면 없이 바로 불러옴. 허브 꼭대기 문이 이것으로 엔딩 컷씬 `Menu_Epilogue`로 간다, progress.md 3-95장).
 - **`Once = Persistent`**: **끝까지 실행했을 때만** 영구 기록한다. 도중에 끊기면 처음부터 다시 하므로 단계의 플래그 켜기는 여러 번 돼도 안전해야 한다. **씬 이름을 바꾸면 기록이 풀린다.**
 - 이동 잠금, 이중 시작 방지, 단계 예외 처리는 `StoryEvent`가 해 주니 이벤트마다 짜지 않는다.
 
