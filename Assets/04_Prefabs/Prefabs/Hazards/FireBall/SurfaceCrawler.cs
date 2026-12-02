@@ -695,6 +695,7 @@ public class SurfaceCrawler : MonoBehaviour
 			{
 				_activeSwitches.Add(activatable); // 플래그 ON (리스트에 추가)
 
+				DeviceFocus.NoteFireActivation(); // 바로 뒤의 받이, 발판 변화는 불꽃이 한 일이라 카메라로 보여 주지 않는다(progress.md 3-94장).
 				activatable.ActivateByFire(); // 스위치 작동!
 				Debug.Log($"🔥 불꽃이 스위치({collision.name})를 작동시켰습니다!");
 			}

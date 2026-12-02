@@ -138,7 +138,8 @@ public class PlayerColorBloom : MonoBehaviour
 
 		ColorBloomTuning tuning = Tuning;
 		_gauge.SetDrainSeconds(tuning.drainSeconds);
-		_gauge.Tick(Time.deltaTime);
+		// 카메라 연출이 코기를 붙잡아 둔 동안(레버, 발판, 받이가 대상을 보여 줄 때)은 게이지가 줄지 않는다(progress.md 3-94장).
+		_gauge.Tick(CameraFocusShot.IsHoldingPlayer ? 0f : Time.deltaTime);
 		UpdateRadius(Time.deltaTime, tuning);
 		SetSlimeGlow(Mathf.Lerp(tuning.minGlowScale, 1f, Gauge01));
 	}

@@ -13,6 +13,8 @@ using UnityEngine.Events;
 /// - <see cref="invertSignal"/>: 빔이 닿으면 대상을 끈다(전기벽, 톱날, 쿵쿵이를 멈춘다).
 ///
 /// 루트는 1칸 단단한 블록(Ground)이라 벽, 바닥, 천장에 붙여 놓는다. 빔은 어느 면에 닿아도 된다.
+/// 카메라 연출(<see cref="focus"/>, progress.md 3-94장): 레버처럼 켜지거나 꺼지면 카메라가 대상으로 가서 그 모습을 보여 준다(기본은 이 방에서 처음 한 번).
+/// 처음부터 빛이 닿아 있던 받이, 불꽃이 거울이나 레버를 쳐서 오가는 박자 받이는 보여 주지 않는다. 자세한 규칙은 <see cref="DeviceFocus"/>.
 /// 그림은 Tools/sprite_gen/make_light_beam.py, 프리팹은 메뉴 Corgi/Setup Light Beam Devices.
 /// </summary>
 public class LaserReceiver : MonoBehaviour, ILaserTarget, IRememberedDevice
@@ -42,6 +44,10 @@ public class LaserReceiver : MonoBehaviour, ILaserTarget, IRememberedDevice
 	[Header("이벤트")]
 	[Tooltip("켜지거나 꺼질 때 호출된다(연출 연결용). 인자는 켜짐 여부.")]
 	[SerializeField] private UnityEvent<bool> onStateChanged = new UnityEvent<bool>();
+
+	[Header("카메라 연출")]
+	[Tooltip("켜지거나 꺼지면 카메라가 연결된 대상으로 가서 그 모습을 보여 주고 돌아온다(레버와 같은 연출).")]
+	[SerializeField] private DeviceFocus focus = new DeviceFocus();
 
 	private int _beams;
 	private bool _lit;
@@ -86,6 +92,7 @@ public class LaserReceiver : MonoBehaviour, ILaserTarget, IRememberedDevice
 	{
 		// 대상의 Awake가 모두 끝난 뒤 시작 신호를 보낸다.
 		SendSignal();
+		focus.OnRoomStart();
 	}
 
 	/// <inheritdoc/>
@@ -126,10 +133,15 @@ public class LaserReceiver : MonoBehaviour, ILaserTarget, IRememberedDevice
 		}
 
 		_lit = lit;
-		SendSignal();
 		ApplyVisual();
 		PlaySfx(lit ? onSfx : offSfx);
 		onStateChanged.Invoke(lit);
+
+		// 카메라가 대상으로 가는 중이면 도착할 때 지금 상태를 보낸다. 연출을 시작하지 않았으면 바로 보낸다.
+		if (!focus.IsFocusing && !focus.TryBegin(this, targets, SendSignal))
+		{
+			SendSignal();
+		}
 	}
 
 	private void SendSignal()

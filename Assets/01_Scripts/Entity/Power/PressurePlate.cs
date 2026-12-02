@@ -14,6 +14,8 @@ using UnityEngine.Events;
 /// 판 위 얇은 영역(<see cref="pressAreaSize"/>)에 "Cube" 태그(상자)나 "Player" 태그(코기)의 단단한 콜라이더가 있으면 눌린다.
 /// 천장에 붙이려면 180도 돌린다(뒤집힌 상자와 코기가 누른다). 방 기억은 하지 않는다: 상자가 방에 들어올 때마다 처음 자리로 돌아오므로 발판도 떼어진 채 시작한다.
 /// 한 대상에 레버나 수정과 함께 연결하면 나중에 보낸 신호가 이기므로 한 대상에는 한 장치만 연결한다.
+/// 카메라 연출(<see cref="focus"/>, progress.md 3-94장): 레버처럼 눌리면 카메라가 대상으로 가서 꺼지거나 열리는 모습을 보여 준다(기본은 이 방에서 처음 한 번).
+/// 판 그림과 소리는 바로 바뀌고 대상의 신호만 카메라가 도착할 때 간다. 자세한 규칙은 <see cref="DeviceFocus"/>.
 /// 그림은 Tools/sprite_gen/make_pressure_plate.py, 프리팹은 메뉴 Corgi/Setup Pressure Plate.
 /// </summary>
 public class PressurePlate : MonoBehaviour
@@ -51,6 +53,10 @@ public class PressurePlate : MonoBehaviour
 	[Tooltip("눌리거나 떼어질 때 호출된다(소리, 연출 연결용). 인자는 눌림 여부.")]
 	[SerializeField] private UnityEvent<bool> onPressedChanged = new UnityEvent<bool>();
 
+	[Header("카메라 연출")]
+	[Tooltip("눌리면 카메라가 연결된 대상으로 가서 꺼지거나 열리는 모습을 보여 주고 돌아온다(레버와 같은 연출).")]
+	[SerializeField] private DeviceFocus focus = new DeviceFocus();
+
 	private readonly Collider2D[] _hits = new Collider2D[16];
 	private ContactFilter2D _filter;
 	private bool _pressed;
@@ -82,6 +88,7 @@ public class PressurePlate : MonoBehaviour
 
 		SendSignal();
 		ApplyVisual();
+		focus.OnRoomStart();
 	}
 
 	private void FixedUpdate()
@@ -99,10 +106,15 @@ public class PressurePlate : MonoBehaviour
 		}
 
 		_pressed = pressed;
-		SendSignal();
 		ApplyVisual();
 		PlaySfx(_pressed ? pressSfx : releaseSfx);
 		onPressedChanged.Invoke(_pressed);
+
+		// 카메라가 대상으로 가는 중이면 도착할 때 지금 상태를 보낸다. 연출을 시작하지 않았으면 바로 보낸다.
+		if (!focus.IsFocusing && !focus.TryBegin(this, targets, SendSignal))
+		{
+			SendSignal();
+		}
 	}
 
 	/// <summary>판 위 영역에 상자(또는 코기)의 단단한 콜라이더가 있는지.</summary>

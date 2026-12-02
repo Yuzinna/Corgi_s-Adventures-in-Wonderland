@@ -25,6 +25,7 @@ public interface ICameraFocusTarget
 /// 연출이 겹치지 않게 CameraFocusSequenceLock을 쓴다(구멍, 클리어 도어 연출과 같은 잠금). 도중에 방을 떠나 이 오브젝트가 지워져도
 /// OnDestroy가 잠금, 블렌드 설정을 되돌리고, 아직 부르지 않았으면 onArrived도 부른다(신호가 사라지지 않게).
 /// 시간은 게임 시간이라 일시정지 중에는 멈춘다. Time.timeScale은 건드리지 않는다.
+/// 코기를 붙잡아 두는 동안(<see cref="IsHoldingPlayer"/>)에는 색 번짐 게이지가 줄지 않는다(번짐 시간 안에 지나가야 하는 퍼즐에서 연출이 시간을 먹지 않게, progress.md 3-94장).
 /// </summary>
 [DisallowMultipleComponent]
 public sealed class CameraFocusShot : MonoBehaviour, IInteractable
@@ -60,6 +61,16 @@ public sealed class CameraFocusShot : MonoBehaviour, IInteractable
 
 	private static Sprite[] s_sparkleFrames;
 	private static Material s_sparkleMaterial;
+	private static int s_holdingPlayer;
+
+	/// <summary>코기를 붙잡아 둔(움직일 수 없게 한) 연출이 돌고 있다. 그동안 색 번짐 게이지는 줄지 않는다(<see cref="PlayerColorBloom"/>).</summary>
+	public static bool IsHoldingPlayer => s_holdingPlayer > 0;
+
+	[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+	private static void ResetStatics()
+	{
+		s_holdingPlayer = 0;
+	}
 
 	private object _owner;
 	private Bounds _focus;
@@ -74,6 +85,7 @@ public sealed class CameraFocusShot : MonoBehaviour, IInteractable
 	private bool _cleaned;
 	private bool _isPan;
 	private bool _holdUntilReleased;
+	private bool _holdsPlayer;
 	private Vector3 _panFrom;
 	private Transform _panTarget;
 	private float _panSeconds;
@@ -348,6 +360,8 @@ public sealed class CameraFocusShot : MonoBehaviour, IInteractable
 		{
 			_player.LockMovement(this);
 			_player.AddForcedInteractable(this);
+			_holdsPlayer = true;
+			s_holdingPlayer++;
 		}
 	}
 
@@ -449,6 +463,12 @@ public sealed class CameraFocusShot : MonoBehaviour, IInteractable
 		{
 			_player.UnlockMovement(this);
 			_player.RemoveForcedInteractable(this);
+		}
+
+		if (_holdsPlayer)
+		{
+			_holdsPlayer = false;
+			s_holdingPlayer = Mathf.Max(0, s_holdingPlayer - 1);
 		}
 
 		CameraFocusSequenceLock.Release(_owner);
