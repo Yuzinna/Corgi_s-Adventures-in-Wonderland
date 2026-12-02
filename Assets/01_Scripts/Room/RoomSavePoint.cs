@@ -63,6 +63,31 @@ public class RoomSavePoint : MonoBehaviour, IInteractable
 		}
 
 		bool refilled = bloom != null && bloom.TouchCheckpoint(entranceId, true);
+		bool saved = SaveHere();
+
+		string text = saved ? savedLine : failedLine;
+		if (refilled && !string.IsNullOrEmpty(refilledLine))
+		{
+			text += "\n" + string.Format(refilledLine, PlayerAbilities.DisplayName(AbilityIds.ColorBloom));
+		}
+
+		DialogueBox.Show(new[] { text }, null, player);
+	}
+
+	/// <summary>
+	/// 이 세이브 포인트에 저장한다(부활 위치, 이 방의 장치 상태, 디스크). 대화창과 색 번짐 채우기는 하지 않는다.
+	/// E로 저장할 때(<see cref="Interact"/>)와 엔딩 문의 <see cref="SaveGameStep"/>(progress.md 3-96장)이 쓴다. 디스크에 썼으면 true.
+	/// </summary>
+	public bool SaveHere()
+	{
+		if (_entrance == null || string.IsNullOrEmpty(_entrance.EntranceId))
+		{
+			return false;
+		}
+
+		string sceneName = gameObject.scene.name;
+		string entranceId = _entrance.EntranceId;
+		GameSession.SetLastEntrance(sceneName, entranceId);
 
 		// 이 방의 장치 상태도 함께 저장한다(이어하기로 이 방에서 시작하면 그대로 놓인다).
 		RoomDeviceMemory.Capture(gameObject.scene);
@@ -76,13 +101,7 @@ public class RoomSavePoint : MonoBehaviour, IInteractable
 			Debug.Log($"[RoomSavePoint] Saved at {sceneName}/{entranceId}");
 		}
 
-		string text = saved ? savedLine : failedLine;
-		if (refilled && !string.IsNullOrEmpty(refilledLine))
-		{
-			text += "\n" + string.Format(refilledLine, PlayerAbilities.DisplayName(AbilityIds.ColorBloom));
-		}
-
-		DialogueBox.Show(new[] { text }, null, player);
+		return saved;
 	}
 
 	private void OnDrawGizmos()

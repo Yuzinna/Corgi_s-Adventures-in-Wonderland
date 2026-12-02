@@ -16,7 +16,8 @@ using UnityEngine.SceneManagement;
 ///  - HubRoom/HubColor/DoorColor_{Meadow,Cave,PinkMountain}: FlagColorGlow + ColorGlow(꺼 둠).
 ///  - HubRoom/HubEvents/HubColor_Meadow, HubColor_Cave, HubColor_All, HubFarewell: StoryEvent(FlagOn)과 단계들. 앞 연출을 본 플래그를 조건으로 넣어 차례대로만 나온다.
 ///  - HubRoom/HubEvents/KeeperHint_Meadow, KeeperHint_Cave: 지역 색 연출 바로 뒤 불의 지기가 먼저 말을 걸어 다음 목적지를 알려 준다(3-92장, 메뉴 Add Keeper Hints로 따로 더할 수 있다).
-///  - Door_ToFinal: RoomExit를 지우고 StoryEvent(Interact) + ScreenFadeOutStep, WaitStep, LoadSceneStep(Menu_Epilogue).
+///  - Door_ToFinal: RoomExit를 지우고 StoryEvent(Interact) + ScreenFadeOutStep, SaveGameStep(마을 화톳불 SavePoint_Village에 저장, 3-96장), WaitStep, LoadSceneStep(Menu_Epilogue).
+///    이미 있는 엔딩 문에 SaveGameStep만 없으면 그것만 더한다.
 ///  - 주민 넷(곰돌이, 손전등, 분홍 담요, 불의 지기)의 NpcDialogue 맨 앞에 "작별 뒤" 대사.
 /// 이미 있는 것은 건너뛴다(다시 실행해도 겹치지 않는다). 만든 뒤 씬을 저장한다. 대사와 시간은 만든 오브젝트의 인스펙터에서 고친다.
 /// </summary>
@@ -25,6 +26,7 @@ public static class HubEndingSetup
 	private const string Tag = "[HubEndingSetup] ";
 	private const string HubSceneName = "Hub_Village";
 	private const string FarewellLabel = "작별 뒤";
+	private const string VillageSavePointPath = "SavePoints/SavePoint_Village";
 
 	[MenuItem("Tools/Corgi/Events/Add Hub Color And Ending")]
 	public static void AddAll()
@@ -78,7 +80,8 @@ public static class HubEndingSetup
 		BuildFarewellEvent(events, keeper, bear, flashlight, blanket, finalDoor);
 
 		// 3) 엔딩 문
-		BuildEndingDoor(finalDoor);
+		Transform villageSave = hubRoom.Find(VillageSavePointPath);
+		BuildEndingDoor(finalDoor, villageSave != null ? villageSave.GetComponent<RoomSavePoint>() : null);
 
 		// 4) 주민의 작별 뒤 대사
 		AddFarewellStage(bear, new[] { "이제 가는 거지? …괜찮아.", "푹신한 곰 인형은 언제나 네 편이야." });
@@ -360,11 +363,16 @@ public static class HubEndingSetup
 		SetString(AddStep<SetFlagStep>(evt, "6_SetFlag"), "flagId", FlagIds.HubFarewellDone);
 	}
 
-	private static void BuildEndingDoor(Transform door)
+	private static void BuildEndingDoor(Transform door, RoomSavePoint savePoint)
 	{
+		if (savePoint == null)
+		{
+			Debug.LogWarning(Tag + $"허브의 마을 화톳불 세이브 포인트(HubRoom/{VillageSavePointPath})를 찾지 못했습니다. 엔딩 문의 저장 단계(2_Save)에 세이브 포인트를 직접 넣으세요.");
+		}
+
 		if (door.GetComponent<StoryEvent>() != null)
 		{
-			Debug.Log(Tag + "Door_ToFinal에 이미 StoryEvent가 있습니다. 엔딩 문은 건너뜁니다.");
+			EnsureEndingSave(door, savePoint);
 			return;
 		}
 
@@ -390,10 +398,46 @@ public static class HubEndingSetup
 		SetFloat(fade, "seconds", 3.5f);
 		SetFloat(fade, "blur", 4.5f);
 
-		SetFloat(AddStep<WaitStep>(steps.transform, "2_Wait"), "seconds", 1.2f);
+		// 화면이 덮인 뒤 저장한다: 엔딩 뒤 메인 메뉴의 배경이 이 세이브(허브에 색이 돌아옴)를 읽어 화면 전체 컬러가 된다.
+		SetObject(AddStep<SaveGameStep>(steps.transform, "2_Save"), "savePoint", savePoint);
+
+		SetFloat(AddStep<WaitStep>(steps.transform, "3_Wait"), "seconds", 1.2f);
 
 		// 엔딩 컷씬(EpilogueDirector)이 곡과 마지막 글("Thank you for Playing!")을 맡는다.
-		SetString(AddStep<LoadSceneStep>(steps.transform, "3_Epilogue"), "sceneName", EpilogueSetup.SceneName);
+		SetString(AddStep<LoadSceneStep>(steps.transform, "4_Epilogue"), "sceneName", EpilogueSetup.SceneName);
+	}
+
+	/// <summary>이미 조립한 엔딩 문(3-84장)에 저장 단계(3-96장)가 없으면 화면을 덮는 단계 바로 뒤에 더한다. 뒤 단계의 기본 이름 번호도 하나씩 민다.</summary>
+	private static void EnsureEndingSave(Transform door, RoomSavePoint savePoint)
+	{
+		Transform steps = door.Find("EndingSteps");
+		if (steps == null || steps.GetComponentInChildren<SaveGameStep>(true) != null)
+		{
+			Debug.Log(Tag + "Door_ToFinal에 이미 엔딩 단계가 있습니다. 엔딩 문은 건너뜁니다.");
+			return;
+		}
+
+		ScreenFadeOutStep fade = steps.GetComponentInChildren<ScreenFadeOutStep>(true);
+		int index = fade != null ? fade.transform.GetSiblingIndex() + 1 : 0;
+
+		SaveGameStep save = AddStep<SaveGameStep>(steps, "2_Save");
+		Undo.RegisterCreatedObjectUndo(save.gameObject, "Add Ending Save");
+		save.transform.SetSiblingIndex(index);
+		SetObject(save, "savePoint", savePoint);
+
+		RenameStep(steps, "2_Wait", "3_Wait");
+		RenameStep(steps, "3_Epilogue", "4_Epilogue");
+		Debug.Log(Tag + "Door_ToFinal 엔딩 단계에 저장(2_Save, 마을 화톳불)을 더했습니다.");
+	}
+
+	private static void RenameStep(Transform steps, string from, string to)
+	{
+		Transform step = steps.Find(from);
+		if (step != null)
+		{
+			Undo.RecordObject(step.gameObject, "Rename Ending Step");
+			step.gameObject.name = to;
+		}
 	}
 
 	// ------------------------------------------------------------------ 주민 대사
