@@ -15,22 +15,27 @@ using UnityEngine.UI;
 /// 그림 한 칸 = 캔버스 4단위(메인 메뉴와 같다). UI 도우미는 <see cref="TitleMenuSetup"/>의 것을 쓴다.
 /// 만든 뒤 메인 메뉴(Menu_Title)의 처음부터가 이 씬으로 가게 한다(TitleMenu.newGameScene이 옛 Synopsis일 때만 바꾼다).
 /// 다시 만들면 손으로 고친 배치와 글은 사라진다(글은 PrologueDirector의 기본값으로 돌아간다).
+/// 엔딩 컷씬(<see cref="EpilogueSetup"/>)이 같은 캔버스, 원더랜드, 글 띠, 코기 방 도우미(internal)를 쓴다.
 /// </summary>
 public static class PrologueSetup
 {
 	public const string ScenePath = "Assets/00_Scenes/World/MainMenu/Menu_Prologue.unity";
 	public const string SceneName = "Menu_Prologue";
 
-	private const string ArtDir = "Assets/02_Resources/Sprites/UI/Prologue";
+	internal const string ArtDir = "Assets/02_Resources/Sprites/UI/Prologue";
 	private const string RiftDir = "Assets/02_Resources/Sprites/Props/RiftProps";
 	private const string VillagerDir = "Assets/02_Resources/Sprites/Characters/Villagers";
-	private const string JumpSheetPath = "Assets/ThirdParty/Corgi/Retro/Retro/Sprites/RetroCorgi/RetroCorgiJump.png";
+	internal const string JumpSheetPath = "Assets/ThirdParty/Corgi/Retro/Retro/Sprites/RetroCorgi/RetroCorgiJump.png";
 	private const string PeacefulBgmPath = "Assets/02_Resources/Audio/Background/Synopsis/peacefulBGM.ogg";
 	private const string RiftBgmPath = "Assets/02_Resources/Audio/Background/Synopsis/acuteBGM.ogg";
 	private const string OldNewGameScene = "Synopsis";
 
 	private const float Px = TitleMenuSetup.ArtPixel;
 	private static readonly Vector3 LampCentre = new Vector3(356f, 141f);
+
+	/// <summary>원더랜드 그림을 민 양(그림 칸): 프롤로그는 왼쪽 끝(+80)에서 훑기 시작한다. 메인 메뉴와 같은 구도는 -30.</summary>
+	internal const float DreamPanStart = 80f;
+	internal const float DreamPanTitle = -30f;
 
 	private static TMP_FontAsset _font;
 
@@ -55,11 +60,36 @@ public static class PrologueSetup
 	/// <summary>씬을 새로 만들어 저장한다. 열려 있던 씬은 닫힌다.</summary>
 	public static void Build()
 	{
-		ImportArt();
+		ImportArt(ArtDir);
 		Material reveal = TitleMenuSetup.EnsureMaterial();
-		_font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(TitleMenuSetup.FontPath);
+		Scene scene = NewStorybookScene(ScenePath, "PrologueCanvas", out RectTransform canvasRect, out InputSystemUIInputModule module);
+		PrologueDirector director = canvasRect.gameObject.AddComponent<PrologueDirector>();
+		SerializedObject so = new SerializedObject(director);
 
-		Directory.CreateDirectory(Path.GetDirectoryName(ScenePath));
+		RectTransform scenes = TitleMenuSetup.Stretch(TitleMenuSetup.NewRect("Scenes", canvasRect));
+		BuildRoom(scenes, so);
+		DreamParts dream = BuildDream(scenes, reveal, so, DreamPanStart);
+		TitleMenuSetup.SetRef(so, "slimeHome", dream.SlimeHome);
+
+		BuildScreens(canvasRect, so, module);
+		TitleMenuSetup.SetRef(so, "peacefulBgm", AssetDatabase.LoadAssetAtPath<AudioClip>(PeacefulBgmPath));
+		TitleMenuSetup.SetRef(so, "riftBgm", AssetDatabase.LoadAssetAtPath<AudioClip>(RiftBgmPath));
+		so.ApplyModifiedPropertiesWithoutUndo();
+
+		EditorSceneManager.SaveScene(scene, ScenePath);
+		AddToBuildSettingsAfter(ScenePath, TitleMenuSetup.ScenePath);
+		Debug.Log("[PrologueSetup] Built " + ScenePath + ".");
+	}
+
+	// --- 그림책 씬 공통 -------------------------------------------------------------------------------------------------------------
+
+	/// <summary>
+	/// 새 씬(열려 있던 씬은 닫힌다)에 Init, 검은 배경 카메라, 이벤트 시스템, 1920 x 1080 오버레이 캔버스를 만든다. 감독 컴포넌트는 부르는 쪽이 캔버스에 붙인다.
+	/// </summary>
+	internal static Scene NewStorybookScene(string scenePath, string canvasName, out RectTransform canvasRect, out InputSystemUIInputModule module)
+	{
+		_font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(TitleMenuSetup.FontPath);
+		Directory.CreateDirectory(Path.GetDirectoryName(scenePath));
 		Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
 		GameObject init = AssetDatabase.LoadAssetAtPath<GameObject>(TitleMenuSetup.InitPrefabPath);
@@ -70,9 +100,9 @@ public static class PrologueSetup
 
 		TitleMenuSetup.CreateCamera();
 		Camera.main.backgroundColor = Color.black;
-		InputSystemUIInputModule module = TitleMenuSetup.CreateEventSystem();
+		module = TitleMenuSetup.CreateEventSystem();
 
-		GameObject canvasObject = new GameObject("PrologueCanvas", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
+		GameObject canvasObject = new GameObject(canvasName, typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
 		canvasObject.layer = 5;
 		Canvas canvas = canvasObject.GetComponent<Canvas>();
 		canvas.renderMode = RenderMode.ScreenSpaceOverlay;
@@ -81,14 +111,13 @@ public static class PrologueSetup
 		scaler.referenceResolution = new Vector2(1920f, 1080f);
 		scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
 		scaler.matchWidthOrHeight = 1f;
-		RectTransform canvasRect = (RectTransform)canvasObject.transform;
-		PrologueDirector director = canvasObject.AddComponent<PrologueDirector>();
-		SerializedObject so = new SerializedObject(director);
+		canvasRect = (RectTransform)canvasObject.transform;
+		return scene;
+	}
 
-		RectTransform scenes = TitleMenuSetup.Stretch(TitleMenuSetup.NewRect("Scenes", canvasRect));
-		BuildRoom(scenes, so);
-		BuildDream(scenes, reveal, so);
-
+	/// <summary>장면 위의 빛, 검은 막, 글 띠, 조작 안내, 건너뛰기 막대(StorybookDirector의 칸).</summary>
+	internal static void BuildScreens(RectTransform canvasRect, SerializedObject so, InputSystemUIInputModule module)
+	{
 		Image flash = FullScreen("Flash", canvasRect, new Color(0.78f, 0.92f, 1f, 0f));
 		Image blackout = FullScreen("Blackout", canvasRect, Color.black);
 		BuildNarration(canvasRect, so);
@@ -96,50 +125,15 @@ public static class PrologueSetup
 		TitleMenuSetup.SetRef(so, "flash", flash);
 		TitleMenuSetup.SetRef(so, "blackout", blackout);
 		TitleMenuSetup.SetRef(so, "uiInputModule", module);
-		TitleMenuSetup.SetRef(so, "peacefulBgm", AssetDatabase.LoadAssetAtPath<AudioClip>(PeacefulBgmPath));
-		TitleMenuSetup.SetRef(so, "riftBgm", AssetDatabase.LoadAssetAtPath<AudioClip>(RiftBgmPath));
-		so.ApplyModifiedPropertiesWithoutUndo();
-
-		EditorSceneManager.SaveScene(scene, ScenePath);
-		AddToBuildSettingsAfterTitle(ScenePath);
-		Debug.Log("[PrologueSetup] Built " + ScenePath + ".");
 	}
 
 	// --- 1. 방 --------------------------------------------------------------------------------------------------------------------
 
 	private static void BuildRoom(RectTransform parent, SerializedObject so)
 	{
-		RectTransform root = TitleMenuSetup.Stretch(TitleMenuSetup.NewRect("RoomScene", parent));
-		RectTransform art = ArtRoot("Art", root, 0f);
-
-		Image room = TitleMenuSetup.NewImage("Room", art, LoadArt("prologue_room"), Vector2.zero, Vector2.zero);
-		TitleMenuSetup.Stretch(room.rectTransform);
-
-		RectTransform cast = TitleMenuSetup.NewRect("Characters", art);
-		TitleMenuSetup.Place(cast, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, art.sizeDelta);
-
-		// 장난감 친구들(그림 칸: 왼쪽 x, 아래 y). 스탠드에서 멀수록 어둡다.
-		Toy(cast, "Yarn", VillagerSprite("yarn"), 176f, 212f);
-		Toy(cast, "Bear", HubSprite("bear"), 212f, 209f);
-		Toy(cast, "Blanket", HubSprite("blanket"), 232f, 202f);
-		Toy(cast, "Crayon", VillagerSprite("crayon"), 456f, 96f);
-		Toy(cast, "Duck", VillagerSprite("duck"), 482f, 96f);
-		Toy(cast, "Robot", VillagerSprite("robot"), 478f, 164f);
-		Toy(cast, "Dino", VillagerSprite("dino"), 424f, 207f);
-		Toy(cast, "Flashlight", HubSprite("flashlight"), 376f, 205f);
-
-		// 게임 속 코기의 웅크린 그림에서 눈을 감기고 발을 넣은 것(make_prologue.py). 아래 두 줄은 침대 앞 테두리에 가린다.
-		Sprite[] sleep = { LoadArt("corgi_sleep_0"), LoadArt("corgi_sleep_1") };
-		Image corgi = Toy(cast, "CorgiAsleep", sleep[0], 257f, 205f);
-		corgi.gameObject.AddComponent<UISpriteAnimator>().Configure(sleep, 0.9f, 0f);
-
-		Image front = TitleMenuSetup.NewImage("BedFront", art, LoadArt("prologue_room_front"), Vector2.zero, Vector2.zero);
-		TitleMenuSetup.Stretch(front.rectTransform);
-
-		// 슬라임 공: 처음에는 장난감처럼 가만히, 빛나기 시작하면 움직인다(빛은 그 뒤).
-		Sprite[] slimeFrames = TitleMenuSetup.LoadFrames(TitleMenuSetup.SlimeDir, "slime_idle_", 6);
-		Image glow = TitleMenuSetup.NewImage("SlimeGlow", art, LoadArt("prologue_glow"), new Vector2(40f, 40f) * Px, Centre(300f, 211f, 16f, 16f));
-		Image slime = Toy(art, "SlimeBall", slimeFrames[0], 300f, 211f);
+		RoomParts room = BuildRoomBase(parent, LoadArt("prologue_room"), LoadArt("prologue_room_front"), RoomTint);
+		RectTransform art = room.Art;
+		Sprite[] slimeFrames = room.SlimeFrames;
 
 		RectTransform zOrigin = TitleMenuSetup.Point(art, "Z_Origin", 274f, 185f);
 		List<Image> zs = new List<Image>();
@@ -150,19 +144,71 @@ public static class PrologueSetup
 			zs.Add(z);
 		}
 
-		TitleMenuSetup.SetRef(so, "roomScene", root.gameObject);
-		TitleMenuSetup.SetRef(so, "roomSlime", slime);
-		TitleMenuSetup.SetRef(so, "roomSlimeGlow", glow);
+		TitleMenuSetup.SetRef(so, "roomScene", room.Root.gameObject);
+		TitleMenuSetup.SetRef(so, "roomSlime", room.Slime);
+		TitleMenuSetup.SetRef(so, "roomSlimeGlow", room.SlimeGlow);
 		TitleMenuSetup.SetArray(so, "slimeIdleFrames", slimeFrames.Cast<Object>().ToArray());
 		TitleMenuSetup.SetArray(so, "zLetters", zs.Cast<Object>().ToArray());
 		TitleMenuSetup.SetRef(so, "zOrigin", zOrigin);
 	}
 
-	private static Image Toy(RectTransform parent, string name, Sprite sprite, float left, float bottom)
+	/// <summary>코기 방 한 장면의 조각들(<see cref="BuildRoomBase"/>).</summary>
+	internal struct RoomParts
+	{
+		public RectTransform Root;
+		public RectTransform Art;
+		public Image Corgi;
+		public Image Slime;
+		public Image SlimeGlow;
+		public Sprite[] SlimeFrames;
+	}
+
+	/// <summary>
+	/// 코기 방(밤의 프롤로그와 아침의 엔딩이 같은 배치): 방 그림, 장난감 친구들, 잠든 코기, 침대 앞 테두리, 슬라임 공과 그 뒤의 빛.
+	/// 캐릭터는 tint(그림 칸의 가운데 x, y → 색)로 방의 빛에 맞춰 칠한다. 장면 칸(roomScene 등)은 부르는 쪽이 넣는다.
+	/// </summary>
+	internal static RoomParts BuildRoomBase(RectTransform parent, Sprite roomSprite, Sprite frontSprite, System.Func<float, float, Color> tint)
+	{
+		RectTransform root = TitleMenuSetup.Stretch(TitleMenuSetup.NewRect("RoomScene", parent));
+		RectTransform art = ArtRoot("Art", root, 0f);
+
+		Image room = TitleMenuSetup.NewImage("Room", art, roomSprite, Vector2.zero, Vector2.zero);
+		TitleMenuSetup.Stretch(room.rectTransform);
+
+		RectTransform cast = TitleMenuSetup.NewRect("Characters", art);
+		TitleMenuSetup.Place(cast, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, art.sizeDelta);
+
+		// 장난감 친구들(그림 칸: 왼쪽 x, 아래 y).
+		Toy(cast, "Yarn", VillagerSprite("yarn"), 176f, 212f, tint);
+		Toy(cast, "Bear", HubSprite("bear"), 212f, 209f, tint);
+		Toy(cast, "Blanket", HubSprite("blanket"), 232f, 202f, tint);
+		Toy(cast, "Crayon", VillagerSprite("crayon"), 456f, 96f, tint);
+		Toy(cast, "Duck", VillagerSprite("duck"), 482f, 96f, tint);
+		Toy(cast, "Robot", VillagerSprite("robot"), 478f, 164f, tint);
+		Toy(cast, "Dino", VillagerSprite("dino"), 424f, 207f, tint);
+		Toy(cast, "Flashlight", HubSprite("flashlight"), 376f, 205f, tint);
+
+		// 게임 속 코기의 웅크린 그림에서 눈을 감기고 발을 넣은 것(make_prologue.py). 아래 두 줄은 침대 앞 테두리에 가린다.
+		Sprite[] sleep = { LoadArt("corgi_sleep_0"), LoadArt("corgi_sleep_1") };
+		Image corgi = Toy(cast, "CorgiAsleep", sleep[0], 257f, 205f, tint);
+		corgi.gameObject.AddComponent<UISpriteAnimator>().Configure(sleep, 0.9f, 0f);
+
+		Image front = TitleMenuSetup.NewImage("BedFront", art, frontSprite, Vector2.zero, Vector2.zero);
+		TitleMenuSetup.Stretch(front.rectTransform);
+
+		// 슬라임 공: 처음에는 장난감처럼 가만히(빛은 그 뒤).
+		Sprite[] slimeFrames = TitleMenuSetup.LoadFrames(TitleMenuSetup.SlimeDir, "slime_idle_", 6);
+		Image glow = TitleMenuSetup.NewImage("SlimeGlow", art, LoadArt("prologue_glow"), new Vector2(40f, 40f) * Px, Centre(300f, 211f, 16f, 16f));
+		Image slime = Toy(art, "SlimeBall", slimeFrames[0], 300f, 211f, tint);
+
+		return new RoomParts { Root = root, Art = art, Corgi = corgi, Slime = slime, SlimeGlow = glow, SlimeFrames = slimeFrames };
+	}
+
+	private static Image Toy(RectTransform parent, string name, Sprite sprite, float left, float bottom, System.Func<float, float, Color> tint)
 	{
 		Vector2 size = sprite != null ? new Vector2(sprite.rect.width, sprite.rect.height) : new Vector2(16f, 16f);
 		Image image = TitleMenuSetup.NewImage(name, parent, sprite, size * Px, Centre(left, bottom, size.x, size.y));
-		image.color = RoomTint(left + size.x * 0.5f, bottom - size.y * 0.5f);
+		image.color = tint(left + size.x * 0.5f, bottom - size.y * 0.5f);
 		return image;
 	}
 
@@ -179,10 +225,21 @@ public static class PrologueSetup
 
 	// --- 2~4. 꿈 ------------------------------------------------------------------------------------------------------------------
 
-	private static void BuildDream(RectTransform parent, Material reveal, SerializedObject so)
+	/// <summary>원더랜드 장면의 조각들(<see cref="BuildDream"/>).</summary>
+	internal struct DreamParts
+	{
+		public RectTransform Art;
+		public RectTransform SlimeHome;
+	}
+
+	/// <summary>
+	/// 원더랜드(메인 메뉴의 그림 층, 하늘의 틈 셋, 친구 열, 언덕 위 코기와 슬라임)를 만들고 StorybookDirector의 꿈 칸을 채운다.
+	/// panOffset은 그림을 민 양(그림 칸). 큰 나무 아래 마을 자리(P_SlimeHome)는 돌려준다(프롤로그의 슬라임이 날아가는 곳).
+	/// </summary>
+	internal static DreamParts BuildDream(RectTransform parent, Material reveal, SerializedObject so, float panOffset)
 	{
 		RectTransform root = TitleMenuSetup.Stretch(TitleMenuSetup.NewRect("DreamScene", parent));
-		RectTransform art = ArtRoot("Art", root, 80f);
+		RectTransform art = ArtRoot("Art", root, panOffset);
 
 		TitleMenuSetup.ArtLayer(art, "Sky", "title_sky", reveal);
 
@@ -261,7 +318,6 @@ public static class PrologueSetup
 		TitleMenuSetup.SetRef(so, "corgiJumpSprite", jump);
 		TitleMenuSetup.SetRef(so, "dreamSlime", slimeRoot);
 		TitleMenuSetup.SetRef(so, "dreamSlimeGlow", slimeGlow);
-		TitleMenuSetup.SetRef(so, "slimeHome", home);
 		TitleMenuSetup.SetArray(so, "friends", order.Select(entry => (Object)friends[entry.name]).ToArray());
 		SerializedProperty riftIndex = so.FindProperty("friendRift");
 		riftIndex.arraySize = order.Length;
@@ -271,6 +327,7 @@ public static class PrologueSetup
 		}
 
 		TitleMenuSetup.SetArray(so, "rifts", rifts.Cast<Object>().ToArray());
+		return new DreamParts { Art = art, SlimeHome = home };
 	}
 
 	private static RectTransform Villager(RectTransform parent, string id, float left, float bottom)
@@ -335,7 +392,7 @@ public static class PrologueSetup
 		TitleMenuSetup.SetRef(so, "skipBar", bar.rectTransform);
 	}
 
-	private static void ApplyFont(TMP_Text text)
+	internal static void ApplyFont(TMP_Text text)
 	{
 		if (_font != null)
 		{
@@ -386,9 +443,10 @@ public static class PrologueSetup
 
 	// --- 도우미 -------------------------------------------------------------------------------------------------------------------
 
-	private static void ImportArt()
+	/// <summary>폴더의 PNG를 UI 스프라이트(한 칸 = 캔버스 4단위, 점 필터, 압축 없음)로 가져온다.</summary>
+	internal static void ImportArt(string directory)
 	{
-		foreach (string path in Directory.GetFiles(ArtDir, "*.png"))
+		foreach (string path in Directory.GetFiles(directory, "*.png"))
 		{
 			string assetPath = path.Replace('\\', '/');
 			TextureImporter importer = AssetImporter.GetAtPath(assetPath) as TextureImporter;
@@ -422,7 +480,7 @@ public static class PrologueSetup
 		return art;
 	}
 
-	private static Image FullScreen(string name, RectTransform parent, Color color)
+	internal static Image FullScreen(string name, RectTransform parent, Color color)
 	{
 		Image image = TitleMenuSetup.NewImage(name, parent, null, Vector2.zero, Vector2.zero);
 		TitleMenuSetup.Stretch(image.rectTransform);
@@ -431,12 +489,12 @@ public static class PrologueSetup
 	}
 
 	/// <summary>그림 칸의 왼쪽 x, 아래 y와 크기로 스프라이트 가운데의 캔버스 위치.</summary>
-	private static Vector2 Centre(float left, float bottom, float width, float height)
+	internal static Vector2 Centre(float left, float bottom, float width, float height)
 	{
 		return TitleMenuSetup.Art(left + width * 0.5f, bottom - height * 0.5f);
 	}
 
-	private static Sprite LoadArt(string name)
+	internal static Sprite LoadArt(string name)
 	{
 		return AssetDatabase.LoadAssetAtPath<Sprite>(ArtDir + "/" + name + ".png");
 	}
@@ -451,7 +509,8 @@ public static class PrologueSetup
 		return AssetDatabase.LoadAssetAtPath<Sprite>(VillagerDir + "/villager_" + id + "_0.png");
 	}
 
-	private static void AddToBuildSettingsAfterTitle(string path)
+	/// <summary>빌드 설정에 path가 없으면 after 바로 뒤(없으면 끝)에 넣는다.</summary>
+	internal static void AddToBuildSettingsAfter(string path, string after)
 	{
 		List<EditorBuildSettingsScene> scenes = EditorBuildSettings.scenes.ToList();
 		if (scenes.Any(s => s.path == path))
@@ -459,8 +518,8 @@ public static class PrologueSetup
 			return;
 		}
 
-		int title = scenes.FindIndex(s => s.path == TitleMenuSetup.ScenePath);
-		scenes.Insert(title >= 0 ? title + 1 : scenes.Count, new EditorBuildSettingsScene(path, true));
+		int index = scenes.FindIndex(s => s.path == after);
+		scenes.Insert(index >= 0 ? index + 1 : scenes.Count, new EditorBuildSettingsScene(path, true));
 		EditorBuildSettings.scenes = scenes.ToArray();
 	}
 }

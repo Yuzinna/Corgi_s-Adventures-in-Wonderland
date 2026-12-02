@@ -10835,7 +10835,7 @@ GameObject:
   - component: {fileID: 1796334398}
   - component: {fileID: 1796334399}
   m_Layer: 0
-  m_Name: 3_Credits
+  m_Name: 3_Epilogue
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -10865,18 +10865,10 @@ MonoBehaviour:
   m_GameObject: {fileID: 1796334397}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: ac7cb6af206e3f845a9799c112f6ae7b, type: 3}
+  m_Script: {fileID: 11500000, guid: 291fa78630134d1a8f4724d60b1f02c2, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::CreditsStep
-  credits: 
-  fontSize: 46
-  scrollSpeed: 75
-  endText: "\uB05D"
-  endFadeSeconds: 1.5
-  endHoldSeconds: 4
-  bgm: {fileID: 8300000, guid: edf841dba08c4094ca341f5b354b985c, type: 3}
-  bgmVolume: 0.8
-  nextScene: Menu_Title
+  m_EditorClassIdentifier: Assembly-CSharp::LoadSceneStep
+  sceneName: Menu_Epilogue
 --- !u!1001 &1798362187
 PrefabInstance:
   m_ObjectHideFlags: 0

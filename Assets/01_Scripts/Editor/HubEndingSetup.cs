@@ -10,21 +10,20 @@ using UnityEngine.SceneManagement;
 ///  1) 초원·동굴을 되찾고 허브에 오면 그 지역 문(초원 = 왼쪽 Door_ToChapter1, 동굴 = 아래층 가운데 Door_ToMeadowStart2) 둘레에 색이 돌아온다(그대로 남음).
 ///  2) 분홍 산맥까지 되찾으면 오른쪽 Door_ToChapter3 둘레에 색이 돌아온 뒤, 그 문에서 색의 파동이 허브 전체로 퍼져 허브가 영구 컬러가 된다.
 ///  3) 이어서 카메라가 마을을 비추고 주민들과 마지막 인사(대화창) → 꼭대기 문을 보여 준다.
-///  4) 꼭대기 Door_ToFinal은 최종 지역(Final_C01) 대신 엔딩: 화면이 흐려지며 검어지고 → 엔딩 크레딧 → "끝" → 메인 메뉴.
+///  4) 꼭대기 Door_ToFinal은 최종 지역(Final_C01) 대신 엔딩: 화면이 흐려지며 검어지고 → 엔딩 컷씬(Menu_Epilogue, 3-95장. 끝에 "Thank you for Playing!") → 메인 메뉴.
 ///
 /// 만드는 것
 ///  - HubRoom/HubColor/DoorColor_{Meadow,Cave,PinkMountain}: FlagColorGlow + ColorGlow(꺼 둠).
 ///  - HubRoom/HubEvents/HubColor_Meadow, HubColor_Cave, HubColor_All, HubFarewell: StoryEvent(FlagOn)과 단계들. 앞 연출을 본 플래그를 조건으로 넣어 차례대로만 나온다.
 ///  - HubRoom/HubEvents/KeeperHint_Meadow, KeeperHint_Cave: 지역 색 연출 바로 뒤 불의 지기가 먼저 말을 걸어 다음 목적지를 알려 준다(3-92장, 메뉴 Add Keeper Hints로 따로 더할 수 있다).
-///  - Door_ToFinal: RoomExit를 지우고 StoryEvent(Interact) + ScreenFadeOutStep, WaitStep, CreditsStep.
+///  - Door_ToFinal: RoomExit를 지우고 StoryEvent(Interact) + ScreenFadeOutStep, WaitStep, LoadSceneStep(Menu_Epilogue).
 ///  - 주민 넷(곰돌이, 손전등, 분홍 담요, 불의 지기)의 NpcDialogue 맨 앞에 "작별 뒤" 대사.
-/// 이미 있는 것은 건너뛴다(다시 실행해도 겹치지 않는다). 만든 뒤 씬을 저장한다. 대사, 시간, 크레딧은 만든 오브젝트의 인스펙터에서 고친다.
+/// 이미 있는 것은 건너뛴다(다시 실행해도 겹치지 않는다). 만든 뒤 씬을 저장한다. 대사와 시간은 만든 오브젝트의 인스펙터에서 고친다.
 /// </summary>
 public static class HubEndingSetup
 {
 	private const string Tag = "[HubEndingSetup] ";
 	private const string HubSceneName = "Hub_Village";
-	private const string EndingBgmPath = "Assets/02_Resources/Audio/Background/Ending/Ending 1.mp3";
 	private const string FarewellLabel = "작별 뒤";
 
 	[MenuItem("Tools/Corgi/Events/Add Hub Color And Ending")]
@@ -393,16 +392,8 @@ public static class HubEndingSetup
 
 		SetFloat(AddStep<WaitStep>(steps.transform, "2_Wait"), "seconds", 1.2f);
 
-		CreditsStep credits = AddStep<CreditsStep>(steps.transform, "3_Credits");
-		AudioClip bgm = AssetDatabase.LoadAssetAtPath<AudioClip>(EndingBgmPath);
-		if (bgm != null)
-		{
-			SetObject(credits, "bgm", bgm);
-		}
-		else
-		{
-			Debug.LogWarning(Tag + $"엔딩 BGM이 없습니다: {EndingBgmPath}. 크레딧 단계의 BGM 칸을 직접 채우세요.");
-		}
+		// 엔딩 컷씬(EpilogueDirector)이 곡과 마지막 글("Thank you for Playing!")을 맡는다.
+		SetString(AddStep<LoadSceneStep>(steps.transform, "3_Epilogue"), "sceneName", EpilogueSetup.SceneName);
 	}
 
 	// ------------------------------------------------------------------ 주민 대사

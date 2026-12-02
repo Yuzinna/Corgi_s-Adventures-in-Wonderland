@@ -3,7 +3,7 @@ using UnityEngine;
 
 /// <summary>
 /// 지금 화면이 점점 흐려지며 검게 덮인다(<see cref="ScreenCurtain"/>). 허브 꼭대기 문을 지나 엔딩으로 넘어갈 때처럼 장면을 끝낼 때 쓴다(progress.md 3-84장).
-/// 덮인 검은 화면은 씬이 바뀔 때까지 그대로다(보통 뒤에 CreditsStep). 덮여 있는 동안은 일시정지와 재시작을 받지 않는다.
+/// 덮인 검은 화면은 씬이 바뀔 때까지 그대로다(보통 뒤에 LoadSceneStep으로 엔딩 컷씬 Menu_Epilogue를 부른다). 덮여 있는 동안은 일시정지와 재시작을 받지 않는다.
 /// BGM 줄이기를 켜면 지금 곡도 같은 시간 동안 줄어들어 꺼진다.
 /// </summary>
 [AddComponentMenu("Corgi/Story/Screen Fade Out Step")]

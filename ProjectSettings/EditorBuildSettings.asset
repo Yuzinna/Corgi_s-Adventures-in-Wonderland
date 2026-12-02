@@ -12,6 +12,9 @@ EditorBuildSettings:
     path: Assets/00_Scenes/World/MainMenu/Menu_Prologue.unity
     guid: 0c370243938f2af4aacdcd4e7c240abd
   - enabled: 1
+    path: Assets/00_Scenes/World/MainMenu/Menu_Epilogue.unity
+    guid: b3c9af58ad961824e95415f2e27ee64f
+  - enabled: 1
     path: Assets/00_Scenes/MainMenu/MainMenu.unity
     guid: c6c42ab213ed30c47b4fd43206a8479e
   - enabled: 1
