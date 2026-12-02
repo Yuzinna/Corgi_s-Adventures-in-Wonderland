@@ -20,7 +20,7 @@ MonoBehaviour:
     collapseSeconds: 0.25
     collapseEase: 2
     gatherToSlime: 1
-    usesPerRoom: 3
+    usesPerRoom: 4
     drainSeconds: 5
     steadyRing: 0.3
     ringWidth: 0.45

@@ -801,7 +801,7 @@ Transform:
   m_GameObject: {fileID: 519420028}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 45.68866, y: 6.7275743, z: -26.015638}
+  m_LocalPosition: {x: 10.809902, y: 5.676794, z: -26.015638}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -1221,6 +1221,22 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 2474022129685942591, guid: a3bb7d929cd3b504bbc3c28114f2b19a, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2664592090194769556, guid: a3bb7d929cd3b504bbc3c28114f2b19a, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2967193680126237008, guid: a3bb7d929cd3b504bbc3c28114f2b19a, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4275197109556627575, guid: a3bb7d929cd3b504bbc3c28114f2b19a, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 4787517875347460486, guid: a3bb7d929cd3b504bbc3c28114f2b19a, type: 3}
       propertyPath: m_Name
       value: Canvas
@@ -1307,35 +1323,35 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6822777830965170206, guid: a3bb7d929cd3b504bbc3c28114f2b19a, type: 3}
       propertyPath: m_AnchorMax.y
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 6822777830965170206, guid: a3bb7d929cd3b504bbc3c28114f2b19a, type: 3}
       propertyPath: m_AnchorMin.y
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 6822777830965170206, guid: a3bb7d929cd3b504bbc3c28114f2b19a, type: 3}
       propertyPath: m_AnchoredPosition.x
-      value: 0
+      value: 480.11
       objectReference: {fileID: 0}
     - target: {fileID: 6822777830965170206, guid: a3bb7d929cd3b504bbc3c28114f2b19a, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: 0
+      value: -776
       objectReference: {fileID: 0}
     - target: {fileID: 7673614757783854880, guid: a3bb7d929cd3b504bbc3c28114f2b19a, type: 3}
       propertyPath: m_AnchorMax.y
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 7673614757783854880, guid: a3bb7d929cd3b504bbc3c28114f2b19a, type: 3}
       propertyPath: m_AnchorMin.y
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 7673614757783854880, guid: a3bb7d929cd3b504bbc3c28114f2b19a, type: 3}
       propertyPath: m_AnchoredPosition.x
-      value: 0
+      value: 480.11
       objectReference: {fileID: 0}
     - target: {fileID: 7673614757783854880, guid: a3bb7d929cd3b504bbc3c28114f2b19a, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: 0
+      value: -532
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

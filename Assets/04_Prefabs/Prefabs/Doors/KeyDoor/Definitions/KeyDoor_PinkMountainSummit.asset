@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::KeyDoorDefinition
   style: 1
   id: pinkmountain_summit
-  keyCount: 3
+  keyCount: 2
   displayName: "\uC815\uC0C1\uC758 \uBD09\uD654 \uBB38"
   keyName: "\uBD09\uD654"
   doorScene: PinkMountain_C07
