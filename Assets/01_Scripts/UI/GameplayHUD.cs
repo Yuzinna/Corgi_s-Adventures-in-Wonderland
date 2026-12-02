@@ -5,6 +5,11 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
+/// <summary>
+/// 화면 위 HUD(HUDCanvas, Init 프리팹 안). 옛 맵(map숫자-숫자)은 왼쪽 위에 "현재 스테이지"와 남은 열쇠 수를 보여 준다.
+/// 탐험형 방(RoomInfo가 있는 씬)은 왼쪽 위에 아무것도 띄우지 않고(방 이름도 없다, progress.md 3-94장), 퍼즐 방의 남은 열쇠 수만 보인다.
+/// 글자 오브젝트는 지우지 않고 숨긴다(HudOverlay와 DialogueBox가 이 HUD의 글꼴을 빌려 쓴다).
+/// </summary>
 [DisallowMultipleComponent]
 public class GameplayHUD : MonoBehaviour
 {
@@ -68,9 +73,8 @@ public class GameplayHUD : MonoBehaviour
 		{
 			if (isExplorationRoom)
 			{
-				string roomName = room.DisplayName;
-				stageText.gameObject.SetActive(!string.IsNullOrEmpty(roomName));
-				stageText.text = roomName;
+				// 탐험형 방은 왼쪽 위에 방 이름을 띄우지 않는다(사용자 결정, progress.md 3-94장).
+				stageText.gameObject.SetActive(false);
 			}
 			else
 			{

@@ -264,7 +264,7 @@
 
 **3-94 일시정지 메뉴 정리, 발판 스위치와 빛 받이의 카메라 연출** (2026-12-02, 봇으로 확인함) — 사용자 요청: 씬마다 꺼 둔 일시정지 캔버스를 모두 켜기, 스테이지 표시·투박한 BGM/SFX 막대·StageText를 빼고 찾은 주민 수를 보여 주기, 발판 스위치와 빛 받이도 레버처럼 카메라로 대상이 켜지고 꺼지는 모습을 보여 주기.
 - 캔버스: World 씬 29곳의 `Canvas`(PauseCanvas) 꺼짐 덮어쓰기를 지웠다(씬 파일에서 그 네 줄만). 프리팹 안의 화면(옛 `PausePanel`, 새 `WorldPause`)은 프리팹에서 꺼 두고 일시정지할 때만 켜지므로, 캔버스를 켜 둬도 씬 뷰를 가리거나 클릭에 걸리지 않는다.
-- 일시정지 메뉴: `WorldPauseMenu`(PauseCanvas 안의 `WorldPause`, 조립 메뉴 `Tools/Corgi/Menu/Build World Pause Menu` = `PauseMenuSetup`, 다시 실행하면 새로 만든다). 메인 메뉴와 같은 모양(발바닥 줄, 갈무리, `TitleMenuSetup`의 도우미와 설정 창·확인 창을 그대로 씀): "일시정지", 찾은 주민 n / 10과 주민 칸 10개(찾으면 원래 그림, 못 찾으면 그림자), 이어하기 / 설정(메인 메뉴와 같은 소리·조작·화면 창) / 메인 메뉴로(확인 창: 마지막 저장 뒤의 진행은 사라진다). 방향키·Enter·Esc와 마우스. Esc는 열린 창을 먼저 닫는다(`GameManager.TogglePause` → `WorldPauseMenu.TryConsumeBack`). 자기 캔버스 420이라 HUD 알림·능력 줄(400) 위에 그린다. `PauseMenuLogic`은 `RoomInfo`가 있는 방에서만 새 메뉴를 쓰고 옛 맵(`Last/`)은 예전 화면 그대로다. HUD 왼쪽 위 방 이름(`HUDCanvas`의 StageText)은 그대로 뒀다.
+- 일시정지 메뉴: `WorldPauseMenu`(PauseCanvas 안의 `WorldPause`, 조립 메뉴 `Tools/Corgi/Menu/Build World Pause Menu` = `PauseMenuSetup`, 다시 실행하면 새로 만든다). 메인 메뉴와 같은 모양(발바닥 줄, 갈무리, `TitleMenuSetup`의 도우미와 설정 창·확인 창을 그대로 씀): "일시정지", 찾은 주민 n / 10과 주민 칸 10개(찾으면 원래 그림, 못 찾으면 그림자), 이어하기 / 설정(메인 메뉴와 같은 소리·조작·화면 창) / 메인 메뉴로(확인 창: 마지막 저장 뒤의 진행은 사라진다). 방향키·Enter·Esc와 마우스. Esc는 열린 창을 먼저 닫는다(`GameManager.TogglePause` → `WorldPauseMenu.TryConsumeBack`). 자기 캔버스 420이라 HUD 알림·능력 줄(400) 위에 그린다. `PauseMenuLogic`은 `RoomInfo`가 있는 방에서만 새 메뉴를 쓰고 옛 맵(`Last/`)은 예전 화면 그대로다. HUD 왼쪽 위 방 이름(`HUDCanvas`의 StageText)도 탐험형 방에서는 띄우지 않는다(`GameplayHUD`, 사용자 요청. 옛 맵의 "현재 스테이지"는 그대로, 글자 오브젝트는 HUD 알림과 대화창이 글꼴을 빌려 써서 지우지 않고 숨김).
 - 카메라 연출: `PressurePlate`, `LaserReceiver`의 `Focus` 칸(공통 `DeviceFocus`). 바뀌면 판·받이 그림과 소리는 바로, 대상 신호는 카메라가 도착할 때(`CameraFocusShot`, 레버와 같은 0.6 + 1.2 + 0.5초, 코기 잠금). 기본은 방에서 처음 바뀔 때만. 보여 주지 않는 때: 방에 들어온 뒤 1초 안(처음부터 빛이 닿은 받이), 불꽃이 무언가를 누른 뒤 0.5초 안(불꽃 박자 받이, `SurfaceCrawler`가 `DeviceFocus.NoteFireActivation`), 다른 연출 중. 저절로 오가는 다른 장치는 `Focus Camera`를 끈다. 함께: 카메라 연출이 코기를 붙잡아 둔 동안은 색 번짐 게이지가 줄지 않는다(`CameraFocusShot.IsHoldingPlayer`, 레버도 같다. 번짐 시간 안에 지나가는 퍼즐에서 연출이 시간을 먹지 않게).
 - 확인(봇): `Meadow_C00` 일시정지 화면(주민 3/10), 설정 창, 확인 창, 실제 키 Esc → ↓ → Enter(설정) → Esc(설정만 닫힘, 일시정지 유지) → Esc(풀림), 키 바꾸기 중 Esc는 바꾸기만 취소, 옛 맵 `map1-2`는 예전 화면. `Test_PressurePlate` 발판(코기) → 0.62초에 전기벽 꺼짐 → 2.36초에 돌아옴, 두 번째는 연출 없음, 상자로 누른 발판 → 쇠창살. `Test_LightAndFire` 회전 거울(E) → 받이 → 쇠창살, 상자를 구덩이에 → 받이, 불꽃 박자 받이(H)는 8초 동안 3번 바뀌어도 연출 없음. 번짐 게이지가 연출 2.3초 동안 0.892에서 멈춤. 미확인: 실제 키보드·마우스로 직접, 사람이 보기에 메뉴 배치, 실제 방(`Meadow_Start 2` 발판, 산맥 받이)에서의 연출.
 
@@ -374,7 +374,7 @@
 
 **3-26** — `GravityManager`가 씬 로드 때 구독자를 지우지 않는다. 파괴된 오브젝트의 구독이 남으면 에디터에서 경고한다.
 
-**3-27** — `RoomInfo.area` → BGM(초원/동굴/분홍 산맥 = 챕터 1/2/3 곡, 허브/최종/없음 = 메뉴 곡, 전용 곡은 `BgmManager.TryGetAreaBgm`), HUD 방 이름(왼쪽 정렬), 일시정지 화면 방 이름. `BgmManager` 크로스페이드 중 원래 곡으로 돌아올 때의 버그 수정.
+**3-27** — `RoomInfo.area` → BGM(초원/동굴/분홍 산맥 = 챕터 1/2/3 곡, 허브/최종/없음 = 메뉴 곡, 전용 곡은 `BgmManager.TryGetAreaBgm`), HUD 방 이름(왼쪽 정렬), 일시정지 화면 방 이름(둘 다 3-94장부터 탐험형 방에서는 띄우지 않는다). `BgmManager` 크로스페이드 중 원래 곡으로 돌아올 때의 버그 수정.
 
 **3-38 / 3-39 낮은 턱 보정** — 공통 `StepUpSolver`(`Entity/Common/`): 앞쪽 띠를 훑어 디딤면을 찾고 한 번에 들어 올린다. 코기 최대 0.4칸, 상자 0.3칸(쌓인 상자는 함께, X 고정 상자는 안 올림). 설정은 `enableStepCorrection`, `maxStepCorrectionHeight`. **걸어서 못 넘게 할 낮은 물체는 0.45칸 이상, 상자를 막을 물체는 0.35칸 이상**으로 만든다. 미확인: `Last/` 상자 퍼즐 맵.
 

@@ -25,7 +25,7 @@
 | **`Prefabs/Characters/PlayerStart`** 또는 `RoomEntrance` 1개 이상 | 플레이어가 나타날 자리. 없으면 생성되지 않는다 |
 | **`CameraBoundary` 크기** | 방 크기에 맞춘다. 안 맞추면 카메라가 방 밖을 비춘다. **숨겨진 방도 경계 안에** 넣는다(밖이면 2초 뒤 부활) |
 
-`RoomInfo`: `Area`(BGM과 영구 컬러. 허브, 최종, None은 메뉴 곡), `Display Name`(HUD 방 이름), `Allow Color Bloom`, `Color Bloom Uses`(이 방에서 색 번짐을 켤 수 있는 횟수. -1이면 기본 3회, 0이면 무제한), `Respawn Mode`(`Entrance` 이 방 입구, `SavePoint` 마지막 세이브), `Restored Jump Bonus`(옛 구멍 퍼즐을 복제한 방만 켠다), `Cubes Always Pushable`(상자를 색 없이도 언제나 밀 수 있다. 기본 켬, 옛 구멍 퍼즐을 복제한 방만 끈다. `PuzzleRoomLink`가 있는 방에서 켜져 있으면 방 검사가 경고한다).
+`RoomInfo`: `Area`(BGM과 영구 컬러. 허브, 최종, None은 메뉴 곡), `Display Name`(방 이름. 메인 메뉴의 이어하기 칸과 세이브에 쓴다. 게임 화면에는 띄우지 않는다), `Allow Color Bloom`, `Color Bloom Uses`(이 방에서 색 번짐을 켤 수 있는 횟수. -1이면 기본 3회, 0이면 무제한), `Respawn Mode`(`Entrance` 이 방 입구, `SavePoint` 마지막 세이브), `Restored Jump Bonus`(옛 구멍 퍼즐을 복제한 방만 켠다), `Cubes Always Pushable`(상자를 색 없이도 언제나 밀 수 있다. 기본 켬, 옛 구멍 퍼즐을 복제한 방만 끈다. `PuzzleRoomLink`가 있는 방에서 켜져 있으면 방 검사가 경고한다).
 
 ### 좌표, 레이어
 
