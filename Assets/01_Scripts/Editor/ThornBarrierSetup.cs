@@ -22,6 +22,7 @@ public static class ThornBarrierSetup
 	private const string SpriteFolder = "Assets/02_Resources/Sprites/Props/ThornBarrier";
 	private const string PrefabFolder = "Assets/04_Prefabs/Prefabs/Hazards/ThornBarrier";
 	private const string BarrierBasePath = "Assets/04_Prefabs/Prefabs/Hazards/ElectricWall/ElectricBarrier.prefab";
+	private const string RetroSoundFolder = "Assets/ThirdParty/Corgi/Retro/Retro/Sounds/";
 	private const string SwitchBasePath = "Assets/04_Prefabs/Prefabs/Hazards/ElectricWall/PowerSwitch.prefab";
 	private const string BarrierPath = PrefabFolder + "/ThornBarrier.prefab";
 	private const string LeverPath = PrefabFolder + "/WoodLever.prefab";
@@ -78,7 +79,9 @@ public static class ThornBarrierSetup
 			AssignSprites(so.FindProperty("postOnFrames"), postOn);
 			AssignSprites(so.FindProperty("flareFrames"), flareFrames);
 			so.FindProperty("postOff").objectReferenceValue = postOff;
-			so.FindProperty("blockedLoopSfx").objectReferenceValue = null;                      // 덩굴은 지직거리지 않는다
+			// 덩굴은 지직거리지 않는다: 상자에 막히면 바람 같은 살랑임, 닿으면 풀 베는 소리(전기벽의 지지직과 구별, progress.md 3-97장).
+			so.FindProperty("blockedLoopSfx").objectReferenceValue = AssetDatabase.LoadAssetAtPath<AudioClip>(RetroSoundFolder + "WindLoop.wav");
+			so.FindProperty("zapSfx").objectReferenceValue = AssetDatabase.LoadAssetAtPath<AudioClip>(RetroSoundFolder + "GrassCut.wav");
 			so.FindProperty("beamFrameInterval").vector2Value = new Vector2(0.18f, 0.32f);     // 번개처럼 번쩍이지 않고 살랑거린다
 			so.FindProperty("postPulseInterval").floatValue = 0.6f;
 			so.ApplyModifiedPropertiesWithoutUndo();

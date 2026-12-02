@@ -222,6 +222,7 @@ public class PlayerAbilities : MonoBehaviour
 		_flipSpent = true;
 		_flipTime = Time.time;
 		_invertedByAbility = next == eGravityDirection.Inverse;
+		GameSounds.Play(s => s.gravityFlip);
 		return true;
 	}
 

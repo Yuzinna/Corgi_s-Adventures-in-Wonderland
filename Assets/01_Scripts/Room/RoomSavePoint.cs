@@ -64,6 +64,10 @@ public class RoomSavePoint : MonoBehaviour, IInteractable
 
 		bool refilled = bloom != null && bloom.TouchCheckpoint(entranceId, true);
 		bool saved = SaveHere();
+		if (saved)
+		{
+			GameSounds.Play(s => s.save); // E로 저장했을 때만(엔딩의 SaveGameStep은 화면이 덮인 뒤라 소리를 내지 않는다).
+		}
 
 		string text = saved ? savedLine : failedLine;
 		if (refilled && !string.IsNullOrEmpty(refilledLine))

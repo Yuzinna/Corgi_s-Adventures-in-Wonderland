@@ -35,6 +35,7 @@ public class PlayerColorBloom : MonoBehaviour
 	private float _radius;
 	private float _ring;
 	private float _lastDeniedToast = -10f;
+	private bool _wasActive;
 
 	/// <summary>
 	/// HUD 게이지 칸(0~1). 켜져 있으면 이번 번짐의 남은 시간, 꺼져 있으면 다음에 켤 수 있으면 1(가득 찬 채로 시작하므로), 이 방의 횟수를 다 썼으면 0.
@@ -119,6 +120,7 @@ public class PlayerColorBloom : MonoBehaviour
 		_radius = 0f;
 		_ring = 0f;
 		_gauge?.Reset();
+		_wasActive = false; // 꺼진 채 다시 켜지므로 꺼지는 소리를 내지 않는다.
 
 		if (WorldColorStateManager.Instance != null)
 		{
@@ -140,6 +142,14 @@ public class PlayerColorBloom : MonoBehaviour
 		_gauge.SetDrainSeconds(tuning.drainSeconds);
 		// 카메라 연출이 코기를 붙잡아 둔 동안(레버, 발판, 받이가 대상을 보여 줄 때)은 게이지가 줄지 않는다(progress.md 3-94장).
 		_gauge.Tick(CameraFocusShot.IsHoldingPlayer ? 0f : Time.deltaTime);
+
+		// 켜짐과 꺼짐은 이유(키, 게이지가 다함, 쓸 수 없게 됨)와 상관없이 상태가 바뀐 프레임에 한 번 소리를 낸다(progress.md 3-97장).
+		if (_gauge.IsActive != _wasActive)
+		{
+			_wasActive = _gauge.IsActive;
+			GameSounds.Play(s => _wasActive ? s.bloomOn : s.bloomOff);
+		}
+
 		UpdateRadius(Time.deltaTime, tuning);
 		SetSlimeGlow(Mathf.Lerp(tuning.minGlowScale, 1f, Gauge01));
 	}
@@ -200,6 +210,7 @@ public class PlayerColorBloom : MonoBehaviour
 
 		_lastDeniedToast = Time.unscaledTime;
 		HudOverlay.Toast(message, 1.5f);
+		GameSounds.Play(s => s.bloomDenied);
 	}
 
 	private bool CanUse()

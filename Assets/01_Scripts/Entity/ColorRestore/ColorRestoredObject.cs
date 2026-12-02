@@ -132,13 +132,30 @@ public class ColorRestoredObject : MonoBehaviour
 			if (TryBecomeSolid())
 			{
 				_solid = true;
+				PlayChangeSound(true);
 			}
 		}
 		else
 		{
 			SetColliders(false);
 			_solid = false;
+			PlayChangeSound(false);
 		}
+	}
+
+	/// <summary>
+	/// 색이 닿아 깨어날 때(색 발판이 나타남, 회색 벽이 사라짐)와 색이 떠나 돌아갈 때 소리(progress.md 3-97장).
+	/// 번짐 하나에 여러 사물이 한꺼번에 바뀌므로 GameSounds가 짧은 간격 안의 같은 소리를 한 번만 낸다. 방에 들어온 직후(영구 컬러 지역 등)에는 내지 않는다.
+	/// </summary>
+	private void PlayChangeSound(bool becameSolid)
+	{
+		if (Time.timeSinceLevelLoad < 0.3f)
+		{
+			return;
+		}
+
+		bool colorArrived = (mode == ColorMode.ColorOnly) == becameSolid;
+		GameSounds.PlayLimited(s => colorArrived ? s.colorObjectWake : s.colorObjectSleep);
 	}
 
 	private bool TryBecomeSolid()

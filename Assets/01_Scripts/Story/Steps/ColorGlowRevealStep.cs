@@ -71,6 +71,7 @@ public class ColorGlowRevealStep : StoryStep
 			yield return null;
 		}
 
+		GameSounds.Play(s => s.colorReveal); // 원이 커지기 시작할 때(progress.md 3-97장)
 		yield return target.Reveal(seconds);
 
 		if (shot != null)

@@ -16,6 +16,8 @@ public static class ElectricBarrierSetup
 	private const string SwitchPrefabPath = PrefabFolder + "/PowerSwitch.prefab";
 	private const string PathPrefabPath = PrefabFolder + "/ElectricBarrierPath.prefab";
 	private const string LoopClipPath = PrefabFolder + "/Sounds/white_noise_long.wav";
+	private const string ZapClipPath = "Assets/04_Prefabs/Prefabs/Hazards/PowerSupply/Lazer/이걸 사용/laser-rifle_uvJVY5a.mp3";  // 닿아 죽을 때(progress.md 3-97장)
+	private const string ToggleClipPath = "Assets/ThirdParty/Corgi/Retro/Retro/Sounds/LoftMechanism.wav";               // 레버 당김(다른 레버와 같은 소리)
 	private const string LitMaterialPath = "Packages/com.unity.render-pipelines.universal/Runtime/Materials/Sprite-Lit-Default.mat";
 	private const string UnlitMaterialPath = "Packages/com.unity.render-pipelines.universal/Runtime/Materials/Sprite-Unlit-Default.mat";
 	private const float PixelsPerUnit = 16f;
@@ -88,6 +90,7 @@ public static class ElectricBarrierSetup
 			AssignSprites(so.FindProperty("flareFrames"), flareFrames);
 			so.FindProperty("postOff").objectReferenceValue = postOff;
 			so.FindProperty("blockedLoopSfx").objectReferenceValue = loopClip;
+			so.FindProperty("zapSfx").objectReferenceValue = AssetDatabase.LoadAssetAtPath<AudioClip>(ZapClipPath);
 			so.ApplyModifiedPropertiesWithoutUndo();
 
 			PrefabUtility.SaveAsPrefabAsset(root, BarrierPrefabPath);
@@ -153,6 +156,7 @@ public static class ElectricBarrierSetup
 			so.FindProperty("spriteRenderer").objectReferenceValue = renderer;
 			so.FindProperty("spriteOn").objectReferenceValue = on;
 			so.FindProperty("spriteOff").objectReferenceValue = off;
+			so.FindProperty("toggleSfx").objectReferenceValue = AssetDatabase.LoadAssetAtPath<AudioClip>(ToggleClipPath);
 			so.ApplyModifiedPropertiesWithoutUndo();
 
 			PrefabUtility.SaveAsPrefabAsset(root, SwitchPrefabPath);

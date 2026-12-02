@@ -149,6 +149,7 @@ public class ColorCrystal : MonoBehaviour, IRememberedDevice
 			_lit = shouldBeLit;
 			SendSignal();
 			onStateChanged.Invoke(_lit);
+			GameSounds.Play(s => _lit ? s.crystalOn : s.crystalOff); // progress.md 3-97장
 		}
 
 		ApplyVisual();

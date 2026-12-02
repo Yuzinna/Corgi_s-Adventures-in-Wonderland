@@ -36,6 +36,10 @@ public class PoweredGate : MonoBehaviour, IPowerable
 	private Vector2 _closedLocal;
 	private float _open01;     // 0 닫힘 ~ 1 열림
 	private bool _powered;
+	private bool _heardOpen;   // 마지막으로 소리를 낸 방향(열림/닫힘)
+
+	/// <summary>방에 들어온 뒤 이 시간(초) 안의 신호 변화는 시작 신호로 보고 소리를 내지 않는다.</summary>
+	private const float StartSignalGrace = 0.3f;
 	private readonly Collider2D[] _overlapBuffer = new Collider2D[8];
 
 	/// <summary>0(닫힘) ~ 1(열림).</summary>
@@ -67,6 +71,7 @@ public class PoweredGate : MonoBehaviour, IPowerable
 		_closedLocal = body.localPosition;
 		_powered = startPowered;
 		_open01 = TargetOpen() ? 1f : 0f;
+		_heardOpen = TargetOpen();
 		Place(_open01, true);
 	}
 
@@ -88,7 +93,18 @@ public class PoweredGate : MonoBehaviour, IPowerable
 			return;
 		}
 
-		float target = TargetOpen() ? 1f : 0f;
+		// 열리기 시작할 때와 닫히기 시작할 때 소리(progress.md 3-97장). 방에 들어온 직후의 시작 신호에는 내지 않는다.
+		bool open = TargetOpen();
+		if (open != _heardOpen)
+		{
+			_heardOpen = open;
+			if (Time.timeSinceLevelLoad > StartSignalGrace)
+			{
+				GameSounds.Play(s => open ? s.poweredGateOpen : s.poweredGateClose);
+			}
+		}
+
+		float target = open ? 1f : 0f;
 		if (Mathf.Approximately(_open01, target))
 		{
 			return;

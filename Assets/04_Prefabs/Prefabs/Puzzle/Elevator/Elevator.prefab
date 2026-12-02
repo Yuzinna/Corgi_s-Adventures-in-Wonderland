@@ -1086,6 +1086,7 @@ MonoBehaviour:
   riderMask:
     serializedVersion: 2
     m_Bits: 4294967295
+  guardHeight: 4
   car: {fileID: 7875007883285609623}
   carCollider: {fileID: 1147474704485731009}
   carRenderer: {fileID: 9134643607165777029}
@@ -1104,7 +1105,8 @@ MonoBehaviour:
   departSfx: {fileID: 8300000, guid: 0aab26726f2352a4b8e39b147a1aa38b, type: 3}
   arriveSfx: {fileID: 8300000, guid: 5f46bea412811d44b8dd3ecd061f52a1, type: 3}
   lockedSfx: {fileID: 8300000, guid: 7919f657729aeb94f86b283f76d88172, type: 3}
-  moveLoopSfx: {fileID: 0}
+  crushSfx: {fileID: 8300000, guid: 84a9746d4ee81e841b689a625e33c590, type: 3}
+  moveLoopSfx: {fileID: 8300000, guid: d7e4de04301a30a49834a36cc8ddf039, type: 3}
   loopSource: {fileID: 4037182614734415104}
   sfxVolume: 0.8
   lockedMessage: "\uC6C0\uC9C1\uC774\uC9C0 \uC54A\uB294\uB2E4. \uC5B4\uB518\uAC00\uC5D0

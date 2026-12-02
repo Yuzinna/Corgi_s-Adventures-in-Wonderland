@@ -5415,7 +5415,7 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 7a30e8cd998e8fd4bb72ddf5cbb3881e, type: 3}
   - {fileID: 21300000, guid: 5281e4b2d27227540ab478a7f1a16104, type: 3}
   - {fileID: 21300000, guid: 05846b3cffde331428facfafac73817d, type: 3}
-  zapSfx: {fileID: 0}
+  zapSfx: {fileID: 8300000, guid: 067ccb26458c8634b9c8ed38b7eca017, type: 3}
   blockedLoopSfx: {fileID: 8300000, guid: de2a9d3db7f341747a4f1d0facc34f10, type: 3}
   blockedLoopVolume: 0.6
   beamFrameInterval: {x: 0.05, y: 0.11}

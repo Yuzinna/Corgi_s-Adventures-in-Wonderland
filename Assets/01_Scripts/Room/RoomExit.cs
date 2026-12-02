@@ -100,6 +100,7 @@ public class RoomExit : MonoBehaviour, IInteractable, IInteractionGate
 	public void OnInteractBlocked(PlayerLogic player)
 	{
 		Blocked?.Invoke();
+		GameSounds.Play(s => s.doorLocked);
 	}
 
 	public string BlockedFallbackLine => string.IsNullOrWhiteSpace(lockedMessage) ? DefaultLockedMessage : lockedMessage;
@@ -111,6 +112,7 @@ public class RoomExit : MonoBehaviour, IInteractable, IInteractionGate
 		if (!IsUnlocked)
 		{
 			Blocked?.Invoke();
+			GameSounds.Play(s => s.doorLocked);
 			if (!string.IsNullOrEmpty(lockedMessage))
 			{
 				HudOverlay.Toast(lockedMessage, 2f);
@@ -128,6 +130,11 @@ public class RoomExit : MonoBehaviour, IInteractable, IInteractionGate
 		string entranceId = string.IsNullOrEmpty(targetEntranceId)
 			? RoomEntrance.IdFromScene(gameObject.scene.name)
 			: targetEntranceId;
+
+		if (type == RoomExitType.Door)
+		{
+			GameSounds.Play(s => s.doorEnter); // 문으로 나갈 때만. 화면 가장자리 통로는 걸어서 넘어가므로 소리가 없다.
+		}
 
 		SceneTransitionManager.Instance.LoadRoom(targetScene, entranceId, fadeDuration);
 	}

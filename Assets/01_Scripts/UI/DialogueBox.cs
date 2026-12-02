@@ -358,11 +358,31 @@ public class DialogueBox : MonoBehaviour, IInteractable
 		_text.ForceMeshUpdate();
 		int total = _text.textInfo.characterCount;
 		float shown = 0f;
+		int visible = 0;
+		int typedSinceSound = 0;
+		GameSounds sounds = GameSounds.Current;
+		int every = Mathf.Max(1, sounds.typeEveryCharacters);
 		while (shown < total)
 		{
 			yield return null;
 			shown += CharactersPerSecond * Time.unscaledDeltaTime;
-			_text.maxVisibleCharacters = Mathf.Min(total, Mathf.FloorToInt(shown));
+			int next = Mathf.Min(total, Mathf.FloorToInt(shown));
+			_text.maxVisibleCharacters = next;
+
+			// 글자 소리(progress.md 3-97장): 새로 보인 글자 중 띄어쓰기가 아닌 것을 세어 몇 글자마다 한 번.
+			for (; visible < next; visible++)
+			{
+				if (char.IsWhiteSpace(_text.textInfo.characterInfo[visible].character))
+				{
+					continue;
+				}
+
+				if (++typedSinceSound >= every)
+				{
+					typedSinceSound = 0;
+					sounds.dialogueType.Play();
+				}
+			}
 		}
 
 		FinishTyping();
@@ -389,6 +409,7 @@ public class DialogueBox : MonoBehaviour, IInteractable
 			return;
 		}
 
+		GameSounds.Play(s => s.dialogueNext);
 		if (_isTyping)
 		{
 			FinishTyping();

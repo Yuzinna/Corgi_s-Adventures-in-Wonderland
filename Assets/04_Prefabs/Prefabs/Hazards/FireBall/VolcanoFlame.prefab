@@ -205,9 +205,10 @@ MonoBehaviour:
   forwardRayLength: 0.5
   downwardRayLength: 1
   distanceToSurface: 0.5
+  innerCornerRadius: 0.5
   modelTransform: {fileID: 1152733169275355352}
   rotationSpeed: 15
-  killSfx: {fileID: 0}
+  killSfx: {fileID: 8300000, guid: d315a4aa70a222946ba22369d85664bd, type: 3}
   lostRespawnSeconds: 0.4
 --- !u!50 &1915446563552280543
 Rigidbody2D:

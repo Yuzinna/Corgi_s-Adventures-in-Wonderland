@@ -176,4 +176,4 @@ MonoBehaviour:
   spriteIdle: {fileID: 21300000, guid: 0b82f8f29b495034f82329bcc2ef240c, type: 3}
   spriteSquash: {fileID: 21300000, guid: 53beef27fb2fc9f41ab2f1766e65b009, type: 3}
   squashSeconds: 0.14
-  bounceSfx: {fileID: 0}
+  bounceSfx: {fileID: 8300000, guid: 682a7de1e7c372a4faf3c2ba87633494, type: 3}

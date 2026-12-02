@@ -30,6 +30,7 @@ public class GrantAbilityStep : StoryStep
 			yield break; // 이미 가진 능력이거나 ID가 비었다.
 		}
 
+		GameSounds.Play(s => s.abilityGet);
 		onGranted?.Invoke();
 
 		string text = !string.IsNullOrEmpty(message)

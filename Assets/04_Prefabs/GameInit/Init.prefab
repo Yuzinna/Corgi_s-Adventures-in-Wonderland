@@ -36,7 +36,7 @@ Transform:
   - {fileID: 2398133012698126491}
   - {fileID: 1702380273929202120}
   - {fileID: 8094439188518197999}
-  - {fileID: 8812040956732094402}
+  - {fileID: 9190574034348597454}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &6293691243431236135
@@ -115,6 +115,7 @@ MonoBehaviour:
   worldColorMaterial: {fileID: 2100000, guid: 9b7ec56a9f0b49668e05b01d8d13cdb1, type: 2}
   worldColorRestoreTransitionDuration: 1
   worldGreyscaleBlendInInnerWorld: 0.5
+  worldGreyscaleBlendInExplorationRoom: 0.9
   worldGreyscaleBlendInFullColorScene: 0
   fullColorSceneNames:
   - MainMenu
@@ -446,6 +447,7 @@ MonoBehaviour:
   chapter3Bgm: {fileID: 8300000, guid: 33d5bad6ac886ed4bae6b40803fcd168, type: 3}
   endingInnerWorldBgm: {fileID: 8300000, guid: edf841dba08c4094ca341f5b354b985c, type: 3}
   endingRealityBgm: {fileID: 8300000, guid: bc99580103a78274f8bb3ad9617e4881, type: 3}
+  hubBgm: {fileID: 8300000, guid: c2a813702e22f9741bd3ab081673c799, type: 3}
   _volume: 0.5
   menuVolume: 0.2
   ch1Volume: 0.8
@@ -453,6 +455,7 @@ MonoBehaviour:
   ch3Volume: 0.8
   endingInnerWorldVolume: 0.8
   endingRealityVolume: 0.8
+  hubVolume: 0.8
   mapScenePrefix: map
   loadingSceneName: LoadingScene
   endingInnerWorldSceneName: Ending1
@@ -673,10 +676,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 215716938855183684}
     m_Modifications:
-    - target: {fileID: 1122781181374842045, guid: 78cad1c1a231e4e438bb11de80dcaa35, type: 3}
-      propertyPath: m_Name
-      value: HUDCanvas
-      objectReference: {fileID: 0}
     - target: {fileID: 414844552477890319, guid: 78cad1c1a231e4e438bb11de80dcaa35, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
@@ -705,12 +704,16 @@ PrefabInstance:
       propertyPath: m_LocalRotation.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 1122781181374842045, guid: 78cad1c1a231e4e438bb11de80dcaa35, type: 3}
+      propertyPath: m_Name
+      value: HUDCanvas
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 78cad1c1a231e4e438bb11de80dcaa35, type: 3}
---- !u!224 &8812040956732094402 stripped
+--- !u!224 &9190574034348597454 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 414844552477890319, guid: 78cad1c1a231e4e438bb11de80dcaa35, type: 3}
   m_PrefabInstance: {fileID: 8812040956732094401}

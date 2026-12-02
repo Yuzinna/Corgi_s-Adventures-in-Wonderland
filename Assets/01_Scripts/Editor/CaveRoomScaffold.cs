@@ -66,6 +66,10 @@ public static partial class CaveRoomScaffold
 	private const string FollowCubePath = PrefabRoot + "Puzzle/Cube/inverseOnCube.prefab";
 	private const string FixedCubePath = PrefabRoot + "Puzzle/Cube/InverseOffcube.prefab";
 	private const string BarrierPath = PrefabRoot + "Hazards/ElectricWall/ElectricBarrier.prefab";
+	private const string ThornBarrierPath = PrefabRoot + "Hazards/ThornBarrier/ThornBarrier.prefab";
+	private const string PowerSwitchPath = PrefabRoot + "Hazards/ElectricWall/PowerSwitch.prefab";
+	private const string WoodLeverPath = PrefabRoot + "Hazards/ThornBarrier/WoodLever.prefab";
+	private const string SignFontGuid = "f2e5f2f0749a4d74db0b7819a1ac266c"; // 표지판 글꼴(GalmuriMono9 SDF)
 	private const string CaveSawPath = PrefabRoot + "Hazards/RailSaw/RailSaw_Cave.prefab";
 	private const string MountainSawPath = PrefabRoot + "Hazards/RailSaw/RailSaw_Mountain.prefab";
 	private const string ColorPlatformPath = PrefabRoot + "Puzzle/ColorProps/ColorPlatform.prefab";
@@ -1742,7 +1746,13 @@ public static partial class CaveRoomScaffold
 		/// </summary>
 		public global::ElectricBarrier Barrier(string name, float startX, float startY, float angle, float length)
 		{
-			GameObject go = Place(BarrierPath, name, _hazards, new Vector2(startX, startY), angle);
+			return Barrier(name, startX, startY, angle, length, BarrierPath);
+		}
+
+		/// <summary>전기벽과 같고 프리팹만 다르다(초원 가시덩굴은 <see cref="ThornBarrierPath"/>).</summary>
+		public global::ElectricBarrier Barrier(string name, float startX, float startY, float angle, float length, string prefabPath)
+		{
+			GameObject go = Place(prefabPath, name, _hazards, new Vector2(startX, startY), angle);
 			if (go == null)
 			{
 				return null;
@@ -1755,6 +1765,118 @@ public static partial class CaveRoomScaffold
 			so.ApplyModifiedPropertiesWithoutUndo();
 			InvokeLayout(barrier, "ApplyLayout");
 			return barrier;
+		}
+
+		/// <summary>
+		/// 당길 때마다 켜고 끄는 레버(전원 스위치 <see cref="PowerSwitchPath"/>, 초원 나무 레버 <see cref="WoodLeverPath"/>). 켜진 채 시작해 target(전기벽, 가시덩굴)을 켜 두고,
+		/// 당기면 끈다. 그림 아랫면을 바닥 윗면에 맞춘다.
+		/// </summary>
+		public void ToggleLever(string name, float x, float floorTop, MonoBehaviour target, string prefabPath)
+		{
+			GameObject go = Place(prefabPath, name, _puzzle, new Vector2(x, floorTop + 0.5f));
+			if (go == null)
+			{
+				return;
+			}
+
+			SpriteRenderer sprite = go.GetComponentInChildren<SpriteRenderer>(true);
+			if (sprite != null && sprite.sprite != null)
+			{
+				go.transform.position += Vector3.up * (floorTop - sprite.bounds.min.y);
+			}
+
+			SerializedObject so = new SerializedObject(go.GetComponent<PowerSwitch>());
+			so.FindProperty("oneWay").boolValue = false;
+			so.FindProperty("startOn").boolValue = true;
+			SerializedProperty targets = so.FindProperty("targets");
+			targets.arraySize = target != null ? 1 : 0;
+			if (target != null)
+			{
+				targets.GetArrayElementAtIndex(0).objectReferenceValue = target;
+			}
+
+			so.ApplyModifiedPropertiesWithoutUndo();
+		}
+
+		/// <summary>전용 도우미가 없는 프리팹을 Puzzle 묶음 아래에 놓는다(시험 방). 그림 아랫면을 바닥 윗면(floorTop)에 맞춘다.</summary>
+		public GameObject PlacePrefabOnFloor(string path, string name, float x, float floorTop)
+		{
+			GameObject go = Place(path, name, _puzzle, new Vector2(x, floorTop));
+			SpriteRenderer sprite = go != null ? go.GetComponentInChildren<SpriteRenderer>(true) : null;
+			if (sprite != null && sprite.sprite != null)
+			{
+				go.transform.position += Vector3.up * (floorTop - sprite.bounds.min.y);
+			}
+
+			return go;
+		}
+
+		/// <summary>
+		/// 소리 시험 방(Test_Sounds)의 스피커: 반짝이는 자리에서 E를 누르면 clip을 한 번 들려준다(StoryEvent + UnityEventStep → AudioSource.Play).
+		/// 위에 label 글자를 띄운다. volume은 SfxManager를 거치지 않으므로 효과음 음량 기본값(0.5)을 곱해 넣는다.
+		/// </summary>
+		public void SoundSpeaker(string name, float x, float floorTop, AudioClip clip, float volume, string label)
+		{
+			GameObject go = NewInteractable(name, _puzzle, x, floorTop + 0.7f, new Vector2(1.2f, 1.4f));
+			AudioSource source = go.AddComponent<AudioSource>();
+			source.playOnAwake = false;
+			source.loop = false;
+			source.spatialBlend = 0f;
+			source.clip = clip;
+			source.volume = volume;
+
+			StoryEvent storyEvent = go.AddComponent<StoryEvent>();
+			SerializedObject so = new SerializedObject(storyEvent);
+			so.FindProperty("trigger").enumValueIndex = (int)StoryTrigger.Interact;
+			so.FindProperty("once").enumValueIndex = (int)StoryOnce.None;
+			so.FindProperty("lockPlayer").boolValue = false;
+			so.ApplyModifiedPropertiesWithoutUndo();
+
+			GameObject stepObject = new GameObject("1_Play");
+			stepObject.transform.SetParent(go.transform, false);
+			UnityEventStep step = stepObject.AddComponent<UnityEventStep>();
+			FieldInfo field = typeof(UnityEventStep).GetField("onRun", BindingFlags.Instance | BindingFlags.NonPublic);
+			UnityEngine.Events.UnityEvent onRun = field != null ? (UnityEngine.Events.UnityEvent)field.GetValue(step) : null;
+			if (onRun == null && field != null)
+			{
+				onRun = new UnityEngine.Events.UnityEvent();
+				field.SetValue(step, onRun);
+			}
+
+			if (onRun != null)
+			{
+				UnityEditor.Events.UnityEventTools.AddVoidPersistentListener(onRun, source.Play);
+			}
+
+			go.AddComponent<InteractSparkle>();
+			AddSpeakerLabel(go, label);
+		}
+
+		/// <summary>소리 시험 방의 배경음 스피커: E를 누르면 지금 배경음을 clip으로 바꾼다(<see cref="BgmPreviewSpot"/>).</summary>
+		public void BgmSpeaker(string name, float x, float floorTop, AudioClip clip, string label)
+		{
+			GameObject go = NewInteractable(name, _puzzle, x, floorTop + 0.7f, new Vector2(1.2f, 1.4f));
+			BgmPreviewSpot spot = go.AddComponent<BgmPreviewSpot>();
+			SerializedObject so = new SerializedObject(spot);
+			so.FindProperty("clip").objectReferenceValue = clip;
+			so.ApplyModifiedPropertiesWithoutUndo();
+			go.AddComponent<InteractSparkle>();
+			AddSpeakerLabel(go, label);
+		}
+
+		private static void AddSpeakerLabel(GameObject go, string label)
+		{
+			GameObject labelObject = new GameObject("Label");
+			labelObject.transform.SetParent(go.transform, false);
+			labelObject.transform.localPosition = new Vector3(0f, 1.55f, 0f);
+			TextMeshPro text = labelObject.AddComponent<TextMeshPro>();
+			text.font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(AssetDatabase.GUIDToAssetPath(SignFontGuid));
+			text.text = label;
+			text.fontSize = 2.6f;
+			text.alignment = TextAlignmentOptions.Bottom;
+			text.color = new Color(0.12f, 0.1f, 0.08f, 1f);
+			text.rectTransform.sizeDelta = new Vector2(2.4f, 1.4f);
+			text.sortingOrder = 20;
 		}
 
 		/// <summary>

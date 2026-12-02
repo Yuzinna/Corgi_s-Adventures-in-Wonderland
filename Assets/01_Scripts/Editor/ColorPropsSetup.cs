@@ -235,6 +235,7 @@ public static class ColorPropsSetup
 			so.FindProperty("spriteRenderer").objectReferenceValue = root.GetComponent<SpriteRenderer>();
 			so.FindProperty("spriteIdle").objectReferenceValue = LoadSprite("bounce_pad_idle");
 			so.FindProperty("spriteSquash").objectReferenceValue = LoadSprite("bounce_pad_squash");
+			so.FindProperty("bounceSfx").objectReferenceValue = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/ThirdParty/Corgi/Retro/Retro/Sounds/LoftSpring.wav");
 			so.ApplyModifiedPropertiesWithoutUndo();
 			Save(root, "ColorBouncePad");
 		}

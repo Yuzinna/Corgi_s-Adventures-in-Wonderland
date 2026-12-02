@@ -209,8 +209,10 @@ public class RiftPlug : MonoBehaviour, IInteractable, IInteractionGate
 		// 2) 틈이 막힌다
 		ApplySealedVisual();
 		StartCoroutine(PopRoutine());
+		GameSounds.Play(s => s.riftSeal); // progress.md 3-97장
 
 		// 3) 색의 파동: 틈을 중심으로 원이 화면 밖까지 퍼진다
+		GameSounds.Play(s => s.colorWave);
 		WorldColorStateManager colors = WorldColorStateManager.Instance;
 		float elapsed = 0f;
 		while (elapsed < waveSeconds)
@@ -241,6 +243,7 @@ public class RiftPlug : MonoBehaviour, IInteractable, IInteractionGate
 		RoomInfo info = RoomInfo.Current;
 		string areaName = info != null ? RoomInfo.AreaLabel(info.Area) : "";
 		HudOverlay.Toast(string.IsNullOrEmpty(areaName) ? "색이 돌아왔다" : areaName + "의 색이 돌아왔다", 3.5f);
+		GameSounds.Play(s => s.areaRestored);
 
 		// 5) 슬라임이 코기에게 돌아온다
 		if (companion != null)

@@ -117,13 +117,17 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 7021548726374449590, guid: 0f2933470c6064d428f1e525551a9377, type: 3}
+      propertyPath: zapSfx
+      value: 
+      objectReference: {fileID: 8300000, guid: c4f134ecaaae6ba42978f46bfb2a76f3, type: 3}
+    - target: {fileID: 7021548726374449590, guid: 0f2933470c6064d428f1e525551a9377, type: 3}
       propertyPath: postOff
       value: 
       objectReference: {fileID: 21300000, guid: 101cedfda66e7d742a7b21e33e6a348f, type: 3}
     - target: {fileID: 7021548726374449590, guid: 0f2933470c6064d428f1e525551a9377, type: 3}
       propertyPath: blockedLoopSfx
       value: 
-      objectReference: {fileID: 0}
+      objectReference: {fileID: 8300000, guid: b31664ba0f7c1f54e8f3563e99e4cb4c, type: 3}
     - target: {fileID: 7021548726374449590, guid: 0f2933470c6064d428f1e525551a9377, type: 3}
       propertyPath: postPulseInterval
       value: 0.6

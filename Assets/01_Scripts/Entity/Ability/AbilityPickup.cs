@@ -59,6 +59,7 @@ public class AbilityPickup : MonoBehaviour
 
 		PlayerAbilities.Grant(abilityId);
 		_persistentId.MarkDone();
+		GameSounds.Play(s => s.abilityGet);
 
 		string text = !string.IsNullOrEmpty(message)
 			? message

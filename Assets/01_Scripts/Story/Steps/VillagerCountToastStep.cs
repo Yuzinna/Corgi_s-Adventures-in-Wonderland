@@ -21,6 +21,7 @@ public class VillagerCountToastStep : StoryStep
 		int found = LostVillagers.CountRescued();
 		int total = LostVillagers.Total;
 		HudOverlay.Toast($"{message} ({found}/{total})", seconds);
+		GameSounds.Play(s => s.villagerRescued);
 
 		if (found >= total && !string.IsNullOrWhiteSpace(allFoundMessage))
 		{

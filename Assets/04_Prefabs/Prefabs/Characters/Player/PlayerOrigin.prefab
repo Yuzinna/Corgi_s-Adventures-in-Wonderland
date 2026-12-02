@@ -291,7 +291,7 @@ MonoBehaviour:
   _spriteRenderer: {fileID: 0}
   audioSourceSFX: {fileID: 3477636581913233240}
   audioSourceLoop: {fileID: 9887256962413831}
-  walkSound: {fileID: 0}
+  walkSound: {fileID: 8300000, guid: d04779350cb7b1f43b57a33294eca832, type: 3}
   normalJumpSound: {fileID: 8300000, guid: f91ae7d17eace9743a07e49eb7428145, type: 3}
   floatingJumpSound: {fileID: 8300000, guid: 803cb6ff6d310264f82b8f0329e6a98e, type: 3}
   hardLandSound: {fileID: 8300000, guid: 2d11ac8de4e7b7f4da3ec4beea1f6f88, type: 3}

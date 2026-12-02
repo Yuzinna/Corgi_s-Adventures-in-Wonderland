@@ -1,0 +1,108 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dae160dc257289046891530983790bce, type: 3}
+  m_Name: GameSounds
+  m_EditorClassIdentifier: Assembly-CSharp::GameSounds
+  gravityFlip:
+    clip: {fileID: 8300000, guid: 2b26176b9cd5b4142baf3bb2f5b4d910, type: 3}
+    volume: 1
+    startAt: 0
+  bloomOn:
+    clip: {fileID: 8300000, guid: df78352fb1cbc72499a8b1eda9e9d3f3, type: 3}
+    volume: 1
+    startAt: 0
+  bloomOff:
+    clip: {fileID: 8300000, guid: 9af095c6250401a41a058dafe9c2f5c8, type: 3}
+    volume: 1
+    startAt: 0
+  bloomDenied:
+    clip: {fileID: 8300000, guid: 5f0d055058804cd4997f0b7d5e0b4433, type: 3}
+    volume: 1
+    startAt: 0
+  abilityGet:
+    clip: {fileID: 8300000, guid: 2141551b599d466449fbd1e50c0937d9, type: 3}
+    volume: 1
+    startAt: 0
+  save:
+    clip: {fileID: 8300000, guid: d613c09d905157d458aef869cf47ffc4, type: 3}
+    volume: 1
+    startAt: 0
+  villagerRescued:
+    clip: {fileID: 8300000, guid: 4bf10fbbe1fb5414d9c0dbd035bf69e1, type: 3}
+    volume: 1
+    startAt: 0
+  doorEnter:
+    clip: {fileID: 8300000, guid: b2470dafd2d39314a8cd126d7a907a03, type: 3}
+    volume: 1
+    startAt: 0.65
+  doorLocked:
+    clip: {fileID: 8300000, guid: 7919f657729aeb94f86b283f76d88172, type: 3}
+    volume: 1
+    startAt: 0
+  dialogueNext:
+    clip: {fileID: 8300000, guid: b23264c1514f40e43803b0779eec44ee, type: 3}
+    volume: 1
+    startAt: 0
+  dialogueType:
+    clip: {fileID: 8300000, guid: 8bc063b15f378a54aaa3d07d9bebe4ee, type: 3}
+    volume: 0.6
+    startAt: 0
+  typeEveryCharacters: 2
+  crystalOn:
+    clip: {fileID: 8300000, guid: b32be7b67695e1940baba866726b4aaf, type: 3}
+    volume: 1
+    startAt: 0
+  crystalOff:
+    clip: {fileID: 8300000, guid: b547f2474881b7f4e97a0f93f55c355b, type: 3}
+    volume: 1
+    startAt: 0
+  poweredGateOpen:
+    clip: {fileID: 8300000, guid: 0ab22c3f8ede56c41994942e84c445b3, type: 3}
+    volume: 1
+    startAt: 0
+  poweredGateClose:
+    clip: {fileID: 8300000, guid: 5f46bea412811d44b8dd3ecd061f52a1, type: 3}
+    volume: 1
+    startAt: 0
+  moverStart:
+    clip: {fileID: 8300000, guid: bde9fb642f43d9b41bc91ea3694a3a71, type: 3}
+    volume: 1
+    startAt: 0.5
+  moverStop:
+    clip: {fileID: 8300000, guid: 0aab26726f2352a4b8e39b147a1aa38b, type: 3}
+    volume: 1
+    startAt: 0
+  colorObjectWake:
+    clip: {fileID: 8300000, guid: a127700f62a0a7646911b96a9b8d58f7, type: 3}
+    volume: 1
+    startAt: 0
+  colorObjectSleep:
+    clip: {fileID: 8300000, guid: 3e7e1dd1b95cc6e4d875d8dc0cb32da4, type: 3}
+    volume: 1
+    startAt: 0
+  colorObjectInterval: 0.15
+  riftSeal:
+    clip: {fileID: 8300000, guid: 460d93821d0652b479f079d9f4d526f2, type: 3}
+    volume: 1
+    startAt: 0
+  colorWave:
+    clip: {fileID: 8300000, guid: 4eeeb9a1b8048d64e93ce353c7012333, type: 3}
+    volume: 1
+    startAt: 0
+  colorReveal:
+    clip: {fileID: 8300000, guid: 8224807cb0e68b94c94b9e84fa781cea, type: 3}
+    volume: 1
+    startAt: 0
+  areaRestored:
+    clip: {fileID: 8300000, guid: f81f0053abe729645a05a5249e74ce44, type: 3}
+    volume: 1
+    startAt: 0

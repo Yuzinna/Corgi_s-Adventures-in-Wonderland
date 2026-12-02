@@ -139,6 +139,9 @@ public static class ElevatorSetup
 			so.FindProperty("departSfx").objectReferenceValue = LoadSound("LoftBump");
 			so.FindProperty("arriveSfx").objectReferenceValue = LoadSound("LoftThump");
 			so.FindProperty("lockedSfx").objectReferenceValue = LoadSound("KoalaLocked");
+			so.FindProperty("crushSfx").objectReferenceValue = LoadSound("KoalaImpact");
+			// 움직이는 동안의 반복음은 컨베이어와 같은 돌 끄는 소리(progress.md 3-97장).
+			so.FindProperty("moveLoopSfx").objectReferenceValue = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/04_Prefabs/Prefabs/Puzzle/Belt/Sounds/stone_push_long.wav");
 			so.ApplyModifiedPropertiesWithoutUndo();
 
 			// 쇠사슬 길이를 처음 모습(바닥판이 아래 끝)에 맞춘다.

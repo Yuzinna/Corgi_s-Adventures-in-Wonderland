@@ -172,6 +172,7 @@ public class SlimeMeeting : MonoBehaviour, IInteractable
 
 		// 어깨에 닿았다: 합류. 어깨 위의 슬라임이 그 자리에 나타나므로 이쪽 그림은 바로 숨긴다.
 		GameFlags.Set(FlagIds.CompanionSlimeJoined);
+		GameSounds.Play(s => s.abilityGet); // 합류와 함께 색 번짐을 얻는다(progress.md 3-97장).
 		if (spriteRenderer != null)
 		{
 			spriteRenderer.enabled = false;

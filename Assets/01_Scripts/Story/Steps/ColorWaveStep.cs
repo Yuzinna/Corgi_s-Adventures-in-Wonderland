@@ -29,6 +29,7 @@ public class ColorWaveStep : StoryStep
 	{
 		WorldColorStateManager colors = WorldColorStateManager.Instance;
 		Transform waveCenter = center != null ? center : context.Player != null ? context.Player.transform : transform;
+		GameSounds.Play(s => s.colorWave); // 틈을 막을 때의 파동과 같은 소리(progress.md 3-97장)
 
 		float elapsed = 0f;
 		while (elapsed < seconds)

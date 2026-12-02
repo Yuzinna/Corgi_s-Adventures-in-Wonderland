@@ -15,6 +15,9 @@ public class BgmManager : MonoBehaviour
 	[SerializeField] private AudioClip endingInnerWorldBgm;
 	[SerializeField] private AudioClip endingRealityBgm;
 
+	[Tooltip("허브(RoomInfo.area = Hub) 전용 곡. 비우면 메뉴 곡(progress.md 3-97장).")]
+	[SerializeField] private AudioClip hubBgm;
+
 	[Header("Volumes")]
 	public float _volume = 0.5f;
 	[Range(0f, 1f)][SerializeField] private float menuVolume = 0.8f;
@@ -23,6 +26,7 @@ public class BgmManager : MonoBehaviour
 	[Range(0f, 1f)][SerializeField] private float ch3Volume = 0.8f;
 	[Range(0f, 1f)][SerializeField] private float endingInnerWorldVolume = 0.8f;
 	[Range(0f, 1f)][SerializeField] private float endingRealityVolume = 0.8f;
+	[Range(0f, 1f)][SerializeField] private float hubVolume = 0.8f;
 
 	[Header("Scene Rule")]
 	[Tooltip("이 접두사로 시작하는 씬은 전부 게임맵으로 취급")]
@@ -154,7 +158,7 @@ public class BgmManager : MonoBehaviour
 
 	/// <summary>
 	/// 활성 씬에 RoomInfo가 있고 그 지역의 BGM이 정해져 있으면 true.
-	/// 초원/동굴/분홍 산맥은 챕터 1/2/3 BGM을 쓴다. 허브, 최종 지역, 지역 없음은 전용 BGM이 생길 때까지 false(메뉴 BGM).
+	/// 초원/동굴/분홍 산맥은 챕터 1/2/3 BGM, 허브는 허브 BGM(비우면 메뉴 BGM)을 쓴다. 최종 지역, 지역 없음은 전용 BGM이 생길 때까지 false(메뉴 BGM).
 	/// 다른 씬(추가 로드, 다음 씬 미리보기)은 RoomInfo로 알 수 없으므로 활성 씬일 때만 본다.
 	/// </summary>
 	private bool TryGetAreaBgm(string sceneName, out AudioClip clip, out float volume)
@@ -186,6 +190,10 @@ public class BgmManager : MonoBehaviour
 			case RoomArea.PinkMountain:
 				clip = chapter3Bgm;
 				volume = ch3Volume;
+				return clip != null;
+			case RoomArea.Hub:
+				clip = hubBgm;
+				volume = hubVolume;
 				return clip != null;
 			default:
 				return false;
