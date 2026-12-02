@@ -28,13 +28,13 @@ public static class TitleMenuSetup
 	internal const string SlimeDir = "Assets/02_Resources/Sprites/Companion/Slime";
 	internal const string HubPropsDir = "Assets/02_Resources/Sprites/Props/HubProps";
 	internal const string SparkleDir = "Assets/Resources/Effects/InteractSparkle";
-	private const string MoveSoundPath = "Assets/02_Resources/Audio/Mainmenu/tap.wav";
-	private const string ConfirmSoundPath = "Assets/02_Resources/Audio/Mainmenu/hurt.wav";
+	internal const string MoveSoundPath = "Assets/02_Resources/Audio/Mainmenu/tap.wav";
+	internal const string ConfirmSoundPath = "Assets/02_Resources/Audio/Mainmenu/hurt.wav";
 
 	internal const float ArtPixel = 4f;
 
-	private static readonly Color DimColor = new Color32(0x9A, 0x96, 0xB8, 0xFF);
-	private static readonly Color InfoColor = new Color32(0xC9, 0xC4, 0xE0, 0xFF);
+	internal static readonly Color DimColor = new Color32(0x9A, 0x96, 0xB8, 0xFF);
+	internal static readonly Color InfoColor = new Color32(0xC9, 0xC4, 0xE0, 0xFF);
 	private static readonly Color KeyTextColor = new Color32(0x2A, 0x25, 0x40, 0xFF);
 
 	private static TMP_FontAsset _font;
@@ -55,6 +55,13 @@ public static class TitleMenuSetup
 		}
 
 		Build();
+	}
+
+	/// <summary>다른 빌더(일시정지 메뉴 등)가 이 파일의 UI 도우미를 쓰기 전에 글꼴과 발바닥 표시를 불러온다.</summary>
+	internal static void LoadStyle()
+	{
+		_font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(FontPath);
+		_paw = LoadSprite("ui_paw");
 	}
 
 	/// <summary>씬을 새로 만들어 저장한다. 열려 있던 씬은 닫힌다(부르는 쪽이 먼저 저장 여부를 정한다).</summary>
@@ -397,7 +404,7 @@ public static class TitleMenuSetup
 		return SelectableRow<Button>(parent, name, text, 46f, new Vector2(600f, 64f), new Vector2(0f, 1f), new Vector2(0f, y), 12f);
 	}
 
-	private static T SelectableRow<T>(RectTransform parent, string name, string text, float fontSize, Vector2 size, Vector2 anchor, Vector2 position, float shift)
+	internal static T SelectableRow<T>(RectTransform parent, string name, string text, float fontSize, Vector2 size, Vector2 anchor, Vector2 position, float shift)
 		where T : Selectable
 	{
 		RectTransform row = NewRect(name, parent);
@@ -430,7 +437,7 @@ public static class TitleMenuSetup
 
 	// --- 창 ------------------------------------------------------------------------------------------------------------------------
 
-	private static RectTransform PanelRoot(RectTransform parent, string name, float dim, out GameObject rootObject)
+	internal static RectTransform PanelRoot(RectTransform parent, string name, float dim, out GameObject rootObject)
 	{
 		RectTransform root = Stretch(NewRect(name, parent));
 		Image backdrop = root.gameObject.AddComponent<Image>();
@@ -440,7 +447,7 @@ public static class TitleMenuSetup
 		return root;
 	}
 
-	private static RectTransform Window(RectTransform parent, Vector2 size)
+	internal static RectTransform Window(RectTransform parent, Vector2 size)
 	{
 		Image window = NewImage("Window", parent, LoadSprite("ui_panel"), size, Vector2.zero);
 		window.type = Image.Type.Sliced;
@@ -448,7 +455,7 @@ public static class TitleMenuSetup
 		return window.rectTransform;
 	}
 
-	private static TitleSettingsPanel BuildSettingsPanel(RectTransform parent)
+	internal static TitleSettingsPanel BuildSettingsPanel(RectTransform parent)
 	{
 		RectTransform root = PanelRoot(parent, "SettingsPanel", 0.55f, out GameObject rootObject);
 		TitleSettingsPanel panel = rootObject.AddComponent<TitleSettingsPanel>();
@@ -629,7 +636,7 @@ public static class TitleMenuSetup
 		return panel;
 	}
 
-	private static TitleConfirmDialog BuildConfirmDialog(RectTransform parent)
+	internal static TitleConfirmDialog BuildConfirmDialog(RectTransform parent)
 	{
 		RectTransform root = PanelRoot(parent, "ConfirmDialog", 0.55f, out GameObject rootObject);
 		TitleConfirmDialog dialog = rootObject.AddComponent<TitleConfirmDialog>();

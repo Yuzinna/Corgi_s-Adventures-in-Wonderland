@@ -4,8 +4,17 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
+/// <summary>
+/// 일시정지 화면(PauseCanvas 프리팹). 일시정지(GameManager.IsPaused)를 따라 보이고 숨는다.
+/// 탐험형 방(RoomInfo가 있는 씬)에서는 예전 화면(스테이지 번호, 음량 막대) 대신 <see cref="worldMenu"/>(찾은 주민 수, 이어하기 / 설정 / 메인 메뉴로, progress.md 3-94장)를 쓴다.
+/// 옛 맵(Last/ 등)은 예전 화면 그대로다.
+/// </summary>
 public class PauseMenuLogic : MonoBehaviour
 {
+	[Header("탐험형 방")]
+	[Tooltip("탐험형 방(RoomInfo가 있는 씬)에서 예전 화면 대신 쓰는 일시정지 메뉴. 비워 두면 언제나 예전 화면이다.")]
+	public WorldPauseMenu worldMenu;
+
 	[Header("UI 화면 연결")]
 	[Tooltip("일시정지 화면 전체를 담고 있는 부모 패널을 넣으세요.")]
 	public GameObject pauseMenuUI;
@@ -35,8 +44,28 @@ public class PauseMenuLogic : MonoBehaviour
 	// 음량을 바꿨으면 메뉴가 닫힐 때(또는 씬을 떠날 때) 설정 파일에 한 번 쓴다(progress.md 3-85장).
 	private bool _settingsDirty;
 
+	// 이 방에서 탐험형 일시정지 메뉴를 쓰는지(Start에서 정한다).
+	private bool _useWorldMenu;
+
 	private void Start()
 	{
+		_useWorldMenu = worldMenu != null && RoomInfo.Current != null;
+		if (_useWorldMenu)
+		{
+			if (pauseMenuUI != null)
+			{
+				pauseMenuUI.SetActive(false);
+			}
+
+			worldMenu.HideImmediate();
+			return;
+		}
+
+		if (worldMenu != null)
+		{
+			worldMenu.HideImmediate();
+		}
+
 		UpdateStageDisplay();
 		InitializeVolumeSliders();
 
@@ -50,6 +79,12 @@ public class PauseMenuLogic : MonoBehaviour
 
 	private void ShowMenu(bool visible)
 	{
+		if (_useWorldMenu)
+		{
+			worldMenu.SetVisible(visible);
+			return;
+		}
+
 		if (pauseMenuUI != null && pauseMenuUI.activeSelf != visible)
 		{
 			pauseMenuUI.SetActive(visible);

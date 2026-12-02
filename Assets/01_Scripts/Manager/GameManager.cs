@@ -69,10 +69,14 @@ public class GameManager : MonoBehaviour
 		}
 	}
 
-	/// <summary>Esc 입력(PlayerInput의 Pause 액션)이 부르는 유일한 진입점. 하단 대화창이 열려 있거나 엔딩 장막(ScreenCurtain)이 덮여 있는 동안은 Esc를 무시한다.</summary>
+	/// <summary>
+	/// Esc 입력(PlayerInput의 Pause 액션)이 부르는 유일한 진입점. 하단 대화창이 열려 있거나 엔딩 장막(ScreenCurtain)이 덮여 있는 동안은 Esc를 무시한다.
+	/// 일시정지 메뉴 안의 창(설정, 확인)이 열려 있으면 Esc는 그 창을 닫는다(<see cref="WorldPauseMenu.TryConsumeBack"/>, progress.md 3-94장).
+	/// </summary>
 	public void TogglePause()
 	{
 		if (DialogueBox.IsOpen || ScreenCurtain.IsCovering) return;
+		if (IsPaused && WorldPauseMenu.TryConsumeBack()) return;
 
 		SetPaused(!IsPaused);
 	}

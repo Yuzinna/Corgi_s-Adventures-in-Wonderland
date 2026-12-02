@@ -364,6 +364,13 @@ public static class LostVillagerSetup
 
 	private static string DrawnPath(Villager v, int frame) => $"{SpriteFolder}/villager_{v.Key.ToLowerInvariant()}_{frame}.png";
 
+	/// <summary>주민의 대표 그림(첫 장). 일시정지 메뉴의 주민 칸이 쓴다. 그림이 없으면 null.</summary>
+	internal static Sprite PortraitSprite(Villager v)
+	{
+		Sprite[] frames = LoadFrames(v);
+		return frames != null && frames.Length > 0 ? frames[0] : null;
+	}
+
 	private static Sprite[] LoadFrames(Villager v)
 	{
 		List<Sprite> frames = new List<Sprite>();
