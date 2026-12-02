@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 
 /// <summary>
-/// 잃어버린 주민(수집 요소) 목록과 찾은 수. 숨겨진 길에 있는 원래 허브 마을의 주민을 찾아 말을 걸면
+/// 잃어버린 주민(수집 요소) 목록과 찾은 수. 맵 곳곳의 방에 있는 원래 허브 마을의 주민을 찾아 말을 걸면
 /// 고맙다고 하고 마을로 돌아간다(npc_{이름}_rescued 플래그). 마을에 가면 그 주민이 서 있다.
 /// 주민을 더하거나 빼면 FlagIds의 상수와 이 목록을 같이 고친다(메뉴 Corgi/Setup Lost Villagers의 표도).
 /// </summary>

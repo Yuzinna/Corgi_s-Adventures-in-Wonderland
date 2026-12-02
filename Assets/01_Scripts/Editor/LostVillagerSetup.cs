@@ -9,7 +9,7 @@ using UnityEngine.SceneManagement;
 /// 잃어버린 주민(수집 요소) 10명의 프리팹을 만들고 허브에 세우는 설정 도구.
 ///
 /// 메뉴 Corgi/Setup Lost Villagers: 그림 임포트 설정을 맞추고 주민마다 프리팹 두 개를 만든다.
-///  - Characters/Villagers/Lost/LostVillager_{이름}.prefab: 숨겨진 길에 놓는 쪽. StoryEvent(E, 한 번만, 끝나면 숨김)
+///  - Characters/Villagers/Lost/LostVillager_{이름}.prefab: 맵 곳곳의 방에 놓는 쪽. StoryEvent(E, 한 번만, 끝나면 숨김)
 ///    + 단계(고맙다는 대사 → 떠오르며 사라짐 → npc_{이름}_rescued 켜기 → "(찾은 수/10)" 알림). 조사 반짝임이 붙어 있다.
 ///  - Characters/Villagers/Hub/HubVillager_{이름}.prefab: 허브에 세우는 쪽. FlagGate가 플래그가 켜졌을 때만 주민(NpcDialogue)을 켠다.
 /// 메뉴 Tools/Corgi/Villagers/Place Hub Villagers: 열려 있는 Hub_Village의 HubRoom/Villagers 아래에 허브 쪽 프리팹 10개를
@@ -193,7 +193,7 @@ public static class LostVillagerSetup
 		AssetDatabase.SaveAssets();
 		AssetDatabase.Refresh();
 		Debug.Log(Tag + $"주민 {built}명의 프리팹을 만들었습니다: {PrefabRoot}{LostFolder}, {PrefabRoot}{HubFolder}. " +
-			"Hub_Village를 열고 메뉴 Tools/Corgi/Villagers/Place Hub Villagers로 허브에 세운 뒤, 잃어버린 주민은 Room Builder의 '수집' 칸에서 숨겨진 길에 놓으세요.");
+			"Hub_Village를 열고 메뉴 Tools/Corgi/Villagers/Place Hub Villagers로 허브에 세운 뒤, 잃어버린 주민은 Room Builder의 '수집' 칸에서 맵 곳곳의 방에 놓으세요.");
 	}
 
 	private static void BuildLost(Villager v, Sprite[] frames, Material lit, int interactable)

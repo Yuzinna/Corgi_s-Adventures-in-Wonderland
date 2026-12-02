@@ -89,7 +89,7 @@ public static class FlagIds
 	/// <summary>오두막(갱도 Cave_C04 왼쪽 위) 안의 갇힌 이와 대화해 구했다. 오두막 뒷문(쇠창살)이 열려 갱도로 내려간다. 영구.</summary>
 	public const string NpcCaveCaptiveFreed = "npc_cave_captive_freed";
 
-	// 잃어버린 주민(수집 요소). 숨겨진 길에서 찾아 말을 걸면 고맙다고 하고 허브 마을로 돌아간다. 형식은 npc_{이름}_rescued다.
+	// 잃어버린 주민(수집 요소). 맵 곳곳의 방에서 찾아 말을 걸면 고맙다고 하고 허브 마을로 돌아간다. 형식은 npc_{이름}_rescued다.
 	// 켜는 쪽은 잃어버린 주민 프리팹(LostVillager_*)의 SetFlagStep, 읽는 쪽은 허브의 HubVillager_*(FlagGate)다.
 	// 전체 목록과 찾은 수는 LostVillagers가 갖고 있다. 주민을 더하면 여기와 LostVillagers.RescuedFlags에 같이 더한다.
 	public const string VillagerGhostRescued = "npc_ghost_rescued";

@@ -255,7 +255,7 @@ public static class RoomBuilder
 		foreach (LostVillagerSetup.Villager villager in LostVillagerSetup.Villagers)
 		{
 			P(CategoryCollect, villager.Name, LostVillagerSetup.LostPrefabRelative(villager),
-				"숨겨진 길에 놓는 원래 허브 마을의 주민. E로 말을 걸면 고맙다고 하고 마을로 돌아간다(" + villager.Flag + "). " +
+				"맵 곳곳의 방에 놓는 원래 허브 마을의 주민. E로 말을 걸면 고맙다고 하고 마을로 돌아간다(" + villager.Flag + "). " +
 				"주민마다 한 곳에만 놓는다. 루트가 발 위치라 바닥 윗면에 그대로 놓는다. 씬 이름을 정한 뒤에 놓는다.");
 		}
 
