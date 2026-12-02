@@ -7,7 +7,8 @@ using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 /// <summary>
-/// 메인 메뉴의 설정 창(progress.md 3-85장). 탭 셋: 소리(전체, 배경음, 효과음), 조작(키 바꾸기), 화면(전체 화면, 해상도).
+/// 메인 메뉴의 설정 창(progress.md 3-85장). 탭 셋: 소리(전체, 배경음, 효과음), 조작(키 바꾸기), 화면(전체 화면, 16:9 해상도 목록).
+/// 해상도는 목록에서 바로 고른다(progress.md 3-99장): 씬의 해상도 줄(resolutionButton)을 견본으로 실행 중에 줄을 만들고, 모니터보다 큰 것은 뺀다.
 /// 값은 <see cref="GameSettings"/>(settings.json)에 저장한다. 소리는 창을 닫을 때, 키는 바꿀 때마다 쓴다.
 /// 키 바꾸기: 줄을 고르고 누르면 다음에 누르는 키가 그 줄의 키가 된다(Esc는 취소). 다른 줄이 쓰던 키면 두 줄의 키를 맞바꾼다.
 /// 키 줄은 <see cref="InputBindings.Slots"/>에서 실행 중에 만든다(코드의 목록과 늘 같다). 일시정지(Esc)는 바꿀 수 없다.
@@ -37,25 +38,48 @@ public class TitleSettingsPanel : TitlePanel
 	[Header("화면")]
 	[SerializeField] private TitleCycleButton fullscreenButton;
 	[SerializeField] private TMP_Text fullscreenValue;
+	[Tooltip("해상도 줄 견본. 실행 중에 숨기고 그 자리에 제목과 16:9 해상도 줄들을 만든다.")]
 	[SerializeField] private TitleCycleButton resolutionButton;
 	[SerializeField] private TMP_Text resolutionValue;
+
+	/// <summary>고를 수 있는 16:9 해상도(작은 것부터). 모니터보다 큰 것은 목록에서 뺀다.</summary>
+	private static readonly Vector2Int[] WideResolutions =
+	{
+		new Vector2Int(1280, 720),
+		new Vector2Int(1366, 768),
+		new Vector2Int(1600, 900),
+		new Vector2Int(1920, 1080),
+		new Vector2Int(2560, 1440),
+		new Vector2Int(3840, 2160),
+	};
+
+	private const float ResolutionHeadingHeight = 56f;
+	private const float ResolutionRowHeight = 60f;
+	private const float ResolutionRowSpacing = 64f;
 
 	[Header("공통")]
 	[SerializeField] private Button closeButton;
 
 	private readonly List<KeyRow> _keyRows = new List<KeyRow>();
-	private readonly List<Vector2Int> _resolutions = new List<Vector2Int>();
+	private readonly List<ResolutionRow> _resolutionRows = new List<ResolutionRow>();
 	private int _page;
 	private bool _audioDirty;
 	private InputActionRebindingExtensions.RebindingOperation _rebind;
 	private int _rebindEndFrame = -10;
-	private int _resolutionIndex;
+	private Vector2Int? _chosenResolution;
 
 	private sealed class KeyRow
 	{
 		public InputBindings.Slot Slot;
 		public Button Button;
 		public TMP_Text Key;
+	}
+
+	private sealed class ResolutionRow
+	{
+		public Vector2Int Size;
+		public Button Button;
+		public TMP_Text Value;
 	}
 
 	public bool IsRebinding => _rebind != null;
@@ -106,10 +130,7 @@ public class TitleSettingsPanel : TitlePanel
 			fullscreenButton.Cycled += _ => ToggleFullscreen();
 		}
 
-		if (resolutionButton != null)
-		{
-			resolutionButton.Cycled += CycleResolution;
-		}
+		BuildResolutionRows();
 
 		if (closeButton != null)
 		{
@@ -129,7 +150,7 @@ public class TitleSettingsPanel : TitlePanel
 			}
 		}
 
-		CollectResolutions();
+		_chosenResolution = null;
 		RefreshKeys();
 		RefreshScreen();
 		SetStatus(string.Empty);
@@ -465,38 +486,108 @@ public class TitleSettingsPanel : TitlePanel
 		RefreshScreen(!full);
 	}
 
-	private void CollectResolutions()
+	/// <summary>
+	/// 씬의 해상도 줄을 견본으로 "해상도 (16:9)" 제목과 해상도마다 한 줄씩 만든다(한 번만). 줄을 누르면(클릭, Enter) 그 해상도로 바꾼다.
+	/// 줄은 견본 자리부터 아래로 놓고, 그 아래의 안내 글(Note)은 목록 밑으로 옮긴다.
+	/// </summary>
+	private void BuildResolutionRows()
 	{
-		_resolutions.Clear();
-		foreach (Resolution resolution in Screen.resolutions)
-		{
-			Vector2Int size = new Vector2Int(resolution.width, resolution.height);
-			if (size.y >= 720 && !_resolutions.Contains(size))
-			{
-				_resolutions.Add(size);
-			}
-		}
-
-		Vector2Int current = new Vector2Int(Screen.width, Screen.height);
-		if (!_resolutions.Contains(current))
-		{
-			_resolutions.Add(current);
-		}
-
-		_resolutions.Sort((a, b) => a.x != b.x ? a.x.CompareTo(b.x) : a.y.CompareTo(b.y));
-		_resolutionIndex = Mathf.Max(0, _resolutions.IndexOf(current));
-	}
-
-	private void CycleResolution(int direction)
-	{
-		if (_resolutions.Count == 0)
+		if (resolutionButton == null || _resolutionRows.Count > 0)
 		{
 			return;
 		}
 
-		_resolutionIndex = (_resolutionIndex + direction + _resolutions.Count) % _resolutions.Count;
-		Vector2Int size = _resolutions[_resolutionIndex];
+		RectTransform template = (RectTransform)resolutionButton.transform;
+		RectTransform page = template.parent as RectTransform;
+		resolutionButton.gameObject.SetActive(false);
+		float top = template.anchoredPosition.y;
+
+		TMP_Text templateLabel = FindText(template, "Label");
+		if (templateLabel != null)
+		{
+			TMP_Text heading = Instantiate(templateLabel, page);
+			heading.name = "ResolutionHeading";
+			heading.text = "해상도 (16:9)";
+			RectTransform rect = heading.rectTransform;
+			float width = template.sizeDelta.x - 56f;
+			rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 1f);
+			rect.pivot = new Vector2(0.5f, 1f);
+			rect.sizeDelta = new Vector2(width, ResolutionHeadingHeight);
+			rect.anchoredPosition = new Vector2(template.anchoredPosition.x + 28f, top); // 줄의 글자(왼쪽 56 안쪽)와 왼쪽을 맞춘다.
+		}
+
+		List<Vector2Int> sizes = AvailableResolutions();
+		float firstY = top - ResolutionHeadingHeight - 4f;
+		for (int i = 0; i < sizes.Count; i++)
+		{
+			Vector2Int size = sizes[i];
+			TitleCycleButton row = Instantiate(resolutionButton, page);
+			row.name = "Resolution_" + size.x + "x" + size.y;
+			row.gameObject.SetActive(true);
+
+			RectTransform rect = (RectTransform)row.transform;
+			rect.sizeDelta = new Vector2(template.sizeDelta.x, ResolutionRowHeight);
+			rect.anchoredPosition = new Vector2(template.anchoredPosition.x, firstY - i * ResolutionRowSpacing);
+
+			TMP_Text label = FindText(row.transform, "Label");
+			if (label != null)
+			{
+				label.text = size.x + " x " + size.y;
+			}
+
+			TMP_Text value = FindText(row.transform, "Value");
+			if (value != null)
+			{
+				value.text = string.Empty;
+			}
+
+			row.onClick.AddListener(() => ChooseResolution(size));
+			_resolutionRows.Add(new ResolutionRow { Size = size, Button = row, Value = value });
+		}
+
+		Transform note = page != null ? page.Find("Note") : null;
+		if (note is RectTransform noteRect)
+		{
+			noteRect.anchoredPosition = new Vector2(noteRect.anchoredPosition.x, firstY - sizes.Count * ResolutionRowSpacing - 12f);
+		}
+	}
+
+	/// <summary>
+	/// 게임 창이 있는 모니터의 해상도보다 크지 않은 16:9 해상도. 모니터를 알 수 없거나 모두 크면 가장 작은 것 하나는 남긴다.
+	/// (Display.main.systemWidth는 에디터에서 게임 뷰 크기를 돌려주므로 쓰지 않는다.)
+	/// </summary>
+	private static List<Vector2Int> AvailableResolutions()
+	{
+		DisplayInfo display = Screen.mainWindowDisplayInfo;
+		int maxWidth = display.width;
+		int maxHeight = display.height;
+		if (maxWidth <= 0 || maxHeight <= 0)
+		{
+			maxWidth = Screen.currentResolution.width;
+			maxHeight = Screen.currentResolution.height;
+		}
+
+		List<Vector2Int> sizes = new List<Vector2Int>();
+		foreach (Vector2Int size in WideResolutions)
+		{
+			if (maxWidth <= 0 || (size.x <= maxWidth && size.y <= maxHeight))
+			{
+				sizes.Add(size);
+			}
+		}
+
+		if (sizes.Count == 0)
+		{
+			sizes.Add(WideResolutions[0]);
+		}
+
+		return sizes;
+	}
+
+	private void ChooseResolution(Vector2Int size)
+	{
 		Screen.SetResolution(size.x, size.y, Screen.fullScreenMode);
+		_chosenResolution = size; // Screen.width는 다음 프레임에 바뀌므로 고른 값을 표시에 쓴다.
 		RefreshScreen();
 	}
 
@@ -508,10 +599,13 @@ public class TitleSettingsPanel : TitlePanel
 			fullscreenValue.text = full ? "◀ 켬 ▶" : "◀ 끔 ▶";
 		}
 
-		if (resolutionValue != null)
+		Vector2Int current = _chosenResolution ?? new Vector2Int(Screen.width, Screen.height);
+		foreach (ResolutionRow row in _resolutionRows)
 		{
-			Vector2Int size = _resolutions.Count > 0 ? _resolutions[_resolutionIndex] : new Vector2Int(Screen.width, Screen.height);
-			resolutionValue.text = "◀ " + size.x + " x " + size.y + " ▶";
+			if (row.Value != null)
+			{
+				row.Value.text = row.Size == current ? "사용 중" : string.Empty;
+			}
 		}
 	}
 
@@ -542,7 +636,11 @@ public class TitleSettingsPanel : TitlePanel
 				break;
 			default:
 				items.Add(fullscreenButton);
-				items.Add(resolutionButton);
+				foreach (ResolutionRow row in _resolutionRows)
+				{
+					items.Add(row.Button);
+				}
+
 				break;
 		}
 

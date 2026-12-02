@@ -4,7 +4,7 @@ using System.Text;
 using UnityEngine;
 
 /// <summary>
-/// JSON 세이브 파일 입출력. 경로는 persistentDataPath/save_{slot}.json.
+/// JSON 세이브 파일 입출력. 경로는 persistentDataPath/save_{slot}.json(에디터는 그 아래 Editor 폴더, <see cref="RootDirectory"/>).
 /// 저장은 임시 파일에 먼저 쓴 뒤 교체하므로, 쓰는 도중 게임이 꺼져도 기존 세이브가 깨지지 않는다.
 /// 교체 직전 파일은 .bak으로 남기고, 메인 파일을 읽지 못하면 .bak을 대신 읽는다.
 /// </summary>
@@ -17,12 +17,79 @@ public static class SaveSystem
 
 	private static string _rootDirectoryOverride;
 
-	/// <summary>저장 폴더. 테스트에서 임시 폴더로 바꿀 수 있고, null을 대입하면 기본값으로 돌아간다.</summary>
+	/// <summary>
+	/// 저장 폴더(세이브와 설정 파일). 빌드한 게임은 persistentDataPath, 에디터는 그 아래 Editor 폴더다:
+	/// 같은 PC에서 빌드한 게임이 에디터에서 하던 진행을 이어받지 않게 한다(progress.md 3-99장).
+	/// 테스트에서 임시 폴더로 바꿀 수 있고, null을 대입하면 기본값으로 돌아간다.
+	/// </summary>
 	public static string RootDirectory
 	{
-		get => _rootDirectoryOverride ?? Application.persistentDataPath;
+		get => _rootDirectoryOverride ?? DefaultRootDirectory;
 		set => _rootDirectoryOverride = value;
 	}
+
+	private static string DefaultRootDirectory
+	{
+		get
+		{
+#if UNITY_EDITOR
+			string editorRoot = Path.Combine(Application.persistentDataPath, EditorFolderName);
+			MoveSharedSavesToEditorFolder(editorRoot);
+			return editorRoot;
+#else
+			return Application.persistentDataPath;
+#endif
+		}
+	}
+
+#if UNITY_EDITOR
+	/// <summary>에디터의 저장 폴더 이름(persistentDataPath 아래).</summary>
+	public const string EditorFolderName = "Editor";
+
+	private static bool s_editorFolderChecked;
+
+	/// <summary>
+	/// 에디터 폴더를 두기 전(2026-12-03)에는 에디터와 빌드한 게임이 같은 폴더를 썼다. 에디터 폴더가 처음 생길 때
+	/// 그 세이브(save_*.json, .bak)를 옮기고(빌드한 게임은 새 게임으로 시작한다) 설정 파일은 복사한다(양쪽이 같은 설정으로 시작).
+	/// </summary>
+	private static void MoveSharedSavesToEditorFolder(string editorRoot)
+	{
+		if (s_editorFolderChecked)
+		{
+			return;
+		}
+
+		s_editorFolderChecked = true;
+		try
+		{
+			if (Directory.Exists(editorRoot))
+			{
+				return;
+			}
+
+			Directory.CreateDirectory(editorRoot);
+			string shared = Application.persistentDataPath;
+			int moved = 0;
+			foreach (string file in Directory.GetFiles(shared, "save_*.json*"))
+			{
+				File.Move(file, Path.Combine(editorRoot, Path.GetFileName(file)));
+				moved++;
+			}
+
+			string settings = Path.Combine(shared, GameSettings.FileName);
+			if (File.Exists(settings))
+			{
+				File.Copy(settings, Path.Combine(editorRoot, GameSettings.FileName));
+			}
+
+			Debug.Log($"[SaveSystem] 에디터 세이브를 {editorRoot}로 옮겼습니다(세이브 파일 {moved}개, 설정은 복사). 빌드한 게임은 {shared}를 씁니다.");
+		}
+		catch (Exception e)
+		{
+			Debug.LogWarning($"[SaveSystem] 에디터 저장 폴더를 준비하지 못했습니다: {e.Message}");
+		}
+	}
+#endif
 
 	public static string GetPath(int slot = DefaultSlot)
 	{
