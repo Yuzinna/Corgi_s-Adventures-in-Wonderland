@@ -522,9 +522,9 @@ public static partial class CaveRoomScaffold
 		c.Torch(40.5f, 2.2f);
 		c.Mineral(1.5f, 12f);
 
-		c.Sign("Sign_Entrance", 16f, 12f, "(임시) 동굴 입구다. 발밑에 금이 가 있다.");
-		c.Sign("Sign_Fall", 23.5f, 0f, "(임시) 떨어져 버렸다. 위로는 돌아갈 수 없다.\n위층의 잠긴 문 두 개를 반대편에서 열면 돌아올 수 있다.");
-		c.Sign("Sign_Cavern", 31.5f, 0f, "(임시) 천장에서 내려오는 전기는 천장에 붙은 것만 막는다.\n뒤집히면 상자도 함께 떨어진다.");
+		c.Sign("Sign_Entrance", 16f, 12f, "동굴 입구다. 발밑에 금이 가 있다.");
+		c.Sign("Sign_Fall", 23.5f, 0f, "떨어져 버렸다. 위로는 돌아갈 수 없다.\n위층의 잠긴 문 두 개를 반대편에서 열면 돌아올 수 있다.");
+		c.Sign("Sign_Cavern", 31.5f, 0f, "천장에서 내려오는 전기는 천장에 붙은 것만 막는다.\n뒤집히면 상자도 함께 떨어진다.");
 	}
 
 	/// <summary>
@@ -571,9 +571,9 @@ public static partial class CaveRoomScaffold
 		c.Torch(43.5f, 6.2f);
 		c.Torch(56.5f, 6.2f);
 
-		c.Sign("Sign_Street", 9.5f, 20f, "(임시) 망자의 거리. 지붕 위로 건너가도, 아래 거리로 내려가도 된다.");
-		c.Sign("Sign_Roof", 32f, 18f, "(임시) 톱날이 오간다. 발밑의 홈에 몸을 숨겨라.");
-		c.Sign("Sign_StreetWall", 31.5f, 4f, "(임시) 회색 벽은 빛이 닿으면 사라진다.\n벽이 무엇을 막고 있었는지 잊지 마라.");
+		c.Sign("Sign_Street", 9.5f, 20f, "망자의 거리. 지붕 위로 건너가도, 아래 거리로 내려가도 된다.");
+		c.Sign("Sign_Roof", 32f, 18f, "톱날이 오간다. 발밑의 홈에 몸을 숨겨라.");
+		c.Sign("Sign_StreetWall", 31.5f, 4f, "회색 벽은 빛이 닿으면 사라진다.\n벽이 무엇을 막고 있었는지 잊지 마라.");
 	}
 
 	/// <summary>
@@ -609,7 +609,7 @@ public static partial class CaveRoomScaffold
 		// 갇힌 이의 오두막: 재료 방의 열쇠 3개로 여는 열쇠 문. 안(C04 왼쪽 위)에 갇힌 이가 있다.
 		c.HutDecor(35f, 0f);
 		c.KeyDoor("KeyDoor_CaveHut", 35f, 0f, EnsureCaveHutDefinition(), "Cave_C04", "C04_1", "C03_3");
-		c.Sign("Sign_Hut", 31f, 0f, "(임시) 오두막 안에서 누군가 문을 두드린다.\n\"열쇠 세 개가 광장 둘레의 방에 흩어졌어요!\"");
+		c.Sign("Sign_Hut", 31f, 0f, "오두막 안에서 누군가 문을 두드린다.\n\"열쇠 세 개가 광장 둘레의 방에 흩어졌어요!\"");
 
 		c.Door("Door_ToP01", 46.5f, 5f, "Cave_P01", "P01_1", null, null, "C03_4");
 		c.Door("Door_ToP02", 51.5f, 5f, "Cave_P02", "P02_1", null, null, "C03_5");
@@ -694,9 +694,9 @@ public static partial class CaveRoomScaffold
 		c.Mineral(1.5f, 16f);
 		c.Mineral(4.5f, 0f);
 
-		c.Sign("Sign_Mine", 15.5f, 32f, "(임시) 갱도. 계속 내려가면 우물 바닥이다.");
-		c.Sign("Sign_Ledge2", 30.5f, 24f, "(임시) 바닥에 전기가 누워 있다. 위를 보라.");
-		c.Sign("Sign_Bottom", 6.5f, 0f, "(임시) 상자를 저 위 홈까지. 바닥으로는 못 간다.");
+		c.Sign("Sign_Mine", 15.5f, 32f, "갱도. 계속 내려가면 우물 바닥이다.");
+		c.Sign("Sign_Ledge2", 30.5f, 24f, "바닥에 전기가 누워 있다. 위를 보라.");
+		c.Sign("Sign_Bottom", 6.5f, 0f, "상자를 저 위 홈까지. 바닥으로는 못 간다.");
 	}
 
 	/// <summary>
@@ -726,7 +726,7 @@ public static partial class CaveRoomScaffold
 		c.Mineral(28.5f, 15f);
 		c.Mineral(0.5f, 21f);
 
-		c.Sign("Sign_Well", 1.5f, 0f, "(임시) 우물 바닥. 까마득한 위에서 희미한 빛이 내려온다.");
+		c.Sign("Sign_Well", 1.5f, 0f, "우물 바닥. 까마득한 위에서 희미한 빛이 내려온다.");
 	}
 
 	/// <summary>
@@ -759,7 +759,7 @@ public static partial class CaveRoomScaffold
 		c.Torch(10.5f, 2.2f);
 		c.Torch(20.5f, 6.2f);
 		c.Torch(34.5f, 6.2f);
-		c.Sign("Sign_P01", 5.5f, 0f, "(임시) 바닥에서 솟는 전기는 바닥에 남는 것만 막는다.");
+		c.Sign("Sign_P01", 5.5f, 0f, "바닥에서 솟는 전기는 바닥에 남는 것만 막는다.");
 	}
 
 	/// <summary>
@@ -796,7 +796,7 @@ public static partial class CaveRoomScaffold
 		c.Torch(24.5f, 4.2f);
 		c.Torch(33.5f, 12.2f);
 		c.Torch(41.5f, 5.2f);
-		c.Sign("Sign_P02", 6.5f, 0f, "(임시) 빛은 세 번. 발판, 문, 그리고 회색 벽을 조심하라.");
+		c.Sign("Sign_P02", 6.5f, 0f, "빛은 세 번. 발판, 문, 그리고 회색 벽을 조심하라.");
 	}
 
 	/// <summary>
@@ -838,8 +838,8 @@ public static partial class CaveRoomScaffold
 		c.Torch(19.5f, 2.2f);
 		c.Torch(26.5f, 2.2f);
 		c.Torch(35.5f, 2.2f);
-		c.Sign("Sign_Fall", 9.5f, 18f, "(임시) 거리 밑으로 떨어졌다. 아래로 내려가면 광장 쪽으로 나갈 수 있을 것 같다.\n갱도를 가로지르는 전기는 빛으로 끊을 수 있다.");
-		c.Sign("Sign_Floor", 9.5f, 0f, "(임시) 톱날이 오간다. 바닥의 홈에 몸을 숨겨라.");
+		c.Sign("Sign_Fall", 9.5f, 18f, "거리 밑으로 떨어졌다. 아래로 내려가면 광장 쪽으로 나갈 수 있을 것 같다.\n갱도를 가로지르는 전기는 빛으로 끊을 수 있다.");
+		c.Sign("Sign_Floor", 9.5f, 0f, "톱날이 오간다. 바닥의 홈에 몸을 숨겨라.");
 	}
 
 	/// <summary>
@@ -867,7 +867,7 @@ public static partial class CaveRoomScaffold
 		c.Spawn(5.5f, 0f);
 		c.Door("Door_ToC05", 3.5f, 0f, "Cave_C05", "C05_3", null, null, "Ability_1");
 		c.SavePoint("Bonfire", 7.5f, 0f, "save_cave_ability");
-		c.Sign("Sign_Intro", 1.5f, 0f, "(임시) 동굴 끝의 시험장. 시험 셋을 지나면 동굴의 틈이다. 한번 들어가면 되돌아올 수 없다.");
+		c.Sign("Sign_Intro", 1.5f, 0f, "동굴 끝의 시험장. 시험 셋을 지나면 동굴의 틈이다. 한번 들어가면 되돌아올 수 없다.");
 		c.Torch(5.5f, 3.2f);
 
 		// ---- 시험 1: 상자는 함께 떨어진다 (x 9..33)
@@ -986,7 +986,7 @@ public static partial class CaveRoomScaffold
 			c.Torch(x, 3.2f);
 		}
 
-		c.Sign("Sign_Rift", 1.5f, 0f, "(임시) 동굴의 틈. 배운 것을 모두 써서 건너라.");
+		c.Sign("Sign_Rift", 1.5f, 0f, "동굴의 틈. 배운 것을 모두 써서 건너라.");
 	}
 
 	/// <summary>"New Cave Room..."으로 만드는 빈 방. 평지 하나와 시작 위치, 요청한 좌우 문만 둔다.</summary>
@@ -2346,14 +2346,14 @@ public static partial class CaveRoomScaffold
 				null, new[] { FlagIds.NpcCaveCaptiveFreed },
 				new[]
 				{
-					"(임시) 문을 열어 줘서 고마워! 꼼짝없이 갇혀 있었어.",
+					"문을 열어 줘서 고마워! 꼼짝없이 갇혀 있었어.",
 					"뒷문을 열어 둘게. 갱도를 따라 내려가면 우물 바닥이야.",
 					"우물 바닥의 승강기를 움직이면 동굴 입구까지 한 번에 올라갈 수 있어.",
 				},
 				FlagIds.NpcCaveCaptiveFreed);
 			SetStage(stages.GetArrayElementAtIndex(1), "구출 후",
 				new[] { FlagIds.NpcCaveCaptiveFreed }, null,
-				new[] { "(임시) 우물 바닥의 승강기 레버를 찾아 봐." }, null);
+				new[] { "우물 바닥의 승강기 레버를 찾아 봐." }, null);
 			so.ApplyModifiedPropertiesWithoutUndo();
 		}
 

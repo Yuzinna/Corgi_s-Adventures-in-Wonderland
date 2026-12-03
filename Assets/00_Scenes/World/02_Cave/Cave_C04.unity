@@ -215,7 +215,7 @@ MonoBehaviour:
     - npc_cave_captive_freed
     forbidsFlags: []
     lines:
-    - "(\uC784\uC2DC) \uC6B0\uBB3C \uBC14\uB2E5\uC758 \uC2B9\uAC15\uAE30 \uB808\uBC84\uB97C
+    - "\uC6B0\uBB3C \uBC14\uB2E5\uC758 \uC2B9\uAC15\uAE30 \uB808\uBC84\uB97C
       \uCC3E\uC544 \uBD10."
     setFlagAfter: 
   spriteRenderer: {fileID: 0}

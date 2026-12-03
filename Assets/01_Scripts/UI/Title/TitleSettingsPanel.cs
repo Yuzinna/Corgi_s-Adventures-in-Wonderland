@@ -335,7 +335,8 @@ public class TitleSettingsPanel : TitlePanel
 		InputAction action = InputBindings.FindAction(asset, row.Slot.ActionName);
 		if (action == null || !InputBindings.TryGetBindingIndex(action, row.Slot.CompositePart, out int bindingIndex))
 		{
-			SetStatus("키 설정을 불러오지 못했다(InputManager 없음).");
+			Debug.LogWarning($"[TitleSettingsPanel] '{row.Slot.ActionName}' 키 설정을 찾지 못했습니다(InputManager의 입력 에셋이 없거나 바인딩이 없음).");
+			SetStatus("키 설정을 불러오지 못했다.");
 			return;
 		}
 
@@ -488,7 +489,7 @@ public class TitleSettingsPanel : TitlePanel
 
 	/// <summary>
 	/// 씬의 해상도 줄을 견본으로 "해상도 (16:9)" 제목과 해상도마다 한 줄씩 만든다(한 번만). 줄을 누르면(클릭, Enter) 그 해상도로 바꾼다.
-	/// 줄은 견본 자리부터 아래로 놓고, 그 아래의 안내 글(Note)은 목록 밑으로 옮긴다.
+	/// 줄은 견본 자리부터 아래로 놓는다.
 	/// </summary>
 	private void BuildResolutionRows()
 	{
@@ -543,12 +544,6 @@ public class TitleSettingsPanel : TitlePanel
 
 			row.onClick.AddListener(() => ChooseResolution(size));
 			_resolutionRows.Add(new ResolutionRow { Size = size, Button = row, Value = value });
-		}
-
-		Transform note = page != null ? page.Find("Note") : null;
-		if (note is RectTransform noteRect)
-		{
-			noteRect.anchoredPosition = new Vector2(noteRect.anchoredPosition.x, firstY - sizes.Count * ResolutionRowSpacing - 12f);
 		}
 	}
 

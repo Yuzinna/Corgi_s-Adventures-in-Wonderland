@@ -515,8 +515,6 @@ public static class TitleMenuSetup
 		RectTransform screenPage = Stretch(NewRect("Page_Screen", pageArea));
 		TitleCycleButton fullscreen = CycleRow(screenPage, "Fullscreen", "전체 화면", -30f, out TMP_Text fullscreenValue);
 		TitleCycleButton resolution = CycleRow(screenPage, "Resolution", "해상도", -130f, out TMP_Text resolutionValue);
-		TMP_Text screenNote = NewText("Note", screenPage, "에디터에서는 바뀌지 않는다(빌드한 게임에서 적용).", 26f, DimColor, TextAlignmentOptions.Center, new Vector2(1040f, 40f));
-		Place(screenNote.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -240f), new Vector2(1040f, 40f));
 
 		Button close = SelectableRow<Button>(window, "Close", "닫기", 40f, new Vector2(240f, 60f), new Vector2(0.5f, 0f), new Vector2(-60f, 30f), 8f);
 

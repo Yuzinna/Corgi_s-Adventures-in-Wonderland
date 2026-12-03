@@ -195,9 +195,9 @@ public static partial class CaveRoomScaffold
 		c.BouncePad("BouncePad", 35.5f, 0f);
 		c.Door("Door_ToC02", 43.5f, 3f, "PinkMountain_C02", "C02_1", null, null, "C01_3");
 
-		c.Sign("Sign_Foot", 10.5f, 0f, "(임시) 분홍 산맥 산기슭. 윗길(오른쪽 위)과 아랫길(쿵쿵이 너머)로 갈라진다.\n두 길 끝의 봉화를 모두 켜야 정상 너머로 갈 수 있다.");
-		c.Sign("Sign_Crusher", 19.5f, 0f, "(임시) 쿵쿵이 밑은 상자 없이는 못 지나간다. 밑의 상자를 밀며 지나가라.");
-		c.Sign("Sign_Bounce", 32.5f, 0f, "(임시) 꽃에 빛을 비추고 뛰어올라라.");
+		c.Sign("Sign_Foot", 10.5f, 0f, "분홍 산맥 산기슭. 윗길(오른쪽 위)과 아랫길(쿵쿵이 너머)로 갈라진다.\n두 길 끝의 봉화를 모두 켜야 정상 너머로 갈 수 있다.");
+		c.Sign("Sign_Crusher", 19.5f, 0f, "쿵쿵이 밑은 상자 없이는 못 지나간다. 밑의 상자를 밀며 지나가라.");
+		c.Sign("Sign_Bounce", 32.5f, 0f, "꽃에 빛을 비추고 뛰어올라라.");
 	}
 
 	/// <summary>
@@ -230,8 +230,8 @@ public static partial class CaveRoomScaffold
 		c.Fill(33, 8, 7, 2);          // 꼭대기 턱 x 33..39, 윗면 10
 		c.Door("Door_ToC03", 37.5f, 10f, "PinkMountain_C03", "C03_1", null, null, "C02_3");
 
-		c.Sign("Sign_Light", 6f, 1f, "(임시) 빛줄기는 다치지 않는다. 상자가 빛을 막고 있다.\n빛이 받이에 닿으면 발판이 움직인다.");
-		c.Sign("Sign_Climb", 26.5f, 4f, "(임시) 꽃을 피워 오르자.");
+		c.Sign("Sign_Light", 6f, 1f, "빛줄기는 다치지 않는다. 상자가 빛을 막고 있다.\n빛이 받이에 닿으면 발판이 움직인다.");
+		c.Sign("Sign_Climb", 26.5f, 4f, "꽃을 피워 오르자.");
 	}
 
 	/// <summary>
@@ -261,7 +261,7 @@ public static partial class CaveRoomScaffold
 		c.LightReceiver("LiftReceiver", 33, 7, true, false, lift);
 		c.Door("Door_ToC04", 41.5f, 10f, "PinkMountain_C04", "C04_1", null, null, "C03_3");
 
-		c.Sign("Sign_Mirror", 6.5f, 0f, "(임시) 거울 앞에서 E를 누르면 돈다. 높은 거울은 레버로 돌린다.\n빛을 받이까지 이으면 승강기가 움직인다.");
+		c.Sign("Sign_Mirror", 6.5f, 0f, "거울 앞에서 E를 누르면 돈다. 높은 거울은 레버로 돌린다.\n빛을 받이까지 이으면 승강기가 움직인다.");
 	}
 
 	/// <summary>
@@ -332,9 +332,9 @@ public static partial class CaveRoomScaffold
 		c.DoorBeacon("UpperBeacon", 43.5f, 3f, EnsurePinkMountainSummitDefinition(), 1);   // 문 봉화(progress.md 3-80장)
 		c.Door("Door_ToC07", 46.5f, 0f, "PinkMountain_C07", "C07_1", null, null, "C04_2");
 
-		c.Sign("Sign_Run", 5f, 0f, "(임시) 바닥은 용암. 쿵쿵이도 상자도 중력을 따른다.\n천장의 거울 상자는 빛을 아래로 꺾는다. 빛이 받이에 닿으면 쇠창살이 열린다.");
-		c.Sign("Sign_Under", 8.5f, 0f, "(임시) 매달린 쿵쿵이는 아래로 찍는다. 상자를 앞세워 밑을 지나\n바닥 표시에서 다시 천장으로 올라가자.");
-		c.Sign("Sign_Beacon", 41.5f, 3f, "(임시) 윗길의 봉화. 손으로는 켤 수 없다.\n천장의 거울 상자를 끝까지 밀면 빛이 봉화로 꺾인다.\n봉화가 타오르면 정상의 봉화 문에 불이 붙는다.");
+		c.Sign("Sign_Run", 5f, 0f, "바닥은 용암. 쿵쿵이도 상자도 중력을 따른다.\n천장의 거울 상자는 빛을 아래로 꺾는다. 빛이 받이에 닿으면 쇠창살이 열린다.");
+		c.Sign("Sign_Under", 8.5f, 0f, "매달린 쿵쿵이는 아래로 찍는다. 상자를 앞세워 밑을 지나\n바닥 표시에서 다시 천장으로 올라가자.");
+		c.Sign("Sign_Beacon", 41.5f, 3f, "윗길의 봉화. 손으로는 켤 수 없다.\n천장의 거울 상자를 끝까지 밀면 빛이 봉화로 꺾인다.\n봉화가 타오르면 정상의 봉화 문에 불이 붙는다.");
 	}
 
 	/// <summary>
@@ -380,9 +380,9 @@ public static partial class CaveRoomScaffold
 		c.FireLever("FireLever_2", 49.5f, 5f, 0f, false, gate2);
 		c.Door("Door_ToC06", 57.5f, 0f, "PinkMountain_C06", "C06_1", null, null, "C05_3");
 
-		c.Sign("Sign_Walk", 7.5f, 0f, "(임시) 불꽃은 바위 둘레를 돈다.\n바위 밑은 걸어서 지나가고, 뛰면 닿는다.");
-		c.Sign("Sign_Jump", 16.5f, 0f, "(임시) 불꽃이 바위 밑을 지나지 않을 때 뛰어라.");
-		c.Sign("Sign_Gate", 33.5f, 0f, "(임시) 불꽃이 레버를 칠 때마다 창살이 열리고 닫힌다.");
+		c.Sign("Sign_Walk", 7.5f, 0f, "불꽃은 바위 둘레를 돈다.\n바위 밑은 걸어서 지나가고, 뛰면 닿는다.");
+		c.Sign("Sign_Jump", 16.5f, 0f, "불꽃이 바위 밑을 지나지 않을 때 뛰어라.");
+		c.Sign("Sign_Gate", 33.5f, 0f, "불꽃이 레버를 칠 때마다 창살이 열리고 닫힌다.");
 	}
 
 	/// <summary>
@@ -436,8 +436,8 @@ public static partial class CaveRoomScaffold
 		c.FlipPad("CeilingPad_Exit", 69, 10, true);   // 오른쪽 벽 옆: 천장을 걷다 벽에 막힌 자리
 		c.Door("Door_ToC07", 67.5f, 0f, "PinkMountain_C07", "C07_2", null, null, "C06_3");
 
-		c.Sign("Sign_Box", 9f, 0f, "(임시) 불꽃은 상자 겉면도 탄다.\n상자를 바위에 얹으면 불꽃이 그만큼 높이 지나간다.");
-		c.Sign("Sign_Beacon", 36.5f, 0f, "(임시) 아랫길의 봉화는 불꽃이 닿아야 탄다.\n천장에서 상자를 바위 위로 옮기고 내려와라.");
+		c.Sign("Sign_Box", 9f, 0f, "불꽃은 상자 겉면도 탄다.\n상자를 바위에 얹으면 불꽃이 그만큼 높이 지나간다.");
+		c.Sign("Sign_Beacon", 36.5f, 0f, "아랫길의 봉화는 불꽃이 닿아야 탄다.\n천장에서 상자를 바위 위로 옮기고 내려와라.");
 	}
 
 	/// <summary>
@@ -467,8 +467,8 @@ public static partial class CaveRoomScaffold
 		c.LightReceiver("MixReceiver", 43, 9, false, false, mixGate);
 		c.BeaconDoor("BeaconDoor_ToAbility", 50.5f, 0f, EnsurePinkMountainSummitDefinition(), "PinkMountain_Ability", "Ability_1", "C07_3");
 
-		c.Sign("Sign_Summit", 22.5f, 0f, "(임시) 정상. 시험장으로 가는 봉화 문은 윗길과 아랫길의 봉화를 밝히면 열린다.\n레버를 당기면 산기슭으로 바로 내려가는 길이 열린다.");
-		c.Sign("Sign_Mix", 38.5f, 0f, "(임시) 불꽃이 거울을 돌린다. 빛이 받이에 닿는 동안 창살이 열린다.");
+		c.Sign("Sign_Summit", 22.5f, 0f, "정상. 시험장으로 가는 봉화 문은 윗길과 아랫길의 봉화를 밝히면 열린다.\n레버를 당기면 산기슭으로 바로 내려가는 길이 열린다.");
+		c.Sign("Sign_Mix", 38.5f, 0f, "불꽃이 거울을 돌린다. 빛이 받이에 닿는 동안 창살이 열린다.");
 	}
 
 	/// <summary>
@@ -489,7 +489,7 @@ public static partial class CaveRoomScaffold
 		c.Setup(width, 16, "산맥 끝 (시험장)");
 		c.Spawn(4.5f, 0f);
 		c.Door("Door_ToC07", 2.5f, 0f, "PinkMountain_C07", "C07_3", null, null, "Ability_1");
-		c.Sign("Sign_Intro", 1f, 0f, "(임시) 산맥 끝의 시험장. 한번 들어가면 되돌아올 수 없다.");
+		c.Sign("Sign_Intro", 1f, 0f, "산맥 끝의 시험장. 한번 들어가면 되돌아올 수 없다.");
 
 		// ---- 시험 1: 거울 상자와 반전 (천장 y=8, x 0..41)
 		c.Fill(0, 8, 42, 8);
@@ -614,7 +614,7 @@ public static partial class CaveRoomScaffold
 
 		c.RiftPlug(82.5f, FlagIds.AreaPinkMountainRestored);
 		c.Door("Door_ToHub_Shortcut", 88.5f, 0f, "Hub_Village", "from_PinkMountain_C01", FlagIds.AreaPinkMountainRestored, "아직 열리지 않는다", "Rift_2");
-		c.Sign("Sign_Rift", 1f, 0f, "(임시) 분홍 산맥의 틈. 배운 것을 모두 써서 건너라.");
+		c.Sign("Sign_Rift", 1f, 0f, "분홍 산맥의 틈. 배운 것을 모두 써서 건너라.");
 	}
 
 	// ------------------------------------------------------------------ 최종 지역(되짚기)
@@ -627,7 +627,7 @@ public static partial class CaveRoomScaffold
 		c.Spawn(5.5f, 0f);
 		c.Door("Door_ToHub", 3.5f, 0f, "Hub_Village");
 		c.SavePoint("Bonfire", 8.5f, 0f, "save_final_c01");
-		c.Sign("Sign_Final", 11f, 0f, "(임시) 최종 지역. 초원, 동굴, 산맥에서 배운 것을 모두 되짚는다.\n여기서부터는 끝까지 돌아올 수 없다.");
+		c.Sign("Sign_Final", 11f, 0f, "최종 지역. 초원, 동굴, 산맥에서 배운 것을 모두 되짚는다.\n여기서부터는 끝까지 돌아올 수 없다.");
 
 		c.Fill(14, 7, 13, 7);         // 천장 y=7 (x 14..26)
 		c.Cube("Cube_Shield", 13.5f, 0f, false);
@@ -669,7 +669,7 @@ public static partial class CaveRoomScaffold
 		c.ColorPlatform("B_Bridge_2", 58.5f, 5.5f);   // x 57..59
 		c.Fill(60, 4, 4, 2);          // 끝 턱 x 60..63, 윗면 6
 		c.Door("Door_ToC03", 61.5f, 6f, "Final_C03", "C03_1", null, null, "C02_2");
-		c.Sign("Sign_C02", 6f, 0f, "(임시) 초원의 빛을 되짚는다.");
+		c.Sign("Sign_C02", 6f, 0f, "초원의 빛을 되짚는다.");
 	}
 
 	/// <summary>
@@ -713,7 +713,7 @@ public static partial class CaveRoomScaffold
 		c.Carve(58, 10, 2, 1);
 		c.FlipPad("B_CeilingPad_Down", 67, 10, true);
 		c.Door("Door_ToC04", 70.5f, 0f, "Final_C04", "C04_1", null, null, "C03_2");
-		c.Sign("Sign_C03", 7.5f, 0f, "(임시) 동굴의 거꾸로를 되짚는다.");
+		c.Sign("Sign_C03", 7.5f, 0f, "동굴의 거꾸로를 되짚는다.");
 	}
 
 	/// <summary>
@@ -759,7 +759,7 @@ public static partial class CaveRoomScaffold
 		c.Crusher("C_Crusher_1", 70f, 7f);
 		c.Crusher("C_Crusher_2", 76f, 7f);
 		c.Door("Door_ToC05", 80.5f, 0f, "Final_C05", "C05_1", null, null, "C04_2");
-		c.Sign("Sign_C04", 8.5f, 0f, "(임시) 산맥의 무게를 되짚는다.");
+		c.Sign("Sign_C04", 8.5f, 0f, "산맥의 무게를 되짚는다.");
 	}
 
 	/// <summary>
@@ -800,7 +800,6 @@ public static partial class CaveRoomScaffold
 		c.FlipPad("B_CeilingPad_Down", 68, 8, true);
 
 		c.Slot("SLOT_Ending", 74.5f, 1f);
-		c.Sign("Sign_End", 72f, 0f, "(임시) 마지막 방. 엔딩 연결은 나중에 SLOT_Ending에 한다.");
-		c.Sign("Sign_C05", 6f, 0f, "(임시) 마지막 방. 모든 것을 되짚는다.");
+		c.Sign("Sign_C05", 6f, 0f, "마지막 방. 모든 것을 되짚는다.");
 	}
 }

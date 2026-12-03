@@ -271,7 +271,8 @@ public class TitleMenu : MonoBehaviour
 		string scene = GameSession.SceneName;
 		if (string.IsNullOrEmpty(scene) || !Application.CanStreamedLevelBeLoaded(scene))
 		{
-			SetMessage("세이브한 방(" + scene + ")을 찾지 못했다. 빌드 설정을 확인하세요.", 4f);
+			Debug.LogWarning($"[TitleMenu] 세이브한 방 '{scene}'을 불러올 수 없습니다. 빌드 설정에 들어 있는지 확인하세요.");
+			SetMessage("저장한 곳을 불러오지 못했다.", 4f);
 			GameSession.Reset();
 			return;
 		}

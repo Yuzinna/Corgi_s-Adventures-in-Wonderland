@@ -2354,7 +2354,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6460218142052722940, guid: 0eac6685ec97e3e4a91e7bf137771ee9, type: 3}
       propertyPath: m_text
-      value: "(\uC784\uC2DC) \uBE5B\uC740 \uC138 \uBC88. \uBC1C\uD310, \uBB38, \uADF8\uB9AC\uACE0
+      value: "\uBE5B\uC740 \uC138 \uBC88. \uBC1C\uD310, \uBB38, \uADF8\uB9AC\uACE0
         \uD68C\uC0C9 \uBCBD\uC744 \uC870\uC2EC\uD558\uB77C."
       objectReference: {fileID: 0}
     m_RemovedComponents: []
