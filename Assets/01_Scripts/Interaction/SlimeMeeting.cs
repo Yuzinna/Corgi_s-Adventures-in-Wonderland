@@ -8,6 +8,8 @@ using UnityEngine;
 ///   2) 대사가 닫히면 슬라임이 코기 어깨로 호를 그리며 날아가 올라탄다(이 동안 코기는 움직일 수 없다)
 ///   3) 어깨에 닿는 순간 FlagIds.CompanionSlimeJoined를 켠다 → 어깨 위의 PlayerCompanionSlime이 보이고 색 번짐을 쓸 수 있다
 ///   4) 합류 안내 대사창(joinedLines) 뒤에 이 오브젝트가 사라진다.
+/// 슬라임 없이 허브를 지나 초원으로 가지 못하게, 허브에 슬라임 없이 들어오면 이벤트(HubRoom/HubEvents/SlimeMeeting_Forced의
+/// SlimeMeetingStep)가 <see cref="PlayApproachMeeting"/>을 부른다: 슬라임이 먼저 코기 앞으로 통통 튀어 와서(approachLines) 같은 합류 장면을 한다.
 /// 이미 합류했으면(플래그가 켜져 있으면) 처음부터 보이지 않는다. 플래그는 세이브 포인트에서 저장된다.
 /// 문구는 임시다(허브 NPC 구성이 정해지면 인스펙터에서 바꾼다).
 /// </summary>
@@ -33,6 +35,16 @@ public class SlimeMeeting : MonoBehaviour, IInteractable
 		"이제 슬라임의 힘으로 주변에 색을 번지게 할 수 있다. 쓰는 키는 화면 왼쪽 아래 능력 줄에 표시된다.",
 	};
 
+	[Tooltip("슬라임이 먼저 코기 앞으로 다가왔을 때(허브에 슬라임 없이 들어온 이벤트, PlayApproachMeeting). E로 한 줄씩 넘긴다.")]
+	[TextArea(1, 3)]
+	[SerializeField] private string[] approachLines =
+	{
+		"파란 공 하나가 통통 튀며 코기에게 다가온다.",
+		"…슬라임 공이다. 코기가 쫓아오던 바로 그 공이다.",
+		"슬라임이 코기 앞에 멈춰 서서 빤히 올려다본다.",
+		"작은 몸이 포옥, 하고 떨린다. 따라오고 싶은 것 같다.",
+	};
+
 	[Tooltip("합류했을 때 화면 위에 잠깐 뜨는 알림. 비우면 띄우지 않는다.")]
 	[SerializeField] private string joinedToast = "슬라임이 동료가 되었다";
 
@@ -52,6 +64,18 @@ public class SlimeMeeting : MonoBehaviour, IInteractable
 	[Tooltip("어깨로 날아가는 시간(초)과 호의 높이.")]
 	[SerializeField] private float hopDuration = 0.8f;
 	[SerializeField] private float hopArcHeight = 1.2f;
+
+	[Header("먼저 다가오기 (PlayApproachMeeting)")]
+	[Tooltip("코기가 바라보는 쪽으로 몇 칸 앞에 내려앉는가.")]
+	[SerializeField] private float approachDistance = 1.3f;
+	[Tooltip("슬라임 중심이 바닥 위 몇 칸에 있는가(허브 배치는 0.5). 코기의 발 높이에 더해 내려앉을 높이를 정한다.")]
+	[SerializeField] private float approachGroundOffset = 0.5f;
+	[Tooltip("한 번 통통 튈 때 가는 거리(칸), 걸리는 시간(초), 높이(칸).")]
+	[SerializeField] private float approachHopLength = 1.6f;
+	[SerializeField] private float approachHopSeconds = 0.32f;
+	[SerializeField] private float approachHopHeight = 0.6f;
+	[Tooltip("내려앉은 뒤 대사가 나오기 전까지 기다리는 시간(초).")]
+	[SerializeField] private float approachPause = 0.35f;
 
 	private PlayerLogic _player;
 	private Vector3 _spriteBasePosition;
@@ -138,6 +162,119 @@ public class SlimeMeeting : MonoBehaviour, IInteractable
 		}
 	}
 
+	/// <summary>
+	/// 슬라임이 먼저 코기 앞으로 통통 튀어 와서 만남 대사(approachLines) → 어깨로 올라탐(합류) → 합류 대사까지 하고 끝난다.
+	/// 허브에 슬라임 없이 들어왔을 때의 이벤트(SlimeMeetingStep)가 부른다. 부르는 쪽(StoryEvent)이 끝까지 구동하므로
+	/// 마지막에 이 오브젝트가 꺼져도 끊기지 않는다. 이미 합류했거나 다른 장면 중이면 바로 끝난다.
+	/// </summary>
+	public IEnumerator PlayApproachMeeting(PlayerLogic player)
+	{
+		if (player == null || _busy || !isActiveAndEnabled || GameFlags.Has(FlagIds.CompanionSlimeJoined))
+		{
+			yield break;
+		}
+
+		_busy = true;
+		_joinStarted = true;
+		yield return ApproachRoutine(player);
+
+		bool closed = false;
+		DialogueBox.Show(approachLines, () => closed = true, player);
+		while (!closed && DialogueBox.IsOpen)
+		{
+			yield return null;
+		}
+
+		yield return JoinRoutine(player);
+	}
+
+	private IEnumerator ApproachRoutine(PlayerLogic player)
+	{
+		if (spriteRenderer != null)
+		{
+			spriteRenderer.transform.localPosition = _spriteBasePosition;
+		}
+
+		float hopLength = Mathf.Max(0.2f, approachHopLength);
+		float elapsedTotal = 0f;
+		Vector3 end = ApproachSpot(player);
+
+		// 통통 튈 때마다 코기 쪽을 다시 잰다(방에 막 들어온 코기가 아직 내려앉는 중이어도 실제로 선 자리 앞에 내려앉는다).
+		for (int guard = 0; guard < 64; guard++)
+		{
+			Vector3 from = transform.position;
+			end = ApproachSpot(player);
+			float remaining = Vector2.Distance(from, end);
+			if (remaining < 0.02f)
+			{
+				break;
+			}
+
+			int hopsLeft = Mathf.Max(1, Mathf.CeilToInt(remaining / hopLength));
+			Vector3 to = Vector3.Lerp(from, end, 1f / hopsLeft);
+
+			// 코기 자리에는 내려앉지 않는다: 코기를 넘어가는 한 번을 길고 높게 뛴다.
+			float playerX = player.transform.position.x;
+			if (hopsLeft > 1 && Mathf.Abs(to.x - playerX) < approachDistance * 0.7f)
+			{
+				to = Vector3.Lerp(from, end, Mathf.Min(1f, 2f / hopsLeft));
+			}
+
+			float scale = Mathf.Max(1f, Vector2.Distance(from, to) / hopLength);
+			float height = approachHopHeight * scale;
+			if (Mathf.Sign(from.x - playerX) != Mathf.Sign(to.x - playerX))
+			{
+				height = Mathf.Max(height, approachHopHeight * 2f);
+			}
+
+			float hopSeconds = Mathf.Max(0.05f, approachHopSeconds) * scale;
+			float elapsed = 0f;
+			while (elapsed < hopSeconds)
+			{
+				elapsed += Time.deltaTime;
+				elapsedTotal += Time.deltaTime;
+				float t = Mathf.Clamp01(elapsed / hopSeconds);
+				Vector3 position = Vector3.Lerp(from, to, t);
+				position.y += Mathf.Sin(t * Mathf.PI) * height;
+				transform.position = position;
+
+				if (spriteRenderer != null)
+				{
+					spriteRenderer.flipX = to.x < from.x;
+					AnimateFly(elapsedTotal);
+				}
+
+				yield return null;
+			}
+
+			transform.position = to;
+		}
+
+		transform.position = end;
+		if (spriteRenderer != null)
+		{
+			// 내려앉으면 코기를 본다(flipX = 왼쪽을 봄).
+			spriteRenderer.flipX = player.transform.position.x < end.x;
+			if (idleFrames != null && idleFrames.Length > 0)
+			{
+				_frameIndex = 0;
+				spriteRenderer.sprite = idleFrames[0];
+			}
+		}
+
+		yield return new WaitForSeconds(Mathf.Max(0f, approachPause));
+	}
+
+	// 코기가 바라보는 쪽 앞, 코기의 발 높이 + approachGroundOffset.
+	private Vector3 ApproachSpot(PlayerLogic player)
+	{
+		Vector3 playerPosition = player.transform.position;
+		float side = player.FacingDir < 0 ? -1f : 1f;
+		Collider2D body = player.GetComponent<Collider2D>();
+		float feetY = body != null ? body.bounds.min.y : playerPosition.y;
+		return new Vector3(playerPosition.x + side * approachDistance, feetY + approachGroundOffset, transform.position.z);
+	}
+
 	private IEnumerator JoinRoutine(PlayerLogic player)
 	{
 		// 대화창은 닫히면서 자기 몫의 이동 잠금을 풀기 때문에, 날아가는 동안 이 오브젝트 몫의 잠금을 건다.
@@ -185,18 +322,17 @@ public class SlimeMeeting : MonoBehaviour, IInteractable
 
 		yield return new WaitForSeconds(0.45f);
 
-		DialogueBox.Show(joinedLines, () =>
+		// 합류 대사가 닫힐 때까지 기다린다(대화창이 열리지 못했으면 바로 넘어가 코기가 갇히지 않는다).
+		// PlayApproachMeeting을 부른 이벤트가 이 대사가 끝난 뒤에 끝나도록 콜백 대신 여기서 기다린다.
+		bool closed = false;
+		DialogueBox.Show(joinedLines, () => closed = true, player);
+		while (!closed && DialogueBox.IsOpen)
 		{
-			ReleasePlayer();
-			gameObject.SetActive(false);
-		}, player);
-
-		// 대화창이 열리지 못한 경우에도 코기가 갇히지 않게 한다.
-		if (!DialogueBox.IsOpen)
-		{
-			ReleasePlayer();
-			gameObject.SetActive(false);
+			yield return null;
 		}
+
+		ReleasePlayer();
+		gameObject.SetActive(false);
 	}
 
 	private void ReleasePlayer()

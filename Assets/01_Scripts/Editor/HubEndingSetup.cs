@@ -87,7 +87,7 @@ public static class HubEndingSetup
 		AddFarewellStage(bear, new[] { "이제 가는 거지? …괜찮아.", "푹신한 곰 인형은 언제나 네 편이야." });
 		AddFarewellStage(flashlight, new[] { "길이 어두우면 나를 떠올려.", "내가 비춰 줄게." });
 		AddFarewellStage(blanket, new[] { "…잘 다녀와… 포근하게 기다릴게…" });
-		AddFarewellStage(keeper, new[] { "가 보렴, 코기.", "이 불은 꺼지지 않는다. 우리는 언제나 여기 있다." });
+		AddFarewellStage(keeper, new[] { "가 보렴, 코기.", "다시 꿈을 꾸는 밤이면 언제든 놀러 오렴. 우리는 늘 여기 있을 테니." });
 
 		// 5) 지역을 되찾고 돌아오면 불의 지기가 먼저 말을 걸어 다음 목적지를 알려 준다
 		BuildKeeperHints(hubRoom, events);
