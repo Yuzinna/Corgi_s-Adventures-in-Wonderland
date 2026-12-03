@@ -15,6 +15,7 @@ using UnityEngine.Events;
 /// 천장에 붙이려면 180도 돌린다(뒤집힌 상자와 코기가 누른다). 방 기억은 하지 않는다: 상자가 방에 들어올 때마다 처음 자리로 돌아오므로 발판도 떼어진 채 시작한다.
 /// 한 대상에 레버나 수정과 함께 연결하면 나중에 보낸 신호가 이기므로 한 대상에는 한 장치만 연결한다.
 /// 카메라 연출(<see cref="focus"/>, progress.md 3-94장): 레버처럼 눌리면 카메라가 대상으로 가서 꺼지거나 열리는 모습을 보여 준다(기본은 이 방에서 처음 한 번).
+/// 떼어져 대상이 꺼질 때(<see cref="powerWhilePressed"/>: 문이 닫힌다)도 따로 처음 한 번 보여 준다(3-104장). 기본 발판이 떼어져 위험물이 다시 켜지는 것은 보여 주지 않는다.
 /// 판 그림과 소리는 바로 바뀌고 대상의 신호만 카메라가 도착할 때 간다. 자세한 규칙은 <see cref="DeviceFocus"/>.
 /// 그림은 Tools/sprite_gen/make_pressure_plate.py, 프리팹은 메뉴 Corgi/Setup Pressure Plate.
 /// </summary>
@@ -54,7 +55,7 @@ public class PressurePlate : MonoBehaviour
 	[SerializeField] private UnityEvent<bool> onPressedChanged = new UnityEvent<bool>();
 
 	[Header("카메라 연출")]
-	[Tooltip("눌리면 카메라가 연결된 대상으로 가서 꺼지거나 열리는 모습을 보여 주고 돌아온다(레버와 같은 연출).")]
+	[Tooltip("눌리면 카메라가 연결된 대상으로 가서 꺼지거나 열리는 모습을 보여 주고 돌아온다(레버와 같은 연출). Power While Pressed면 떼어져 대상이 꺼질(문이 닫힐) 때도 보여 준다.")]
 	[SerializeField] private DeviceFocus focus = new DeviceFocus();
 
 	private readonly Collider2D[] _hits = new Collider2D[16];
@@ -111,10 +112,23 @@ public class PressurePlate : MonoBehaviour
 		onPressedChanged.Invoke(_pressed);
 
 		// 카메라가 대상으로 가는 중이면 도착할 때 지금 상태를 보낸다. 연출을 시작하지 않았으면 바로 보낸다.
-		if (!focus.IsFocusing && !focus.TryBegin(this, targets, SendSignal))
+		if (!focus.IsFocusing && !TryBeginFocus())
 		{
 			SendSignal();
 		}
+	}
+
+	// 눌리면 언제나, 떼어지면 대상이 꺼질 때만(Power While Pressed: 문이 닫히고 발판이 멈춘다) 카메라로 보여 준다.
+	// 기본 발판이 떼어져 위험물이 다시 켜지는 것은 보여 주지 않는다. 켜는 변화와 끄는 변화는 "처음 한 번"을 따로 센다.
+	private bool TryBeginFocus()
+	{
+		bool powered = _pressed == powerWhilePressed;
+		if (!_pressed && powered)
+		{
+			return false;
+		}
+
+		return focus.TryBegin(this, targets, SendSignal, !powered);
 	}
 
 	/// <summary>판 위 영역에 상자(또는 코기)의 단단한 콜라이더가 있는지.</summary>
