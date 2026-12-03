@@ -113,6 +113,29 @@ public class BloomChargesTests
 	}
 
 	[Test]
+	public void Refill_FillsEveryTime_EvenAfterSavingWhileFull()
+	{
+		// 세이브 포인트 저장(progress.md 3-102장): 가득 찬 채로 먼저 저장해 뒀어도, 같은 곳에서 다시 저장해도 찬다.
+		BloomCharges charges = new BloomCharges(3);
+		Assert.IsFalse(charges.Refill());   // 가득이라 늘지 않음
+		charges.TryUse();
+		charges.TryUse();
+
+		Assert.IsTrue(charges.Refill());
+		Assert.AreEqual(3, charges.Remaining);
+
+		charges.TryUse();
+		Assert.IsTrue(charges.Refill());
+		Assert.AreEqual(3, charges.Remaining);
+	}
+
+	[Test]
+	public void Refill_DoesNothing_WhenUnlimited()
+	{
+		Assert.IsFalse(new BloomCharges(BloomCharges.Unlimited).Refill());
+	}
+
+	[Test]
 	public void Resolve_UsesDefault_ForNegative_AndKeepsRoomValueOtherwise()
 	{
 		Assert.AreEqual(3, BloomCharges.Resolve(BloomCharges.UseDefault, 3));

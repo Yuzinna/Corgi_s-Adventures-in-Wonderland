@@ -7,7 +7,7 @@ using UnityEngine.SceneManagement;
 /// 다시 누르면 일찍 끌 수 있다. 꺼지면 반경이 다시 줄어들고 사물이 흐려진다.
 ///
 /// - **방마다 켤 수 있는 횟수가 정해져 있다**(<see cref="BloomCharges"/>, RoomInfo의 Color Bloom Uses, 기본은 AbilityTuning의 Uses Per Room).
-///   켤 때마다 1회를 쓰고 충전은 없다. 다 쓰면 R(다시 시작)이나 죽어서 방을 다시 불러와야 차고, 이 방에서 처음 저장한 세이브 포인트(E)에서도 찬다(<see cref="TouchCheckpoint"/>, RoomSavePoint가 부른다).
+///   켤 때마다 1회를 쓰고 충전은 없다. 다 쓰면 R(다시 시작)이나 죽어서 방을 다시 불러와야 차고, 세이브 포인트에서 E로 저장할 때마다 찬다(<see cref="RefillCharges"/>, RoomSavePoint가 부른다).
 ///   남은 횟수는 HUD 능력 줄에 보이고, 다 쓰면 슬라임 빛이 작아진 채로 남는다.
 ///
 /// - 반경은 0에서 최대까지 퍼져 나가므로 색이 파동처럼 번지고, 파동이 닿은 뒤에야 사물이 깨어난다(<see cref="WorldColorStateManager.GetRestoreAmountAt"/>).
@@ -199,6 +199,12 @@ public class PlayerColorBloom : MonoBehaviour
 	public bool TouchCheckpoint(string checkpointId, bool refill)
 	{
 		return Charges.TouchCheckpoint(checkpointId, refill);
+	}
+
+	/// <summary>이 방의 색 번짐 횟수를 가득 채운다. 세이브 포인트에서 E로 저장할 때마다 부른다(RoomSavePoint). 실제로 횟수가 늘었으면 true.</summary>
+	public bool RefillCharges()
+	{
+		return Charges.Refill();
 	}
 
 	private void ToastDenied(string message)

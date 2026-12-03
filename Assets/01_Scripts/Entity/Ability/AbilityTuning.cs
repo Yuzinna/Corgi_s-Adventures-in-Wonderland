@@ -72,7 +72,7 @@ public class ColorBloomTuning
 	[Range(0f, 1f)] public float gatherToSlime = 1f;
 
 	[Header("횟수와 지속 시간")]
-	[Tooltip("한 방에서 색 번짐을 켤 수 있는 기본 횟수. 방마다 RoomInfo의 Color Bloom Uses로 바꾼다(-1이면 이 값을 쓴다). 0이면 무제한. 다 쓰면 R(다시 시작)이나 죽어서 방을 다시 시작해야 다시 찬다. 이 방에서 처음 저장한 세이브 포인트(E)에서도 찬다.")]
+	[Tooltip("한 방에서 색 번짐을 켤 수 있는 기본 횟수. 방마다 RoomInfo의 Color Bloom Uses로 바꾼다(-1이면 이 값을 쓴다). 0이면 무제한. 다 쓰면 R(다시 시작)이나 죽어서 방을 다시 시작해야 다시 찬다. 세이브 포인트에서 E로 저장할 때마다 찬다.")]
 	[Min(0)] public int usesPerRoom = 3;
 
 	[Tooltip("한 번 켰을 때 색이 퍼져 있는 시간(초). 켤 때마다 가득 찬 채로 시작하고 이 시간이 지나면 저절로 꺼진다(충전 없음). 일찍 끄면 남은 시간은 버려지고 1회가 쓰인다.")]
