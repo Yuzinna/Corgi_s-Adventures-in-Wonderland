@@ -20,9 +20,9 @@ Corgi's Adventures in Wonderland 작업 규칙. 세션 시작 때 자동으로 �
   레이저 입력은 `GravityManager`의 락 카운트(방향용, 부유용 각각)로 관리한다.
   락이 걸려 있으면 수동 스위치가 거부된다. 능력도 같은 규칙을 따라야 한다.
 - **거꾸로 발바닥(중력 반전)은 반전 표시(`GravityFlipPad`) 안에 서서 E를 눌러 쓴다**(능력을 얻었어야 한다, 전용 키 없음). 표시는 발판이 아니라 부딪히지 않는 구역이라 바닥이나 천장 타일 위(같은 칸)에 겹쳐 놓는다(타일을 지우면 구멍, `progress.md` 3-91장). 바닥 표시(파란 위쪽 화살표)는 평소 중력, 천장 표시(주황 아래쪽 화살표)는 뒤집혀 천장에 서 있을 때 듣는다. 천장으로 올려 보내는 곳에는 내려올 천장 표시를 함께 둔다. 표시를 놓지 않은 방(허브, 퍼즐 방)에서는 쓸 수 없으므로 방 단위 허용 설정은 없다(`progress.md` 3-46, 3-49장).
-- **슬라임 동료**: 허브에서 합류하면(`FlagIds.CompanionSlimeJoined`) 코기 어깨 위(`PlayerCompanionSlime`)에 붙어 다닌다. 튜토리얼에는 슬라임도 구멍도 없다.
+- **슬라임 동료**: 허브에서 합류하면(`FlagIds.CompanionSlimeJoined`) 코기 어깨 위(`PlayerCompanionSlime`)에 붙어 다닌다. 튜토리얼에는 슬라임도 구멍도 없다. 허브에 슬라임 없이 들어오면 첫 입장 연출 뒤 슬라임이 다가와 반드시 합류한다(`HubEvents/SlimeMeeting_Forced`, `progress.md` 3-101장).
   합류하면 **색 번짐**(`AbilityIds.ColorBloom`, `PlayerColorBloom`)을 쓴다: 한 번 누르면 켜져서(토글) 코기 주변 반경에 색이 번지고 그 안의 사물이 깨어난다.
-  켤 때마다 가득 찬 게이지(`BloomGauge`)가 다하면 저절로 꺼지고(다시 누르면 일찍 끔) 충전은 없다. **방마다 켤 수 있는 횟수가 정해져 있다**(`BloomCharges`, `RoomInfo.colorBloomUses`, 기본은 `AbilityTuning`의 3회): 다 쓰면 R이나 죽음으로 방을 다시 시작해야 차고, 이 방에서 처음 E로 저장한 세이브 포인트에서도 찬다(`progress.md` 3-59, 3-89장). 어디서나 쓰는 기본 능력이다(구멍 앞에서만 쓰는 게 아니다).
+  켤 때마다 가득 찬 게이지(`BloomGauge`)가 다하면 저절로 꺼지고(다시 누르면 일찍 끔) 충전은 없다. **방마다 켤 수 있는 횟수가 정해져 있다**(`BloomCharges`, `RoomInfo.colorBloomUses`, 기본은 `AbilityTuning`의 3회): 다 쓰면 R이나 죽음으로 방을 다시 시작해야 차고, 세이브 포인트에서 E로 저장할 때마다 찬다(`progress.md` 3-59, 3-102장). 어디서나 쓰는 기본 능력이다(구멍 앞에서만 쓰는 게 아니다).
   `RoomInfo`가 없는 기존 맵(`Last/`)에서는 번짐이 금지이고, 구멍(Floating Switch) 20초 복원과 슬라임이 구멍을 막는 연출이 그대로 동작한다.
   **새 맵의 구멍은 챕터 최종 목표(색이 빠져나가는 틈)로만 쓴다.** 구멍을 능력 발동 조건으로 쓰지 않는다.
   구멍에 `SwitchLogic.requiredFlagId`를 쓸 때는 이 플래그를 넣어 합류 전에는 눌리지 않게 한다.
