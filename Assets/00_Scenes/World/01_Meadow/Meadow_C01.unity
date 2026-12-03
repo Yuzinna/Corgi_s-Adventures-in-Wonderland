@@ -755,7 +755,7 @@ Transform:
   m_GameObject: {fileID: 519420028}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 11.642677, y: 5.999998, z: -26.015638}
+  m_LocalPosition: {x: 11.634277, y: 5.999998, z: -26.015638}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -807,11 +807,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3853826471327208601, guid: b2ebaa5412bc55347b4a4cc68ffc4ca7, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 37.88
+      value: 11.84
       objectReference: {fileID: 0}
     - target: {fileID: 3853826471327208601, guid: b2ebaa5412bc55347b4a4cc68ffc4ca7, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 7.15
+      value: 8.7
       objectReference: {fileID: 0}
     - target: {fileID: 3853826471327208601, guid: b2ebaa5412bc55347b4a4cc68ffc4ca7, type: 3}
       propertyPath: m_LocalPosition.z
@@ -2322,7 +2322,7 @@ PrefabInstance:
     - target: {fileID: 119215513098781519, guid: 9bdf57c85b9b18f4e870fd9922bed664, type: 3}
       propertyPath: 'lines.Array.data[1]'
       value: "(\uC0C9\uC744 \uBC88\uC9C0\uAC8C \uD558\uBA74 \uC228\uACA8\uC9C4 \uAE38\uC744
-        \uCC3E\uC744\uC218 \uC788\uB2E4.)"
+        \uCC3E\uC744\uC218 \uC788\uB2E4.Q\uB97C \uB20C\uB7EC\uBCF4\uC790) "
       objectReference: {fileID: 0}
     - target: {fileID: 3015024434205438330, guid: 9bdf57c85b9b18f4e870fd9922bed664, type: 3}
       propertyPath: m_LocalPosition.x
