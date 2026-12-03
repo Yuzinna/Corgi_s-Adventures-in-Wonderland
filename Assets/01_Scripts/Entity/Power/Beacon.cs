@@ -11,6 +11,7 @@ using UnityEngine.Rendering.Universal;
 ///
 /// 매달린 봉화(<see cref="chain"/>)는 <see cref="IPowerable"/>로 사슬을 내린다: 전원이 들어온 동안 <see cref="lowerDistance"/>만큼 내려오고, 끊기면 올라간다.
 /// 발판 스위치에 연결하면 "상자를 올려 봉화를 불꽃 길까지 내린다" 같은 장치가 된다. 이미 타오른 봉화도 똑같이 오르내린다.
+/// 방에 들어온 직후(<see cref="RoomStartGrace"/>, 0.3초)에 정해진 높이로는 움직이지 않고 바로 놓인다.
 /// 켜질 때 같은 방의 장치(Targets)에도 전원을 넣을 수 있다(선택).
 ///
 /// 타오르는 동안 같은 오브젝트의 <see cref="ColorGlow"/>를 켜 둘레가 원래 색으로 보인다(보이는 색만).
@@ -286,8 +287,14 @@ public class Beacon : MonoBehaviour, IInteractable, IInteractionGate, IFireActiv
 			return;
 		}
 
-		Vector3 next = Vector3.MoveTowards(current, goal, lowerSpeed * Time.fixedDeltaTime);
-		if (_body != null)
+		// 방에 들어온 직후(RoomStartGrace)에 정해진 높이로는 사슬을 풀지 않고 바로 놓는다(빛 받이가 내리는 봉화도 처음부터 내려와 있다, progress.md 3-105장).
+		Vector3 next = RoomStartGrace.IsActive ? goal : Vector3.MoveTowards(current, goal, lowerSpeed * Time.fixedDeltaTime);
+		if (_body != null && RoomStartGrace.IsActive)
+		{
+			_body.position = next;
+			transform.position = next;
+		}
+		else if (_body != null)
 		{
 			_body.MovePosition(next);
 		}

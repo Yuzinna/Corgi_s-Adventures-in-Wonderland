@@ -44,7 +44,6 @@ public class PoweredMover : MonoBehaviour, IPowerable
 	private float _pauseRemaining;
 	private bool _powered;
 	private bool _heardMoving;   // 마지막으로 소리를 낸 상태(움직임/멈춤)
-	private const float StartSignalGrace = 0.3f; // 방에 들어온 직후의 시작 신호에는 소리를 내지 않는다.
 	private readonly Collider2D[] _riderBuffer = new Collider2D[8];
 	private readonly List<Rigidbody2D> _riders = new List<Rigidbody2D>();
 
@@ -71,11 +70,11 @@ public class PoweredMover : MonoBehaviour, IPowerable
 	{
 		bool moving = _powered != invertSignal;
 
-		// 움직이기 시작할 때와 멈출 때 소리(progress.md 3-97장). 방에 들어온 직후의 시작 신호에는 내지 않는다.
+		// 움직이기 시작할 때와 멈출 때 소리(progress.md 3-97장). 방에 들어온 직후(RoomStartGrace)의 시작 신호에는 내지 않는다.
 		if (moving != _heardMoving)
 		{
 			_heardMoving = moving;
-			if (Time.timeSinceLevelLoad > StartSignalGrace)
+			if (!RoomStartGrace.IsActive)
 			{
 				GameSounds.Play(s => moving ? s.moverStart : s.moverStop);
 			}

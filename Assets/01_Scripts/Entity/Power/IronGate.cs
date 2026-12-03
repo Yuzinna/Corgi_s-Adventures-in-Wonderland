@@ -11,7 +11,8 @@ using UnityEngine;
 /// - 창살은 Ground 레이어의 콜라이더라서 코기와 상자를 막고 **레이저도 막는다**(Laser는 Ground에 부딪히면 멈춘다).
 ///   콜라이더는 보이는 창살과 같이 줄어들어서, 창살 끝이 레이저보다 높이 올라가야 레이저가 지나간다.
 /// - 닫히는 동안 창살 아래에 코기나 상자가 있으면 그 자리에서 멈췄다가 비키면 다시 떨어진다(끼임 방지).
-/// - 방에 들어올 때는 움직이지 않고 그 상태(전원 또는 플래그)로 놓인다.
+/// - 방에 들어올 때는 움직이지 않고 그 상태(전원 또는 플래그)로 놓인다. 들어온 직후(<see cref="RoomStartGrace"/>, 0.3초)에 온 신호도 같다
+///   (빛줄기가 거울을 지나 받이에 닿기까지 몇 프레임 걸린다).
 ///
 /// 놓는 법: 루트를 통로 칸 가운데(x.5), 바닥 윗면에 놓고 <see cref="height"/>를 바닥에서 천장까지의 높이(정수 칸)로 맞춘다.
 /// 위 덮개는 천장 첫 줄에 반 칸 겹쳐 그려진다(충돌 없음). 창살 폭은 3/4칸이다.
@@ -146,7 +147,17 @@ public class IronGate : MonoBehaviour, IPowerable
 			return;
 		}
 
-		_motion.SetTarget(IsPowered);
+		// 방에 들어온 직후(RoomStartGrace)에 바뀐 신호도 움직이지 않고 그 상태로 놓는다. 빛줄기는 거울마다 한 프레임 늦게 받이에 닿아
+		// 첫 프레임 뒤에 신호가 온다(progress.md 3-105장). 닫는 쪽은 창살이 내려올 자리가 비어 있을 때만(아니면 아래처럼 기다리며 닫힌다).
+		bool open = IsPowered;
+		if (RoomStartGrace.IsActive && open != _motion.TargetOpen && (open || !IsClosedSpaceOccupied()))
+		{
+			_motion.SnapTo(open);
+			ApplyLayout(_motion.Lift);
+			return;
+		}
+
+		_motion.SetTarget(open);
 		bool blocked = _motion.Phase == IronGatePhase.Closing && IsClosingBlocked();
 		if (_motion.Step(Time.fixedDeltaTime, blocked) != 0f)
 		{
@@ -163,11 +174,30 @@ public class IronGate : MonoBehaviour, IPowerable
 		}
 
 		float band = closeMaxSpeed * Time.fixedDeltaTime + 0.02f;
+		Vector2 bottom = transform.TransformPoint(new Vector3(barsCollider.offset.x, _motion.Lift, 0f));
+		return HasMoverIn(bottom + Vector2.down * (band * 0.5f), band);
+	}
+
+	/// <summary>창살이 다 내려왔을 때 차지할 자리(바닥에서 꼭대기까지)에 코기나 상자가 있는지. 닫힌 채로 바로 놓아도 되는지 볼 때 쓴다.</summary>
+	private bool IsClosedSpaceOccupied()
+	{
+		if (barsCollider == null)
+		{
+			return false;
+		}
+
+		float worldHeight = height * Mathf.Abs(transform.lossyScale.y);
+		Vector2 center = transform.TransformPoint(new Vector3(barsCollider.offset.x, height * 0.5f, 0f));
+		return HasMoverIn(center, worldHeight);
+	}
+
+	/// <summary>창살 폭(양옆을 조금 줄임), 높이 boxHeight인 영역에 움직이는 물체(Dynamic 리지드바디)가 있는지.</summary>
+	private bool HasMoverIn(Vector2 center, float boxHeight)
+	{
 		Vector3 scale = transform.lossyScale;
 		float width = Mathf.Max(0.02f, barsCollider.size.x * Mathf.Abs(scale.x) - BlockInset * 2f);
-		Vector2 bottom = transform.TransformPoint(new Vector3(barsCollider.offset.x, _motion.Lift, 0f));
 		ContactFilter2D filter = new ContactFilter2D { useLayerMask = true, layerMask = crushCheckMask, useTriggers = false };
-		int count = Physics2D.OverlapBox(bottom + Vector2.down * (band * 0.5f), new Vector2(width, band), 0f, filter, _buffer);
+		int count = Physics2D.OverlapBox(center, new Vector2(width, boxHeight), 0f, filter, _buffer);
 		for (int i = 0; i < count; i++)
 		{
 			Collider2D other = _buffer[i];

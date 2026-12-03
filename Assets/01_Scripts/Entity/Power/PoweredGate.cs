@@ -7,6 +7,7 @@ using UnityEngine;
 ///
 /// 구조: 루트(이 컴포넌트) 아래에 움직이는 몸체 <see cref="body"/>(콜라이더 + 그림)를 둔다. 몸체가 닫힌 위치에서 <see cref="openOffset"/>만큼 움직이면 열린 것이다.
 /// 닫히는 동안 코기나 상자가 문 아래에 있으면 끼우지 않도록 비킬 때까지 멈춰 있는다.
+/// 방에 들어온 직후(<see cref="RoomStartGrace"/>, 0.3초)에 정해진 상태는 움직이지 않고 바로 그 자리에 놓이고 소리도 없다(빛 받이가 여는 문도 처음부터 열려 있다).
 /// </summary>
 public class PoweredGate : MonoBehaviour, IPowerable
 {
@@ -38,8 +39,6 @@ public class PoweredGate : MonoBehaviour, IPowerable
 	private bool _powered;
 	private bool _heardOpen;   // 마지막으로 소리를 낸 방향(열림/닫힘)
 
-	/// <summary>방에 들어온 뒤 이 시간(초) 안의 신호 변화는 시작 신호로 보고 소리를 내지 않는다.</summary>
-	private const float StartSignalGrace = 0.3f;
 	private readonly Collider2D[] _overlapBuffer = new Collider2D[8];
 
 	/// <summary>0(닫힘) ~ 1(열림).</summary>
@@ -93,12 +92,13 @@ public class PoweredGate : MonoBehaviour, IPowerable
 			return;
 		}
 
-		// 열리기 시작할 때와 닫히기 시작할 때 소리(progress.md 3-97장). 방에 들어온 직후의 시작 신호에는 내지 않는다.
+		// 열리기 시작할 때와 닫히기 시작할 때 소리(progress.md 3-97장). 방에 들어온 직후(RoomStartGrace)의 시작 신호에는 내지 않는다.
 		bool open = TargetOpen();
+		bool startGrace = RoomStartGrace.IsActive;
 		if (open != _heardOpen)
 		{
 			_heardOpen = open;
-			if (Time.timeSinceLevelLoad > StartSignalGrace)
+			if (!startGrace)
 			{
 				GameSounds.Play(s => open ? s.poweredGateOpen : s.poweredGateClose);
 			}
@@ -107,6 +107,15 @@ public class PoweredGate : MonoBehaviour, IPowerable
 		float target = open ? 1f : 0f;
 		if (Mathf.Approximately(_open01, target))
 		{
+			return;
+		}
+
+		// 방에 들어온 직후에 정해진 상태는 움직이지 않고 바로 그 자리에 놓는다(빛 받이가 여는 문은 빛줄기가 닿기까지 몇 프레임 걸린다,
+		// progress.md 3-105장). 닫는 쪽은 그 자리가 비어 있을 때만.
+		if (startGrace && (target > _open01 || !IsBlockedAt(target)))
+		{
+			_open01 = target;
+			Place(_open01, true);
 			return;
 		}
 

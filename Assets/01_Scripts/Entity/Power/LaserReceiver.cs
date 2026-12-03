@@ -15,6 +15,7 @@ using UnityEngine.Events;
 /// 루트는 1칸 단단한 블록(Ground)이라 벽, 바닥, 천장에 붙여 놓는다. 빔은 어느 면에 닿아도 된다.
 /// 카메라 연출(<see cref="focus"/>, progress.md 3-94장): 레버처럼 켜지거나 꺼지면 카메라가 대상으로 가서 그 모습을 보여 준다(기본은 이 방에서 처음 한 번).
 /// 처음부터 빛이 닿아 있던 받이, 불꽃이 거울이나 레버를 쳐서 오가는 박자 받이는 보여 주지 않는다. 자세한 규칙은 <see cref="DeviceFocus"/>.
+/// 방에 들어온 직후(<see cref="RoomStartGrace"/>)에 빛이 닿으면 소리도 내지 않고, 연결된 쇠창살과 문은 움직이지 않고 그 상태로 놓인다.
 /// 그림은 Tools/sprite_gen/make_light_beam.py, 프리팹은 메뉴 Corgi/Setup Light Beam Devices.
 /// </summary>
 public class LaserReceiver : MonoBehaviour, ILaserTarget, IRememberedDevice
@@ -134,7 +135,12 @@ public class LaserReceiver : MonoBehaviour, ILaserTarget, IRememberedDevice
 
 		_lit = lit;
 		ApplyVisual();
-		PlaySfx(lit ? onSfx : offSfx);
+
+		// 방에 들어온 직후(RoomStartGrace)에 빛이 닿은 것은 처음부터 켜져 있던 것으로 보고 소리를 내지 않는다(빛줄기는 거울마다 한 프레임 늦게 닿는다).
+		if (!RoomStartGrace.IsActive)
+		{
+			PlaySfx(lit ? onSfx : offSfx);
+		}
 		onStateChanged.Invoke(lit);
 
 		// 카메라가 대상으로 가는 중이면 도착할 때 지금 상태를 보낸다. 연출을 시작하지 않았으면 바로 보낸다.
