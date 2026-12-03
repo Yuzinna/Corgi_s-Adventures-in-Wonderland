@@ -91,7 +91,7 @@ public static class GameSession
 		IsExploration = false;
 	}
 
-	/// <param name="roomName">방의 보이는 이름(메인 메뉴의 이어하기 칸). 비워도 된다.</param>
+	/// <param name="roomName">방 이름(기록만 하고 화면에는 쓰지 않는다). 비워도 된다.</param>
 	public static SaveData CreateSaveData(string sceneName, string savePointId, string roomName = null)
 	{
 		SaveData data = new SaveData

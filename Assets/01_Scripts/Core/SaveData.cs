@@ -23,7 +23,7 @@ public class ItemStack
 [Serializable]
 public class SaveData
 {
-	/// <summary>2: roomName을 더했다(1에는 없어 빈 값으로 읽히고 메뉴가 씬 이름으로 지역 이름을 대신 보여 준다).</summary>
+	/// <summary>2: roomName을 더했다(1에는 없어 빈 값으로 읽힌다. 메인 메뉴는 이 값과 상관없이 씬 이름으로 지역 이름을 보여 준다).</summary>
 	public const int CurrentVersion = 2;
 
 	public int version = CurrentVersion;
@@ -34,7 +34,7 @@ public class SaveData
 	/// <summary>부활할 세이브 포인트 ID.</summary>
 	public string savePointId;
 
-	/// <summary>세이브 포인트가 있는 방의 보이는 이름(RoomInfo.DisplayName). 메인 메뉴의 이어하기 칸에 보인다. 옛 세이브는 비어 있다.</summary>
+	/// <summary>세이브 포인트가 있는 방의 이름(RoomInfo.DisplayName). 기록만 하고 화면에는 쓰지 않는다(메인 메뉴의 이어하기 칸은 지역 이름만, progress.md 3-100장). 옛 세이브는 비어 있다.</summary>
 	public string roomName;
 
 	public List<string> flags = new List<string>();

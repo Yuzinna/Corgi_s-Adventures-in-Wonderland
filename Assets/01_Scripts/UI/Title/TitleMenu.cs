@@ -203,8 +203,10 @@ public class TitleMenu : MonoBehaviour
 
 		if (continueInfo != null)
 		{
+			string area = summary != null ? AreaName(summary.SceneName) : string.Empty;
+			string playTime = summary != null ? SaveSummary.FormatPlayTime(summary.PlayTime) : string.Empty;
 			continueInfo.text = summary != null
-				? PlaceName(summary) + "   " + SaveSummary.FormatPlayTime(summary.PlayTime)
+				? (string.IsNullOrEmpty(area) ? playTime : area + "   " + playTime)
 				: SaveSystem.Exists() ? "세이브를 읽지 못했다" : "아직 기록이 없다";
 		}
 
@@ -233,23 +235,20 @@ public class TitleMenu : MonoBehaviour
 		}
 	}
 
-	/// <summary>세이브 포인트가 있는 방 이름. 옛 세이브(방 이름 없음)는 씬 이름의 앞부분으로 지역 이름을 쓴다.</summary>
-	private static string PlaceName(SaveSummary summary)
+	/// <summary>
+	/// 세이브 포인트가 있는 방의 지역 이름(초원, 동굴, 분홍 산맥, 원더랜드 마을). 방 이름은 보여 주지 않는다(사용자 결정, progress.md 3-100장).
+	/// 지역은 씬 이름의 앞부분(이름 규칙 {지역}_{종류}{번호})으로 정하므로 옛 세이브도 같다. 지역을 모르면 빈 문자열(씬 이름을 보여 주지 않는다).
+	/// </summary>
+	private static string AreaName(string scene)
 	{
-		if (!string.IsNullOrEmpty(summary.RoomName))
-		{
-			return summary.RoomName;
-		}
-
-		string scene = summary.SceneName ?? string.Empty;
+		scene ??= string.Empty;
 		RoomArea area = scene.StartsWith("Hub_") ? RoomArea.Hub
 			: scene.StartsWith("Meadow_") ? RoomArea.Meadow
 			: scene.StartsWith("Cave_") ? RoomArea.Cave
 			: scene.StartsWith("PinkMountain_") ? RoomArea.PinkMountain
 			: scene.StartsWith("Final_") ? RoomArea.Final
 			: RoomArea.None;
-		string label = RoomInfo.AreaLabel(area);
-		return string.IsNullOrEmpty(label) ? scene : label;
+		return RoomInfo.AreaLabel(area);
 	}
 
 	// --- 메뉴 동작 -------------------------------------------------------------------------------------------------------------------
